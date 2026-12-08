@@ -357,7 +357,10 @@ p{margin:3px 0}
 .svg b{font-size:13px}
 .op button{min-height:44px}
 .tabs button,.seg button{font-size:17px}
+
+.devs{display:none!important}
 </style>
+<script src="jss-dev.js"></script>
 </head>
 <body>
 <div id="app">
@@ -3159,6 +3162,23 @@ $('rNext').onclick = () => { sfx.click(); const ev = G && G.o.ev, arc = G && G.o
 $('rAgain').onclick = () => { sfx.click(); startMatch(G.o) };
 $('rGar').onclick = () => { sfx.click(); garage('res') };
 new MutationObserver(() => $('rGar').classList.toggle('hide', !!(G && G.o.arcade !== undefined))).observe($('sRes'), {attributes: true});
+
+// studio tools
+if (window.JSSDEV) JSSDEV.setup({
+  game: 'Scrap Dome', logo: '.logo',
+  save: () => { save(); try { cashChips() } catch (e) {} },
+  reset: () => { S.set.dGod = 0; S.set.dCd = 0 },
+  actions: [
+    { label: '+ $100,000', run: () => { S.money += 100000 }, done: 'Added $100,000.' },
+    { label: '+ $1,000,000', run: () => { S.money += 1000000 }, done: 'Added $1,000,000.' },
+    { label: 'Unlock All Cars', run: () => { S.owned = S.owned.map(() => 1) }, done: 'Every car is yours.' },
+    { label: 'Unlock All Weapons', run: () => { S.wOwn = WPN.map(w => w.k) }, done: 'Every weapon unlocked.' },
+    { label: 'Max This Car', run: () => { const i = S.car; for (const q of UPG) S.up[i][q.k] = q.max; S.wLv = S.wLv || {}; for (const w of WPN) S.wLv[w.k] = 2 }, done: 'Car maxed.' },
+    { label: 'Final Form', run: () => { const i = S.car; S.sv[i] = [100, 100, 100, 100]; S.ff[i] = 1 }, done: 'Final Form unlocked.' },
+    { label: 'No Damage', toggle: { get: () => !!S.set.dGod, set: v => { S.set.dGod = v ? 1 : 0 } } },
+    { label: 'No Cooldowns', toggle: { get: () => !!S.set.dCd, set: v => { S.set.dCd = v ? 1 : 0 } } },
+  ]
+});
 
 
 // ================= INPUT =================
