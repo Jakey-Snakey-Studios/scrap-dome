@@ -66,7 +66,7 @@ function flStep(dt) { for (const f of LP) { if (f.t <= 0) continue; f.t = M.max(
 
 // ================= EXPLOSIONS =================
 let QUIET = 0;
-const XS = 1.6;   // explosion size: bigger, louder-looking blasts in every mode (the damage radius is unchanged)
+const XS = 1.45;   // explosion size: bigger, louder-looking blasts in every mode (the damage radius is unchanged)
 function explode(x, y, z, sz = 1, by = null, dmg = 30, skip = null, how = 'boom') {
  const v = sz * XS;   // the look is bigger than the blast radius: XS scales only what you see and feel
  kBoom(x, y, z, v); for (let i = 0; i < 10 * v; i++) { const a = rnd(TAU), s = rnd(2, 9) * v; PADD.add(x, y + rnd(.3), z, M.cos(a) * s, rnd(2, 8) * v, M.sin(a) * s, rnd(.35, .8), rnd(1.4, 2.6) * v, 1.5, 1, rnd(.4, .75), .15, 1, -2, 2.5) }
