@@ -77,12 +77,13 @@ $('qBody').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) retu
 $('qGo').onclick = () => { audio(); sfx.click(); if (qArc) { const q = S.aq; startMatch({mode: q.mode, arena: q.arena, n: q.n, tier: clamp(q.diff, 0, 2), diff: q.diff, arcade: aSel}); return } const q = S.q; startMatch({mode: q.mode, arena: q.arena, n: q.n, tier: clamp(q.diff + (S.tier >= 2 ? 1 : 0), 0, 3), diff: q.diff}) };
 
 // ---------- garage ----------
-let loSlot = 'hood', garOn = 0, gSel = 0, gTab = 'cars', gYaw = -2.3, gBack = 'title';
+const YAW0 = -M.PI * .75;   // front three-quarter view: nose toward the viewer at 45°
+let loSlot = 'hood', garOn = 0, gSel = 0, gTab = 'cars', gYaw = YAW0, gBack = 'title';
 const gObj = i => { const u0 = S.up[i], cs = S.cos[i], ff = S.ff[i] && S.owned[i], u = lookCap(i, Object.assign({}, u0, visUp(u0, S.owned[i] ? S.sv[i] : sv0(), ff))); return {name: CARS[i].name, look: ff ? ffLook(i) : look(cs), up: {engine: u.engine, tires: u.tires, armor: u.armor, exhaust: u.exhaust, guns: u.guns, susp: u.susp}, vis: {tb: u.turbo}, gun: 'mini', lo: loOf(i), kit: null, idx: 7} };
 const AU = {engine: 2, armor: 2, tires: 2, spikes: 1, exhaust: 2, susp: 2, guns: 2, rockets: 0, special: 2, turbo: 2};
 const aObj = i => { const u = lookCap(i, visUp(AU, S.sv[i], S.ff[i])); return {name: CARS[i].name, look: S.ff[i] ? ffLook(i) : look(S.cos[i]), up: {engine: u.engine, tires: u.tires, armor: u.armor, exhaust: u.exhaust, guns: 2, susp: u.susp}, vis: {tb: 2}, gun: 'mini', lo: loOf(i), kit: null, idx: 7} };
 const svHtml = i => `<span class="svg">${SVK.map((k, n) => `<span title="${k[2]}"><b style="color:${k[1]}">${k[0]}</b><i><u style="width:${S.sv[i][n]}%;background:${k[1]}"></u><em></em></i></span>`).join('')}</span>` + (S.ff[i] ? `<b class="ffb" style="color:${spOf(i)[4]}">★ Final Form</b>` : '');
-function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); gSel = S.car; gPage = -1; show('sGar'); garOn = 1; gTabDraw() }
+function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); gSel = S.car; gYaw = YAW0; gPage = -1; show('sGar'); garOn = 1; gTabDraw() }
 $('gBack').onclick = () => { sfx.click(); garOn = 0; if (gBack === 'res' && G) { show('sRes') } else toTitle() };
 $('gTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; sfx.click(); gTab = b.dataset.t; for (const x of $('gTabs').children) x.classList.toggle('on', x === b); gTabDraw() };
 function statsDraw() {
@@ -119,7 +120,7 @@ function gTabDraw() {
 $('gBody').onclick = e => {
  const t = e.target, i = gSel; audio();
  if (t.closest('#gPrev')) { sfx.click(); gPage--; carPage(); return } if (t.closest('#gNext')) { sfx.click(); gPage++; carPage(); return }
- const c = t.closest('[data-c]'); if (c) { sfx.click(); gSel = +c.dataset.c; gTabDraw(); return }
+ const c = t.closest('[data-c]'); if (c) { sfx.click(); gSel = +c.dataset.c; gYaw = YAW0; gTabDraw(); return }
  if (t.closest('#gBuy')) { const p = CARS[i].price; if (S.money >= p) { S.money -= p; S.owned[i] = 1; S.car = i; save(); sfx.cash(); cashChips(); gTabDraw() } return }
  if (t.closest('#gUse')) { S.car = i; save(); sfx.click(); gTabDraw(); return }
  const lk = t.closest('[data-lk]'); if (lk) { const k = lk.dataset.lk, v = +lk.dataset.v; S.uLook = S.uLook || {}; const L = S.uLook[i] || (S.uLook[i] = {}); if (v >= S.up[i][k]) delete L[k]; else L[k] = v; save(); sfx.click(); gTabDraw(); return }
@@ -173,17 +174,17 @@ async function bootLoad() {
 function bgCars(list) { if (!list.length) return; if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
  const k = list.shift(); W3.loadCar(CARS[k].name).then(() => { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)); if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name) }).catch(() => {}).finally(() => setTimeout(() => bgCars(list), 120)) }
 // drag to spin the car in the garage
-{ const h = $('gCv'); let on = 0, lx = 0; h.addEventListener('pointerdown', e => { on = 1; lx = ROT ? e.clientY : e.clientX; try { h.setPointerCapture(e.pointerId) } catch (_) {} }); h.addEventListener('pointermove', e => { if (!on) return; const x = ROT ? e.clientY : e.clientX; gYaw += (x - lx) * .012; lx = x }); for (const v of ['pointerup', 'pointercancel']) h.addEventListener(v, () => on = 0) }
+for (const [id, ax] of [['gCv', 0], ['aCv', 1]]) { const h = $(id); if (!h) continue; let on = 0, lx = 0; h.addEventListener('pointerdown', e => { on = 1; lx = ROT ? e.clientY : e.clientX; try { h.setPointerCapture(e.pointerId) } catch (_) {} }); h.addEventListener('pointermove', e => { if (!on) return; const x = ROT ? e.clientY : e.clientX; if (ax) aYaw += (x - lx) * .012; else gYaw += (x - lx) * .012; lx = x }); for (const v of ['pointerup', 'pointercancel']) h.addEventListener(v, () => on = 0) }
 let gT = 0;
 function garDraw(dt) {
  if (!garOn && !arcOn) return; gT += dt; thumbStep(); const cvs = $(arcOn ? 'aCv' : 'gCv'), r = cvs.getBoundingClientRect(), d = M.min(1.5, window.devicePixelRatio || 1), w = M.round((ROT ? r.height : r.width) * d), h = M.round((ROT ? r.width : r.height) * d); if (w < 10 || h < 10) return;
  if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h }
- gYaw += dt * .25; aYaw += dt * .25; const o = arcOn ? aObj(aSel) : gObj(gSel), g2 = cvs.getContext('2d'); g2.clearRect(0, 0, w, h); if (!W3.draw(g2, w, h, o, {yaw: arcOn ? aYaw : gYaw, t: gT, zoom: .82, pit: .3})) { g2.fillStyle = '#9aa3ad'; g2.font = '600 15px Chakra Petch'; g2.textAlign = 'center'; g2.fillText('Rolling it out of the shed…', w / 2, h / 2) }
+ const o = arcOn ? aObj(aSel) : gObj(gSel), g2 = cvs.getContext('2d'); g2.clearRect(0, 0, w, h); if (!W3.draw(g2, w, h, o, {yaw: arcOn ? aYaw : gYaw, t: gT, zoom: .82, pit: .3})) { g2.fillStyle = '#9aa3ad'; g2.font = '600 15px Chakra Petch'; g2.textAlign = 'center'; g2.fillText('Rolling it out of the shed…', w / 2, h / 2) }
 }
 
 // ---------- arcade: every car, fully kitted, scores not cash ----------
-let arcOn = 0, aSel = 0, aPage = -1, aYaw = -2.3;
-function arcade() { aSel = S.arcSel ?? S.car; show('sArc'); arcOn = 1; arcDraw() }
+let arcOn = 0, aSel = 0, aPage = -1, aYaw = YAW0;
+function arcade() { aSel = S.arcSel ?? S.car; aYaw = YAW0; show('sArc'); arcOn = 1; arcDraw() }
 function arcDraw() { const i = aSel, sp = spOf(i), p = phys(i, AU, S.sv[i]), row = (n, v, mx) => `<div class="st">${n}<i><u style="width:${clamp(v / mx, 0, 1) * 100}%"></u></i></div>`;
  $('aName').innerHTML = `<span class="cls">${CLASS(i)}</span>${CARS[i].name}`; $('aBlurb').innerHTML = `<b style="color:${sp[4]}">${sp[1]}</b> · ${sp[2]}`; $('aSv').innerHTML = svHtml(i);
  $('aStats').innerHTML = row('Speed', p.vmax, 42) + row('Pull', p.acc, 26) + row('Armour', p.hp, 880) + row('Grip', p.grip, 1.8) + row('Weight', p.mass, 4200) + row('Recharge', 14 - sp[3] * p.sp, 10);
@@ -194,7 +195,7 @@ function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w 
  W3.preload(IDS.slice(aPage * per, aPage * per + per).concat([aSel]).map(i => CARS[i].name));
  box.innerHTML = IDS.slice(aPage * per, aPage * per + per).map(k => { const rr = S.arc[k] || {}; return `<button class="ct ${k === aSel ? 'on' : ''}" data-a="${k}"><canvas width="200" height="96" data-th="${k}"></canvas><b>${CARS[k].name}</b><em class="own" style="color:${spOf(k)[4]}">${S.ff[k] ? '★ ' : ''}${rr.w ? '🏆 ' + rr.w + ' · ' : ''}${spOf(k)[5]}</em></button>` }).join('');
  $('aPg').textContent = (aPage + 1) + '/' + pages; $('aPrev').disabled = aPage === 0; $('aNext').disabled = aPage >= pages - 1; thumbQ = [...box.querySelectorAll('canvas[data-th]')] }
-$('aCars').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; sfx.click(); aSel = +b.dataset.a; S.arcSel = aSel; save(); arcDraw() };
+$('aCars').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; sfx.click(); aSel = +b.dataset.a; aYaw = YAW0; S.arcSel = aSel; save(); arcDraw() };
 $('aPrev').onclick = () => { sfx.click(); aPage--; arcPage() }; $('aNext').onclick = () => { sfx.click(); aPage++; arcPage() };
 $('aGo').onclick = () => { audio(); sfx.click(); quick(1) };
 addEventListener('resize', () => { if (arcOn) setTimeout(arcPage, 120) });

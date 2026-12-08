@@ -139,6 +139,8 @@ function decalTex(kind, where, lk, idx, xt) {
   } else if (kind === 'num') {
     if (hood) roundel(w / 2, h / 2, Math.min(w, h) * .36); else roundel(w * .5, h * .5, h * .42);
   } else if (!hood && (decalTex.meta || {}).tier < .03) {
+    // junkers stay plain unless a decal is picked
+  } else if (0) {
     // hand-painted number on the junker
     g.fillStyle = '#f4f4f4'; g.globalAlpha = .9; g.font = `900 ${h * .7}px 'Comic Sans MS',system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.save(); g.translate(w * .72, h * .52); g.rotate(-.12); g.fillText(num, 0, 0); g.restore();
@@ -212,6 +214,7 @@ function dress(src, o) {
       const nb = n.split('.')[0];
       if (nb === 'paintT') { const m2 = pm.clone(); m2.map = mt.map || null; if (mt.normalMap) m2.normalMap = mt.normalMap; return m2 }
       if (nb === 'glassX') return glassFor(meta.glass);
+      if (nb === 'primer' || nb === 'tape') return pm;   // stock bodies come clean: no white primer patches or tape strips
       if (replace[n]) return replace[n];
       if (n === 'glass') return glassFor(meta.glass, meta.seen);
       if (n === 'accent' && glow && glow !== 'rainbow') { const a = mt.clone(); a.color.set(glow); a.emissive.set(glow); return a }

@@ -48,7 +48,7 @@ p{margin:3px 0}
 @media (orientation:portrait){#app{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}}
 #app.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:#111214}
-.hide{display:none!important}
+.hide{display:none!important}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
 .btn{position:relative;font-size:19px;color:#fff;background:linear-gradient(180deg,#f03a2e,#c41c12);border:0;padding:10px 24px;min-height:52px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase;letter-spacing:.04em;touch-action:manipulation;cursor:pointer;transition:filter .12s,transform .08s}
 .btn:active{transform:translateY(2px);filter:brightness(.85)}
 .btn.alt{background:linear-gradient(180deg,#3a4048,#262a30)}
