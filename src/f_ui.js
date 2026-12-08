@@ -89,7 +89,7 @@ $('gTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b
 function statsDraw() {
  const i = gSel, p = phys(i, S.up[i], S.sv[i]), b = phys(i, up0()), row = (n, v, v0, mx) => `<div class="st">${n}<i><s style="left:${v0 / mx * 100}%;width:${M.max(0, (v - v0) / mx * 100)}%"></s><u style="width:${v0 / mx * 100}%"></u></i></div>`;
  $('gStats').innerHTML = row('Speed', p.vmax, b.vmax, 42) + row('Pull', p.acc, b.acc, 26) + row('Armour', p.hp, b.hp, 880) + row('Grip', p.grip, b.grip, 1.8) + row('Weight', p.mass, p.mass, 4200) + row('Recharge', 14 - spOf(i)[3] * p.sp, 14 - spOf(i)[3], 10);
- $('gName').innerHTML = `<span class="cls">${CLASS(i)}</span>${CARS[i].name}`; $('gBlurb').innerHTML = CARS[i].blurb + `<br><b style="color:${spOf(i)[4]}">Special: ${spOf(i)[1]}</b> · ${spOf(i)[2]}`; $('gSv').innerHTML = svHtml(i) }
+ $('gName').innerHTML = `<span class="cls"${CARS[i].prem ? ' style="background:#ffb000;color:#16181b"' : ''}>${CARS[i].prem ? 'Premium' : CLASS(i)}</span>${CARS[i].name}`; $('gBlurb').innerHTML = CARS[i].blurb + `<br><b style="color:${spOf(i)[4]}">Special: ${spOf(i)[1]}</b> · ${spOf(i)[2]}`; $('gSv').innerHTML = svHtml(i) }
 function gTabDraw() {
  statsDraw(); const i = gSel, own = S.owned[i], B = $('gBody');
  if (gTab === 'cars') {
@@ -186,7 +186,7 @@ function garDraw(dt) {
 let arcOn = 0, aSel = 0, aPage = -1, aYaw = YAW0;
 function arcade() { aSel = S.arcSel ?? S.car; aYaw = YAW0; show('sArc'); arcOn = 1; arcDraw() }
 function arcDraw() { const i = aSel, sp = spOf(i), p = phys(i, AU, S.sv[i]), row = (n, v, mx) => `<div class="st">${n}<i><u style="width:${clamp(v / mx, 0, 1) * 100}%"></u></i></div>`;
- $('aName').innerHTML = `<span class="cls">${CLASS(i)}</span>${CARS[i].name}`; $('aBlurb').innerHTML = `<b style="color:${sp[4]}">${sp[1]}</b> · ${sp[2]}`; $('aSv').innerHTML = svHtml(i);
+ $('aName').innerHTML = `<span class="cls"${CARS[i].prem ? ' style="background:#ffb000;color:#16181b"' : ''}>${CARS[i].prem ? 'Premium' : CLASS(i)}</span>${CARS[i].name}`; $('aBlurb').innerHTML = `<b style="color:${sp[4]}">${sp[1]}</b> · ${sp[2]}`; $('aSv').innerHTML = svHtml(i);
  $('aStats').innerHTML = row('Speed', p.vmax, 42) + row('Pull', p.acc, 26) + row('Armour', p.hp, 880) + row('Grip', p.grip, 1.8) + row('Weight', p.mass, 4200) + row('Recharge', 14 - sp[3] * p.sp, 10);
  const w = Object.values(S.arc).reduce((a, r) => a + (r.w ? 1 : 0), 0); $('aWins').textContent = `🏆 ${w} / ${IDS.length} cars have a win`; arcPage() }
 function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w = ROT ? r.height : r.width, h = ROT ? r.width : r.height, sh = $('app').classList.contains('short');

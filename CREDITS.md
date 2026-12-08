@@ -19,3 +19,11 @@ Parked town cars: light versions of base-fleet cars (shared with Crumple Zone).
 Recorded gunfire, bullet impacts, metal crashes, glass and explosions: CC0 public-domain sounds collected in EternityForest/Free-SFX (Superpowers asset packs and rubberduck on OpenGameArt), mixed in src/sfx_gen.py (src/rec/). Rocket launches, cannon thumps, falling metal and the flamethrower come from the same packs. The engine is three seamless V8 loops rendered from firing pulses in src/eng_gen.py.
 
 Weapon models: Quaternius (quaternius.com), CC0 public domain: Sci-Fi Modular Gun Pack and Cyberpunk Game Kit turrets, reskinned in-game with procedural brushed-metal finishes.
+
+## Premium Cars (Sketchfab)
+- Vector: "FREE Ai based ConceptCar 050" by Unity Fan (@unityfan777), CC0 - https://sketchfab.com/3d-models/3f7a98a53efe48068adddf0c0f3ddbae
+- Silverline: "FREE ConceptCar 051" by Unity Fan (@unityfan777), CC0 - https://sketchfab.com/3d-models/b1dd9c762c5a4d1c8441525d808125eb
+- Dust Devil: "Sci - Fi Buggy" by tiyamakes, CC BY 4.0 - https://sketchfab.com/3d-models/085bd97876a64eacbc041299ac945e9c
+- Specter: "FREE Sci-Fi Vehicle 022" by Unity Fan (@unityfan777), CC0 - https://sketchfab.com/3d-models/eba7965b617d4b97a79dbb0a673934c4
+- Levitator: "Hover car" by Ihor SDK (@Igor.Friedman), CC BY 4.0 - https://sketchfab.com/3d-models/703eba5d2b60405dbeaf53552331ec24
+Wheels split out, body paint mapped to the game's paint, sized and reduced for phones and tablets.

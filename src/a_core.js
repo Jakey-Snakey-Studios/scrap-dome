@@ -64,11 +64,17 @@ const CARS = [
  {name:"Scalpel",price:65000,spd:500,acc:440,grip:9.3,hp:180,col:'#ffd23f',stripe:"#16181b",blurb:"Light, precise and cuts clean through traffic."},
  {name:"Guillotine",price:80000,spd:515,acc:445,grip:9.2,hp:190,col:'#e8e8e8',stripe:"#e3261b",blurb:"A seventies wedge with an edge."},
  {name:"Stopwatch",price:140000,spd:575,acc:480,grip:10.0,hp:200,col:'#16181b',stripe:0,blurb:"Built for twenty-four hours. Needs about twenty-four seconds."},
- {name:"Vault",price:200000,spd:500,acc:400,grip:8.4,hp:480,col:'#56664a',stripe:"#ffd23f",blurb:"Armoured cash truck. The cash is gone. The armour is not."}];
+ {name:"Vault",price:200000,spd:500,acc:400,grip:8.4,hp:480,col:'#56664a',stripe:"#ffd23f",blurb:"Armoured cash truck. The cash is gone. The armour is not."},
+ // premium cars: real concept-car and sci-fi models (Sketchfab, credited in CREDITS.md), above everything else in the garage
+ {name:"Vector",prem:1,price:300000,spd:620,acc:525,grip:10.3,hp:240,col:'#d42a1e',stripe:0,blurb:"A concept car that escaped the motor show. It is not going back."},
+ {name:"Silverline",prem:1,price:340000,spd:640,acc:510,grip:10.1,hp:260,col:'#c8ccd2',stripe:0,blurb:"Polished like a mirror, so you can watch yourself win."},
+ {name:"Dust Devil",prem:1,price:380000,spd:600,acc:560,grip:10.6,hp:300,col:'#e8a23a',stripe:0,blurb:"An all-terrain buggy with a jet's suspension and a toddler's temper."},
+ {name:"Specter",prem:1,price:440000,spd:665,acc:540,grip:10.4,hp:250,col:'#e8e8e8',stripe:0,blurb:"No wheels. Rides on a cushion of very angry air."},
+ {name:"Levitator",prem:1,price:500000,spd:680,acc:550,grip:10.8,hp:270,col:'#2f7ff0',stripe:0,blurb:"The car from the future. The future is loud."}];
 // cars that are retired keep their slot so saves line up, but never show up anywhere
 const IDS = CARS.map((_, i) => i).filter(i => !CARS[i].off).sort((a, b) => CARS[a].price - CARS[b].price);   // garage order: cheapest first
 const CM = CARS.map(c => M.max(1, M.sqrt(c.price / 2000) * .9));
-const CLASS = i => { const p = CARS[i].price; return p < 5000 ? 'D' : p < 15000 ? 'C' : p < 40000 ? 'B' : p < 100000 ? 'A' : 'S' };
+const CLASS = i => { if (CARS[i].prem) return 'P'; const p = CARS[i].price; return p < 5000 ? 'D' : p < 15000 ? 'C' : p < 40000 ? 'B' : p < 100000 ? 'A' : 'S' };
 // one gun for everyone: twin Gatlings on the hood. Bright, loud, never overheats
 const GUNS = [{k:'gat',n:'Twin Gatling',d:'Two spinning Gatlings on the hood.',p:0,rate:.065,dmg:.62,sp:150,spread:.022,col:'#ffd040',spin:1}];
 // every car has its own secondary fire: [mechanic, name, what it does, recharge seconds, colour, short label]
@@ -121,7 +127,12 @@ const SPC = {
  "Scalpel":["orbital", "Precision Strike", "Marks a target. A beam from space lands a second later.", 13, "#2fd0ff", "Strike"],
  "Guillotine":["spin", "Chop Shop", "Spins on the spot with blades out. Shreds anything close.", 9, "#f2f2f2", "Chop"],
  "Stopwatch":["artillery", "Pit Stop", "Four mortar shells on whoever you are locked onto.", 12, "#ffd23f", "Shells"],
- "Vault":["hole", "Bank Run", "Drops a money pit that drags cars in, then implodes.", 14, "#ffd23f", "Pit"]};
+ "Vault":["hole", "Bank Run", "Drops a money pit that drags cars in, then implodes.", 14, "#ffd23f", "Pit"],
+ "Vector":["blink", "Phase Shift", "Teleports 18 metres ahead, wrecking anything in between.", 8, "#ff4a3a", "Phase"],
+ "Silverline":["orbital", "Mirror Strike", "Marks a target. A beam from space lands a second later.", 12, "#dfe6ee", "Strike"],
+ "Dust Devil":["shock", "Sandblast", "Bounces on the long-travel suspension and slams down. Everything close gets thrown.", 10, "#ffb020", "Blast"],
+ "Specter":["freeze", "Cold Front", "Sprays a freezing cone. Frozen cars crawl and slide.", 10, "#9fe8ff", "Freeze"],
+ "Levitator":["rail", "Gauss Line", "One huge bolt through every car in a line.", 10, "#2fd0ff", "Rail"]};
 const spOf = i => SPC[CARS[i].name];
 const gunOf = () => GUNS[0];
 const UPG = [
