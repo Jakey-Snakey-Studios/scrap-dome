@@ -66,12 +66,14 @@ function flStep(dt) { for (const f of LP) { if (f.t <= 0) continue; f.t = M.max(
 
 // ================= EXPLOSIONS =================
 let QUIET = 0;
+const XS = 1.6;   // explosion size: bigger, louder-looking blasts in every mode (the damage radius is unchanged)
 function explode(x, y, z, sz = 1, by = null, dmg = 30, skip = null, how = 'boom') {
- kBoom(x, y, z, sz); for (let i = 0; i < 10 * sz; i++) { const a = rnd(TAU), s = rnd(2, 9) * sz; PADD.add(x, y + rnd(.3), z, M.cos(a) * s, rnd(2, 8) * sz, M.sin(a) * s, rnd(.35, .8), rnd(1.4, 2.6) * sz, 1.5, 1, rnd(.4, .75), .15, 1, -2, 2.5) }
- PADD.add(x, y + .5, z, 0, 0, 0, .22, 9 * sz, 10, 1, .9, .6, 1); for (let i = 0; i < 3 * sz; i++) fire(x + rnd(-1.5, 1.5) * sz, y + rnd(.2, 1.2), z + rnd(-1.5, 1.5) * sz, 1.6 * sz);
- for (let i = 0; i < 4 * sz; i++) PSMK.add(x + rnd(-1.5, 1.5), y + rnd(1.5), z + rnd(-1.5, 1.5), rnd(-2, 2), rnd(2, 5), rnd(-2, 2), rnd(1.8, 3.4), rnd(1.6, 2.8) * sz, 1.8, .12, .1, .09, .7, -.5, .8);
- sparks(x, y + .5, z, 26 * sz, 0, 0); debris(null, x, y + .5, z, 6 * sz | 0); flashLight(x, y, z, sz); if (sz >= .9) ringFx(x, y - .4, z, '#ffb060', 7 * sz, .45);
- const d2 = camDist2(x, z); if (!QUIET) sfx.boom(clamp(1.2 - M.sqrt(d2) / 70, .3, 1) * M.min(1, sz)); if (d2 < 900) shake(clamp(.9 - M.sqrt(d2) / 34, .15, .9) * M.min(1.2, sz));
+ const v = sz * XS;   // the look is bigger than the blast radius: XS scales only what you see and feel
+ kBoom(x, y, z, v); for (let i = 0; i < 10 * v; i++) { const a = rnd(TAU), s = rnd(2, 9) * v; PADD.add(x, y + rnd(.3), z, M.cos(a) * s, rnd(2, 8) * v, M.sin(a) * s, rnd(.35, .8), rnd(1.4, 2.6) * v, 1.5, 1, rnd(.4, .75), .15, 1, -2, 2.5) }
+ PADD.add(x, y + .5, z, 0, 0, 0, .22, 9 * v, 10, 1, .9, .6, 1); for (let i = 0; i < 3 * v; i++) fire(x + rnd(-1.5, 1.5) * v, y + rnd(.2, 1.2), z + rnd(-1.5, 1.5) * v, 1.6 * v);
+ for (let i = 0; i < 4 * v; i++) PSMK.add(x + rnd(-1.5, 1.5), y + rnd(1.5), z + rnd(-1.5, 1.5), rnd(-2, 2), rnd(2, 5), rnd(-2, 2), rnd(1.8, 3.4), rnd(1.6, 2.8) * v, 1.8, .12, .1, .09, .7, -.5, .8);
+ sparks(x, y + .5, z, 26 * v, 0, 0); debris(null, x, y + .5, z, 6 * v | 0); flashLight(x, y, z, v); if (v >= .9) ringFx(x, y - .4, z, '#ffb060', 7 * v, .45);
+ const d2 = camDist2(x, z); if (!QUIET) sfx.boom(clamp(1.2 - M.sqrt(d2) / 70, .3, 1) * M.min(1, v)); if (d2 < 900) shake(clamp(.9 - M.sqrt(d2) / 34, .15, .9) * M.min(1.2, v));
  if (!G) return; const R0 = 5.5 * sz;
  for (const c of G.cars) { if (c === skip) continue; const dx = c.x - x, dz = c.z - z, d = M.hypot(dx, dz); if (d > R0 || M.abs(c.y - y) > 4) continue; const k = 1 - d / R0;
   if (c.alive) hurt(c, dmg * k * (c.me && by && by.me ? .4 : 1), by, how); const p = 9000 * k * sz / c.m * 1000 / 1000; c.vx += dx / (d || 1) * p; c.vz += dz / (d || 1) * p; if (!c.air) { c.air = 1; c.airT = 0; c.vy = M.max(c.vy, 4 * k * sz * (2200 / M.max(1500, c.m))) } c.w += rnd(-2, 2) * k }
@@ -116,7 +118,7 @@ function kBoom(x, y, z, sz = 1) {
 function kHit(x, y, z, big) { kfx('flash', x, y, z, .6, big ? 2.6 : 2, .075, '#fff6d8', {add: 1, pop: .25, hold: .2, fps: 40}); if (M.random() < .35) kfx('puff', x, y, z, .3, big ? 1.4 : 1, .35, '#d8d0c4', {vy: .8, drag: 2, pop: .3, hold: .3, fps: 20, a: .7});
  if (M.random() < .6) kfx('star', x, y, z, .3, big ? 1.3 : 1, .1, '#ffffff', {pop: .3, hold: .3, fps: 30}) }
 // a rolling fireball that climbs off a wreck, with a black smoke column after it
-function fireball(c) { const x = c.x, y = c.y + 1, z = c.z; kBoom(x, y, z, 1.6); for (let i = 0; i < 5; i++) kfx(i < 2 ? 'fire' : 'smoke', x + rnd(-1, 1), y + 1.5 + i * 1.1, z + rnd(-1, 1), 1.5, rnd(4.5, 6), 2.4, '#ffffff', {vy: rnd(3, 5), drag: .8, pop: .2, hold: .5, fps: 12, delay: .2 + i * .12}); for (let i = 0; i < 26; i++) { const a = rnd(TAU), r = rnd(.2, 1.6); PFLM.add(x + M.cos(a) * r, y + rnd(.5), z + M.sin(a) * r, M.cos(a) * rnd(1, 3), rnd(4, 9), M.sin(a) * rnd(1, 3), rnd(.6, 1.1), rnd(2.4, 4), 2.2, 1, rnd(.45, .7), .18, 1, -2, 1.2) }
+function fireball(c) { const x = c.x, y = c.y + 1, z = c.z; kBoom(x, y, z, 1.6 * XS); for (let i = 0; i < 6; i++) kfx(i < 3 ? 'fire' : 'smoke', x + rnd(-1.5, 1.5), y + 1.5 + i * 1.5, z + rnd(-1.5, 1.5), 1.5 * XS, rnd(4.5, 6) * XS, 2.6, '#ffffff', {vy: rnd(3, 5), drag: .8, pop: .2, hold: .5, fps: 12, delay: .2 + i * .12}); for (let i = 0; i < 36; i++) { const a = rnd(TAU), r = rnd(.2, 2.4); PFLM.add(x + M.cos(a) * r, y + rnd(.5), z + M.sin(a) * r, M.cos(a) * rnd(1.5, 4.5), rnd(5, 12), M.sin(a) * rnd(1.5, 4.5), rnd(.6, 1.2), rnd(3.4, 5.6), 2.2, 1, rnd(.45, .7), .18, 1, -2, 1.2) }
  for (let i = 0; i < 14; i++) PSMK.add(x + rnd(-1, 1), y + rnd(1, 3), z + rnd(-1, 1), rnd(-1, 1), rnd(4, 7), rnd(-1, 1), rnd(2.5, 4.5), rnd(2, 3.4), 2.2, .07, .06, .06, .8, -.6, .5); lightAt(x, y + 2, z, 0xff7a20, 160, .6) }
 // ================= WEAPONS =================
 const BUL = [], TRN = 420;
