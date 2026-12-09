@@ -825,6 +825,11 @@ SUN = new THREE.DirectionalLight(0xffffff, 2.4); SUN.castShadow = false; SUN.sha
 Object.assign(SUN.shadow.camera, {left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 160}); SC.add(SUN); SC.add(SUN.target);
 HEMI = new THREE.HemisphereLight(0xcfe0ff, 0x6a5236, 1); SC.add(HEMI);
 const TL = new THREE.TextureLoader(), TEX = {};
+// phones and tablets: shrink big image textures as they load (2048 -> 1024 everywhere, 1024 -> 512 on phones). A quarter of the
+// graphics memory per texture; the city was running iPhones out of memory.
+if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) => _ld(url, tx => { const im = tx.image, lim = IS_PHONE ? 512 : 1024;
+ if (im && im.width > lim) { const k = lim / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); tx.image = c; tx.needsUpdate = true }
+ if (onLoad) onLoad(tx) }, onP, onE) }
 function tex(n, rep) { const k = n + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t }
 function texN(n, rep) { const k = n + '_n' + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '_n.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return TEX[k] = t }
 function cvTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }
@@ -888,7 +893,7 @@ function lineTex(A) { // painted parking bays over the asphalt
   g.strokeStyle = '#f2c230cc'; g.lineWidth = 7; g.strokeRect(6 * sx, 6 * sz, w - 12 * sx, h - 12 * sz) }) }
 
 function buildArena(A) {
- AR = A; if (ARG) { SC.remove(ARG); ARG.traverse(o => { if (o.geometry) o.geometry.dispose() }) }
+ AR = A; if (ARG) { SC.remove(ARG); const keep = new Set(Object.values(TEX)); ARG.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { for (const k in m) { const tx = m[k]; if (tx && tx.isTexture && !keep.has(tx)) tx.dispose() } m.dispose() } }) } // free the old arena's textures and materials too, not just its geometry (the city leaked on every visit)
  ARG = new THREE.Group(); SC.add(ARG); STAT.length = 0; LAVAT = null;
  SC.background = null; ARG.add(sky(A)); SC.fog = new THREE.Fog(A.fog, 70, 300);
  SUN.color.set(A.sunC); SUN.intensity = A.sunI; HEMI.color.set(A.hemi[0]); HEMI.groundColor.set(A.hemi[1]); HEMI.intensity = A.hemi[2];
@@ -2570,7 +2575,9 @@ function shopAtlas() { if (SHOPTX) return SHOPTX;
  for (let i = 0; i < SHC * SHR; i++) { const t = SHOPK[i % 16], v = i / 16 | 0, x = (i % SHC) * SHW, y = (i / SHC | 0) * SHH; let sd = i * 977 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   g.save(); g.beginPath(); g.rect(x, y, SHW, SHH); g.clip(); e.save(); e.beginPath(); e.rect(x, y, SHW, SHH); e.clip();
   shopCell(g, e, x, y, t, v, r); g.restore(); e.restore() }
- const T = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
+ // phones: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp
+ const half = c => { if (!IS_PHONE) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
+ const T = c => { const t = new THREE.CanvasTexture(half(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
  return SHOPTX = {day: T(day), lit: T(lit)} }
 function shopCell(g, e, x, y, t, v, r) {
  const W = SHW, H = SHH, hue = (v * 83 + t.k.length * 37) % 360, nc = t.neon, name = t.n[v];

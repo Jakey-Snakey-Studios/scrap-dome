@@ -25,7 +25,9 @@ function shopAtlas() { if (SHOPTX) return SHOPTX;
  for (let i = 0; i < SHC * SHR; i++) { const t = SHOPK[i % 16], v = i / 16 | 0, x = (i % SHC) * SHW, y = (i / SHC | 0) * SHH; let sd = i * 977 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   g.save(); g.beginPath(); g.rect(x, y, SHW, SHH); g.clip(); e.save(); e.beginPath(); e.rect(x, y, SHW, SHH); e.clip();
   shopCell(g, e, x, y, t, v, r); g.restore(); e.restore() }
- const T = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
+ // phones: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp
+ const half = c => { if (!IS_PHONE) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
+ const T = c => { const t = new THREE.CanvasTexture(half(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
  return SHOPTX = {day: T(day), lit: T(lit)} }
 function shopCell(g, e, x, y, t, v, r) {
  const W = SHW, H = SHH, hue = (v * 83 + t.k.length * 37) % 360, nc = t.neon, name = t.n[v];
