@@ -135,25 +135,51 @@ function frame(now) {
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad() });
-// Showcase mode (#showcase): used by the studio's Game Showcase page. An arcade-style attract demo: a full-strength six-car
-// brawl (no held-back title AI) with a caption the first time each weapon, power-up or wreck shows up, then a new arena.
+// Showcase mode (#showcase): used by the studio's Game Showcase page. Arcade-style attract demo of the headline mode,
+// Scrap City free roam: a demo driver takes your car, hunts traffic, rams, boosts, hits ramps and uses every weapon, with a
+// caption the first time each thing happens (wrecks, gang turf, Parking Enforcement, mayhem combos, power-ups, specials).
 if (/showcase/.test(location.hash)) { document.documentElement.classList.add('showcase');
  const cap = (t, s = '') => { try { if (parent !== window) parent.postMessage({ jssCap: { t, s } }, '*') } catch (e) { } };
- let seen = {}, last = -9, alive = 0, started = 0, pend = [];
+ let seen = {}, last = 0, started = 0, pend = [];
  const once = (k, t, s) => { if (seen[k]) return; seen[k] = 1; pend.push([t, s]) };
- const scDemo = () => { seen = {}; pend = []; const a = M.random() * ARENAS.length | 0; return startMatch({ mode: 'brawl', arena: a, n: 6, tier: 2, demo: 1 }).then(() => { if (!G) return; for (const c of G.cars) if (c.ai) { c.ai.calm = 0; c.ai.aggr = M.max(c.ai.aggr || 1, 1.3) } alive = G.cars.length; pend.push([ARENAS[a].name, 'Six cars, guns hot, last car running wins']) }) };
- const _sp = special; special = function (c) { once('sp', 'Special Weapons', 'Flamethrowers, shockwaves, EMPs and more'); return _sp.apply(this, arguments) };
- const _rf = rearFire; rearFire = function () { once('rear', 'Rear Weapons', 'Something nasty for whoever is tailgating'); return _rf.apply(this, arguments) };
- const _dm = dropMine; dropMine = function () { once('mine', 'Mines', 'Drop them in a chaser’s path'); return _dm.apply(this, arguments) };
- setInterval(() => { if (BOOT) return; hideAll(); $('hud').classList.add('hide'); $('ctl').classList.add('hide'); const m = $('sModal'); if (m) m.classList.add('hide');
-  if (!started) { started = 1; scDemo(); return }
-  if (!G || !G.demo) return;
-  if ((G.ended || G.state === 'over') && !G.scNext) { G.scNext = 1; setTimeout(scDemo, 3000); return }
+ const scCity = () => { seen = {}; pend = [['Scrap City', 'Free roam: an open city to wreck']];
+  // show it off in a fully upgraded top-tier car (in memory only: the showcase never saves)
+  const top = CARS.map((c, i) => [c, i]).filter(([c]) => !c.retired && !c.legacy && c.price).sort((a, b) => b[0].price - a[0].price).slice(0, 6), k = pick(top)[1];
+  S.car = k; S.up[k] = Object.assign(up0(), {engine: 3, armor: 3, tires: 2, spikes: 1, exhaust: 2, susp: 2, guns: 3, rockets: 2, special: 2, turbo: 3}); S.cos[k] = Object.assign(cos0(k), S.cos[k] || {}); if (!Array.isArray(S.sv[k])) S.sv[k] = sv0(); if (S.ff[k] === undefined) S.ff[k] = 0;
+  return startCity(0) };
+ // the demo driver
+ const DP = { tgt: null, tT: 0, rev: 0, st: 0, lt: 0, spT: 4, aoeT: 9, P: null, Q: null };
+ const _pi = playerInput; playerInput = function (c) { if (!G || G.mode !== 'city' || c !== G.me) return _pi.apply(this, arguments);
+  const ip = c.inp, dt = M.min(.1, M.max(0, G.t - DP.lt)); DP.lt = G.t; if (!c.alive) return; const v = M.hypot(c.vx, c.vz);
+  if (c.hp < c.hpMax * .35) c.hp = c.hpMax * .6; // the demo driver never goes down
+  DP.tT -= dt; if (!DP.tgt || !DP.tgt.alive || DP.tT <= 0) { let best = null, bd = 1e9; for (const o of G.cars) { if (o === c || !o.alive) continue; const d = M.hypot(o.x - c.x, o.z - c.z) * (o.gang || o.cop ? .7 : 1); if (d < 75 && d < bd && cityLOS(c.x, c.z, o.x, o.z)) { bd = d; best = o } } DP.tgt = best; DP.tT = 3 + M.random() * 3 }
+  let gx, gz; const t = DP.tgt;
+  if (t) { const lead = clamp(M.hypot(t.x - c.x, t.z - c.z) / 25, 0, 1); gx = t.x + t.vx * lead; gz = t.z + t.vz * lead }
+  else { const T = CT; if (!DP.P || !DP.Q) { const n0 = T.nodeAt(c.x, c.z), nb = T.nbrs(n0[0], n0[1]); DP.P = n0; DP.Q = nb.length ? pick(nb) : n0 }
+   let ln = cityLane(DP.P, DP.Q), tt = (c.x - ln.ax) * ln.dx + (c.z - ln.az) * ln.dz;
+   if (tt > ln.l - 7) { const nb = T.nbrs(DP.Q[0], DP.Q[1]).filter(q => q[0] !== DP.P[0] || q[1] !== DP.P[1]); DP.P = DP.Q; DP.Q = nb.length ? pick(nb) : DP.P; ln = cityLane(DP.P, DP.Q); tt = (c.x - ln.ax) * ln.dx + (c.z - ln.az) * ln.dz }
+   const la = clamp(tt + 10 + v * .45, 2, ln.l); gx = ln.ax + ln.dx * la; gz = ln.az + ln.dz * la }
+  const ang = angN(M.atan2(-(gz - c.z), gx - c.x) - c.h);
+  ip.fire = 0; ip.boost = 0; ip.hb = 0;
+  if (DP.rev > 0) { DP.rev -= dt; ip.thr = -1; ip.steer = DP.revS }
+  else { ip.steer = clamp(ang * 2.4, -1, 1); ip.thr = M.abs(ang) > 1.4 && v > 12 ? .3 : 1; if (M.abs(ang) > 1.15 && v > 10) ip.hb = 1;
+   if (M.abs(ang) < .16 && c.tank > 1 && (t || v < 30)) ip.boost = 1;
+   if (ip.thr > .3 && v < 4) { DP.st += dt; if (DP.st > 1.2) { DP.rev = 1 + M.random() * .6; DP.revS = -M.sign(ang || 1); DP.st = 0; DP.tgt = null; DP.tT = 0; DP.P = null } } else DP.st = M.max(0, DP.st - dt * 2) }
+  if (G.guns) { if (lockOn(c, AIM_ARC, GUN_RANGE * .9)) ip.fire = 1; ip.roof = c.roofW ? !!turretTarget(c, c.roofW.range || 50) : 0;
+   if (c.rearW && (c.rearCD || 0) <= 0 && rearWants(c)) rearFire(c);
+   DP.spT -= dt; if (DP.spT <= 0 && t && M.abs(ang) < .35 && !c.roofW) { if (special(c)) once('sp', 'Special Weapon', 'Every car has its own'); DP.spT = 7 + M.random() * 4 }
+   DP.aoeT -= dt; if (DP.aoeT <= 0 && G.cars.some(o => o !== c && o.alive && M.hypot(o.x - c.x, o.z - c.z) < 9)) { if (shockwave(c)) once('aoe', 'Shockwave', 'Blast everything off you'); DP.aoeT = 12 } }
+  if (c.boost && !c.wasB) sfx.turbo(); c.wasB = c.boost };
+ const _cw = cityWreck; cityWreck = function (c, k) { if (k && k.me) { if (c.civ) once('civ', 'Wreck Traffic', 'Every wreck pays salvage'); else if (c.cop) once('cop', 'Ticket This', 'Take down Parking Enforcement'); else if (c.gang) once('gang', 'Gang Wreck', 'Two in their turf and they come for you') } return _cw.apply(this, arguments) };
+ const _cc = cityCombo; cityCombo = function (pts, label) { const r = _cc.apply(this, arguments); if (G.cmb && G.cmb.x >= 2) once('cmb', 'Mayhem Combo', 'Chain the chaos to multiply the cash'); return r };
+ setInterval(() => { if (BOOT) return; hideAll(); $('ctl').classList.add('hide'); const m = $('sModal'); if (m) m.classList.add('hide');
+  if (!started) { started = 1; scCity(); return }
+  if (!G || G.mode !== 'city') return;
+  if (G.heat > 0) once('heat', 'Parking Enforcement', 'Cause trouble and they come after you');
+  if (G.heat >= 3) once('heat3', 'Heat ' + G.heat, 'More of them, and they are armed');
+  if (G.me && G.me.air) once('air', 'Big Air', 'Ramps all over the city');
   if (RK.length) once('rk', 'Rockets', 'Lock on and fire');
-  if (BUL.length > 4) once('gun', 'Machine Guns', 'Forward guns fire on their own');
-  if (G.cars.some(c => c.alive && c.boost)) once('nitro', 'Nitro Boost', 'Ram them at full speed');
   const pu = PU.find(p => p.pop > 0); if (pu) once('pu' + pu.k, 'Power-Up: ' + PUK[pu.k][1], 'Repair, shields, overdrive, nitro and more');
-  const n = G.cars.filter(c => c.alive).length; if (n < alive) { pend.push([n === 1 ? 'Last Car Running' : 'Wrecked', n === 1 ? 'Winner takes the dome' : n + ' cars left']); alive = n }
   const now = performance.now() / 1000; if (pend.length && now - last > 3.2) { last = now; cap(...pend.shift()) }
  }, 250) }
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};

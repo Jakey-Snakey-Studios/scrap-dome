@@ -231,7 +231,7 @@ function load() {
 }
 const WR_ORDER = ['Rustbucket','Stinger','Bulldog','Fang','Hellfire','Gnat','Brick','Rattler','Juggernaut','Soccer Mom','Mule','Switchblade','Hearse','Thunder Bus','Voidrunner','Scoop','Hook','Cabbie','Stretch','Dune Bug','Garbage King','Comet','Warhorse','Rocket Sled','Phantom'];
 const WR_IDX = {}; WR_ORDER.forEach((n, i) => WR_IDX[n] = i);
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+function save() { if (/showcase/.test(location.hash)) return; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
 load();
 
 // ================= SOUND =================

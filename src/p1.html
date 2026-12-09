@@ -53,6 +53,8 @@ p{margin:3px 0}
 .btn:active{transform:translateY(2px);filter:brightness(.85)}
 .btn.alt{background:linear-gradient(180deg,#3a4048,#262a30)}
 .btn.gold{background:linear-gradient(180deg,#ffd23f,#e0a000);color:#1a1200}
+.menu .btn.feat{grid-column:1/-1;background:linear-gradient(100deg,#ff4a2e,#c41c12 55%,#7a0c06);box-shadow:0 0 0 2px #ffd23f inset,0 0 26px rgba(255,70,40,.45);font-size:clamp(24px,calc(var(--vh)*6.2),34px)}
+.menu .btn.feat small{padding-right:96px}.menu .btn.feat::after{content:"Free Roam";position:absolute;right:22px;top:12px;font:700 11px Chakra Petch,sans-serif;letter-spacing:.2em;color:#1a1200;background:#ffd23f;padding:4px 8px}
 .btn.sm{font-size:15px;min-height:40px;padding:6px 16px}
 .btn:disabled{opacity:.38;filter:saturate(.3)}
 .cash{color:var(--cash)}.mut{color:var(--mut)}.gold{color:var(--gold)}
@@ -343,11 +345,11 @@ p{margin:3px 0}
 .btn.sm{min-height:44px;font-size:18px}
 .tag{text-transform:none;letter-spacing:.02em;font-weight:600}
 .menu .btn{font-size:clamp(21px,calc(var(--vh)*5.4),30px);line-height:1}
-.menu .btn[data-go=career]{grid-column:1/-1;min-height:clamp(60px,calc(var(--vh)*13),88px);font-size:clamp(28px,calc(var(--vh)*7.4),42px);box-shadow:0 0 0 2px #ffffff30 inset}
+.menu .btn[data-go=city]{grid-column:1/-1;min-height:clamp(60px,calc(var(--vh)*13),88px);font-size:clamp(28px,calc(var(--vh)*7.4),42px);box-shadow:0 0 0 2px #ffffff30 inset}
 .tfoot a{display:inline-block;padding:12px 6px;margin:-12px 0}
 .logo{font-weight:700}
 .short .menu .btn{min-height:46px;font-size:22px}
-.short .menu .btn[data-go=career]{min-height:58px;font-size:30px}
+.short .menu .btn[data-go=city]{min-height:58px;font-size:30px}
 .short .btn{min-height:44px}
 
 /* Checklist pass 2 (Dec 8): no small tracked all-caps; labels in Title Case at 13 px+ (Teko 15 px+) */
@@ -399,10 +401,10 @@ p{margin:3px 0}
 <div class="scr hide" id="sTitle">
   <div class="tl">
     <h1 class="logo">Scrap<b>Dome</b></h1>
-    <div class="tag">Car combat · Demolition derby · Last car running wins</div>
+    <div class="tag">Open-city car combat · Arena brawls · Last car running wins</div>
     <div class="menu">
+      <button class="btn feat" data-go="city">Scrap City<small>Free roam. Wreck traffic, take gang turf, outrun Parking Enforcement</small></button>
       <button class="btn" data-go="career">Career<small id="tCar">Fight your way up four circuits</small></button>
-      <button class="btn" data-go="city">Scrap City<small>Free roam. Traffic, gangs and Parking Enforcement</small></button>
       <button class="btn gold" data-go="arcade">Arcade<small>Every car unlocked. Pick one and go</small></button>
       <button class="btn alt" data-go="quick">Quick Match<small>Your garage car, any mode and arena</small></button>
       <button class="btn alt" data-go="garage">Garage<small>Cars, upgrades, guns and paint</small></button>
