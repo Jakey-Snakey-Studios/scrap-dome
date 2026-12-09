@@ -287,6 +287,8 @@ const sfx = {
 // engine: three recorded-style V8 loops (idle, mid, high revs) rendered from firing pulses; crossfaded and pitched with revs
 const ENGI = {lo:[0, 28800, 1100], mid:[28800, 28800, 2600], hi:[57600, 28800, 5200]}, ENGSR = 24000; let ENGB = null;
 function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => ENGB = x, () => {})).catch(() => {}) }
+// engine revs from road speed through a 5-speed box (m/s); shared by the engine sound and the rev counter
+function engRpm(v, thr, boost) { const G = [0, 9, 17, 26, 36, 1e9]; let gi = 0; while (v > G[gi + 1]) gi++; const lo = G[gi], hi = gi < 4 ? G[gi + 1] : lo + 20, r = clamp((v - lo) / (hi - lo), 0, 1), rr = gi === 0 ? .12 + .85 * r : .4 + .6 * r; return {gi, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
 function engSet(v, thr, on, boost) {
  if (!ac || !ENGB) return;
  try {

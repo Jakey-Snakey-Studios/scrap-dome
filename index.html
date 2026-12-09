@@ -65,6 +65,7 @@ p{margin:3px 0}
 /* ---------- HUD ---------- */
 #hud{position:absolute;inset:0;z-index:5;pointer-events:none}
 #spdo{position:absolute;right:max(12px,var(--sr));top:calc(max(10px,var(--st)) + clamp(84px,13vw,124px) + 12px);width:clamp(64px,7.4vw,88px);aspect-ratio:1;pointer-events:none;z-index:5;display:grid;place-items:center;background:radial-gradient(circle,#0b0c0ed0 58%,#0b0c0e00 71%);border-radius:50%}
+#rpmo{position:absolute;right:calc(100% + 8px);top:0;width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle,#0b0c0ed0 58%,#0b0c0e00 71%);border-radius:50%}#rpmo path{fill:none;stroke-width:4;stroke-linecap:butt}#rpmo .tr{stroke:#ffffff26}#rpmo .rz{stroke:#ff3b2e;stroke-width:6;filter:drop-shadow(0 0 3px #ff3b2e88)}#rpmo #rpmT line{stroke:#ffffffaa;stroke-width:1.6}#rpmo #rpmT text{fill:#ffffffb0;font:400 9px Teko,sans-serif;text-anchor:middle;dominant-baseline:middle}#rpmL{stroke:#ff5a3c;stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 3px #ff5a3caa)}#rpmo circle{fill:#ff5a3c}#rpmo b{position:absolute;top:57%;font:400 clamp(15px,1.9vw,22px) Teko,sans-serif;color:#fff;line-height:1}#rpmo small{position:absolute;bottom:4%;font:400 7px Teko;letter-spacing:.12em;color:#ffffff77;white-space:nowrap}#rpmo.red b{color:#ff5a3c}.short #rpmT text{display:none}
 #spdo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#spdo path{fill:none;stroke-width:6;stroke-linecap:round}#spdo .tr{stroke:#ffffff1c}#spdo .ar{stroke:url(#spdGr);stroke:#5fe0ff;stroke-dasharray:212;stroke-dashoffset:212;filter:drop-shadow(0 0 4px #5fe0ff88);transition:stroke .3s}
 #spdo.fast .ar{stroke:#ffb020;filter:drop-shadow(0 0 5px #ffb020aa)}#spdo.boost .ar{stroke:#ff4ad8;filter:drop-shadow(0 0 6px #ff4ad8)}
 #spdo b{font:400 clamp(20px,2.6vw,30px) 'Teko',sans-serif;color:#fff;line-height:1;margin-top:-4px;font-variant-numeric:tabular-nums}#spdo small{position:absolute;bottom:22%;font:400 8px 'Teko';letter-spacing:.14em;color:#ffffff88}
@@ -372,7 +373,7 @@ p{margin:3px 0}
 <div id="pops"></div>
 
 <div id="hud" class="hide">
-  <div id="spdo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path id="spdA" class="ar" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/></svg><b id="spdN">0</b><small>KM/H</small><i id="spdG"></i></div>
+  <div id="spdo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path id="spdA" class="ar" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/></svg><b id="spdN">0</b><small>KM/H</small><i id="spdG"></i><div id="rpmo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path class="rz" d="M94.7 55A45 45 0 0 1 81.8 81.8"/><g id="rpmT"></g><line id="rpmL" x1="50" y1="50" x2="50" y2="13"/><circle cx="50" cy="50" r="4"/></svg><b id="rpmG">N</b></div></div>
   <div id="hpBox"><div id="hpName" class="rz"><b id="hpN">RUSTBUCKET</b><span id="hpP">100%</span></div><div class="hpb" id="hpBar"><s id="hpS"></s><i id="hpI"></i></div><div id="boostB"><i id="boostI"></i></div><div id="salvB"><i id="salvI"></i><b id="salvL"></b></div></div>
   <div id="cashB"><b id="cashN">$0</b><em id="cashE"></em></div>
   <div id="intro"><i class="lb t"></i><i class="lb b"></i><div class="ic"><span id="inTop"></span><b id="inName"></b><em id="inSub"></em></div></div>
@@ -750,6 +751,8 @@ const sfx = {
 // engine: three recorded-style V8 loops (idle, mid, high revs) rendered from firing pulses; crossfaded and pitched with revs
 const ENGI = {lo:[0, 28800, 1100], mid:[28800, 28800, 2600], hi:[57600, 28800, 5200]}, ENGSR = 24000; let ENGB = null;
 function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => ENGB = x, () => {})).catch(() => {}) }
+// engine revs from road speed through a 5-speed box (m/s); shared by the engine sound and the rev counter
+function engRpm(v, thr, boost) { const G = [0, 9, 17, 26, 36, 1e9]; let gi = 0; while (v > G[gi + 1]) gi++; const lo = G[gi], hi = gi < 4 ? G[gi + 1] : lo + 20, r = clamp((v - lo) / (hi - lo), 0, 1), rr = gi === 0 ? .12 + .85 * r : .4 + .6 * r; return {gi, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
 function engSet(v, thr, on, boost) {
  if (!ac || !ENGB) return;
  try {
@@ -2793,6 +2796,7 @@ function hud(dt) {
   const cd = me.roofW ? (me.roofT > 0 && me.roofW.rate > .5 ? clamp(me.roofT / me.roofW.rate, 0, 1) : 0) : me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0; $('bSp').style.setProperty('--cd', (cd * 360) + 'deg'); $('bSp').classList.toggle('rdy', cd === 0); $('nSp').textContent = me.roofW ? (cd ? '…' : 'GO') : cd ? M.ceil(me.spCD) : 'GO';
   gpHud(me);
   { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = me.ph.vmax * 3.6 * 1.45, f = M.min(1, kmh / top), r = M.round(kmh); if (r !== G.spdR) { G.spdR = r; $('spdN').textContent = r; $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1); const el = $('spdo'); el.classList.toggle('fast', f > .62 && !me.boost); el.classList.toggle('boost', !!me.boost) } }
+  rpmHud(me);
   { const t = S.sv[me.i].reduce((a, b) => a + b, 0); $('salvI').style.transform = `scaleX(${t / 400})`; $('salvL').textContent = S.ff[me.i] ? 'FINAL FORM' : 'SALVAGE ' + M.round(t / 4) + '%' } $('bTurbo').classList.toggle('emp', me.tank < .2);
   const alive = G.cars.filter(c => c.alive).length;
   if (G.mode === 'city') cityHud(); else if (G.mode === 'survival') { $('mLeft').textContent = G.wave; $('mLab').textContent = 'Wave'; $('mTime').textContent = G.cars.filter(c => c.alive && !c.me).length + G.spawnQ.length; $('mTL').textContent = 'Enemies' }
@@ -2893,6 +2897,13 @@ function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o
  if (bank > cashTgt && cashShow >= 0 && bank !== cashTgt) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop') } cashTgt = bank;
  cashShow = cashShow < bank ? M.min(bank, cashShow + M.max(1, (bank - cashShow) * .2)) : bank;
  $('cashN').textContent = fmt(cashShow); $('cashE').textContent = run > 0 ? '+' + fmt(run) + (G.mode === 'city' ? ' today' : ' this match') : '' }
+
+// rev counter beside the speedo: needle sweeps 0-7k with a smoothed swing, gear in the middle, redline glows past 6k
+let rpmV = 900, rpmBuilt = 0;
+function rpmHud(me) { if (!rpmBuilt) { rpmBuilt = 1; let h = ''; for (let k = 0; k <= 7; k++) { const a = (-135 + k / 7 * 270) * M.PI / 180, s = M.sin(a), c = -M.cos(a); h += `<line x1="${(50 + s * 39).toFixed(1)}" y1="${(50 + c * 39).toFixed(1)}" x2="${(50 + s * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/><text x="${(50 + s * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${k}</text>` } $('rpmT').innerHTML = h }
+ const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost), rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
+ rpmV += (e.rpm - rpmV) * .25; const f = clamp(rpmV / 7000, 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
+ const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; $('rpmo').classList.toggle('red', rpmV > 6000) }
 
 let BOOT = 1;   // start-up load in progress: only the start-up loader moves the load bar
 

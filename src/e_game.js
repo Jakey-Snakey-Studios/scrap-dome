@@ -196,6 +196,7 @@ function hud(dt) {
   const cd = me.roofW ? (me.roofT > 0 && me.roofW.rate > .5 ? clamp(me.roofT / me.roofW.rate, 0, 1) : 0) : me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0; $('bSp').style.setProperty('--cd', (cd * 360) + 'deg'); $('bSp').classList.toggle('rdy', cd === 0); $('nSp').textContent = me.roofW ? (cd ? '…' : 'GO') : cd ? M.ceil(me.spCD) : 'GO';
   gpHud(me);
   { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = me.ph.vmax * 3.6 * 1.45, f = M.min(1, kmh / top), r = M.round(kmh); if (r !== G.spdR) { G.spdR = r; $('spdN').textContent = r; $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1); const el = $('spdo'); el.classList.toggle('fast', f > .62 && !me.boost); el.classList.toggle('boost', !!me.boost) } }
+  rpmHud(me);
   { const t = S.sv[me.i].reduce((a, b) => a + b, 0); $('salvI').style.transform = `scaleX(${t / 400})`; $('salvL').textContent = S.ff[me.i] ? 'FINAL FORM' : 'SALVAGE ' + M.round(t / 4) + '%' } $('bTurbo').classList.toggle('emp', me.tank < .2);
   const alive = G.cars.filter(c => c.alive).length;
   if (G.mode === 'city') cityHud(); else if (G.mode === 'survival') { $('mLeft').textContent = G.wave; $('mLab').textContent = 'Wave'; $('mTime').textContent = G.cars.filter(c => c.alive && !c.me).length + G.spawnQ.length; $('mTL').textContent = 'Enemies' }
@@ -296,3 +297,10 @@ function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o
  if (bank > cashTgt && cashShow >= 0 && bank !== cashTgt) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop') } cashTgt = bank;
  cashShow = cashShow < bank ? M.min(bank, cashShow + M.max(1, (bank - cashShow) * .2)) : bank;
  $('cashN').textContent = fmt(cashShow); $('cashE').textContent = run > 0 ? '+' + fmt(run) + (G.mode === 'city' ? ' today' : ' this match') : '' }
+
+// rev counter beside the speedo: needle sweeps 0-7k with a smoothed swing, gear in the middle, redline glows past 6k
+let rpmV = 900, rpmBuilt = 0;
+function rpmHud(me) { if (!rpmBuilt) { rpmBuilt = 1; let h = ''; for (let k = 0; k <= 7; k++) { const a = (-135 + k / 7 * 270) * M.PI / 180, s = M.sin(a), c = -M.cos(a); h += `<line x1="${(50 + s * 39).toFixed(1)}" y1="${(50 + c * 39).toFixed(1)}" x2="${(50 + s * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/><text x="${(50 + s * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${k}</text>` } $('rpmT').innerHTML = h }
+ const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost), rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
+ rpmV += (e.rpm - rpmV) * .25; const f = clamp(rpmV / 7000, 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
+ const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; $('rpmo').classList.toggle('red', rpmV > 6000) }
