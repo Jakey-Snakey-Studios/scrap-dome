@@ -862,9 +862,20 @@ HEMI = new THREE.HemisphereLight(0xcfe0ff, 0x6a5236, 1); SC.add(HEMI);
 const TL = new THREE.TextureLoader(), TEX = {};
 // phones and tablets: shrink big image textures as they load (2048 -> 1024 everywhere, 1024 -> 512 on phones). A quarter of the
 // graphics memory per texture; the city was running iPhones out of memory.
-if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) => _ld(url, tx => { const im = tx.image, lim = IS_PHONE ? 512 : 1024;
+if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) => _ld(url, tx => { const im = tx.image, lim = IS_PHONE ? 256 : 1024; /* phones: 256 keeps the whole city under ~60 MB of textures */
  if (im && im.width > lim) { const k = lim / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); tx.image = c; tx.needsUpdate = true }
  if (onLoad) onLoad(tx) }, onP, onE) }
+// phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
+// Shrink every photo texture in a model before it is first drawn: 256 for traffic, 512 for your own car. Live canvases are left alone.
+const SHRK = new WeakMap();
+function shrinkTex(root, lim) {
+ if (IS_PC || !root) return; const done = new Set();
+ root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t);
+  const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap))) continue;
+  const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || M.max(w, h) <= lim) continue;
+  let c = SHRK.get(im); if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c) }
+  t.image = c; t.needsUpdate = true } })
+}
 function tex(n, rep) { const k = n + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t }
 function texN(n, rep) { const k = n + '_n' + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '_n.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return TEX[k] = t }
 function cvTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }
@@ -1067,7 +1078,7 @@ async function carModel(i, o) {
  await partsReady(); const src = await W3.car(CARS[i].name);
  let u = o.up || up0(), vu = visUp(u, o.sv || sv0(), o.ff); const cs = o.cos || cos0(i); if (o.idx === 7) { vu = lookCap(i, vu); u = lookCap(i, u) }
  const g = W3.dress(src, {name: CARS[i].name, look: o.ff ? ffLook(i) : look(cs), up: {engine: vu.engine, tires: vu.tires, armor: vu.armor, exhaust: vu.exhaust, guns: o.gun ? u.guns : 0, susp: vu.susp}, vis: o.gun ? {rk: u.rockets, mn: u.mines, tb: u.turbo, spk: u.spikes} : {tb: u.turbo, spk: u.spikes}, gun: o.gun || '', lo: o.gun ? o.lo : null, kit: null, idx: o.idx || 0});
- prune(g, CARS[i].name); const md = bake(g); if (o.ff) finalForm(md, i); return md }
+ prune(g, CARS[i].name); if (IS_PHONE) shrinkTex(g, o.me || o.idx === 7 ? 512 : 256); const md = bake(g); if (o.ff) finalForm(md, i); return md }
 // parts a model brings from the factory that clash with ours: drop every triangle wholly inside the box (car space: x back..front, y up)
 const PRUNE = {Voidrunner: [[-9, -1.75, 1.3, 9, -9, 9]]};
 function prune(g, nm) { const B = PRUNE[nm]; if (!B) return; g.updateMatrixWorld(true); const v = new THREE.Vector3(), inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
@@ -3481,7 +3492,7 @@ if (/showcase/.test(location.hash)) { document.documentElement.classList.add('sh
   // show it off in a fully upgraded top-tier car (in memory only: the showcase never saves)
   const top = CARS.map((c, i) => [c, i]).filter(([c]) => !c.retired && !c.legacy && c.price).sort((a, b) => b[0].price - a[0].price).slice(0, 6), k = pick(top)[1];
   S.car = k; S.up[k] = Object.assign(up0(), {engine: 3, armor: 3, tires: 2, spikes: 1, exhaust: 2, susp: 2, guns: 3, rockets: 2, special: 2, turbo: 3}); S.cos[k] = Object.assign(cos0(k), S.cos[k] || {}); if (!Array.isArray(S.sv[k])) S.sv[k] = sv0(); if (S.ff[k] === undefined) S.ff[k] = 0;
-  return startCity(2) };
+  return startCity(0) };
  // the demo driver
  const DP = { tgt: null, tT: 0, rev: 0, st: 0, lt: 0, spT: 4, aoeT: 9, P: null, Q: null };
  const _pi = playerInput; playerInput = function (c) { if (!G || G.mode !== 'city' || c !== G.me) return _pi.apply(this, arguments);
@@ -3517,7 +3528,7 @@ if (/showcase/.test(location.hash)) { document.documentElement.classList.add('sh
   const pu = PU.find(p => p.pop > 0); if (pu) once('pu' + pu.k, 'Power-Up: ' + PUK[pu.k][1], 'Repair, shields, overdrive, nitro and more');
   const now = performance.now() / 1000; if (pend.length && now - last > 3.2) { last = now; cap(...pend.shift()) }
  }, 250) }
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
+if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {city: t => startCity(t), g: () => G, explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
 
 </script>
 <script>

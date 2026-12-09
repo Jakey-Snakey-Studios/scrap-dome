@@ -56,7 +56,7 @@ async function carModel(i, o) {
  await partsReady(); const src = await W3.car(CARS[i].name);
  let u = o.up || up0(), vu = visUp(u, o.sv || sv0(), o.ff); const cs = o.cos || cos0(i); if (o.idx === 7) { vu = lookCap(i, vu); u = lookCap(i, u) }
  const g = W3.dress(src, {name: CARS[i].name, look: o.ff ? ffLook(i) : look(cs), up: {engine: vu.engine, tires: vu.tires, armor: vu.armor, exhaust: vu.exhaust, guns: o.gun ? u.guns : 0, susp: vu.susp}, vis: o.gun ? {rk: u.rockets, mn: u.mines, tb: u.turbo, spk: u.spikes} : {tb: u.turbo, spk: u.spikes}, gun: o.gun || '', lo: o.gun ? o.lo : null, kit: null, idx: o.idx || 0});
- prune(g, CARS[i].name); const md = bake(g); if (o.ff) finalForm(md, i); return md }
+ prune(g, CARS[i].name); if (IS_PHONE) shrinkTex(g, o.me || o.idx === 7 ? 512 : 256); const md = bake(g); if (o.ff) finalForm(md, i); return md }
 // parts a model brings from the factory that clash with ours: drop every triangle wholly inside the box (car space: x back..front, y up)
 const PRUNE = {Voidrunner: [[-9, -1.75, 1.3, 9, -9, 9]]};
 function prune(g, nm) { const B = PRUNE[nm]; if (!B) return; g.updateMatrixWorld(true); const v = new THREE.Vector3(), inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
