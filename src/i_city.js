@@ -8,7 +8,7 @@ const CIVS = [[0, 'Commuter'], [0, 'Commuter'], [1, 'Pizza Guy'], [2, 'Ice Cream
 const TOD = [
  {tod: 0, sky: ['#4f8fd0', '#bcd8ee', '#e8dcc8'], fog: '#c4d0da', sun: [.7, 1.5, .5], sunC: '#fff4e0', sunI: 2.6, hemi: ['#d8e8ff', '#6a6a66', 1.1], night: 0},
  {tod: 1, sky: ['#2a2f5a', '#d07a50', '#f0b070'], fog: '#b98a78', sun: [-1, .55, .4], sunC: '#ffb070', sunI: 2, hemi: ['#b8a8c8', '#504038', .95], night: 0, lamps: 1},
- {tod: 2, sky: ['#04060c', '#0e1626', '#241c34'], fog: '#0e1420', sun: [.4, 1.8, .9], sunC: '#9fb4ff', sunI: .85, hemi: ['#5a6a9a', '#1c1c20', .75], night: 1, lamps: 1}];
+ {tod: 2, sky: ['#05030c', '#140a2e', '#3c1252'], fog: '#140c24', sun: [.4, 1.8, .9], sunC: '#a89cff', sunI: .8, hemi: ['#6a5aa8', '#1a1424', .78], night: 1, lamps: 1}];
 const CITY = {id: 'city', name: 'Scrap City', blurb: 'Six districts, one river and nowhere to park.', shape: 'city', bank: 0, bh: 0, grip: 1, tex: 'asphalt_02', tint: '#7d828a', rep: 1, ramps: [], obs: [], hulks: 0, props: {}, lava: [], wall: '#f2c230', wall2: '#2b2e32'};
 function cityCore(){let sd=90731;const sr=()=>(sd=(sd*16807)%2147483647)/2147483647,sp=(a,b)=>a+sr()*(b-a);
  const NX=20,NY=15,BX=10,BY=6,JC=10,RWX=[],RWY=[],BW=[],BH=[],RX=[],RY=[],rw=(i,n,b)=>i===b?290:i===0||i===n?190:sr()<.24?150:sr()<.3?230:180;
@@ -219,7 +219,7 @@ function cityBuild(A) {
  { const x = T.nx[C.BX], z = T.nz[C.BY], g = new THREE.Group(); const pl = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.6, 1.1, 24), new THREE.MeshStandardMaterial({map: tex('concrete_pavement', 2), roughness: .9})); pl.position.y = .55; g.add(pl);
   const gold = new THREE.MeshStandardMaterial({color: '#f2c230', metalness: 1, roughness: .22}); const hub = new THREE.Mesh(new THREE.TorusGeometry(2.6, .5, 12, 32), gold); hub.position.y = 4.4; g.add(hub); const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .3, 24).rotateX(M.PI / 2), gold); disc.position.y = 4.4; g.add(disc); const post = new THREE.Mesh(new THREE.CylinderGeometry(.35, .5, 1.2, 10), gold); post.position.y = 1.5; g.add(post);
   g.traverse(n => { if (n.isMesh) n.castShadow = true }); g.position.set(x, 0, z); g.rotation.y = .6; ARG.add(g); STAT.push({x, z, r: 4.5, h: 6}) }
- A.ramps = cityRamps(); cityRampMeshes(A); cityDress(A);
+ A.ramps = cityRamps(); cityRampMeshes(A); cityDress(A); cityNeon(A);
  cityCheap(ARG);
  // the map for the corner of the screen: one pixel is two metres
  { const c = document.createElement('canvas'); c.width = M.ceil(Wm / 2); c.height = M.ceil(Hm / 2); const g = c.getContext('2d'); g.fillStyle = '#4a5058'; g.fillRect(0, 0, c.width, c.height);
@@ -342,7 +342,7 @@ function cityMini(g) {
   if (c.me) { g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, 4.5); g.lineTo(-5, -4.5); g.fill() } else { g.fillRect(-3.5, -2.2, 7, 4.4); if (c.gang || (c.cop && G.heat)) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(-3.5, -2.2, 7, 4.4) } } g.restore() } }
 async function startCity(tod) {
  const tok = ++loadTok; audio(); await loadScreen({art: 'city', name: 'Scrap City', mode: 'Free Roam', t: 'Building the streets'}); if (tok !== loadTok) return; clearMatch(); hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
- try { await parkedLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod] || pick([TOD[0], TOD[0], TOD[0], TOD[1], TOD[2]])); buildArena(A);
+ try { await parkedLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod ?? 2] || TOD[2]); /* free roam is a neon city at night */ buildArena(A);
  for (const k of ['disc', 'turf']) if (!Array.isArray(S[k])) S[k] = []; if (!Array.isArray(S.gk)) S.gk = [0, 0, 0, 0, 0, 0];
  showLoad(.5, 'Parking the traffic'); try { await cityPrewarm(f => showLoad(.5 + f * .2, 'Parking the traffic')) } catch (e) {} if (tok !== loadTok) return;
  showLoad(.72, 'Loading your car'); let md;
@@ -452,6 +452,50 @@ function cityCheap(root) { const done = new Map(); CAMB.value.setScalar((SC.envi
  root.traverse(o => { if (!o.isMesh || o.userData.keepMat) return; const one = m => { if (!m || m.type !== 'MeshStandardMaterial') return m; if (done.has(m)) return done.get(m);
   const n = new THREE.MeshLambertMaterial({color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, depthWrite: m.depthWrite, flatShading: m.flatShading, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, fog: m.fog});
   const ob = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? m.onBeforeCompile : null; n.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); amb(sh) }; const ck = 'amb' + (ob ? ob.toString() : ''); n.customProgramCacheKey = () => ck; done.set(m, n); return n }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material) }) }
+// ---------- neon night (Jacob, Dec 9: "the free roam cities lit up with neon") ----------
+// Tron-style neon tubes on rooflines and corners, vertical blade signs, glowing floor bands on the towers, and coloured light
+// pooling on the pavement. Everything is unlit and instanced (a few draw calls, no real lights), so phones stay smooth; on PCs
+// the bloom pass makes it glow for real, on phones soft additive halos fake the glow.
+const NEON = ['#ff2bd6', '#22e6ff', '#9b5bff', '#3dff8a', '#ff7a1a', '#ff2a55', '#ffe14d', '#2b7bff'];
+let NEONGLOW = null;
+function neonGlowTex() { if (NEONGLOW) return NEONGLOW; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+ r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.55)'); r.addColorStop(.6, 'rgba(255,255,255,.14)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+ NEONGLOW = new THREE.CanvasTexture(c); NEONGLOW.colorSpace = THREE.SRGBColorSpace; return NEONGLOW }
+function cityNeon(A) { if (!A.night && !A.lamps) return; const T = CT, dm = new THREE.Object3D(), col = new THREE.Color();
+ let sd = 4242; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, pk = a => a[r() * a.length | 0];
+ const tubes = [], halos = [], pools = []; // [x,y,z, sx,sy,sz, rotY, colour, k]
+ const tube = (x, y, z, sx, sy, sz, c) => { tubes.push([x, y, z, sx, sy, sz, 0, c, 1]) };
+ const halo = (x, y, z, w, h, ry, c, k = .55) => halos.push([x, y, z, w, h, 1, ry, c, k]);
+ const pool = (x, z, w, d, c, k = .5, y = KERB * 2 + .05) => pools.push([x, y, z, w, d, 1, 0, c, k]);
+ for (const b of T.blds) { const w = b.x1 - b.x0, d = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, h = b.h, ware = b.ty === 'ware';
+  const hot = b.ty === 'neon' ? .95 : ware ? .35 : .7; if (r() > hot) continue;
+  const c1 = pk(NEON), c2 = r() < .5 ? c1 : pk(NEON), th = .22, e = .14;
+  // roofline: all four edges
+  tube(cx, h + .05, b.z0 - e, w + .3, th, th, c1); tube(cx, h + .05, b.z1 + e, w + .3, th, th, c1); tube(b.x0 - e, h + .05, cz, th, th, d + .3, c1); tube(b.x1 + e, h + .05, cz, th, th, d + .3, c1);
+  halo(cx, h + .05, b.z0 - e - .05, w + 4, 3.2, 0, c1, .35); halo(cx, h + .05, b.z1 + e + .05, w + 4, 3.2, 0, c1, .35); halo(b.x0 - e - .05, h + .05, cz, d + 4, 3.2, M.PI / 2, c1, .35); halo(b.x1 + e + .05, h + .05, cz, d + 4, 3.2, M.PI / 2, c1, .35);
+  // corner uprights (Tron outline) on some
+  if (r() < .45) for (const [x, z] of [[b.x0 - e, b.z0 - e], [b.x1 + e, b.z0 - e], [b.x0 - e, b.z1 + e], [b.x1 + e, b.z1 + e]]) tube(x, h / 2, z, th, h, th, c2);
+  // floor bands on taller buildings
+  if (!ware && h > 14 && r() < .55) { const step = 6 + (r() * 3 | 0) * 3, side = r() * 4 | 0; for (let y = step; y < h - 2; y += step) { if (side === 0 || side === 2) { const z = side ? b.z1 + e : b.z0 - e; tube(cx, y, z, w * .92, .12, .12, c2) } else { const x = side === 1 ? b.x1 + e : b.x0 - e; tube(x, y, cz, .12, .12, d * .92, c2) } } }
+  // a vertical blade sign at street level, with a glow pool on the pavement under it
+  if (r() < .6) { const side = r() * 4 | 0, L = M.min(9, 3.5 + r() * 6), y = 3.2 + L / 2, cs = pk(NEON);
+   let x, z, sx = .35, sz = 1.4, ry = 0; if (side === 0) { x = b.x0 + 1.5 + r() * (w - 3); z = b.z0 - .8; sx = 1.4; sz = .35 } else if (side === 1) { x = b.x1 + .8; z = b.z0 + 1.5 + r() * (d - 3) } else if (side === 2) { x = b.x0 + 1.5 + r() * (w - 3); z = b.z1 + .8; sx = 1.4; sz = .35 } else { x = b.x0 - .8; z = b.z0 + 1.5 + r() * (d - 3) }
+   tube(x, y, z, sx, L, sz, cs); halo(x, y, z + (side === 0 ? -.4 : side === 2 ? .4 : 0), 5, L + 4, side % 2 ? M.PI / 2 : 0, cs, .6); pool(x + (side === 1 ? 2 : side === 3 ? -2 : 0), z + (side === 0 ? -2 : side === 2 ? 2 : 0), 9, 9, cs, .5); pool(x + (side === 1 ? 9 : side === 3 ? -9 : 0), z + (side === 0 ? -9 : side === 2 ? 9 : 0), 16, 16, cs, .45, .07) }
+  // shop-sign line: a neon tube along the ground floor of the street faces, spilling colour on the sidewalk
+  if (!ware) for (let s = 0; s < 4; s++) { if (r() > .55) continue; const cs = r() < .6 ? c1 : pk(NEON), y = 4.1;
+   if (s === 0) { tube(cx, y, b.z0 - .25, w * .94, .16, .16, cs); halo(cx, y, b.z0 - .35, w + 3, 3, 0, cs, .5); pool(cx, b.z0 - 2, w, 4.5, cs, .55) }
+   else if (s === 2) { tube(cx, y, b.z1 + .25, w * .94, .16, .16, cs); halo(cx, y, b.z1 + .35, w + 3, 3, 0, cs, .5); pool(cx, b.z1 + 2, w, 4.5, cs, .55) }
+   else if (s === 1) { tube(b.x1 + .25, y, cz, .16, .16, d * .94, cs); halo(b.x1 + .35, y, cz, d + 3, 3, M.PI / 2, cs, .5); pool(b.x1 + 2, cz, 4.5, d, cs, .55) }
+   else { tube(b.x0 - .25, y, cz, .16, .16, d * .94, cs); halo(b.x0 - .35, y, cz, d + 3, 3, M.PI / 2, cs, .5); pool(b.x0 - 2, cz, 4.5, d, cs, .55) } }
+  // colour washing the pavement along a lit face
+  if (!ware && r() < .55) { const side = r() * 4 | 0, cs = c1; if (side === 0) pool(cx, b.z0 - 2.2, w + 2, 6, cs, .3); else if (side === 2) pool(cx, b.z1 + 2.2, w + 2, 6, cs, .3); else if (side === 1) pool(b.x1 + 2.2, cz, 6, d + 2, cs, .3); else pool(b.x0 - 2.2, cz, 6, d + 2, cs, .3) } }
+ const put = (list, geo, mat, flat) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, mat, list.length);
+  list.forEach((q, n) => { dm.position.set(q[0], q[1], q[2]); dm.rotation.set(flat ? -M.PI / 2 : 0, q[6], 0); dm.scale.set(q[3], q[4], q[5]); dm.updateMatrix(); im.setMatrixAt(n, dm.matrix); im.setColorAt(n, col.set(q[7]).multiplyScalar(q[8])) });
+  im.userData.keepMat = 1; im.frustumCulled = false; ARG.add(im); return im };
+ put(tubes, new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({toneMapped: false, fog: false}));
+ const gm = () => new THREE.MeshBasicMaterial({map: neonGlowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: true});
+ put(halos, new THREE.PlaneGeometry(1, 1), gm());
+ const pm = gm(); pm.polygonOffset = true; pm.polygonOffsetFactor = -4; put(pools, new THREE.PlaneGeometry(1, 1), pm, true) }
 function cityDress(A) { const T = CT, night = A.night;
  const sp = [], su = [], si = [], bp = [], bu = [], bi = [];
  for (const b of T.blds) { if (b.ty === 'ware') continue; const e = .06, x0 = b.x0 - e, x1 = b.x1 + e, z0 = b.z0 - e, z1 = b.z1 + e;
