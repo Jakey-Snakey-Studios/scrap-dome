@@ -189,6 +189,7 @@ let hudT = 0;
 function hud(dt) {
  if (!G || G.demo) return; const me = G.me, hpF = clamp(me.hp / me.hpMax, 0, 1);
  hudT -= dt; if (hudT <= 0) { hudT = .1;
+  cashHud(me);
   $('hpN').textContent = CARS[me.i].name; $('hpP').textContent = M.ceil(hpF * 100) + '%'; $('hpI').style.transform = `scaleX(${hpF})`; $('hpS').style.transform = `scaleX(${hpF})`; $('hpBar').className = 'hpb' + (hpF < .25 ? ' low' : hpF < .5 ? ' mid' : '');
   $('boostI').style.transform = `scaleX(${me.tank / me.ph.tank})`; const sp = spOf(me.i); { const rw = me.rearW, cd = M.max(0, me.rearCD || 0); $('bRk').classList.toggle('emp', !rw); $('rkN').textContent = rw ? rw.lb : 'REAR'; $('nRk').textContent = !rw ? '–' : cd > 0 ? M.ceil(cd) : 'GO'; $('bRk').style.setProperty('--cd', (rw && cd > 0 ? cd / (me.rearMax || 1) * 360 : 0) + 'deg'); $('bRk').classList.toggle('rdy', !!rw && cd <= 0) } const rf = me.roofW; $('spN').textContent = rf ? rf.lb : sp[5].toUpperCase(); $('bSp').style.setProperty('--sc', rf ? rf.col : sp[4]);
   { const ac = me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0; $('bAoe').style.setProperty('--cd', (ac * 360) + 'deg'); $('bAoe').classList.toggle('rdy', !ac); $('nAoe').textContent = ac ? M.ceil(me.aoeCD) : 'GO'; $('bFire').classList.toggle('auto', true); G.afT = M.max(0, (G.afT || 0) - 1 / 30); $('afire').classList.toggle('on', G.afT > 0) }
@@ -283,3 +284,15 @@ function rules(dt) {
  const onMe = alive.filter(c => c.ai && c.ai.tg === G.me).length; if (onMe >= 3 && G.me.alive) announce('they are mad');
 }
 function end(delay) { if (G.ended) return; G.ended = 1; G.state = 'over'; setTimeout(() => { if (G && G.ended) results() }, (delay + .4) * 1000) }
+
+// money bar under the health box: what's in the bank plus what this run has earned so far, counting up as it comes in
+let cashShow = -1, cashTgt = 0;
+function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o && G.o.arcade !== undefined; box.classList.toggle('hide', arc || G.demo); if (arc || G.demo) return;
+ let bank = S.money, run;
+ if (G.mode === 'city') run = G.cityCash || 0;
+ else { const t = G.tier || 0; run = M.round(G.wrecks * 300 * (1 + t * .6)) + M.round((G.dealt || 0) * 2.5 * (1 + t * .3)) + (me.salv || 0) * 8 + (G.cashAir || 0) + (G.cashPick || 0) + (G.cashProp || 0) + (G.cashWave || 0); bank += run }
+ const hb = $('hpBox'); if (hb && !cashHud.h) { cashHud.h = 1; requestAnimationFrame(() => { $('hud').style.setProperty('--hpH', (hb.offsetHeight + 4) + 'px'); cashHud.h = 0 }) }
+ if (cashShow < 0 || bank < cashShow) cashShow = bank;
+ if (bank > cashTgt && cashShow >= 0 && bank !== cashTgt) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop') } cashTgt = bank;
+ cashShow = cashShow < bank ? M.min(bank, cashShow + M.max(1, (bank - cashShow) * .2)) : bank;
+ $('cashN').textContent = fmt(cashShow); $('cashE').textContent = run > 0 ? '+' + fmt(run) + (G.mode === 'city' ? ' today' : ' this match') : '' }
