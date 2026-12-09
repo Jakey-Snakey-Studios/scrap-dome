@@ -145,6 +145,9 @@ const camAdj = {orb: 0, idle: 9};
  cv.addEventListener('touchmove', e => { if (!tp || e.touches.length !== 2) return; const n = t2(e); if (n.d > 20 && tp.d > 20) z(tp.d / n.d); camAdj.orb = angN(camAdj.orb - (n.x - tp.x) * .01); camAdj.idle = 0; h((n.y - tp.y) * .02); tp = n }, {passive: true});
  cv.addEventListener('touchend', e => { if (e.touches.length < 2) tp = null }, {passive: true}) }
 function camDist2(x, z) { return (x - CAM.position.x) ** 2 + (z - CAM.position.z) ** 2 }
+// Showcase mode (#showcase): the demo brawl gets a chase camera that cuts between the cars every 14 seconds
+const SHOWCASE = /showcase/.test(location.hash);
+function showcaseCar() { if (!G.spec || !G.spec.alive || G.t > (G.specT || 0)) { const k = G.cars.filter(o => o.alive); if (!k.length) return G.spec; G.spec = k[M.random() * k.length | 0]; G.specT = G.t + 14 } return G.spec }
 function camFollow(dt) {
  const e = ext();
  // match intro: a slow sweep round the arena (past the boss if there is one), then the camera flies down in behind your car
@@ -152,9 +155,9 @@ function camFollow(dt) {
   const a0 = M.atan2(me.z, me.x) + M.PI * .55 - u * 1.3, r0 = e * .62, P = new THREE.Vector3(M.cos(a0) * r0, AR.bh * .5 + 7.5 - u * 2, M.sin(a0) * r0), L0 = new THREE.Vector3(foc.x, foc.y + 1.2, foc.z);
   const P1 = new THREE.Vector3(me.x - f.x * 9.5, me.y + 3.8, me.z - f.z * 9.5), L1 = new THREE.Vector3(me.x + f.x * 3.5, me.y + 1.3, me.z + f.z * 3.5), k = u < .45 ? 0 : (u - .45) / .55, s = k * k * (3 - 2 * k);
   CAM.position.copy(P.lerp(P1, s)); CAM.lookAt(L0.lerp(L1, s)); CAM.fov = 52 + 8 * s; CAM.updateProjectionMatrix(); cam.x = CAM.position.x; cam.y = CAM.position.y; cam.z = CAM.position.z; G.camYaw = me.h; return }
- if (!G || G.state === 'intro' || G.demo) { const t = (G ? G.t : performance.now() / 1000) * (G && G.demo ? .07 : .3) + (G && !G.demo ? -.8 : 0), r = e * (G && G.demo ? .95 : 1.05);
+ if (!G || G.state === 'intro' || G.demo && !SHOWCASE) { const t = (G ? G.t : performance.now() / 1000) * (G && G.demo ? .07 : .3) + (G && !G.demo ? -.8 : 0), r = e * (G && G.demo ? .95 : 1.05);
   CAM.position.set(M.cos(t) * r, AR.bh + (G && G.demo ? 11 : 16), M.sin(t) * r); CAM.lookAt(0, 1, 0); CAM.fov = 58; CAM.updateProjectionMatrix(); return }
- let c = G.me; if (!c.alive && G.t - c.deathT > 2) { const k = G.cars.filter(o => o.alive); if (k.length) { if (!G.spec || !G.spec.alive) G.spec = (c.lastHit && c.lastHit.by.alive) ? c.lastHit.by : k[0]; c = G.spec } }
+ let c = G.me || showcaseCar(); if (!c) return; if (!c.alive && G.t - c.deathT > 2) { const k = G.cars.filter(o => o.alive); if (k.length) { if (!G.spec || !G.spec.alive) G.spec = (c.lastHit && c.lastHit.by.alive) ? c.lastHit.by : k[0]; c = G.spec } }
  const sz = clamp(c.L / 2.6, .9, 1.35), v = M.hypot(c.vx, c.vz), f = fwd(c, _f), vf = c.vx * f.x + c.vz * f.z;
  let ty = c.h; if (vf < -4 && !c.air) ty = c.h; if (inp.back || kb.b) ty += M.PI;
  G.camYaw += angN(ty - G.camYaw) * M.min(1, dt * (c.air ? 1.8 : 3.6));
