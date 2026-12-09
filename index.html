@@ -66,9 +66,9 @@ p{margin:3px 0}
 #hud{position:absolute;inset:0;z-index:5;pointer-events:none}
 #spdo{position:absolute;right:max(12px,var(--sr));top:calc(max(10px,var(--st)) + clamp(84px,13vw,124px) + 12px);width:clamp(64px,7.4vw,88px);aspect-ratio:1;pointer-events:none;z-index:5;display:grid;place-items:center;background:radial-gradient(circle,#0b0c0ed0 58%,#0b0c0e00 71%);border-radius:50%}
 #rpmo{position:absolute;right:calc(100% + 8px);top:0;width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle,#0b0c0ed0 58%,#0b0c0e00 71%);border-radius:50%}#rpmo path{fill:none;stroke-width:4;stroke-linecap:butt}#rpmo .tr{stroke:#ffffff26}#rpmo .rz{stroke:#ff3b2e;stroke-width:6;filter:drop-shadow(0 0 3px #ff3b2e88)}#rpmo #rpmT line{stroke:#ffffffaa;stroke-width:1.6}#rpmo #rpmT text{fill:#ffffffb0;font:400 9px Teko,sans-serif;text-anchor:middle;dominant-baseline:middle}#rpmL{stroke:var(--nc,#ff5a3c);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--nc,#ff5a3c))}#rpmo circle{fill:var(--nc,#ff5a3c)}#rpmo b{position:absolute;top:57%;font:400 clamp(15px,1.9vw,22px) Teko,sans-serif;color:#fff;line-height:1}#rpmo small{position:absolute;bottom:4%;font:400 7px Teko;letter-spacing:.12em;color:#ffffff77;white-space:nowrap}#rpmo.red b{color:var(--nc,#ff5a3c)}.short #rpmT text{display:none}
-#spdo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#spdo path{fill:none;stroke-width:6;stroke-linecap:round}#spdo .tr{stroke:#ffffff1c}#spdo .ar{stroke:url(#spdGr);stroke:#5fe0ff;stroke-dasharray:212;stroke-dashoffset:212;filter:drop-shadow(0 0 4px #5fe0ff88);transition:stroke .3s}
+#spdo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#spdo>svg path{fill:none;stroke-width:4;stroke-linecap:round}#spdo .tr{stroke:#ffffff1c}#spdo .ar{stroke:url(#spdGr);stroke:#5fe0ff;stroke-dasharray:212;stroke-dashoffset:212;filter:drop-shadow(0 0 4px #5fe0ff88);transition:stroke .3s}
 #spdo.fast .ar{stroke:#ffb020;filter:drop-shadow(0 0 5px #ffb020aa)}#spdo.boost .ar{stroke:#ff4ad8;filter:drop-shadow(0 0 6px #ff4ad8)}
-#spdo b{font:400 clamp(20px,2.6vw,30px) 'Teko',sans-serif;color:#fff;line-height:1;margin-top:-4px;font-variant-numeric:tabular-nums}#spdo small{position:absolute;bottom:22%;font:400 8px 'Teko';letter-spacing:.14em;color:#ffffff88}
+#spdo>b{position:absolute;top:56%;font:400 clamp(16px,2vw,23px) 'Teko',sans-serif;color:#fff;line-height:1;font-variant-numeric:tabular-nums}#spdT line{stroke:#ffffffaa;stroke-width:1.6}#spdT text{fill:#ffffffb0;font:400 8.5px Teko,sans-serif;text-anchor:middle;dominant-baseline:middle}#spdo #spdA{display:none}#spdo>svg .tr{stroke:#ffffff26}#spdo>svg .rz{stroke:#ff3b2e;stroke-width:6;filter:drop-shadow(0 0 3px #ff3b2e88)}#spdo>svg path{stroke-linecap:butt}#spdL{stroke:var(--nc,#ff5a3c);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--nc,#ff5a3c));transition:stroke .3s}#spdC{fill:var(--nc,#ff5a3c);transition:fill .3s}#spdo.fast>b{color:var(--nc,#ff5a3c)}#spdo.boost #spdL{stroke:#ff4ad8;filter:drop-shadow(0 0 4px #ff4ad8)}#spdo.boost #spdC{fill:#ff4ad8}.short #spdT text{display:none}#spdo>small{position:absolute;bottom:5%;font:400 8px 'Teko';letter-spacing:.14em;color:#ffffff88}
 .gp #spdo{bottom:calc(max(8px,var(--sb)) + 70px)}.derby.hide #spdo{display:none}
 #hpBox{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(180px,26vw,300px);background:linear-gradient(90deg,#0b0c0ee6,#0b0c0e99);padding:7px 12px 20px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 #hpName{font-size:14px;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px}#hpName span{color:var(--mut)}
@@ -374,7 +374,7 @@ p{margin:3px 0}
 <div id="pops"></div>
 
 <div id="hud" class="hide">
-  <div id="spdo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path id="spdA" class="ar" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/></svg><b id="spdN">0</b><small>KM/H</small><i id="spdG"></i><div id="rpmo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path class="rz" id="rpmR" d="M94.7 55A45 45 0 0 1 81.8 81.8"/><g id="rpmT"></g><line id="rpmL" x1="50" y1="50" x2="50" y2="13"/><circle cx="50" cy="50" r="4"/></svg><b id="rpmG">N</b></div></div>
+  <div id="spdo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path id="spdA" class="ar" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path class="rz" id="spdR" d="M94.9 53.5A45 45 0 0 1 81.8 81.8"/><g id="spdT"></g><line id="spdL" x1="50" y1="50" x2="50" y2="14"/><circle id="spdC" cx="50" cy="50" r="4"/></svg><b id="spdN">0</b><small>KM/H</small><i id="spdG"></i><div id="rpmo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path class="rz" id="rpmR" d="M94.7 55A45 45 0 0 1 81.8 81.8"/><g id="rpmT"></g><line id="rpmL" x1="50" y1="50" x2="50" y2="13"/><circle cx="50" cy="50" r="4"/></svg><b id="rpmG">N</b></div></div>
   <div id="hpBox"><div id="hpName" class="rz"><b id="hpN">RUSTBUCKET</b><span id="hpP">100%</span></div><div class="hpb" id="hpBar"><s id="hpS"></s><i id="hpI"></i></div><div id="boostB"><i id="boostI"></i></div><div id="salvB"><i id="salvI"></i><b id="salvL"></b></div></div>
   <div id="cashB"><b id="cashN">$0</b><em id="cashE"></em></div>
   <div id="intro"><i class="lb t"></i><i class="lb b"></i><div class="ic"><span id="inTop"></span><b id="inName"></b><em id="inSub"></em></div></div>
@@ -2796,7 +2796,8 @@ function hud(dt) {
   { const ac = me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0; $('bAoe').style.setProperty('--cd', (ac * 360) + 'deg'); $('bAoe').classList.toggle('rdy', !ac); $('nAoe').textContent = ac ? M.ceil(me.aoeCD) : 'GO'; $('bFire').classList.toggle('auto', true); G.afT = M.max(0, (G.afT || 0) - 1 / 30); $('afire').classList.toggle('on', G.afT > 0) }
   const cd = me.roofW ? (me.roofT > 0 && me.roofW.rate > .5 ? clamp(me.roofT / me.roofW.rate, 0, 1) : 0) : me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0; $('bSp').style.setProperty('--cd', (cd * 360) + 'deg'); $('bSp').classList.toggle('rdy', cd === 0); $('nSp').textContent = me.roofW ? (cd ? '…' : 'GO') : cd ? M.ceil(me.spCD) : 'GO';
   gpHud(me);
-  { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = me.ph.vmax * 3.6 * 1.45, f = M.min(1, kmh / top), r = M.round(kmh); if (r !== G.spdR) { G.spdR = r; $('spdN').textContent = r; $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1); const el = $('spdo'); el.classList.toggle('fast', f > .62 && !me.boost); el.classList.toggle('boost', !!me.boost) } }
+  { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = me.ph.vmax * 3.6 * 1.45, f = M.min(1, kmh / top), r = M.round(kmh); if (r !== G.spdR) { G.spdR = r; $('spdN').textContent = r; const el = $('spdo'); el.classList.toggle('fast', f > .62 && !me.boost); el.classList.toggle('boost', !!me.boost) } }
+  spdHud(me);
   rpmHud(me);
   { const t = S.sv[me.i].reduce((a, b) => a + b, 0); $('salvI').style.transform = `scaleX(${t / 400})`; $('salvL').textContent = S.ff[me.i] ? 'FINAL FORM' : 'SALVAGE ' + M.round(t / 4) + '%' } $('bTurbo').classList.toggle('emp', me.tank < .2);
   const alive = G.cars.filter(c => c.alive).length;
@@ -2907,11 +2908,20 @@ function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0
  if (rpmBuilt !== key) { rpmBuilt = key; let h = ''; const lab = mx <= 2.5 ? .5 : mx <= 6 ? 1 : mx <= 12 ? 2 : 4, tk = lab / 2; for (let k = 0, n = M.round(mx / tk); k <= n; k++) { const val = k * tk, a = (-135 + val / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = M.abs(val / lab - M.round(val / lab)) < 1e-6; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${String(val).replace(/^0\./, '.')}</text>` : '') }
   // redline: the top 15% of the dial
   const a0 = (-135 + .85 * 270) * M.PI / 180; $('rpmR').setAttribute('d', `M${(50 + M.sin(a0) * 45).toFixed(1)} ${(50 - M.cos(a0) * 45).toFixed(1)}A45 45 0 0 1 81.8 81.8`);
-  $('rpmT').innerHTML = h; el.style.setProperty('--nc', col) }
+  $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
  // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
  const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
  rpmV += (e.rpm * sc - rpmV) * .25; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
  const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > mx * 850) }
+
+// speedo dial to match the rev counter: ticks and numbers for this car's top speed, a smoothed needle over the glowing arc
+let spdV = 0, spdKey = 0;
+function spdHud(me) { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = me.ph.vmax * 3.6 * 1.45, mx = M.max(60, M.ceil(top / 20) * 20);
+ if (spdKey !== mx) { spdKey = mx; const lab = mx <= 120 ? 20 : mx <= 260 ? 40 : mx <= 400 ? 80 : 100, tk = lab / 2; let h = '';
+  for (let v = 0; v <= mx + .1; v += tk) { const a = (-135 + v / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = v % lab === 0; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${v}</text>` : '') }
+  $('spdT').innerHTML = h }
+ spdV += (kmh - spdV) * .3; const f = clamp(spdV / mx, 0, 1); $('spdL').setAttribute('transform', `rotate(${(-135 + f * 270).toFixed(1)} 50 50)`);
+ $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1) }
 
 let BOOT = 1;   // start-up load in progress: only the start-up loader moves the load bar
 
