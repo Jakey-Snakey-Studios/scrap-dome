@@ -3379,8 +3379,27 @@ function frame(now) {
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad() });
-// Showcase mode (#showcase): used by the studio's Game Showcase page. Plays the demo brawl with no menus, on a loop.
-if (/showcase/.test(location.hash)) { document.documentElement.classList.add('showcase'); setInterval(() => { if (BOOT) return; hideAll(); $('hud').classList.add('hide'); $('ctl').classList.add('hide'); const m = $('sModal'); if (m) m.classList.add('hide'); if (G && G.demo && (G.ended || G.state === 'over') && !G.scNext) { G.scNext = 1; setTimeout(demo, 2500) } }, 250) }
+// Showcase mode (#showcase): used by the studio's Game Showcase page. An arcade-style attract demo: a full-strength six-car
+// brawl (no held-back title AI) with a caption the first time each weapon, power-up or wreck shows up, then a new arena.
+if (/showcase/.test(location.hash)) { document.documentElement.classList.add('showcase');
+ const cap = (t, s = '') => { try { if (parent !== window) parent.postMessage({ jssCap: { t, s } }, '*') } catch (e) { } };
+ let seen = {}, last = -9, alive = 0, started = 0, pend = [];
+ const once = (k, t, s) => { if (seen[k]) return; seen[k] = 1; pend.push([t, s]) };
+ const scDemo = () => { seen = {}; pend = []; const a = M.random() * ARENAS.length | 0; return startMatch({ mode: 'brawl', arena: a, n: 6, tier: 2, demo: 1 }).then(() => { if (!G) return; for (const c of G.cars) if (c.ai) { c.ai.calm = 0; c.ai.aggr = M.max(c.ai.aggr || 1, 1.3) } alive = G.cars.length; pend.push([ARENAS[a].name, 'Six cars, guns hot, last car running wins']) }) };
+ const _sp = special; special = function (c) { once('sp', 'Special Weapons', 'Flamethrowers, shockwaves, EMPs and more'); return _sp.apply(this, arguments) };
+ const _rf = rearFire; rearFire = function () { once('rear', 'Rear Weapons', 'Something nasty for whoever is tailgating'); return _rf.apply(this, arguments) };
+ const _dm = dropMine; dropMine = function () { once('mine', 'Mines', 'Drop them in a chaser’s path'); return _dm.apply(this, arguments) };
+ setInterval(() => { if (BOOT) return; hideAll(); $('hud').classList.add('hide'); $('ctl').classList.add('hide'); const m = $('sModal'); if (m) m.classList.add('hide');
+  if (!started) { started = 1; scDemo(); return }
+  if (!G || !G.demo) return;
+  if ((G.ended || G.state === 'over') && !G.scNext) { G.scNext = 1; setTimeout(scDemo, 3000); return }
+  if (RK.length) once('rk', 'Rockets', 'Lock on and fire');
+  if (BUL.length > 4) once('gun', 'Machine Guns', 'Forward guns fire on their own');
+  if (G.cars.some(c => c.alive && c.boost)) once('nitro', 'Nitro Boost', 'Ram them at full speed');
+  const pu = PU.find(p => p.pop > 0); if (pu) once('pu' + pu.k, 'Power-Up: ' + PUK[pu.k][1], 'Repair, shields, overdrive, nitro and more');
+  const n = G.cars.filter(c => c.alive).length; if (n < alive) { pend.push([n === 1 ? 'Last Car Running' : 'Wrecked', n === 1 ? 'Winner takes the dome' : n + ' cars left']); alive = n }
+  const now = performance.now() / 1000; if (pend.length && now - last > 3.2) { last = now; cap(...pend.shift()) }
+ }, 250) }
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
 
 </script>
