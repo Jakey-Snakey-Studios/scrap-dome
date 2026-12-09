@@ -2502,34 +2502,37 @@ function cityNeon(A) { if (!A.night && !A.lamps) return; const T = CT, dm = new 
  const halo = (x, y, z, w, h, ry, c, k = .55) => halos.push([x, y, z, w, h, 1, ry, c, k]);
  const pool = (x, z, w, d, c, k = .5, y = KERB * 2 + .05) => pools.push([x, y, z, w, d, 1, 0, c, k]);
  for (const b of T.blds) { const w = b.x1 - b.x0, d = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, h = b.h, ware = b.ty === 'ware';
-  const hot = b.ty === 'neon' ? .95 : ware ? .35 : .7; if (r() > hot) continue;
+  const hot = b.ty === 'neon' ? .6 : ware ? .1 : .28; if (r() > hot) continue;
   const c1 = pk(NEON), c2 = r() < .5 ? c1 : pk(NEON), th = .22, e = .14;
   // roofline: all four edges
   tube(cx, h + .05, b.z0 - e, w + .3, th, th, c1); tube(cx, h + .05, b.z1 + e, w + .3, th, th, c1); tube(b.x0 - e, h + .05, cz, th, th, d + .3, c1); tube(b.x1 + e, h + .05, cz, th, th, d + .3, c1);
-  halo(cx, h + .05, b.z0 - e - .05, w + 4, 3.2, 0, c1, .35); halo(cx, h + .05, b.z1 + e + .05, w + 4, 3.2, 0, c1, .35); halo(b.x0 - e - .05, h + .05, cz, d + 4, 3.2, M.PI / 2, c1, .35); halo(b.x1 + e + .05, h + .05, cz, d + 4, 3.2, M.PI / 2, c1, .35);
   // corner uprights (Tron outline) on some
-  if (r() < .45) for (const [x, z] of [[b.x0 - e, b.z0 - e], [b.x1 + e, b.z0 - e], [b.x0 - e, b.z1 + e], [b.x1 + e, b.z1 + e]]) tube(x, h / 2, z, th, h, th, c2);
+  if (r() < .3) for (const [x, z] of [[b.x0 - e, b.z0 - e], [b.x1 + e, b.z0 - e], [b.x0 - e, b.z1 + e], [b.x1 + e, b.z1 + e]]) tube(x, h / 2, z, th, h, th, c2);
   // floor bands on taller buildings
-  if (!ware && h > 14 && r() < .55) { const step = 6 + (r() * 3 | 0) * 3, side = r() * 4 | 0; for (let y = step; y < h - 2; y += step) { if (side === 0 || side === 2) { const z = side ? b.z1 + e : b.z0 - e; tube(cx, y, z, w * .92, .12, .12, c2) } else { const x = side === 1 ? b.x1 + e : b.x0 - e; tube(x, y, cz, .12, .12, d * .92, c2) } } }
+  if (!ware && h > 14 && r() < .3) { const step = 6 + (r() * 3 | 0) * 3, side = r() * 4 | 0; for (let y = step; y < h - 2; y += step) { if (side === 0 || side === 2) { const z = side ? b.z1 + e : b.z0 - e; tube(cx, y, z, w * .92, .12, .12, c2) } else { const x = side === 1 ? b.x1 + e : b.x0 - e; tube(x, y, cz, .12, .12, d * .92, c2) } } }
   // a vertical blade sign at street level, with a glow pool on the pavement under it
-  if (r() < .6) { const side = r() * 4 | 0, L = M.min(9, 3.5 + r() * 6), y = 3.2 + L / 2, cs = pk(NEON);
+  if (r() < .45) { const side = r() * 4 | 0, L = M.min(9, 3.5 + r() * 6), y = 3.2 + L / 2, cs = pk(NEON);
    let x, z, sx = .35, sz = 1.4, ry = 0; if (side === 0) { x = b.x0 + 1.5 + r() * (w - 3); z = b.z0 - .8; sx = 1.4; sz = .35 } else if (side === 1) { x = b.x1 + .8; z = b.z0 + 1.5 + r() * (d - 3) } else if (side === 2) { x = b.x0 + 1.5 + r() * (w - 3); z = b.z1 + .8; sx = 1.4; sz = .35 } else { x = b.x0 - .8; z = b.z0 + 1.5 + r() * (d - 3) }
-   tube(x, y, z, sx, L, sz, cs); halo(x, y, z + (side === 0 ? -.4 : side === 2 ? .4 : 0), 5, L + 4, side % 2 ? M.PI / 2 : 0, cs, .6); pool(x + (side === 1 ? 2 : side === 3 ? -2 : 0), z + (side === 0 ? -2 : side === 2 ? 2 : 0), 9, 9, cs, .5); pool(x + (side === 1 ? 9 : side === 3 ? -9 : 0), z + (side === 0 ? -9 : side === 2 ? 9 : 0), 16, 16, cs, .45, .07) }
+   tube(x, y, z, sx, L, sz, cs); halo(x, y, z + (side === 0 ? -.4 : side === 2 ? .4 : 0), 5, L + 4, side % 2 ? M.PI / 2 : 0, cs, .6); pool(x + (side === 1 ? 2 : side === 3 ? -2 : 0), z + (side === 0 ? -2 : side === 2 ? 2 : 0), 7, 7, cs, .55) }
   // shop-sign line: a neon tube along the ground floor of the street faces, spilling colour on the sidewalk
-  if (!ware) for (let s = 0; s < 4; s++) { if (r() > .55) continue; const cs = r() < .6 ? c1 : pk(NEON), y = 4.1;
-   if (s === 0) { tube(cx, y, b.z0 - .25, w * .94, .16, .16, cs); halo(cx, y, b.z0 - .35, w + 3, 3, 0, cs, .5); pool(cx, b.z0 - 2, w, 4.5, cs, .55) }
-   else if (s === 2) { tube(cx, y, b.z1 + .25, w * .94, .16, .16, cs); halo(cx, y, b.z1 + .35, w + 3, 3, 0, cs, .5); pool(cx, b.z1 + 2, w, 4.5, cs, .55) }
-   else if (s === 1) { tube(b.x1 + .25, y, cz, .16, .16, d * .94, cs); halo(b.x1 + .35, y, cz, d + 3, 3, M.PI / 2, cs, .5); pool(b.x1 + 2, cz, 4.5, d, cs, .55) }
-   else { tube(b.x0 - .25, y, cz, .16, .16, d * .94, cs); halo(b.x0 - .35, y, cz, d + 3, 3, M.PI / 2, cs, .5); pool(b.x0 - 2, cz, 4.5, d, cs, .55) } }
+  if (!ware) for (let s = 0; s < 4; s++) { if (r() > .3) continue; const cs = r() < .6 ? c1 : pk(NEON), y = 4.1;
+   if (s === 0) { tube(cx, y, b.z0 - .25, w * .94, .16, .16, cs); pool(cx, b.z0 - 2, w, 4.5, cs, .55) }
+   else if (s === 2) { tube(cx, y, b.z1 + .25, w * .94, .16, .16, cs); pool(cx, b.z1 + 2, w, 4.5, cs, .55) }
+   else if (s === 1) { tube(b.x1 + .25, y, cz, .16, .16, d * .94, cs); pool(b.x1 + 2, cz, 4.5, d, cs, .55) }
+   else { tube(b.x0 - .25, y, cz, .16, .16, d * .94, cs); pool(b.x0 - 2, cz, 4.5, d, cs, .55) } }
   // colour washing the pavement along a lit face
-  if (!ware && r() < .55) { const side = r() * 4 | 0, cs = c1; if (side === 0) pool(cx, b.z0 - 2.2, w + 2, 6, cs, .3); else if (side === 2) pool(cx, b.z1 + 2.2, w + 2, 6, cs, .3); else if (side === 1) pool(b.x1 + 2.2, cz, 6, d + 2, cs, .3); else pool(b.x0 - 2.2, cz, 6, d + 2, cs, .3) } }
- const put = (list, geo, mat, flat) => { if (!list.length) return; const im = new THREE.InstancedMesh(geo, mat, list.length);
-  list.forEach((q, n) => { dm.position.set(q[0], q[1], q[2]); dm.rotation.set(flat ? -M.PI / 2 : 0, q[6], 0); dm.scale.set(q[3], q[4], q[5]); dm.updateMatrix(); im.setMatrixAt(n, dm.matrix); im.setColorAt(n, col.set(q[7]).multiplyScalar(q[8])) });
-  im.userData.keepMat = 1; im.frustumCulled = false; ARG.add(im); return im };
+  if (!ware && r() < .2) { const side = r() * 4 | 0, cs = c1; if (side === 0) pool(cx, b.z0 - 2.2, w + 2, 6, cs, .3); else if (side === 2) pool(cx, b.z1 + 2.2, w + 2, 6, cs, .3); else if (side === 1) pool(b.x1 + 2.2, cz, 6, d + 2, cs, .3); else pool(b.x0 - 2.2, cz, 6, d + 2, cs, .3) } }
+ const CH = 120, chunks = [];
+ const put = (all, geo, mat, flat) => { const by = new Map(); for (const q of all) { const k = M.floor(q[0] / CH) + ',' + M.floor(q[2] / CH); if (!by.has(k)) by.set(k, []); by.get(k).push(q) }
+  for (const list of by.values()) { const im = new THREE.InstancedMesh(geo, mat, list.length);
+   list.forEach((q, n) => { dm.position.set(q[0], q[1], q[2]); dm.rotation.set(flat ? -M.PI / 2 : 0, q[6], 0); dm.scale.set(q[3], q[4], q[5]); dm.updateMatrix(); im.setMatrixAt(n, dm.matrix); im.setColorAt(n, col.set(q[7]).multiplyScalar(q[8])) });
+   im.computeBoundingSphere(); im.userData.keepMat = 1; im.userData.neon = 1; ARG.add(im); chunks.push(im) } };
  put(tubes, new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({toneMapped: false, fog: false}));
  const gm = () => new THREE.MeshBasicMaterial({map: neonGlowTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: true});
  put(halos, new THREE.PlaneGeometry(1, 1), gm());
- const pm = gm(); pm.polygonOffset = true; pm.polygonOffsetFactor = -4; put(pools, new THREE.PlaneGeometry(1, 1), pm, true) }
+ const pm = gm(); pm.polygonOffset = true; pm.polygonOffsetFactor = -4; put(pools, new THREE.PlaneGeometry(1, 1), pm, true);
+ // past the fog nothing shows anyway: hide whole chunks so they cost nothing
+ clearInterval(cityNeon.iv); cityNeon.iv = setInterval(() => { if (!chunks.length || !chunks[0].parent) { clearInterval(cityNeon.iv); return } for (const im of chunks) { const s = im.boundingSphere; im.visible = (s.center.x - CAM.position.x) ** 2 + (s.center.z - CAM.position.z) ** 2 < (240 + s.radius * .6) ** 2 } }, 250) }
 function cityDress(A) { const T = CT, night = A.night;
  const sp = [], su = [], si = [], bp = [], bu = [], bi = [];
  for (const b of T.blds) { if (b.ty === 'ware') continue; const e = .06, x0 = b.x0 - e, x1 = b.x1 + e, z0 = b.z0 - e, z1 = b.z1 + e;
