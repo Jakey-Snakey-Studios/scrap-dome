@@ -94,7 +94,7 @@ function carStep(c, dt) {
  let vf = c.vx * f.x + c.vz * f.z, vs = c.vx * s.x + c.vz * s.z;
  const dmgF = c.alive ? .55 + .45 * clamp(c.hp / c.hpMax * 1.6, 0, 1) : 0, emp = c.emp > 0 ? .15 : 1;
  c.boost = c.alive && ip.boost && c.tank > 0 ? 1 : 0; if (c.boost) c.tank = M.max(0, c.tank - dt); else c.tank = M.min(ph.tank, c.tank + ph.refill * dt * (c.alive ? 1 : 0));
- c.steer += ((c.alive ? ip.steer : 0) - c.steer) * M.min(1, dt * 9);
+ c.steer += ((c.alive ? ip.steer : 0) - c.steer) * M.min(1, dt * (c.me ? 20 : 9));   /* Dec 9 snappier: your steering answers the stick about twice as fast */
  const thr = c.alive ? ip.thr * emp : 0, hb = c.alive && ip.hb;
  c.boost = c.boost || (c.alive && c.burnT > 0 ? 1 : 0); if (c.burnT > 0) c.tank = M.min(ph.tank, c.tank + dt);
  const ARC = S.set.phys !== 1, frz = c.frz > 0 ? .45 : 1, flip = c.flipped > 0;
@@ -114,9 +114,9 @@ function carStep(c, dt) {
    const drift = hb && M.abs(vf) > 6; if (hb && !drift) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 6);
    if (!hb) a = gearPush(c, a, thr2, vf, acc, vmax, dt);
    vf += a * dt;
-   const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
-   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = lerp(2.5, 1.65, clamp(sp / 34, 0, 1)) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
-   let wT = c.steer * turn + c.pull * clamp(vf / 15, -1, 1); c.w += (wT - c.w) * M.min(1, (c.slick > 0 ? 2 : flip ? 1 : 13) * dt);
+   const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : c.me ? 4.1 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
+   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = (c.me ? lerp(2.75, 1.9, clamp(sp / 34, 0, 1)) : lerp(2.5, 1.65, clamp(sp / 34, 0, 1))) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
+   let wT = c.steer * turn + c.pull * clamp(vf / 15, -1, 1); c.w += (wT - c.w) * M.min(1, (c.slick > 0 ? 2 : flip ? 1 : c.me ? 20 : 13) * dt);
    if (drift && M.abs(vs) > 3 && c.alive) { c.tank = M.min(ph.tank, c.tank + dt * .55); c.driftT = (c.driftT || 0) + dt; if (c.me && c.driftT > 1.2 && !c.driftS) { c.driftS = 1; popTxt(c, 'DRIFT · BOOST CHARGING', '#2fd0ff') } } else { c.driftT = 0; c.driftS = 0 }
   } else {
    if (thr2 > .05) { if (vf < -1) a = 15 * thr2; else a = acc * thr2 * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 2.2)) }

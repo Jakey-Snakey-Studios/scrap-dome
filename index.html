@@ -1135,7 +1135,7 @@ function carStep(c, dt) {
  let vf = c.vx * f.x + c.vz * f.z, vs = c.vx * s.x + c.vz * s.z;
  const dmgF = c.alive ? .55 + .45 * clamp(c.hp / c.hpMax * 1.6, 0, 1) : 0, emp = c.emp > 0 ? .15 : 1;
  c.boost = c.alive && ip.boost && c.tank > 0 ? 1 : 0; if (c.boost) c.tank = M.max(0, c.tank - dt); else c.tank = M.min(ph.tank, c.tank + ph.refill * dt * (c.alive ? 1 : 0));
- c.steer += ((c.alive ? ip.steer : 0) - c.steer) * M.min(1, dt * 9);
+ c.steer += ((c.alive ? ip.steer : 0) - c.steer) * M.min(1, dt * (c.me ? 20 : 9));   /* Dec 9 snappier: your steering answers the stick about twice as fast */
  const thr = c.alive ? ip.thr * emp : 0, hb = c.alive && ip.hb;
  c.boost = c.boost || (c.alive && c.burnT > 0 ? 1 : 0); if (c.burnT > 0) c.tank = M.min(ph.tank, c.tank + dt);
  const ARC = S.set.phys !== 1, frz = c.frz > 0 ? .45 : 1, flip = c.flipped > 0;
@@ -1155,9 +1155,9 @@ function carStep(c, dt) {
    const drift = hb && M.abs(vf) > 6; if (hb && !drift) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 6);
    if (!hb) a = gearPush(c, a, thr2, vf, acc, vmax, dt);
    vf += a * dt;
-   const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
-   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = lerp(2.5, 1.65, clamp(sp / 34, 0, 1)) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
-   let wT = c.steer * turn + c.pull * clamp(vf / 15, -1, 1); c.w += (wT - c.w) * M.min(1, (c.slick > 0 ? 2 : flip ? 1 : 13) * dt);
+   const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : c.me ? 4.1 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
+   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = (c.me ? lerp(2.75, 1.9, clamp(sp / 34, 0, 1)) : lerp(2.5, 1.65, clamp(sp / 34, 0, 1))) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
+   let wT = c.steer * turn + c.pull * clamp(vf / 15, -1, 1); c.w += (wT - c.w) * M.min(1, (c.slick > 0 ? 2 : flip ? 1 : c.me ? 20 : 13) * dt);
    if (drift && M.abs(vs) > 3 && c.alive) { c.tank = M.min(ph.tank, c.tank + dt * .55); c.driftT = (c.driftT || 0) + dt; if (c.me && c.driftT > 1.2 && !c.driftS) { c.driftS = 1; popTxt(c, 'DRIFT · BOOST CHARGING', '#2fd0ff') } } else { c.driftT = 0; c.driftS = 0 }
   } else {
    if (thr2 > .05) { if (vf < -1) a = 15 * thr2; else a = acc * thr2 * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 2.2)) }
@@ -1807,7 +1807,7 @@ function dropSalvage(c, n) { for (let k = 0; k < n; k++) { const ty = M.random()
 function salvStep(dt) {
  for (let i = SALV.length - 1; i >= 0; i--) { const p = SALV[i]; p.t -= dt; p.vy -= GRAV * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; const gh = hgt(p.x, p.z) + 1.25; if (p.y < gh) { p.y = gh; p.vy = M.abs(p.vy) > 2 ? -p.vy * .4 : 0; p.vx *= .6; p.vz *= .6 } if (sdf(p.x, p.z) < 1) { sdfN(p.x, p.z, _n); p.x += _n.x; p.z += _n.z; p.vx = p.vz = 0 }
   // Dec 9: once it has landed, salvage near you is pulled in like a magnet, faster the closer it gets
-  const me = G.me; if (me && me.alive && p.t < 24.4) { const dx = me.x - p.x, dz = me.z - p.z, d2 = dx * dx + dz * dz; if (d2 < 280) { const d = M.sqrt(d2) || 1; p.mg = (p.mg || 0) + dt; const sp = 8 + (17 - d) * 2.4 + p.mg * 30; p.x += dx / d * M.min(d, sp * dt); p.z += dz / d * M.min(d, sp * dt); p.vx = p.vz = 0; p.vy = 0; p.y += (me.y + 1.2 - p.y) * M.min(1, dt * 6); if (M.random() < .3) PADD.add(p.x, p.y, p.z, 0, .5, 0, .25, .5, -1, 1, .85, .4, .8) } }
+  const me = G.me; if (me && me.alive && p.t < 23.9 && p.vy === 0) {   /* a short beat after it lands before the pull starts */ const dx = me.x - p.x, dz = me.z - p.z, d2 = dx * dx + dz * dz; if (d2 < 280) { const d = M.sqrt(d2) || 1; p.mg = (p.mg || 0) + dt; const sp = 8 + (17 - d) * 2.4 + p.mg * 30; p.x += dx / d * M.min(d, sp * dt); p.z += dz / d * M.min(d, sp * dt); p.vx = p.vz = 0; p.vy = 0; p.y += (me.y + 1.2 - p.y) * M.min(1, dt * 6); if (M.random() < .3) PADD.add(p.x, p.y, p.z, 0, .5, 0, .25, .5, -1, 1, .85, .4, .8) } }
   p.s.position.set(p.x, p.y + M.sin(G.t * 4 + i) * .12, p.z); p.s.rotation.y = G.t * 2.4 + i; let got = null;
   if (p.vy === 0 || p.t < 24) for (const c of G.cars) if (c.alive && (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < 7) { got = c; break }
   if (got || p.t <= 0) { SC.remove(p.s); SALV.splice(i, 1); if (got) salvGet(got, p.ty) } } }
