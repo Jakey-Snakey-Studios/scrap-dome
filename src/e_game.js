@@ -252,7 +252,7 @@ function tick(dt) {
   // rocks when it's hit, bounces when it lands, and a badly damaged car rattles on its mounts
   if (c.air) { c.pitch += (tp - c.pitch) * M.min(1, dt * 3); c.roll += (tr - c.roll) * M.min(1, dt * 18); c.pv = c.rv = 0; c.airVy = c.vy; c.wasAir = 1 }
   else { if (c.wasAir) { c.wasAir = 0; c.bobV = M.min(c.bobV || 0, -M.min(3.2, M.abs(c.airVy || 0) * .28)); c.pv = (c.pv || 0) + rnd(-.8, .8) }
-   const sd = M.min(dt, .04); if (c.hp < c.hpMax * .5 && v > 3 && c.alive) c.rv = (c.rv || 0) + rnd(-1, 1) * (1 - c.hp / c.hpMax) * 6 * sd;
+   const sd = M.min(dt, .04); if (!(c.pv === c.pv) || c.pv === undefined) c.pv = 0; if (!(c.rv === c.rv) || c.rv === undefined) c.rv = 0; if (!(c.pitch === c.pitch)) c.pitch = 0; if (!(c.roll === c.roll)) c.roll = 0; if (c.hp < c.hpMax * .5 && v > 3 && c.alive) c.rv = (c.rv || 0) + rnd(-1, 1) * (1 - c.hp / c.hpMax) * 6 * sd;
    c.pv = (c.pv || 0) + ((tp - c.pitch) * 260 - c.pv * 17) * sd; c.pitch += c.pv * sd; c.rv = (c.rv || 0) + ((tr - c.roll) * 230 - c.rv * 15) * sd; c.roll += c.rv * sd }
   c.bobV = (c.bobV || 0) + (-(c.bob || 0) * 320 - (c.bobV || 0) * 15) * M.min(dt, .04); c.bob = (c.bob || 0) + c.bobV * M.min(dt, .04);
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
