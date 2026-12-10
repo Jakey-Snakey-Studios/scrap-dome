@@ -241,7 +241,7 @@ function tick(dt) {
   bulStep(dt); rkStep(dt); mnStep(dt); propStep(dt); puStep(dt); v8Step(dt);
   rules(dt)
  }
- trDraw(dt); kfxStep(dt); sprStep(dt); debStep(dt); flStep(dt); PADD.update(dt); PSMK.update(dt); PFX.update(dt); PFLM.update(dt); skFade(dt);
+ worldStep(dt); trDraw(dt); kfxStep(dt); sprStep(dt); debStep(dt); flStep(dt); PADD.update(dt); PSMK.update(dt); PFX.update(dt); PFLM.update(dt); skFade(dt);
  if (LAVAT) LAVAT.offset.set(G.t * .02, G.t * .013);
  // car visuals
  for (const c of G.cars) {

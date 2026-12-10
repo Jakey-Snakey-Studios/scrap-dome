@@ -1,0 +1,88 @@
+// ---------- world and terrain life ----------
+// Arena hazards (flame grates, saw pillars, mud pits), the crowd cheering big wrecks with camera flashes in the stands,
+// rain and lightning, wet roads that slide, spray off the tyres, speed lines and wind at high speed.
+
+// ===== arena hazards =====
+const HZ = {list: [], stat: []};
+const hzM = {grate: new THREE.MeshStandardMaterial({color: '#2a2d31', metalness: .8, roughness: .4}), steel: new THREE.MeshStandardMaterial({color: '#8d939b', metalness: .9, roughness: .3}),
+ mud: new THREE.MeshStandardMaterial({color: '#4a3622', roughness: 1, transparent: true, opacity: .92})};
+const hzSawGeo = (() => { const s = new THREE.Shape(), n = 16, R = 1.9, r = 1.55; for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * TAU, rr = i % 2 ? r : R; i ? s.lineTo(M.cos(a) * rr, M.sin(a) * rr) : s.moveTo(rr, 0) } const h = new THREE.Path(); h.absarc(0, 0, .35, 0, TAU, true); s.holes.push(h); return new THREE.ExtrudeGeometry(s, {depth: .12, bevelEnabled: false}).rotateX(M.PI / 2) })();
+function hzClear() { for (const h of HZ.list) ARG && ARG.remove(h.g); HZ.list.length = 0; for (const o of HZ.stat) { const i = STAT.indexOf(o); if (i >= 0) STAT.splice(i, 1) } HZ.stat.length = 0 }
+function hzSpot(minR, maxR) { for (let t = 0; t < 60; t++) { const a = rnd(TAU), r = rnd(minR, maxR) * (ext() - (AR.bank || 0)), x = M.cos(a) * r, z = M.sin(a) * r;
+  if (inLava(x, z) || (AR.ramps && hRamp(x, z) > 0) || STAT.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 5) ** 2) || HZ.list.some(h => (h.x - x) ** 2 + (h.z - z) ** 2 < 100) || PU.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 25)) continue; return {x, z} } return null }
+function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
+ const tier = (G && G.tier) || 0, nJ = 2 + (tier >= 1 ? 1 : 0), nS = 1 + (tier >= 2 ? 1 : 0), nM = AR.ice ? 0 : 2;
+ for (let i = 0; i < nJ; i++) { const s = hzSpot(.2, .62); if (!s) continue; const g = new THREE.Group(), base = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, .14, 24), hzM.grate); base.position.y = .07; g.add(base);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, .09, 6, 32).rotateX(M.PI / 2), em('#ff7a1a', 1)); ring.position.y = .16; g.add(ring);
+  for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(3.6, .06, .14), hzM.steel); b.position.y = .16; b.rotation.y = k * M.PI / 4; g.add(b) }
+  g.position.set(s.x, hgt(s.x, s.z), s.z); ARG.add(g); HZ.list.push({k: 'jet', x: s.x, z: s.z, g, ring, ph: i * 2.3, on: 0}) }
+ for (let i = 0; i < nS; i++) { const s = hzSpot(.25, .55); if (!s) continue; const g = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(.55, .7, 2.6, 16), hzM.steel); post.position.y = 1.3; g.add(post);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .25, 16), em('#ff3b2e', 1.6)); cap.position.y = 2.7; g.add(cap);
+  const saw = new THREE.Mesh(hzSawGeo, hzM.steel); saw.position.y = .95; g.add(saw);
+  g.position.set(s.x, hgt(s.x, s.z), s.z); g.traverse(n => { if (n.isMesh) n.castShadow = true }); ARG.add(g); const st = {x: s.x, z: s.z, r: .8, h: 2.8}; STAT.push(st); HZ.stat.push(st); HZ.list.push({k: 'saw', x: s.x, z: s.z, g, saw}) }
+ for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r, 28).rotateX(-M.PI / 2), hzM.mud); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
+
+function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
+ for (const h of HZ.list) {
+  if (h.k === 'jet') { const cyc = (G.t + h.ph) % 7, warn = cyc > 4.2 && cyc < 5, on = cyc >= 5; h.ring.material.emissiveIntensity = on ? 4 : warn ? 1.5 + 1.5 * M.sin(G.t * 30) : .6;
+   if (on) { if (!h.on) { h.on = 1; if (camDist2(h.x, h.z) < 60 * 60) fx('flame', .5) } for (let n = 0; n < 3; n++) fire(h.x + rnd(-.7, .7), hgt(h.x, h.z) + .3 + rnd(0, 3.5), h.z + rnd(-.7, .7), 1.5); if (M.random() < .3) lightAt(h.x, 2.5, h.z, '#ff8a2a', 30, .12, 'hz' + h.x);
+    for (const c of G.cars) if (c.alive && !c.air && (c.x - h.x) ** 2 + (c.z - h.z) ** 2 < 2.4 * 2.4) { hurt(c, 32 * dt, null, 'fire'); if (c.fireT !== undefined) c.burnT = M.max(c.burnT || 0, 1.5); if (c.me && G.t - (h.said || -9) > 2) { h.said = G.t; say('FLAME GRATE!', .7, 'bad') } } }
+   else h.on = 0 }
+  else if (h.k === 'saw') { h.saw.rotation.y += dt * 14;
+   for (const c of G.cars) { if (!c.alive) continue; const dx = c.x - h.x, dz = c.z - h.z, d = M.hypot(dx, dz); if (d < 2.6 + c.Wd * .5) { hurt(c, 26 * dt, null, 'saw'); c.vx += dx / (d || 1) * 9 * dt * 6; c.vz += dz / (d || 1) * 9 * dt * 6; if (M.random() < .6) sparks(h.x + dx / (d || 1) * 1.9, 1, h.z + dz / (d || 1) * 1.9, 3, -dx / (d || 1), -dz / (d || 1)); if (c.me && G.t - (h.said || -9) > 1.5) { h.said = G.t; fx('wheel', .6); cam.sh = M.max(cam.sh, .4) } } } }
+  else if (h.k === 'mud') { for (const c of G.cars) { if (!c.alive || c.air || (c.hover > 0)) continue; if ((c.x - h.x) ** 2 + (c.z - h.z) ** 2 < h.r * h.r) { const k = 1 - M.min(.9, 2.2 * dt); c.vx *= k; c.vz *= k; const v = M.hypot(c.vx, c.vz); if (v > 3 && M.random() < .5) PSMK.add(c.x + rnd(-1, 1), .4, c.z + rnd(-1, 1), rnd(-2, 2), rnd(2, 4), rnd(-2, 2), .9, .5, 0, .29, .21, .13, .5, 1.2, 1); if (c.me && G.t - (h.said || -9) > 4) { h.said = G.t; popTxt(c, 'MUD', '#a07a4a') } } } } } }
+
+// ===== crowd: cheers and camera flashes when a car is wrecked =====
+const CROWD = {fl: [], n: 0, alive: new Set()};
+const flashMat = new THREE.SpriteMaterial({map: glowTex, color: '#ffffff', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false});
+function crowdBuild() { for (const s of CROWD.fl) ARG && ARG.remove(s.s); CROWD.fl.length = 0; CROWD.alive = new Set(); if (!ARG || AR.shape === 'city') return;
+ const n = IS_PHONE ? 24 : 48, R = ext() + 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.05, .05), s = new THREE.Sprite(flashMat.clone()); s.scale.set(2.4, 2.4, 1); s.material.opacity = 0;
+  s.position.set(M.cos(a) * R * (AR.shape === 'circle' ? 1 : 1), (AR.bh || 6) + rnd(3, 9), M.sin(a) * R); ARG.add(s); CROWD.fl.push({s, t: 0}) } }
+function cheer(big) { if (ac && S.set.sound) { noise(big ? 2.4 : 1.6, big ? .32 : .22, 900, 'bandpass'); noise(big ? 2 : 1.3, .16, 2400, 'bandpass') } CROWD.n = big ? 26 : 14 }
+function crowdStep(dt) { if (!G || AR.shape === 'city') return;
+ // a car that was alive last frame and isn't now: the crowd goes wild
+ for (const c of G.cars) { if (c.alive) CROWD.alive.add(c); else if (CROWD.alive.has(c)) { CROWD.alive.delete(c); if (G.state === 'run') cheer(c.boss || c.me) } }
+ if (CROWD.n > 0 && CROWD.fl.length) { if (M.random() < .5) { CROWD.n--; const f = pick(CROWD.fl); f.t = .12 } }
+ for (const f of CROWD.fl) { if (f.t > 0) { f.t -= dt; f.s.material.opacity = f.t > 0 ? 1 : 0 } } }
+
+// ===== weather: rain, lightning, wet roads =====
+const WX = {on: 0, amt: 0, lines: null, n: 0, pos: null, vel: null, next: 0, flash: 0, bolt: 0, ok: false};
+function wxMode() { return S.set.wx ?? 0 }   // 0 auto, 1 clear, 2 rain
+function wxInit() { if (WX.lines) return; WX.n = IS_PHONE ? 700 : IS_PC ? 2200 : 1400; const g = new THREE.BufferGeometry(); WX.pos = new Float32Array(WX.n * 6); g.setAttribute('position', new THREE.BufferAttribute(WX.pos, 3));
+ WX.lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: '#bcd4ff', transparent: true, opacity: .0, depthWrite: false, toneMapped: false})); WX.lines.frustumCulled = false; SC.add(WX.lines);
+ for (let i = 0; i < WX.n; i++) wxDrop(i, true) }
+function wxDrop(i, any) { const cx = CAM.position.x, cy = CAM.position.y, cz = CAM.position.z, x = cx + rnd(-30, 30), z = cz + rnd(-30, 30), y = any ? cy + rnd(-8, 22) : cy + rnd(14, 22), o = i * 6, L = .9;
+ WX.pos[o] = x; WX.pos[o + 1] = y; WX.pos[o + 2] = z; WX.pos[o + 3] = x + .12; WX.pos[o + 4] = y - L; WX.pos[o + 5] = z + .05 }
+function wxStep(dt) { if (!G) return; const mode = wxMode(), arena = AR.shape !== 'city';
+ // auto: Scrap City rains on and off (a few minutes each), arenas stay dry unless the arena is a night one
+ if (mode === 0) { if (G.t > WX.next) { WX.next = G.t + rnd(70, 160); WX.on = arena ? (AR.night && M.random() < .4 ? 1 : 0) : (M.random() < .55 ? 1 : 0); if (WX.on && G.state === 'run' && !G.demo) sub(arena ? 'Rain over the arena · it gets slippery' : 'Rain rolling in · roads get slippery', 2.4) } }
+ else WX.on = mode === 2 ? 1 : 0;
+ WX.amt += ((WX.on ? 1 : 0) - WX.amt) * M.min(1, dt * .35); G.wet = WX.amt;
+ if (WX.amt < .02) { if (WX.lines) WX.lines.visible = false; return }
+ wxInit(); WX.lines.visible = true; WX.lines.material.opacity = .42 * WX.amt;
+ const fall = 26 * dt, wind = 3 * dt, cy = CAM.position.y, cx = CAM.position.x, cz = CAM.position.z, P = WX.pos;
+ for (let i = 0; i < WX.n; i++) { const o = i * 6; P[o + 1] -= fall; P[o + 4] -= fall; P[o] += wind; P[o + 3] += wind;
+  if (P[o + 4] < cy - 9 || M.abs(P[o] - cx) > 32 || M.abs(P[o + 2] - cz) > 32) wxDrop(i, false) }
+ WX.lines.geometry.attributes.position.needsUpdate = true;
+ // spray off your tyres on a wet road
+ const me = G.me; if (me && me.alive && !me.air) { const v = M.hypot(me.vx, me.vz); if (v > 9 && M.random() < WX.amt * .8) { const b = fwd(me, _f); PSMK.add(me.x - b.x * me.L * .5 + rnd(-.8, .8), .35, me.z - b.z * me.L * .5 + rnd(-.8, .8), -b.x * v * .2 + rnd(-1, 1), rnd(1, 2.5), -b.z * v * .2 + rnd(-1, 1), .8, .5, 0, .8, .85, .9, .35, 1.4, 1) } }
+ // lightning: two quick flashes and a roll of thunder a moment later
+ if (WX.amt > .7 && G.t > WX.bolt) { WX.bolt = G.t + rnd(14, 34); WX.flash = .55; if (ac && S.set.sound) { setTimeout(() => { noise(2.6, .4, 120, 'lowpass'); noise(1.4, .2, 380, 'lowpass') }, 500 + rnd(0, 900)) } }
+ if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > .4 ? 1 : WX.flash > .3 ? 0 : WX.flash > .15 ? .7 : 0; HEMI.intensity = (HEMI.userData.i0 ?? (HEMI.userData.i0 = HEMI.intensity)) * (1 + k * 2.2); if (WX.flash <= 0) HEMI.intensity = HEMI.userData.i0 }
+ else if (HEMI.userData.i0 != null) { HEMI.intensity = HEMI.userData.i0; delete HEMI.userData.i0 } }
+
+// ===== speed lines and wind =====
+let SPL = null, windG = null, windS = null;
+function splInit() { SPL = document.createElement('canvas'); SPL.id = 'spl'; const w = 512, h = 512; SPL.width = w; SPL.height = h; const g = SPL.getContext('2d'); g.translate(w / 2, h / 2);
+ for (let i = 0; i < 90; i++) { const a = rnd(TAU), r0 = rnd(150, 230), r1 = r0 + rnd(40, 110); g.strokeStyle = `rgba(255,255,255,${rnd(.15, .5)})`; g.lineWidth = rnd(.6, 2); g.beginPath(); g.moveTo(M.cos(a) * r0, M.sin(a) * r0); g.lineTo(M.cos(a) * r1, M.sin(a) * r1); g.stroke() }
+ document.getElementById('app').appendChild(SPL) }
+function speedFx(dt) { const me = G && G.me; let k = 0; if (me && me.alive && G.state === 'run' && !G.demo) { const kmh = M.hypot(me.vx, me.vz) * 3.6; k = clamp((kmh - 170) / 140, 0, 1) }
+ if (!SPL && k > 0) splInit(); if (SPL) { const o = (k * .55).toFixed(2); if (SPL._o !== o) { SPL._o = o; SPL.style.opacity = o } if (k > 0) SPL.style.transform = `scale(${(1.05 + .05 * M.sin(G.t * 40)).toFixed(3)}) rotate(${(G.t * 20 % 360).toFixed(0)}deg)` }
+ if (ac && S.set.sound && nb) { if (!windG) { try { windS = ac.createBufferSource(); windS.buffer = nb; windS.loop = true; const fl = ac.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 700; fl.Q.value = .6; windG = ac.createGain(); windG.gain.value = 0; windS.connect(fl); fl.connect(windG); windG.connect(sfxG); windS.start() } catch (e) { windG = {gain: {value: 0}} } }
+  const tgt = k * .22 + (G && G.wet ? G.wet * .05 : 0); if (windG.gain.setTargetAtTime) windG.gain.setTargetAtTime(tgt, ac.currentTime, .25) } }
+
+// dust kicked up behind cars on dirt floors (not when it's raining)
+function dustStep() { if (!G || G.state !== 'run' || AR.shape === 'city' || AR.ice || (G.wet || 0) > .3 || !/ground|dirt|sand|mud/.test(AR.tex || '')) return; const tc = new THREE.Color(AR.tint || '#c8a070');
+ for (const c of G.cars) { if (!c.alive || c.air) continue; const v = M.hypot(c.vx, c.vz); if (v < 10 || M.random() > (c.me ? .7 : .35) || camDist2(c.x, c.z) > 70 * 70) continue; const b = fwd(c, _f);
+  PSMK.add(c.x - b.x * c.L * .55 + rnd(-.8, .8), .3, c.z - b.z * c.L * .55 + rnd(-.8, .8), -b.x * v * .15 + rnd(-1, 1), rnd(.6, 1.6), -b.z * v * .15 + rnd(-1, 1), rnd(.9, 1.6), rnd(.8, 1.3), 2.2, tc.r * .9, tc.g * .85, tc.b * .8, .28, -.1, .8) } }
+function worldStep(dt) { if (!G) return; hazStep(dt); crowdStep(dt); wxStep(dt); speedFx(dt); dustStep() }

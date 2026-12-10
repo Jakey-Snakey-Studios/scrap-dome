@@ -100,7 +100,7 @@ function carStep(c, dt) {
  const ARC = S.set.phys !== 1, frz = c.frz > 0 ? .45 : 1, flip = c.flipped > 0;
  if (flip) { c.flipped -= dt; if (c.flipped <= 0) { c.air = 1; c.airT = 0; c.vy = 6.5; c.rollV = (c.flipR > 0 ? -1 : 1) * M.PI / .75; c.recover = 1; if (c.me) sub('Back on your wheels') } }
  if (!c.air) {
-  const mu = ph.grip * (c.tread > 0 ? M.max(1.05, AR.grip * 1.7) : AR.grip) * (c.alive ? 1 : .6) * (c.hover > 0 ? .4 : 1) * (c.slick > 0 ? .12 : 1) * (flip ? .5 : 1) * (1 - .15 * c.lost) * (c.frz > 0 ? .55 : 1);
+  const mu = ph.grip * (c.tread > 0 ? M.max(1.05, AR.grip * 1.7) : AR.grip) * (c.alive ? 1 : .6) * (c.hover > 0 ? .4 : 1) * (c.slick > 0 ? .12 : 1) * (flip ? .5 : 1) * (1 - .15 * c.lost) * (c.frz > 0 ? .55 : 1) * (1 - .18 * (G.wet || 0));
   if (c.slick > 0) c.w += M.sign(c.w || 1) * 3 * dt;
   const thr2 = flip ? 0 : thr, burn = c.burnT > 0;
   // your gearbox (Settings > Gears): more gears keep the engine in its power, so a little more pull and top end; fewer gears cost some
