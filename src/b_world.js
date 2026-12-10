@@ -85,9 +85,17 @@ const STAT = [];  // static round colliders {x,z,r,h}
 let LAVAT = null;
 function sky(A) {
  const g = new THREE.SphereGeometry(500, 24, 16), c0 = new THREE.Color(A.sky[0]), c1 = new THREE.Color(A.sky[1]), c2 = new THREE.Color(A.sky[2]);
- const m = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {a: {value: c0}, b: {value: c1}, c: {value: c2}, st: {value: A.night ? 1 : 0}},
+ const m = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {a: {value: c0}, b: {value: c1}, c: {value: c2}, st: {value: A.night ? 1 : 0}, dm: {value: A.dome ? 1 : 0}, tm: {value: 0}},
   vertexShader: 'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform vec3 a,b,c;uniform float st;varying vec3 vp;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}void main(){float y=vp.y;vec3 col=y>.12?mix(b,a,smoothstep(.12,.7,y)):mix(c,b,smoothstep(-.05,.12,y));if(st>.5&&y>.15){vec3 q=floor(vp*260.);float s=h(q);col+=vec3(step(.9965,s))*(.5+.5*h(q+1.));}gl_FragColor=vec4(col,1.);}'});
+  // Scrap City's story: the last city, sealed under a dome dozens of miles wide. dm draws the dome overhead: a lattice of steel ribs
+  // and rings, panes that each catch the light a little differently (a few lit service panels pulsing), and a ring of lights where it meets the ground
+  fragmentShader: 'uniform vec3 a,b,c;uniform float st,dm,tm;varying vec3 vp;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}void main(){float y=vp.y;vec3 col=y>.12?mix(b,a,smoothstep(.12,.7,y)):mix(c,b,smoothstep(-.05,.12,y));if(st>.5&&y>.15){vec3 q=floor(vp*260.);float s=h(q);col+=vec3(step(.9965,s))*(.5+.5*h(q+1.))*(dm>.5?.45:1.);}'
+   + 'if(dm>.5&&y>-.02){float el=asin(clamp(y,-1.,1.)),az=atan(vp.z,vp.x);float v=el/1.5707963*13.,row=floor(v),u=az/6.2831853*44.+mod(row,2.)*.5;vec2 g=vec2(fract(u),fract(v));'
+   + 'float lw=.035+.03*smoothstep(.3,.9,y),fz=1.-smoothstep(.72,.97,y);float lu=smoothstep(lw,0.,min(g.x,1.-g.x))*fz,lv=smoothstep(lw*1.3,0.,min(g.y,1.-g.y));'
+   + 'float ln=max(lu*.85,lv);float r=h(vec3(floor(u),row,7.));'
+   + 'float pane=.035+.05*r+(r>.975?.3*(.55+.45*sin(tm*1.3+r*60.)):0.);vec3 dc=vec3(.35,.78,1.);float k=.55+.45*smoothstep(0.,.45,y);'
+   + 'col=col*.9+dc*(ln*.4+pane*.42)*k+vec3(.25,.1,.35)*.12*(1.-y);col+=vec3(1.,.55,.22)*smoothstep(.05,0.,abs(y-.03))*.32;col+=dc*smoothstep(.25,0.,y)*.07;}'
+   + 'gl_FragColor=vec4(col,1.);}'});
  const s = new THREE.Mesh(g, m); s.renderOrder = -1; return s }
 function crowdTex(night) {
  return cvTex(512, 256, (g, w, h) => { g.fillStyle = night ? '#0c0d12' : '#2a2c30'; g.fillRect(0, 0, w, h);

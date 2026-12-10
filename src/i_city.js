@@ -9,7 +9,7 @@ const TOD = [
  {tod: 0, sky: ['#4f8fd0', '#bcd8ee', '#e8dcc8'], fog: '#c4d0da', sun: [.7, 1.5, .5], sunC: '#fff4e0', sunI: 2.6, hemi: ['#d8e8ff', '#6a6a66', 1.1], night: 0},
  {tod: 1, sky: ['#2a2f5a', '#d07a50', '#f0b070'], fog: '#b98a78', sun: [-1, .55, .4], sunC: '#ffb070', sunI: 2, hemi: ['#b8a8c8', '#504038', .95], night: 0, lamps: 1},
  {tod: 2, sky: ['#0a0718', '#22164a', '#5a2072'], fog: '#2a1f44', sun: [.4, 1.8, .9], sunC: '#b8acff', sunI: 1.15, hemi: ['#8f80d0', '#2e2640', 1.12], night: 1, lamps: 1}   /* Dec 9: lighter, easier to see what you're driving at */];
-const CITY = {id: 'city', name: 'Scrap City', blurb: 'Six districts, one river and nowhere to park.', shape: 'city', bank: 0, bh: 0, grip: 1, tex: 'asphalt_02', tint: '#7d828a', rep: 1, ramps: [], obs: [], hulks: 0, props: {}, lava: [], wall: '#f2c230', wall2: '#2b2e32'};
+const CITY = {id: 'city', name: 'Scrap City', dome: 1, blurb: 'The last city, sealed under a dome dozens of miles wide. Six districts, one river and nowhere to park.', shape: 'city', bank: 0, bh: 0, grip: 1, tex: 'asphalt_02', tint: '#7d828a', rep: 1, ramps: [], obs: [], hulks: 0, props: {}, lava: [], wall: '#f2c230', wall2: '#2b2e32'};
 function cityCore(){let sd=90731;const sr=()=>(sd=(sd*16807)%2147483647)/2147483647,sp=(a,b)=>a+sr()*(b-a);
  const NX=20,NY=15,BX=10,BY=6,JC=10,RWX=[],RWY=[],BW=[],BH=[],RX=[],RY=[],rw=(i,n,b)=>i===b?290:i===0||i===n?190:sr()<.24?150:sr()<.3?230:180;
  for(let i=0;i<=NX;i++)RWX.push(rw(i,NX,BX));for(let j=0;j<=NY;j++)RWY.push(j===JC||j===JC+1?200:rw(j,NY,BY));
@@ -311,7 +311,7 @@ function citySignals(dt) { const T = CT, sg = T && T.sig, me = G.me; if (sg) { c
    const P = sg.glow.attributes.position, Cc = sg.glow.attributes.color; let q = 0; for (const J of sg.J) for (let f = 0; f < 4; f++) { const ry = f * M.PI / 2, ax = f % 2, k = lit(ax); P.setXYZ(q, J[4] + M.sin(ry) * .4, KERB + 5.48 - k * .37, J[5] + M.cos(ry) * .4); c.set(on[k]); Cc.setXYZ(q, c.r, c.g, c.b); q++ } P.needsUpdate = Cc.needsUpdate = true } }
  if (T && T.vents && me) for (const [x, z] of T.vents) { if ((x - me.x) ** 2 + (z - me.z) ** 2 > 3600 || M.random() > dt * 5) continue; PSMK.add(x + rnd(-.3, .3), .1, z + rnd(-.3, .3), rnd(-.2, .2), rnd(1.2, 2), rnd(-.2, .2), rnd(2.2, 3.4), rnd(.5, .8), 1.4, .86, .86, .88, .26, -.2, .4) } }
 function cityRules(dt) { citySignals(dt); cityPoolTop();
- const T = CT, me = G.me; if (T.sky) T.sky.position.set(CAM.position.x, 0, CAM.position.z);
+ const T = CT, me = G.me; if (T.sky) { T.sky.position.set(CAM.position.x, 0, CAM.position.z); const u = T.sky.material.uniforms; if (u && u.tm) u.tm.value = G.t }
  if (G.cashPick) { cityPay(G.cashPick); G.cashPick = 0 } if (G.cashProp) { cityPay(G.cashProp); G.cashProp = 0 } if (G.cashAir) { cityPay(G.cashAir); G.cashAir = 0 }
  cityArcade(dt);
  if (!me.alive) { if (!G.respawn && G.t - me.deathT > 3.2) { G.respawn = 1; cityRespawn() } return }
@@ -322,10 +322,15 @@ function cityRules(dt) { citySignals(dt); cityPoolTop();
  const z = T.zoneAt(me.x, me.z); if (z !== G.zone && z <= 5) { G.zone = z; if (!S.disc.includes(z)) { S.disc.push(z); cityPay(500, 'New district: ' + DIST[z]); sfx.cash() } say(DIST[z].toUpperCase(), 1.6, ''); sub(S.turf.includes(z) ? 'Your turf' : GANGS[z][0] + ' turf') }
  // tidy up what is far behind, then top the streets back up
  for (const c of G.cars.slice()) { if (c === me) continue; const d2 = (c.x - me.x) ** 2 + (c.z - me.z) ** 2; if (c.alive ? d2 > (c.civ ? 190 : 260) ** 2 : (d2 > 130 * 130 || (G.t - c.deathT > 45 && d2 > 55 * 55))) cityGone(c) }
- if (G.pend > 1) return; const live = G.cars.filter(c => c.alive), nCiv = live.filter(c => c.civ).length, cops = live.filter(c => c.cop), wantC = IS_PHONE ? 7 : IS_TAB ? 10 : 13;
+// Dec 9 "gaps in enemy respawn": gangs top up every 1.2 s (was 2.5) a little closer in, there are always at least 3 in gang turf,
+ // and in your own turf or neutral ground raiders from a district you haven't taken yet come looking for you
+ G.gT -= .5;
+ const live = G.cars.filter(c => c.alive), nCiv = live.filter(c => c.civ).length, cops = live.filter(c => c.cop), wantC = IS_PHONE ? 7 : IS_TAB ? 10 : 13;
+ if (G.gT <= 0) { G.gT = 1.2; if (z <= 5 && !S.turf.includes(z)) { const n = live.filter(c => c.gang && c.gz === z).length; if (n < ((G.gh[z] || 0) >= 2 ? (IS_PHONE ? 4 : 5) : 3)) citySpawn('gang', {z, at: citySpot(45, 120, z) || citySpot(60, 160, z) || citySpot(45, 120)}) }
+  else { const free = [0, 1, 2, 3, 4, 5].filter(k => !S.turf.includes(k)); if (free.length && live.filter(c => c.gang).length < 2) { const at = citySpot(45, 110); if (at) citySpawn('gang', {z: free[(G.t / 40 | 0) % free.length], at}) } } }
+ if (G.pend > 2) return;
  if (cops.length < G.heat) citySpawn('cop', {big: G.heat >= 4 && !cops.some(c => c.big), minD: 60, maxD: 120});
  else if (G.cars.length < wantC + 12 && nCiv < wantC) citySpawn('civ', G.t < 3 ? {minD: 30, maxD: 120} : {});
- G.gT -= .5; if (G.gT <= 0) { G.gT = 2.5; if (z <= 5 && !S.turf.includes(z)) { const n = live.filter(c => c.gang && c.gz === z).length; if (n < ((G.gh[z] || 0) >= 2 ? (IS_PHONE ? 3 : 4) : 2)) citySpawn('gang', {z, minD: 60, maxD: 150}) } }
  cityPropsTick();
  // pick-ups follow you around town
  for (const p of PU) { if ((p.x - me.x) ** 2 + (p.z - me.z) ** 2 < 170 * 170) continue; const s = citySpot(50, 140); if (!s) continue; p.x = s.x; p.z = s.z; p.g.position.set(s.x, 0, s.z); p.t = 0 }
@@ -354,7 +359,7 @@ async function startCity(tod) {
  const ln = cityLane([C.BX, C.BY], [C.BX + 1, C.BY]);
  G.me = mkCar(S.car, {me: 1, name: 'You', model: md, up: S.up[S.car], sv: S.sv[S.car].slice(), guns: 1, gunK: 'mini', lo: loOf(S.car), col: S.cos[S.car].paint, x: ln.ax + ln.dx * 14, z: ln.az + ln.dz * 14, h: M.atan2(-ln.dz, ln.dx)}); G.cars.push(G.me); cityTune(G.me);
  buildPickups(1); cityProps(); G.camYaw = G.me.h; cam.x = G.me.x - 10; cam.y = 6; cam.z = G.me.z;
- loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; save(); tagsBuild();
+ loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; save(); tagsBuild();
 }
 
 // ---------- arcade layer: smashable streets, mayhem chains, ramps ----------

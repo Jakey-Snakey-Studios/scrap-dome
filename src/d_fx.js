@@ -200,7 +200,7 @@ function bulStep(dt) {
  for (let i = BUL.length - 1; i >= 0; i--) { const b = BUL[i]; b.t -= dt; const x1 = b.x + b.vx * dt, y1 = b.y + b.vy * dt, z1 = b.z + b.vz * dt; let done = b.t <= 0;
   if (!done) for (const c of G.cars) { if (c === b.o || c === b.hit) continue; const t = segObb(c, b.x, b.z, x1, z1); if (t === null) continue; const hy = b.y + (y1 - b.y) * t; if (hy < c.y - .2 || hy > c.y + c.Hh + .3) continue;
    const hx = b.x + (x1 - b.x) * t, hz = b.z + (z1 - b.z) * t;
-   const wasAlive = c.alive; if (c.alive) { c.rv = (c.rv || 0) + rnd(-1, 1) * (b.o.me ? 1.6 : 1); hurt(c, b.dmg, b.o, 'gun'); if (b.o.me) hitMark(hx, hy, hz, wasAlive && !c.alive); if (b.g.push) { c.vx += b.vx / b.g.sp * b.g.push / c.m * 3; c.vz += b.vz / b.g.sp * b.g.push / c.m * 3 } }
+   const wasAlive = c.alive; if (c.alive) { c.rv = (c.rv || 0) + rnd(-1, 1) * (b.o.me ? 1.6 : 1); hurt(c, b.dmg, b.o, 'gun');  if (b.g.push) { c.vx += b.vx / b.g.sp * b.g.push / c.m * 3; c.vz += b.vz / b.g.sp * b.g.push / c.m * 3 } }
    const nearH = camDist2(hx, hz) < 3000; if (nearH) impact(hx, hy, hz, b.vx / b.g.sp, b.vz / b.g.sp, b.o.me ? 1.25 : 1, c.alive ? c.col : '#2a2420'); if (nearH) sfx.hit((b.o.me ? 1 : .6) * dv(hx, hz)); if (M.random() < .05) dent(c, hx, hz, hy, b.vx / b.g.sp, b.vz / b.g.sp, 4);
    if (c.alive && b.o.me) { c.vx += b.vx / b.g.sp * 380 / c.m; c.vz += b.vz / b.g.sp * 380 / c.m }
    if (b.g.boom) { QUIET = 1; explode(hx, hy, hz, b.g.boom, b.o, 6, c, 'gun'); QUIET = 0; if (c.alive && b.g.push) throwCar(c, b.vx / b.g.sp, b.vz / b.g.sp, 4, 0) }

@@ -932,9 +932,17 @@ const STAT = [];  // static round colliders {x,z,r,h}
 let LAVAT = null;
 function sky(A) {
  const g = new THREE.SphereGeometry(500, 24, 16), c0 = new THREE.Color(A.sky[0]), c1 = new THREE.Color(A.sky[1]), c2 = new THREE.Color(A.sky[2]);
- const m = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {a: {value: c0}, b: {value: c1}, c: {value: c2}, st: {value: A.night ? 1 : 0}},
+ const m = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {a: {value: c0}, b: {value: c1}, c: {value: c2}, st: {value: A.night ? 1 : 0}, dm: {value: A.dome ? 1 : 0}, tm: {value: 0}},
   vertexShader: 'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform vec3 a,b,c;uniform float st;varying vec3 vp;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}void main(){float y=vp.y;vec3 col=y>.12?mix(b,a,smoothstep(.12,.7,y)):mix(c,b,smoothstep(-.05,.12,y));if(st>.5&&y>.15){vec3 q=floor(vp*260.);float s=h(q);col+=vec3(step(.9965,s))*(.5+.5*h(q+1.));}gl_FragColor=vec4(col,1.);}'});
+  // Scrap City's story: the last city, sealed under a dome dozens of miles wide. dm draws the dome overhead: a lattice of steel ribs
+  // and rings, panes that each catch the light a little differently (a few lit service panels pulsing), and a ring of lights where it meets the ground
+  fragmentShader: 'uniform vec3 a,b,c;uniform float st,dm,tm;varying vec3 vp;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,45.164)))*43758.5453);}void main(){float y=vp.y;vec3 col=y>.12?mix(b,a,smoothstep(.12,.7,y)):mix(c,b,smoothstep(-.05,.12,y));if(st>.5&&y>.15){vec3 q=floor(vp*260.);float s=h(q);col+=vec3(step(.9965,s))*(.5+.5*h(q+1.))*(dm>.5?.45:1.);}'
+   + 'if(dm>.5&&y>-.02){float el=asin(clamp(y,-1.,1.)),az=atan(vp.z,vp.x);float v=el/1.5707963*13.,row=floor(v),u=az/6.2831853*44.+mod(row,2.)*.5;vec2 g=vec2(fract(u),fract(v));'
+   + 'float lw=.035+.03*smoothstep(.3,.9,y),fz=1.-smoothstep(.72,.97,y);float lu=smoothstep(lw,0.,min(g.x,1.-g.x))*fz,lv=smoothstep(lw*1.3,0.,min(g.y,1.-g.y));'
+   + 'float ln=max(lu*.85,lv);float r=h(vec3(floor(u),row,7.));'
+   + 'float pane=.035+.05*r+(r>.975?.3*(.55+.45*sin(tm*1.3+r*60.)):0.);vec3 dc=vec3(.35,.78,1.);float k=.55+.45*smoothstep(0.,.45,y);'
+   + 'col=col*.9+dc*(ln*.4+pane*.42)*k+vec3(.25,.1,.35)*.12*(1.-y);col+=vec3(1.,.55,.22)*smoothstep(.05,0.,abs(y-.03))*.32;col+=dc*smoothstep(.25,0.,y)*.07;}'
+   + 'gl_FragColor=vec4(col,1.);}'});
  const s = new THREE.Mesh(g, m); s.renderOrder = -1; return s }
 function crowdTex(night) {
  return cvTex(512, 256, (g, w, h) => { g.fillStyle = night ? '#0c0d12' : '#2a2c30'; g.fillRect(0, 0, w, h);
@@ -1520,7 +1528,7 @@ function bulStep(dt) {
  for (let i = BUL.length - 1; i >= 0; i--) { const b = BUL[i]; b.t -= dt; const x1 = b.x + b.vx * dt, y1 = b.y + b.vy * dt, z1 = b.z + b.vz * dt; let done = b.t <= 0;
   if (!done) for (const c of G.cars) { if (c === b.o || c === b.hit) continue; const t = segObb(c, b.x, b.z, x1, z1); if (t === null) continue; const hy = b.y + (y1 - b.y) * t; if (hy < c.y - .2 || hy > c.y + c.Hh + .3) continue;
    const hx = b.x + (x1 - b.x) * t, hz = b.z + (z1 - b.z) * t;
-   const wasAlive = c.alive; if (c.alive) { c.rv = (c.rv || 0) + rnd(-1, 1) * (b.o.me ? 1.6 : 1); hurt(c, b.dmg, b.o, 'gun'); if (b.o.me) hitMark(hx, hy, hz, wasAlive && !c.alive); if (b.g.push) { c.vx += b.vx / b.g.sp * b.g.push / c.m * 3; c.vz += b.vz / b.g.sp * b.g.push / c.m * 3 } }
+   const wasAlive = c.alive; if (c.alive) { c.rv = (c.rv || 0) + rnd(-1, 1) * (b.o.me ? 1.6 : 1); hurt(c, b.dmg, b.o, 'gun');  if (b.g.push) { c.vx += b.vx / b.g.sp * b.g.push / c.m * 3; c.vz += b.vz / b.g.sp * b.g.push / c.m * 3 } }
    const nearH = camDist2(hx, hz) < 3000; if (nearH) impact(hx, hy, hz, b.vx / b.g.sp, b.vz / b.g.sp, b.o.me ? 1.25 : 1, c.alive ? c.col : '#2a2420'); if (nearH) sfx.hit((b.o.me ? 1 : .6) * dv(hx, hz)); if (M.random() < .05) dent(c, hx, hz, hy, b.vx / b.g.sp, b.vz / b.g.sp, 4);
    if (c.alive && b.o.me) { c.vx += b.vx / b.g.sp * 380 / c.m; c.vz += b.vz / b.g.sp * 380 / c.m }
    if (b.g.boom) { QUIET = 1; explode(hx, hy, hz, b.g.boom, b.o, 6, c, 'gun'); QUIET = 0; if (c.alive && b.g.push) throwCar(c, b.vx / b.g.sp, b.vz / b.g.sp, 4, 0) }
@@ -1967,9 +1975,9 @@ function pullStep(dt) { for (let i = PULLS.length - 1; i >= 0; i--) { const P = 
   for (let n = 0; n < 6; n++) { const a = rnd(TAU), r = P.R * rnd(.5, 1); PADD.add(x + M.cos(a) * r, c.y + rnd(.3, 2), z + M.sin(a) * r, -M.cos(a) * r * 2.2 - M.sin(a) * 8, 0, -M.sin(a) * r * 2.2 + M.cos(a) * 8, .4, .35, -.3, .7, .42, 1, 1, 0, 0) }
   if (P.t >= P.T) { ringFx(x, c.y, z, '#e0b8ff', P.R * .7, .35); for (const o of G.cars) { if (o === c || !o.alive) continue; const dx = o.x - x, dz = o.z - z, d = M.hypot(dx, dz); if (d < P.R) { const k = 1 - d / P.R, push = (22 + 18 * k) * M.min(1.5, 2400 / M.max(1500, o.m)); o.vx += dx / (d || 1) * push; o.vz += dz / (d || 1) * push; o.vy = M.max(o.vy, 5 + 6 * k); if (!o.air) { o.air = 1; o.airT = 0 } o.w += rnd(-3, 3) * k; o.lastHit = {by: c, t: G.t, how: 'boom'} } } PULLS.splice(i, 1) } } }
 function shockwave(c) { if (!c.alive || (c.aoeCD || 0) > 0 || G.state !== 'run') return false; c.aoeCD = AOE_CD * (c.boss ? 1.8 : 1); const bt = c.me ? (BLK.includes(S.set.blast) ? S.set.blast : 'spring') : c.boss ? 'spring' : 'spring'; if (bt !== 'spring') { blastOther(c, bt); return true } const x = c.x, y = c.y, z = c.z; springs(c); fx('boing', 1);
- for (const o of G.cars) { if (o === c || !o.alive) continue; const dx = o.x - x, dz = o.z - z, d = M.hypot(dx, dz); if (d > AOE_R) continue; const k = 1 - d / AOE_R, push = (22 + 18 * k) * M.min(1.5, 2400 / M.max(1500, o.m));
+ for (const o of G.cars) { if (o === c || !o.mesh) continue; const dx = o.x - x, dz = o.z - z, d = M.hypot(dx, dz); if (d > AOE_R) continue;   /* wrecks get thrown too */ const k = 1 - d / AOE_R, push = (22 + 18 * k) * M.min(1.5, 2400 / M.max(1500, o.m));
   o.vx += dx / (d || 1) * push; o.vz += dz / (d || 1) * push; if (!o.air) { o.air = 1; o.airT = 0 } o.vy = M.max(o.vy, 5 + 6 * k); o.w += rnd(-3, 3) * k; o.rollV += rnd(-2, 2) * k;
-  hurt(o, o.civ ? 999 : blastDmg() * (.4 + .6 * k), c, 'total'); o.lastHit = {by: c, t: G.t, how: 'boom'}; if (o.ai) { o.ai.rev = 0; o.ai.st = 0 } }
+  if (o.alive) hurt(o, o.civ ? 999 : blastDmg() * (.4 + .6 * k), c, 'total'); o.lastHit = {by: c, t: G.t, how: 'boom'}; if (o.ai) { o.ai.rev = 0; o.ai.st = 0 } }
  for (const p of PROPS) { if (!p.on) continue; const dx = p.x - x, dz = p.z - z, d = M.hypot(dx, dz); if (d > AOE_R) continue; const k = 1 - d / AOE_R; p.vx += dx / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vz += dz / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vy += 6 * k; p.air = 1; p.moved = 1; if (p.sm === 'parked') { p.hp -= 30 * k; p.by = c } if (p.k === 'barrel' && !p.lit) { p.lit = .2; p.by = c } }
  // Dec 9 refined blast: the car squats into it, a dust wall rolls out along the ground, chunks of road kick up,
  // and the wave clears incoming fire: enemy bullets in range are wiped out and enemy rockets are turned back at whoever fired them
@@ -2154,7 +2162,7 @@ const TOD = [
  {tod: 0, sky: ['#4f8fd0', '#bcd8ee', '#e8dcc8'], fog: '#c4d0da', sun: [.7, 1.5, .5], sunC: '#fff4e0', sunI: 2.6, hemi: ['#d8e8ff', '#6a6a66', 1.1], night: 0},
  {tod: 1, sky: ['#2a2f5a', '#d07a50', '#f0b070'], fog: '#b98a78', sun: [-1, .55, .4], sunC: '#ffb070', sunI: 2, hemi: ['#b8a8c8', '#504038', .95], night: 0, lamps: 1},
  {tod: 2, sky: ['#0a0718', '#22164a', '#5a2072'], fog: '#2a1f44', sun: [.4, 1.8, .9], sunC: '#b8acff', sunI: 1.15, hemi: ['#8f80d0', '#2e2640', 1.12], night: 1, lamps: 1}   /* Dec 9: lighter, easier to see what you're driving at */];
-const CITY = {id: 'city', name: 'Scrap City', blurb: 'Six districts, one river and nowhere to park.', shape: 'city', bank: 0, bh: 0, grip: 1, tex: 'asphalt_02', tint: '#7d828a', rep: 1, ramps: [], obs: [], hulks: 0, props: {}, lava: [], wall: '#f2c230', wall2: '#2b2e32'};
+const CITY = {id: 'city', name: 'Scrap City', dome: 1, blurb: 'The last city, sealed under a dome dozens of miles wide. Six districts, one river and nowhere to park.', shape: 'city', bank: 0, bh: 0, grip: 1, tex: 'asphalt_02', tint: '#7d828a', rep: 1, ramps: [], obs: [], hulks: 0, props: {}, lava: [], wall: '#f2c230', wall2: '#2b2e32'};
 function cityCore(){let sd=90731;const sr=()=>(sd=(sd*16807)%2147483647)/2147483647,sp=(a,b)=>a+sr()*(b-a);
  const NX=20,NY=15,BX=10,BY=6,JC=10,RWX=[],RWY=[],BW=[],BH=[],RX=[],RY=[],rw=(i,n,b)=>i===b?290:i===0||i===n?190:sr()<.24?150:sr()<.3?230:180;
  for(let i=0;i<=NX;i++)RWX.push(rw(i,NX,BX));for(let j=0;j<=NY;j++)RWY.push(j===JC||j===JC+1?200:rw(j,NY,BY));
@@ -2456,7 +2464,7 @@ function citySignals(dt) { const T = CT, sg = T && T.sig, me = G.me; if (sg) { c
    const P = sg.glow.attributes.position, Cc = sg.glow.attributes.color; let q = 0; for (const J of sg.J) for (let f = 0; f < 4; f++) { const ry = f * M.PI / 2, ax = f % 2, k = lit(ax); P.setXYZ(q, J[4] + M.sin(ry) * .4, KERB + 5.48 - k * .37, J[5] + M.cos(ry) * .4); c.set(on[k]); Cc.setXYZ(q, c.r, c.g, c.b); q++ } P.needsUpdate = Cc.needsUpdate = true } }
  if (T && T.vents && me) for (const [x, z] of T.vents) { if ((x - me.x) ** 2 + (z - me.z) ** 2 > 3600 || M.random() > dt * 5) continue; PSMK.add(x + rnd(-.3, .3), .1, z + rnd(-.3, .3), rnd(-.2, .2), rnd(1.2, 2), rnd(-.2, .2), rnd(2.2, 3.4), rnd(.5, .8), 1.4, .86, .86, .88, .26, -.2, .4) } }
 function cityRules(dt) { citySignals(dt); cityPoolTop();
- const T = CT, me = G.me; if (T.sky) T.sky.position.set(CAM.position.x, 0, CAM.position.z);
+ const T = CT, me = G.me; if (T.sky) { T.sky.position.set(CAM.position.x, 0, CAM.position.z); const u = T.sky.material.uniforms; if (u && u.tm) u.tm.value = G.t }
  if (G.cashPick) { cityPay(G.cashPick); G.cashPick = 0 } if (G.cashProp) { cityPay(G.cashProp); G.cashProp = 0 } if (G.cashAir) { cityPay(G.cashAir); G.cashAir = 0 }
  cityArcade(dt);
  if (!me.alive) { if (!G.respawn && G.t - me.deathT > 3.2) { G.respawn = 1; cityRespawn() } return }
@@ -2467,10 +2475,15 @@ function cityRules(dt) { citySignals(dt); cityPoolTop();
  const z = T.zoneAt(me.x, me.z); if (z !== G.zone && z <= 5) { G.zone = z; if (!S.disc.includes(z)) { S.disc.push(z); cityPay(500, 'New district: ' + DIST[z]); sfx.cash() } say(DIST[z].toUpperCase(), 1.6, ''); sub(S.turf.includes(z) ? 'Your turf' : GANGS[z][0] + ' turf') }
  // tidy up what is far behind, then top the streets back up
  for (const c of G.cars.slice()) { if (c === me) continue; const d2 = (c.x - me.x) ** 2 + (c.z - me.z) ** 2; if (c.alive ? d2 > (c.civ ? 190 : 260) ** 2 : (d2 > 130 * 130 || (G.t - c.deathT > 45 && d2 > 55 * 55))) cityGone(c) }
- if (G.pend > 1) return; const live = G.cars.filter(c => c.alive), nCiv = live.filter(c => c.civ).length, cops = live.filter(c => c.cop), wantC = IS_PHONE ? 7 : IS_TAB ? 10 : 13;
+// Dec 9 "gaps in enemy respawn": gangs top up every 1.2 s (was 2.5) a little closer in, there are always at least 3 in gang turf,
+ // and in your own turf or neutral ground raiders from a district you haven't taken yet come looking for you
+ G.gT -= .5;
+ const live = G.cars.filter(c => c.alive), nCiv = live.filter(c => c.civ).length, cops = live.filter(c => c.cop), wantC = IS_PHONE ? 7 : IS_TAB ? 10 : 13;
+ if (G.gT <= 0) { G.gT = 1.2; if (z <= 5 && !S.turf.includes(z)) { const n = live.filter(c => c.gang && c.gz === z).length; if (n < ((G.gh[z] || 0) >= 2 ? (IS_PHONE ? 4 : 5) : 3)) citySpawn('gang', {z, at: citySpot(45, 120, z) || citySpot(60, 160, z) || citySpot(45, 120)}) }
+  else { const free = [0, 1, 2, 3, 4, 5].filter(k => !S.turf.includes(k)); if (free.length && live.filter(c => c.gang).length < 2) { const at = citySpot(45, 110); if (at) citySpawn('gang', {z: free[(G.t / 40 | 0) % free.length], at}) } } }
+ if (G.pend > 2) return;
  if (cops.length < G.heat) citySpawn('cop', {big: G.heat >= 4 && !cops.some(c => c.big), minD: 60, maxD: 120});
  else if (G.cars.length < wantC + 12 && nCiv < wantC) citySpawn('civ', G.t < 3 ? {minD: 30, maxD: 120} : {});
- G.gT -= .5; if (G.gT <= 0) { G.gT = 2.5; if (z <= 5 && !S.turf.includes(z)) { const n = live.filter(c => c.gang && c.gz === z).length; if (n < ((G.gh[z] || 0) >= 2 ? (IS_PHONE ? 3 : 4) : 2)) citySpawn('gang', {z, minD: 60, maxD: 150}) } }
  cityPropsTick();
  // pick-ups follow you around town
  for (const p of PU) { if ((p.x - me.x) ** 2 + (p.z - me.z) ** 2 < 170 * 170) continue; const s = citySpot(50, 140); if (!s) continue; p.x = s.x; p.z = s.z; p.g.position.set(s.x, 0, s.z); p.t = 0 }
@@ -2499,7 +2512,7 @@ async function startCity(tod) {
  const ln = cityLane([C.BX, C.BY], [C.BX + 1, C.BY]);
  G.me = mkCar(S.car, {me: 1, name: 'You', model: md, up: S.up[S.car], sv: S.sv[S.car].slice(), guns: 1, gunK: 'mini', lo: loOf(S.car), col: S.cos[S.car].paint, x: ln.ax + ln.dx * 14, z: ln.az + ln.dz * 14, h: M.atan2(-ln.dz, ln.dx)}); G.cars.push(G.me); cityTune(G.me);
  buildPickups(1); cityProps(); G.camYaw = G.me.h; cam.x = G.me.x - 10; cam.y = 6; cam.z = G.me.z;
- loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; save(); tagsBuild();
+ loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; save(); tagsBuild();
 }
 
 // ---------- arcade layer: smashable streets, mayhem chains, ramps ----------
