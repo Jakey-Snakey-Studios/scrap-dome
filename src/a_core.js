@@ -324,13 +324,14 @@ function announce(t) {
   if (musEl) { musEl.volume = .12 * mVol(); setTimeout(() => { if (musEl) musEl.volume = .4 * mVol() }, v[1] * 1000 + 200) } } catch (e) {}
 }
 // music: Kevin MacLeod tracks shared with Crumple Zone (CC BY 4.0)
-const TRACKS = ['hitman','volatile-reaction','cut-and-run','iron-horse','movement-proposition','shiny-tech','cipher','enter-the-party','monkeys-spinning-monkeys'];
+// race music: original fast techno / electro made for Scrap Dome (140-160 BPM), plus two of Kevin MacLeod's electronic tracks
+const TRACKS = ['neon-riot','scrap-reactor','pursuit-160','wreckage','nitro-surge','volatile-reaction','cipher'];
 let musEl = null, musK = '';
 const mVol = () => S.set.music ? 1 : 0;
 function music(k) {
  if (!S.set.music || !S.set.sound) { if (musEl) musEl.pause(); return }
  if (k === musK && musEl && !musEl.paused) return; musK = k;
- const tr = k === 'menu' ? 'enter-the-party' : pick(TRACKS.slice(0, 7));
+ const tr = k === 'menu' ? 'garage-idle' : pick(TRACKS.filter(t => t !== music.last)); music.last = tr;
  try { if (!musEl) { musEl = new Audio(); musEl.loop = false; musEl.addEventListener('ended', () => { musK = ''; music(G && !G.demo ? 'race' : 'menu') }) }
   musEl.src = 'assets/music/' + tr + '.mp3'; musEl.volume = .4 * mVol(); musEl.play().catch(() => {}) } catch (e) {}
 }
