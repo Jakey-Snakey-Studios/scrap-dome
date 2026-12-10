@@ -248,8 +248,14 @@ function tick(dt) {
   const v = M.hypot(c.vx, c.vz), f = fwd(c, _f), s = side(c, _s), vs = c.vx * s.x + c.vz * s.z;
   const e = c.L * .7, pf = hgt(c.x + f.x * e, c.z + f.z * e) - hgt(c.x - f.x * e, c.z - f.z * e), rl = hgt(c.x + s.x * c.Wd, c.z + s.z * c.Wd) - hgt(c.x - s.x * c.Wd, c.z - s.z * c.Wd);
   const tp = c.air ? clamp(M.atan2(c.vy, M.max(4, v)) * .6, -.5, .5) : M.atan2(pf, 2 * e) + c.squat * .022, tr = c.air ? c.roll * .98 : -M.atan2(rl, 2 * c.Wd) + c.lean * .025;
-  c.pitch += (tp - c.pitch) * M.min(1, dt * (c.air ? 3 : 20)); c.roll += (tr - c.roll) * M.min(1, dt * 18);
-  const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
+  // Dec 9 animation detail: the body rides on springs. It dives under braking and squats under power and overshoots a little,
+  // rocks when it's hit, bounces when it lands, and a badly damaged car rattles on its mounts
+  if (c.air) { c.pitch += (tp - c.pitch) * M.min(1, dt * 3); c.roll += (tr - c.roll) * M.min(1, dt * 18); c.pv = c.rv = 0; c.airVy = c.vy; c.wasAir = 1 }
+  else { if (c.wasAir) { c.wasAir = 0; c.bobV = M.min(c.bobV || 0, -M.min(3.2, M.abs(c.airVy || 0) * .28)); c.pv = (c.pv || 0) + rnd(-.8, .8) }
+   const sd = M.min(dt, .04); if (c.hp < c.hpMax * .5 && v > 3 && c.alive) c.rv = (c.rv || 0) + rnd(-1, 1) * (1 - c.hp / c.hpMax) * 6 * sd;
+   c.pv = (c.pv || 0) + ((tp - c.pitch) * 260 - c.pv * 17) * sd; c.pitch += c.pv * sd; c.rv = (c.rv || 0) + ((tr - c.roll) * 230 - c.rv * 15) * sd; c.roll += c.rv * sd }
+  c.bobV = (c.bobV || 0) + (-(c.bob || 0) * 320 - (c.bobV || 0) * 15) * M.min(dt, .04); c.bob = (c.bob || 0) + c.bobV * M.min(dt, .04);
+  const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
   fixNormals(c, dt);

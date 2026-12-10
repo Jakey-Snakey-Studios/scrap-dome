@@ -115,7 +115,7 @@ function buildArena(A) {
  ARG = new THREE.Group(); SC.add(ARG); STAT.length = 0; LAVAT = null;
  SC.background = null; ARG.add(sky(A)); SC.fog = new THREE.Fog(A.fog, 70, 300);
  SUN.color.set(A.sunC); SUN.intensity = A.sunI; HEMI.color.set(A.hemi[0]); HEMI.groundColor.set(A.hemi[1]); HEMI.intensity = A.hemi[2];
- SC.environmentIntensity = A.night ? .45 : .85; RD && (RD.toneMappingExposure = A.night ? 1.15 : 1.0);
+ SC.environmentIntensity = A.night ? .6 : .85; RD && (RD.toneMappingExposure = A.night ? 1.35 : 1.0);
  envSet(A.shape === 'city' ? (A.night ? 'night' : A.tod === 1 ? 'sunset' : 'city') : (ENVOF[A.id] || 'warehouse'));
  if (A.shape === 'city') { cityBuild(A); MINIB = null; return }
  const ext = (A.shape === 'circle' ? A.R : M.max(A.hx, A.hz)) + 40;

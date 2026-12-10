@@ -395,6 +395,14 @@ p{margin:3px 0}
 .tabs button,.seg button{font-size:17px}
 
 .devs{display:none!important}
+/* hit markers */
+#hmk{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:6;opacity:0}
+#hmk::before,#hmk::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:3px;margin:-1.5px 0 0 -13px;background:linear-gradient(90deg,#fff 0 35%,transparent 35% 65%,#fff 65%);box-shadow:0 0 4px #000a}
+#hmk::before{transform:rotate(45deg)}#hmk::after{transform:rotate(-45deg)}
+#hmk.h{animation:hmk .16s ease-out}
+#hmk.k{animation:hmkk .5s ease-out}#hmk.k::before,#hmk.k::after{background:linear-gradient(90deg,#ff3a2a 0 38%,transparent 38% 62%,#ff3a2a 62%)}
+@keyframes hmk{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes hmkk{0%{opacity:1;transform:scale(1.9)}25%{transform:scale(1.25)}100%{opacity:0;transform:scale(1.35)}}
 </style>
 <script src="jss-dev.js"></script>
 </head>

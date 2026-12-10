@@ -8,7 +8,7 @@ const CIVS = [[0, 'Commuter'], [0, 'Commuter'], [1, 'Pizza Guy'], [2, 'Ice Cream
 const TOD = [
  {tod: 0, sky: ['#4f8fd0', '#bcd8ee', '#e8dcc8'], fog: '#c4d0da', sun: [.7, 1.5, .5], sunC: '#fff4e0', sunI: 2.6, hemi: ['#d8e8ff', '#6a6a66', 1.1], night: 0},
  {tod: 1, sky: ['#2a2f5a', '#d07a50', '#f0b070'], fog: '#b98a78', sun: [-1, .55, .4], sunC: '#ffb070', sunI: 2, hemi: ['#b8a8c8', '#504038', .95], night: 0, lamps: 1},
- {tod: 2, sky: ['#05030c', '#140a2e', '#3c1252'], fog: '#140c24', sun: [.4, 1.8, .9], sunC: '#a89cff', sunI: .8, hemi: ['#6a5aa8', '#1a1424', .78], night: 1, lamps: 1}];
+ {tod: 2, sky: ['#0a0718', '#22164a', '#5a2072'], fog: '#2a1f44', sun: [.4, 1.8, .9], sunC: '#b8acff', sunI: 1.15, hemi: ['#8f80d0', '#2e2640', 1.12], night: 1, lamps: 1}   /* Dec 9: lighter, easier to see what you're driving at */];
 const CITY = {id: 'city', name: 'Scrap City', blurb: 'Six districts, one river and nowhere to park.', shape: 'city', bank: 0, bh: 0, grip: 1, tex: 'asphalt_02', tint: '#7d828a', rep: 1, ramps: [], obs: [], hulks: 0, props: {}, lava: [], wall: '#f2c230', wall2: '#2b2e32'};
 function cityCore(){let sd=90731;const sr=()=>(sd=(sd*16807)%2147483647)/2147483647,sp=(a,b)=>a+sr()*(b-a);
  const NX=20,NY=15,BX=10,BY=6,JC=10,RWX=[],RWY=[],BW=[],BH=[],RX=[],RY=[],rw=(i,n,b)=>i===b?290:i===0||i===n?190:sr()<.24?150:sr()<.3?230:180;
@@ -446,9 +446,17 @@ const SHOPS = ['DENT CITY', 'GRAVY-TEK', 'NAP KING', 'HONK SYSTEMS', 'SOGGY TOAS
 // the city's static scenery uses a cheaper lighting model: buildings fill most of the screen downtown, and the realistic
 // metal-and-roughness shader worked out every moving light (flashes, explosions, pickups) for every pixel of every wall
 // the cheaper shader ignores the sky light (the room environment) that lit the old one; add a matching ambient back so nothing goes dark
-const CAMB = {value: new THREE.Color(1, 1, 1)};
-function cityCheap(root) { const done = new Map(); CAMB.value.setScalar((SC.environmentIntensity ?? 1) * .62);
- const amb = sh => { sh.uniforms.uCAmb = CAMB; sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uCAmb;\nvoid main() {').replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nirradiance += uCAmb;') };
+const CAMB = {value: new THREE.Color(1, 1, 1)}, UWET = {value: new THREE.Color('#3a1a5a')};
+// Dec 9 "the city textures look fake": no new textures (phones are tight on memory), the look comes from the shader instead:
+// world-space blotches that break up the repeating tiles, rain streaks down the walls, a dark grime band where walls meet the street,
+// and wet patches on the ground that catch the neon at glancing angles
+const CITYV = ['varying vec3 vWP; varying vec3 vWN;', '{ vec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n wq = instanceMatrix * wq;\n#endif\n vWP = (modelMatrix * wq).xyz; vec3 nn = objectNormal;\n#ifdef USE_INSTANCING\n nn = mat3(instanceMatrix) * nn;\n#endif\n vWN = normalize(mat3(modelMatrix) * nn); }'];
+const CITYF = ['uniform vec3 uWet; varying vec3 vWP; varying vec3 vWN; float jh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float jn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(jh(i), jh(i + vec2(1, 0)), f.x), mix(jh(i + vec2(0, 1)), jh(i + 1.), f.x), f.y); }',
+ '{ float up = clamp(vWN.y, 0., 1.), wall = 1. - up; vec2 pw = vWP.xz + vWP.y * vec2(.7, .3);\n diffuseColor.rgb *= mix(.8, 1.12, jn(pw * .045) * .6 + jn(pw * .21) * .4);\n diffuseColor.rgb *= 1. - wall * .2 * smoothstep(.5, .9, jn(vec2((vWP.x + vWP.z) * 1.6, vWP.y * .1)));\n diffuseColor.rgb *= mix(1., mix(.5, 1., smoothstep(0., 2.4, vWP.y)), wall);\n jPud = up * smoothstep(.62, .8, jn(vWP.xz * .07) + jn(vWP.xz * .37) * .25); diffuseColor.rgb *= 1. - jPud * .3; }',
+ '{ vec3 vd = normalize(cameraPosition - vWP); float fr = pow(1. - clamp(dot(vd, normalize(vWN)), 0., 1.), 4.); totalEmissiveRadiance += jPud * (.08 + fr * 1.1) * uWet; }'];
+function cityCheap(root) { const done = new Map(); CAMB.value.setScalar((SC.environmentIntensity ?? 1) * .8); UWET.value.set(SC.environmentIntensity < .7 ? '#3a1a5a' : '#1c2430');
+ const amb = sh => { sh.uniforms.uCAmb = CAMB; sh.uniforms.uWet = UWET; sh.vertexShader = sh.vertexShader.replace('void main() {', CITYV[0] + '\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n' + CITYV[1]);
+  sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 uCAmb;\n' + CITYF[0] + '\nvoid main() {\nfloat jPud = 0.;').replace('#include <map_fragment>', '#include <map_fragment>\n' + CITYF[1]).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + CITYF[2]).replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nirradiance += uCAmb;') };
  root.traverse(o => { if (!o.isMesh || o.userData.keepMat) return; const one = m => { if (!m || m.type !== 'MeshStandardMaterial') return m; if (done.has(m)) return done.get(m);
   const n = new THREE.MeshLambertMaterial({color: m.color, map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, vertexColors: m.vertexColors, side: m.side, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, depthWrite: m.depthWrite, flatShading: m.flatShading, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, fog: m.fog});
   const ob = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile ? m.onBeforeCompile : null; n.onBeforeCompile = (sh, r) => { if (ob) ob(sh, r); amb(sh) }; const ck = 'amb' + (ob ? ob.toString() : ''); n.customProgramCacheKey = () => ck; done.set(m, n); return n }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material) }) }

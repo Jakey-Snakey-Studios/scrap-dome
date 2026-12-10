@@ -73,13 +73,25 @@ function explode(x, y, z, sz = 1, by = null, dmg = 30, skip = null, how = 'boom'
  PADD.add(x, y + .5, z, 0, 0, 0, .22, 9 * v, 10, 1, .9, .6, 1); for (let i = 0; i < 3 * v; i++) fire(x + rnd(-1.5, 1.5) * v, y + rnd(.2, 1.2), z + rnd(-1.5, 1.5) * v, 1.6 * v);
  for (let i = 0; i < 4 * v; i++) PSMK.add(x + rnd(-1.5, 1.5), y + rnd(1.5), z + rnd(-1.5, 1.5), rnd(-2, 2), rnd(2, 5), rnd(-2, 2), rnd(1.8, 3.4), rnd(1.6, 2.8) * v, 1.8, .12, .1, .09, .7, -.5, .8);
  sparks(x, y + .5, z, 26 * v, 0, 0); debris(null, x, y + .5, z, 6 * v | 0); flashLight(x, y, z, v); if (v >= .9) ringFx(x, y - .4, z, '#ffb060', 7 * v, .45);
+ // Dec 9 bigger blasts: glowing embers that drift and fall, a dust ring thrown out along the ground, a scorch mark left behind,
+ // and on big ones a couple of follow-up pops as fuel and ammo cook off
+ const gy = hgt(x, z); for (let i = 0; i < 12 * v; i++) PADD.add(x, y + .5, z, rnd(-6, 6) * v, rnd(4, 10) * v, rnd(-6, 6) * v, rnd(1, 2.1), rnd(.12, .26), -.04, 1, rnd(.45, .65), .15, 1, 7, .7);
+ for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + rnd(-.15, .15), s = rnd(7, 12) * v; PSMK.add(x + M.cos(a) * 1.2, gy + .35, z + M.sin(a) * 1.2, M.cos(a) * s, rnd(.3, 1.2), M.sin(a) * s, rnd(.8, 1.5), rnd(1, 1.8) * v, 2.4, .5, .44, .38, .42, 0, 2.6) }
+ scorch(x, gy, z, 3.2 * v);
+ if (v >= 1.2) for (let k = 0; k < 2; k++) { const a = rnd(TAU), r = rnd(1.2, 2.4) * v; kfx('regular', x + M.cos(a) * r, y + rnd(.5, 1.5), z + M.sin(a) * r, 1.5 * v, 5 * v, .45, '#ffffff', {pop: .2, hold: .8, fps: 18, delay: .16 + k * .17}); kfx('flash', x + M.cos(a) * r, y + 1, z + M.sin(a) * r, 1, 6 * v, .1, '#fff2c8', {add: 1, pop: .3, hold: .3, fps: 30, delay: .16 + k * .17}) }
  const d2 = camDist2(x, z); if (!QUIET) sfx.boom(clamp(1.2 - M.sqrt(d2) / 70, .3, 1) * M.min(1, v)); if (d2 < 900) shake(clamp(.9 - M.sqrt(d2) / 34, .15, .9) * M.min(1.2, v));
  if (!G) return; const R0 = 5.5 * sz;
  for (const c of G.cars) { if (c === skip) continue; const dx = c.x - x, dz = c.z - z, d = M.hypot(dx, dz); if (d > R0 || M.abs(c.y - y) > 4) continue; const k = 1 - d / R0;
-  if (c.alive) hurt(c, dmg * k * (c.me && by && by.me ? .4 : 1), by, how); const p = 9000 * k * sz / c.m * 1000 / 1000; c.vx += dx / (d || 1) * p; c.vz += dz / (d || 1) * p; if (!c.air) { c.air = 1; c.airT = 0; c.vy = M.max(c.vy, 4 * k * sz * (2200 / M.max(1500, c.m))) } c.w += rnd(-2, 2) * k }
+  if (c.alive) hurt(c, dmg * k * (c.me && by && by.me ? .4 : 1), by, how); const p = 9000 * k * sz / c.m * 1000 / 1000; c.vx += dx / (d || 1) * p; c.vz += dz / (d || 1) * p; if (!c.air) { c.air = 1; c.airT = 0; c.vy = M.max(c.vy, 4 * k * sz * (2200 / M.max(1500, c.m))) } c.w += rnd(-2, 2) * k; c.rv = (c.rv || 0) + rnd(-7, 7) * k; c.pv = (c.pv || 0) + rnd(-4, 4) * k }
  for (const p of PROPS) { if (!p.on) continue; const dx = p.x - x, dz = p.z - z, d = M.hypot(dx, dz); if (d > R0 * 1.2) continue; const k = 1 - d / (R0 * 1.2);
   if (p.sm === 'parked') { p.hp -= dmg * k * 1.6 + 10 * k; if (!p.by || by) p.by = by } if (p.k === 'barrel' && !p.lit) { p.lit = .15 + rnd(.15); p.by = by } else { p.vx += dx / (d || 1) * 14 * k; p.vz += dz / (d || 1) * 14 * k; p.vy += 8 * k; p.air = 1 } }
 }
+
+// scorch marks: blackened ground left where things blew up (one draw call, the oldest is reused)
+const SCN = IS_PHONE ? 24 : 48, scM = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-M.PI / 2), new THREE.MeshBasicMaterial({map: FXT('scorch_01'), color: '#000000', transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}), SCN);
+scM.frustumCulled = false; scM.renderOrder = 1; scM.count = SCN; SC.add(scM); let scI = 0; { _o3.scale.set(0, 0, 0); _o3.updateMatrix(); for (let i = 0; i < SCN; i++) scM.setMatrixAt(i, _o3.matrix) }
+function scorch(x, y, z, s) { if (sdf(x, z) < .5) return; _o3.position.set(x, y + .05, z); _o3.rotation.set(0, rnd(TAU), 0); _o3.scale.set(s, 1, s); _o3.updateMatrix(); scM.setMatrixAt(scI, _o3.matrix); scI = (scI + 1) % SCN; scM.instanceMatrix.needsUpdate = true }
+function scClear() { _o3.scale.set(0, 0, 0); _o3.updateMatrix(); for (let i = 0; i < SCN; i++) scM.setMatrixAt(i, _o3.matrix); scM.instanceMatrix.needsUpdate = true }
 
 // ================= CARTOON FX: flat 2D shapes drawn into the 3D world, animated on stepped frames so they snap =================
 const KTX = (() => { const mk = (s, draw) => { const t = cvTex(s, s, (g) => draw(g, s / 2)); t.colorSpace = THREE.SRGBColorSpace; return t };
@@ -179,11 +191,16 @@ function impact(x, y, z, dx, dz, k, chip, wall) { kHit(x - dx * .2, y, z - dz * 
  for (let i = 0; i < 3; i++) PADD.add(x, y, z, (-dx + rnd(-.5, .5)) * rnd(3, 7), rnd(1, 4), (-dz + rnd(-.5, .5)) * rnd(3, 7), rnd(.12, .22), rnd(.5, .9) * k, 2, 1, .7, .3, 1, 0, 3);
  PSMK.add(x, y, z, -dx * 1.2 + rnd(-.4, .4), rnd(.6, 1.4), -dz * 1.2 + rnd(-.4, .4), rnd(.5, .9), rnd(.35, .6) * k, 1.6, wall ? .55 : .2, wall ? .52 : .19, wall ? .48 : .18, .45, -.2, 1.2);
  if (M.random() < .3) debris(null, x, y, z, 1, chip, rnd(.05, .12)); if (G.t - (G.hitL || 0) > .035) { G.hitL = G.t; lightAt(x - dx * .4, y + .5, z - dz * .4, 0xffa040, 46 * k, .09) } }
+// hit markers (Major Invasion and shooter feel): a white X where your rounds land on a car, a big red one when it's the kill
+const HMV = new THREE.Vector3(); let hmT = 0;
+function hitMark(x, y, z, kill) { if (!kill && G.t - hmT < .07) return; hmT = G.t; let el = document.getElementById('hmk'); if (!el) { el = document.createElement('div'); el.id = 'hmk'; document.body.appendChild(el) }
+ HMV.set(x, y, z).project(CAM); if (HMV.z > 1) return; const r = RD.domElement.getBoundingClientRect(); el.style.left = (r.left + (HMV.x + 1) / 2 * r.width) + 'px'; el.style.top = (r.top + (1 - HMV.y) / 2 * r.height) + 'px';
+ el.className = ''; void el.offsetWidth; el.className = kill ? 'k' : 'h'; if (kill) { buzz(30); shake(.35) } }
 function bulStep(dt) {
  for (let i = BUL.length - 1; i >= 0; i--) { const b = BUL[i]; b.t -= dt; const x1 = b.x + b.vx * dt, y1 = b.y + b.vy * dt, z1 = b.z + b.vz * dt; let done = b.t <= 0;
   if (!done) for (const c of G.cars) { if (c === b.o || c === b.hit) continue; const t = segObb(c, b.x, b.z, x1, z1); if (t === null) continue; const hy = b.y + (y1 - b.y) * t; if (hy < c.y - .2 || hy > c.y + c.Hh + .3) continue;
    const hx = b.x + (x1 - b.x) * t, hz = b.z + (z1 - b.z) * t;
-   if (c.alive) { hurt(c, b.dmg, b.o, 'gun'); if (b.g.push) { c.vx += b.vx / b.g.sp * b.g.push / c.m * 3; c.vz += b.vz / b.g.sp * b.g.push / c.m * 3 } }
+   const wasAlive = c.alive; if (c.alive) { c.rv = (c.rv || 0) + rnd(-1, 1) * (b.o.me ? 1.6 : 1); hurt(c, b.dmg, b.o, 'gun'); if (b.o.me) hitMark(hx, hy, hz, wasAlive && !c.alive); if (b.g.push) { c.vx += b.vx / b.g.sp * b.g.push / c.m * 3; c.vz += b.vz / b.g.sp * b.g.push / c.m * 3 } }
    const nearH = camDist2(hx, hz) < 3000; if (nearH) impact(hx, hy, hz, b.vx / b.g.sp, b.vz / b.g.sp, b.o.me ? 1.25 : 1, c.alive ? c.col : '#2a2420'); if (nearH) sfx.hit((b.o.me ? 1 : .6) * dv(hx, hz)); if (M.random() < .05) dent(c, hx, hz, hy, b.vx / b.g.sp, b.vz / b.g.sp, 4);
    if (c.alive && b.o.me) { c.vx += b.vx / b.g.sp * 380 / c.m; c.vz += b.vz / b.g.sp * 380 / c.m }
    if (b.g.boom) { QUIET = 1; explode(hx, hy, hz, b.g.boom, b.o, 6, c, 'gun'); QUIET = 0; if (c.alive && b.g.push) throwCar(c, b.vx / b.g.sp, b.vz / b.g.sp, 4, 0) }
@@ -234,7 +251,7 @@ function mnStep(dt) {
   if (n.arm <= 0) for (const c of G.cars) { if (c === n.o && n.arm > -1.5) continue; if ((c.x - n.x) ** 2 + (c.z - n.z) ** 2 < (c.Wd + 1.4) ** 2 && c.y < n.y + 1.5) { go = 1; break } }
   if (go) { explode(n.x, n.y + .2, n.z, 1.05, n.o, 36, null, n.how || 'mine'); for (const c of G.cars) if ((c.x - n.x) ** 2 + (c.z - n.z) ** 2 < 9) { c.vy = M.max(c.vy, 7.5 * 1800 / M.max(1500, c.m)); c.air = 1; c.w += rnd(-4, 4) } SC.remove(n.m); MN.splice(i, 1) } }
 }
-function wClear() { for (const r of RK) SC.remove(r.m); for (const n of MN) SC.remove(n.m); RK.length = MN.length = BUL.length = 0; for (const c of BEAMS) if (c.beamMesh) SC.remove(c.beamMesh); BEAMS.length = 0; trM.count = 0; hdG.setDrawRange(0, 0); MFL.length = 0; mfM.count = 0 }
+function wClear() { scClear(); for (const r of RK) SC.remove(r.m); for (const n of MN) SC.remove(n.m); RK.length = MN.length = BUL.length = 0; for (const c of BEAMS) if (c.beamMesh) SC.remove(c.beamMesh); BEAMS.length = 0; trM.count = 0; hdG.setDrawRange(0, 0); MFL.length = 0; mfM.count = 0 }
 
 // ================= PROPS: barrels, tire stacks, crates and cones you can smash =================
 const PROPS = [], PK = {
