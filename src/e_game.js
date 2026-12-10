@@ -262,7 +262,7 @@ function tick(dt) {
   if (c.boost && c.alive) { const [bx, bz] = toWorld(c, -c.L - .2, 0); PADD.add(bx, c.y + .45, bz, -f.x * 8 + c.vx, rnd(.5), -f.z * 8 + c.vz, .14, .7, 1, .3, .7, 1, 1) }
   if (c.shield > 0) c.shield -= dt; if (c.emp > 0) c.emp -= dt; if (c.aoeCD > 0) c.aoeCD -= dt; if (c.me && DEV && S.set.dCd) { c.aoeCD = M.min(c.aoeCD || 0, 0); c.spCD = M.min(c.spCD, 0); c.rearCD = M.min(c.rearCD || 0, .15); c.roofT = M.min(c.roofT || 0, .05); c.tank = c.ph.tank }
  }
- if (G.me && G.me.alive && !G.demo) { const v = M.hypot(G.me.vx, G.me.vz); engSet(v, G.me.inp.thr > 0 || G.me.boost, true, G.me.boost) } else engSet(0, 0, false);
+ if (G.me && G.me.alive && !G.demo) { const v = M.hypot(G.me.vx, G.me.vz); engSet(v, G.me.inp.thr > 0 || G.me.boost, true, G.me.boost, G.me.gi) } else engSet(0, 0, false);
  // keep the sun's shadow box on the action
  const fc = G.me && G.me.alive ? G.me : {x: cam.lx || 0, z: cam.lz || 0}; SUN.target.position.set(fc.x, 0, fc.z); SUN.position.set(fc.x + AR.sun[0] * 40, AR.sun[1] * 40, fc.z + AR.sun[2] * 40);
  camFollow(dt); hud(dt);
@@ -312,7 +312,7 @@ function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0
   const a0 = (-135 + .85 * 270) * M.PI / 180; $('rpmR').setAttribute('d', `M${(50 + M.sin(a0) * 45).toFixed(1)} ${(50 - M.cos(a0) * 45).toFixed(1)}A45 45 0 0 1 81.8 81.8`);
   $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
  // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
- const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
+ const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost, me.gi), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
  rpmV += (e.rpm * sc - rpmV) * .25; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
  const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > mx * 850) }
 

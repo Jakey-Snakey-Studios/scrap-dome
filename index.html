@@ -798,14 +798,14 @@ const GEARB = {};
 let GTOP = 56;   // your car's top speed in m/s, set while driving; the gear spread stretches to it
 function gearPts(n, T) { const key = n + '|' + M.round(T); return GEARB[key] || (GEARB[key] = [0, ...Array.from({length: n - 1}, (_, k) => T * M.pow((k + 1) / n, .8)), T]) }
 // top speed by gearbox: 1-5 gears trim or keep the car's own; 6-10 climb to 312 km/h at 10 gears
-function gearTop(base, n) { return n <= 5 ? base * (1 + (n - 5) * .012) : base + (325 / 3.6 - base) * M.max(0, (n - 5) / 5) * (base < 325 / 3.6 ? 1 : 0) }
-function engRpm(v, thr, boost) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
-function engSet(v, thr, on, boost) {
+function gearTop(base, n) { return n <= 5 ? base * (1 + (n - 5) * .012) : base + (294 / 3.6 - base) * M.max(0, (n - 5) / 5) * (base < 294 / 3.6 ? 1 : 0) }
+function engRpm(v, thr, boost, gHold) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; if (gHold != null && gHold < n) gi = gHold; else while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
+function engSet(v, thr, on, boost, gH) {
  if (!ac || !ENGB) return;
  try {
   if (!eng) { const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; g.gain.value = 0; f.connect(g); g.connect(mg); eng = {g, f, gear:0, L:{}};
    for (const k in ENGI) { const q = ENGI[k], s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = ENGB; s.loop = true; s.loopStart = q[0] / ENGSR; s.loopEnd = (q[0] + q[1]) / ENGSR; gg.gain.value = 0; s.connect(gg); gg.connect(f); s.start(0, q[0] / ENGSR + M.random() * .5); eng.L[k] = {s, g:gg, rpm:q[2]} } }
-  const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost);
+  const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost, gH);
   if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * ((S.set.gears || 5) > 6 ? .75 : .45), t) }
   const rpm = 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0);
   // weights: idle loop below 1800, mid around 2600-3800, high above 4500
@@ -1145,6 +1145,7 @@ function carStep(c, dt) {
    else a = -M.sign(vf) * M.min(M.abs(vf) / dt, c.alive ? 3 : 6);
    if ((c.boost || burn) && thr2 <= .05) a = acc * M.max(0, 1 - vf / vmax);
    const drift = hb && M.abs(vf) > 6; if (hb && !drift) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 6);
+   if (!hb) a = gearPush(c, a, thr2, vf, acc, vmax, dt);
    vf += a * dt;
    const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
    const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = lerp(2.5, 1.65, clamp(sp / 34, 0, 1)) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
@@ -1156,6 +1157,7 @@ function carStep(c, dt) {
    else a = -M.sign(vf) * M.min(M.abs(vf) / dt, c.alive ? 1.6 : 4.5);
    if ((c.boost || burn) && !thr2) a = acc * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 2));
    if (hb) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 4);
+   if (!hb) a = gearPush(c, a, thr2, vf, acc, vmax, dt);
    vf += a * dt;
    const lat = mu * GRAV * (hb ? .32 : 1.25) * dt; vs -= clamp(vs, -lat, lat);
    const sp = M.abs(vf), maxA = lerp(.62, .2, clamp(sp / 32, 0, 1)), wb = c.L * 1.25;
@@ -1297,6 +1299,16 @@ function wreck(c, how) {
  if (c.me) { announce('wrecked'); say('WRECKED', 2.2, 'bad'); G.nemesis = killer && !killer.me ? killer : null; shake(1) }
  G.onWreck && G.onWreck(c, killer);
 }
+
+// your car's gearbox under power: each gear pulls hard low in the revs and fades near the shift (low gears push hardest),
+// then a short clutch dip on every upshift so you feel it change. Only your car; everyone else keeps the plain curve.
+function gearPush(c, a, thr2, vf, acc, vmax, dt) { if (c.shiftT > 0) c.shiftT -= dt; if (!c.me || thr2 <= .05 || vf < -1 || c.hover > 0) return a;
+ const n = clamp(M.round(S.set.gears || 5), 1, 10), G = gearPts(n, GTOP), v = M.max(0, vf); let gi = c.gi == null || c.gi >= n ? 0 : c.gi;
+ // hold the gear until the revs run out; only drop a gear well below its start, so a clutch dip never bounces it back down
+ if (gi < n - 1 && v > G[gi + 1]) { gi++; c.shiftT = .28 } else if (gi > 0 && v < G[gi] * .8) gi--; c.gi = gi; c.gPrev = gi;
+ const e = engRpm(v, 1, 0, gi);
+ const pull = (1.35 - .45 * gi / M.max(1, n - 1)) * (.8 + .35 * M.sin(M.PI * clamp((e.rr - .12) / .85, 0, 1))), top = M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 6));
+ return acc * thr2 * pull * top * (c.shiftT > 0 ? .15 : 1) }
 
 
 // ================= PARTICLES =================
@@ -2978,7 +2990,7 @@ function tick(dt) {
   if (c.boost && c.alive) { const [bx, bz] = toWorld(c, -c.L - .2, 0); PADD.add(bx, c.y + .45, bz, -f.x * 8 + c.vx, rnd(.5), -f.z * 8 + c.vz, .14, .7, 1, .3, .7, 1, 1) }
   if (c.shield > 0) c.shield -= dt; if (c.emp > 0) c.emp -= dt; if (c.aoeCD > 0) c.aoeCD -= dt; if (c.me && DEV && S.set.dCd) { c.aoeCD = M.min(c.aoeCD || 0, 0); c.spCD = M.min(c.spCD, 0); c.rearCD = M.min(c.rearCD || 0, .15); c.roofT = M.min(c.roofT || 0, .05); c.tank = c.ph.tank }
  }
- if (G.me && G.me.alive && !G.demo) { const v = M.hypot(G.me.vx, G.me.vz); engSet(v, G.me.inp.thr > 0 || G.me.boost, true, G.me.boost) } else engSet(0, 0, false);
+ if (G.me && G.me.alive && !G.demo) { const v = M.hypot(G.me.vx, G.me.vz); engSet(v, G.me.inp.thr > 0 || G.me.boost, true, G.me.boost, G.me.gi) } else engSet(0, 0, false);
  // keep the sun's shadow box on the action
  const fc = G.me && G.me.alive ? G.me : {x: cam.lx || 0, z: cam.lz || 0}; SUN.target.position.set(fc.x, 0, fc.z); SUN.position.set(fc.x + AR.sun[0] * 40, AR.sun[1] * 40, fc.z + AR.sun[2] * 40);
  camFollow(dt); hud(dt);
@@ -3028,7 +3040,7 @@ function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0
   const a0 = (-135 + .85 * 270) * M.PI / 180; $('rpmR').setAttribute('d', `M${(50 + M.sin(a0) * 45).toFixed(1)} ${(50 - M.cos(a0) * 45).toFixed(1)}A45 45 0 0 1 81.8 81.8`);
   $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
  // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
- const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
+ const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost, me.gi), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
  rpmV += (e.rpm * sc - rpmV) * .25; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
  const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > mx * 850) }
 

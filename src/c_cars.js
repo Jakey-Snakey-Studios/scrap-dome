@@ -112,6 +112,7 @@ function carStep(c, dt) {
    else a = -M.sign(vf) * M.min(M.abs(vf) / dt, c.alive ? 3 : 6);
    if ((c.boost || burn) && thr2 <= .05) a = acc * M.max(0, 1 - vf / vmax);
    const drift = hb && M.abs(vf) > 6; if (hb && !drift) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 6);
+   if (!hb) a = gearPush(c, a, thr2, vf, acc, vmax, dt);
    vf += a * dt;
    const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
    const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = lerp(2.5, 1.65, clamp(sp / 34, 0, 1)) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
@@ -123,6 +124,7 @@ function carStep(c, dt) {
    else a = -M.sign(vf) * M.min(M.abs(vf) / dt, c.alive ? 1.6 : 4.5);
    if ((c.boost || burn) && !thr2) a = acc * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 2));
    if (hb) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 4);
+   if (!hb) a = gearPush(c, a, thr2, vf, acc, vmax, dt);
    vf += a * dt;
    const lat = mu * GRAV * (hb ? .32 : 1.25) * dt; vs -= clamp(vs, -lat, lat);
    const sp = M.abs(vf), maxA = lerp(.62, .2, clamp(sp / 32, 0, 1)), wb = c.L * 1.25;
@@ -264,3 +266,13 @@ function wreck(c, how) {
  if (c.me) { announce('wrecked'); say('WRECKED', 2.2, 'bad'); G.nemesis = killer && !killer.me ? killer : null; shake(1) }
  G.onWreck && G.onWreck(c, killer);
 }
+
+// your car's gearbox under power: each gear pulls hard low in the revs and fades near the shift (low gears push hardest),
+// then a short clutch dip on every upshift so you feel it change. Only your car; everyone else keeps the plain curve.
+function gearPush(c, a, thr2, vf, acc, vmax, dt) { if (c.shiftT > 0) c.shiftT -= dt; if (!c.me || thr2 <= .05 || vf < -1 || c.hover > 0) return a;
+ const n = clamp(M.round(S.set.gears || 5), 1, 10), G = gearPts(n, GTOP), v = M.max(0, vf); let gi = c.gi == null || c.gi >= n ? 0 : c.gi;
+ // hold the gear until the revs run out; only drop a gear well below its start, so a clutch dip never bounces it back down
+ if (gi < n - 1 && v > G[gi + 1]) { gi++; c.shiftT = .28 } else if (gi > 0 && v < G[gi] * .8) gi--; c.gi = gi; c.gPrev = gi;
+ const e = engRpm(v, 1, 0, gi);
+ const pull = (1.35 - .45 * gi / M.max(1, n - 1)) * (.8 + .35 * M.sin(M.PI * clamp((e.rr - .12) / .85, 0, 1))), top = M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 6));
+ return acc * thr2 * pull * top * (c.shiftT > 0 ? .15 : 1) }

@@ -296,14 +296,14 @@ const GEARB = {};
 let GTOP = 56;   // your car's top speed in m/s, set while driving; the gear spread stretches to it
 function gearPts(n, T) { const key = n + '|' + M.round(T); return GEARB[key] || (GEARB[key] = [0, ...Array.from({length: n - 1}, (_, k) => T * M.pow((k + 1) / n, .8)), T]) }
 // top speed by gearbox: 1-5 gears trim or keep the car's own; 6-10 climb to 312 km/h at 10 gears
-function gearTop(base, n) { return n <= 5 ? base * (1 + (n - 5) * .012) : base + (325 / 3.6 - base) * M.max(0, (n - 5) / 5) * (base < 325 / 3.6 ? 1 : 0) }
-function engRpm(v, thr, boost) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
-function engSet(v, thr, on, boost) {
+function gearTop(base, n) { return n <= 5 ? base * (1 + (n - 5) * .012) : base + (294 / 3.6 - base) * M.max(0, (n - 5) / 5) * (base < 294 / 3.6 ? 1 : 0) }
+function engRpm(v, thr, boost, gHold) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; if (gHold != null && gHold < n) gi = gHold; else while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
+function engSet(v, thr, on, boost, gH) {
  if (!ac || !ENGB) return;
  try {
   if (!eng) { const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; g.gain.value = 0; f.connect(g); g.connect(mg); eng = {g, f, gear:0, L:{}};
    for (const k in ENGI) { const q = ENGI[k], s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = ENGB; s.loop = true; s.loopStart = q[0] / ENGSR; s.loopEnd = (q[0] + q[1]) / ENGSR; gg.gain.value = 0; s.connect(gg); gg.connect(f); s.start(0, q[0] / ENGSR + M.random() * .5); eng.L[k] = {s, g:gg, rpm:q[2]} } }
-  const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost);
+  const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost, gH);
   if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * ((S.set.gears || 5) > 6 ? .75 : .45), t) }
   const rpm = 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0);
   // weights: idle loop below 1800, mid around 2600-3800, high above 4500
