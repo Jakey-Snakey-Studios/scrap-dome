@@ -41,7 +41,7 @@ function crowdBuild() { for (const s of CROWD.fl) ARG && ARG.remove(s.s); CROWD.
 function cheer(big) { if (ac && S.set.sound) { noise(big ? 2.4 : 1.6, big ? .32 : .22, 900, 'bandpass'); noise(big ? 2 : 1.3, .16, 2400, 'bandpass') } CROWD.n = big ? 26 : 14 }
 function crowdStep(dt) { if (!G || AR.shape === 'city') return;
  // a car that was alive last frame and isn't now: the crowd goes wild
- for (const c of G.cars) { if (c.alive) CROWD.alive.add(c); else if (CROWD.alive.has(c)) { CROWD.alive.delete(c); if (G.state === 'run') cheer(c.boss || c.me) } }
+ for (const c of G.cars) { if (c.alive) CROWD.alive.add(c); else if (CROWD.alive.has(c)) { CROWD.alive.delete(c); if (G.state === 'run') { cheer(c.boss || c.me); if (c.lastHit && c.lastHit.by === G.me && !c.me && M.random() < .7) feed(`<b style="color:#ffd23f">📢 ${pick(CALLS)}</b>`) } } }
  if (CROWD.n > 0 && CROWD.fl.length) { if (M.random() < .5) { CROWD.n--; const f = pick(CROWD.fl); f.t = .12 } }
  for (const f of CROWD.fl) { if (f.t > 0) { f.t -= dt; f.s.material.opacity = f.t > 0 ? 1 : 0 } } }
 
@@ -71,6 +71,33 @@ function wxStep(dt) { if (!G) return; const mode = wxMode(), arena = AR.shape !=
  if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > .4 ? 1 : WX.flash > .3 ? 0 : WX.flash > .15 ? .7 : 0; HEMI.intensity = (HEMI.userData.i0 ?? (HEMI.userData.i0 = HEMI.intensity)) * (1 + k * 2.2); if (WX.flash <= 0) HEMI.intensity = HEMI.userData.i0 }
  else if (HEMI.userData.i0 != null) { HEMI.intensity = HEMI.userData.i0; delete HEMI.userData.i0 } }
 
+
+// ===== Scrap City life: traffic that honks and dodges, shop glass that shatters, districts with their own air =====
+const DFOG = ['#3a2a22', '#1a2236', '#1e2a24', '#14262e', '#2a2218', '#2c1636'];   // Rustworks rust, Downtown steel blue, Maple green, Docks sea teal, Old Town amber, Neon Strip violet
+function cityLife(dt) { if (!G || G.mode !== 'city' || G.state !== 'run') return; const me = G.me; if (!me || !me.alive) return;
+ const v = M.hypot(me.vx, me.vz), f = fwd(me, _f);
+ // honk and swerve: a car in your path when you come in fast
+ if (v > 14) for (const c of G.cars) { if (!c.alive || !c.civ || c.mad) continue; const dx = c.x - me.x, dz = c.z - me.z, d = M.hypot(dx, dz); if (d > 16 || d < 2) continue; const ahead = (dx * f.x + dz * f.z) / d; if (ahead < .7) continue;
+  if (G.t - (c.honkT || -9) > 3) { c.honkT = G.t; if (camDist2(c.x, c.z) < 40 * 40) { tone(392, .22, 'square', .035); tone(494, .22, 'square', .03) } }
+  const side = (dx * -f.z + dz * f.x) >= 0 ? 1 : -1; c.dodge = .6; c.dodgeS = side }
+ for (const c of G.cars) if (c.dodge > 0) { c.dodge -= dt; const fz = fwd(me, _f); c.vx += -fz.z * c.dodgeS * 9 * dt; c.vz += fz.x * c.dodgeS * 9 * dt }
+ // slam a shop front: glass everywhere
+ if (v > 12 && citySdf(me.x, me.z) < 1.4 && G.t - (G.glassT || -9) > .8 && (() => { const e = .3, nx = citySdf(me.x + e, me.z) - citySdf(me.x - e, me.z), nz = citySdf(me.x, me.z + e) - citySdf(me.x, me.z - e), l = M.hypot(nx, nz) || 1; return (me.vx * nx + me.vz * nz) / l < -6 })()) { G.glassT = G.t; for (let n = 0; n < 26; n++) PADD.add(me.x + f.x * 2 + rnd(-1.5, 1.5), rnd(.6, 2.4), me.z + f.z * 2 + rnd(-1.5, 1.5), rnd(-5, 5) - f.x * 3, rnd(2, 6), rnd(-5, 5) - f.z * 3, rnd(.6, 1.1), rnd(.08, .16), 0, .75, .9, 1, 1, 14, .6); noise(.35, .18, 5200, 'highpass'); noise(.18, .12, 2600, 'bandpass'); cityCombo(15, 'SHOP FRONT') }
+ // each district tints the night air its own colour
+ if (SC.fog) { const z = G.zone >= 0 && G.zone <= 5 ? G.zone : 1, tc = _wc.set(DFOG[z]); SC.fog.color.lerp(tc, M.min(1, dt * .6)) } }
+const _wc = new THREE.Color();
+
+// ===== night arenas: searchlights sweep the floor =====
+const SPOT = {l: []};
+function spotBuild() { for (const s of SPOT.l) ARG && ARG.remove(s.g); SPOT.l.length = 0; if (!ARG || AR.shape === 'city' || !AR.night) return;
+ const R = ext() + 6, cols = ['#9fd8ff', '#ffe0a0', '#ff9ad8', '#a0ffc8'];
+ for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + .4, g = new THREE.Group(), cone = new THREE.Mesh(new THREE.ConeGeometry(7, 46, 24, 1, true), new THREE.MeshBasicMaterial({map: beamTex, color: cols[i], transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false}));
+  cone.position.y = -23; const pivot = new THREE.Group(); pivot.add(cone); g.add(pivot); g.position.set(M.cos(a) * R, (AR.bh || 6) + 16, M.sin(a) * R); ARG.add(g); SPOT.l.push({g, pivot, a, ph: i * 1.7}) } }
+function spotStep() { for (const s of SPOT.l) { const t = G.t * .35 + s.ph; s.g.rotation.y = -s.a + M.PI / 2 + M.sin(t) * .6; s.pivot.rotation.x = .55 + M.sin(t * 1.3) * .25 } }
+
+// ===== the commentator: one line in the feed for your takedowns =====
+const CALLS = ['WHAT A HIT!', 'Send that one to the scrapyard!', 'Lights out!', 'That car is now modern art.', 'Somebody call a tow truck!', 'Bodywork? What bodywork?', 'Flattened!', 'The crowd loves it!', 'Folded like a lawn chair!', 'That is going on the highlight reel!'];
+
 // ===== speed lines and wind =====
 let SPL = null, windG = null, windS = null;
 function splInit() { SPL = document.createElement('canvas'); SPL.id = 'spl'; const w = 512, h = 512; SPL.width = w; SPL.height = h; const g = SPL.getContext('2d'); g.translate(w / 2, h / 2);
@@ -85,4 +112,4 @@ function speedFx(dt) { const me = G && G.me; let k = 0; if (me && me.alive && G.
 function dustStep() { if (!G || G.state !== 'run' || AR.shape === 'city' || AR.ice || (G.wet || 0) > .3 || !/ground|dirt|sand|mud/.test(AR.tex || '')) return; const tc = new THREE.Color(AR.tint || '#c8a070');
  for (const c of G.cars) { if (!c.alive || c.air) continue; const v = M.hypot(c.vx, c.vz); if (v < 10 || M.random() > (c.me ? .7 : .35) || camDist2(c.x, c.z) > 70 * 70) continue; const b = fwd(c, _f);
   PSMK.add(c.x - b.x * c.L * .55 + rnd(-.8, .8), .3, c.z - b.z * c.L * .55 + rnd(-.8, .8), -b.x * v * .15 + rnd(-1, 1), rnd(.6, 1.6), -b.z * v * .15 + rnd(-1, 1), rnd(.9, 1.6), rnd(.8, 1.3), 2.2, tc.r * .9, tc.g * .85, tc.b * .8, .28, -.1, .8) } }
-function worldStep(dt) { if (!G) return; hazStep(dt); crowdStep(dt); wxStep(dt); speedFx(dt); dustStep() }
+function worldStep(dt) { if (!G) return; hazStep(dt); crowdStep(dt); wxStep(dt); speedFx(dt); dustStep(); cityLife(dt); if (SPOT.l.length) spotStep() }

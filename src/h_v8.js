@@ -273,8 +273,8 @@ function salvModel(ty) { const [cm, ng, nm, hm] = salvBits(ty), g = new THREE.Gr
 function buildPickups(guns) {
  for (const p of PU) SC.remove(p.g); PU.length = 0; for (const s of SALV) SC.remove(s.s); SALV.length = 0; for (const z of ZONES) SC.remove(z.m); ZONES.length = 0; for (const r of RINGS) SC.remove(r.m); RINGS.length = 0; for (const o of ORB) SC.remove(o.m); ORB.length = 0; for (const h of HOLES) SC.remove(h.m); HOLES.length = 0; for (const p of PARTS) SC.remove(p.m); PARTS.length = 0;
  const ks = guns ? ['fix', 'fix', 'wpn', 'wpn', 'wpn', 'wpn', 'shield', 'shield', 'sp', 'boost', 'cash', AR.lava.length ? 'hover' : AR.ice ? 'tread' : pick(['hover', 'tread']), 'hover'] : ['fix', 'fix', 'shield', 'boost', 'boost', 'cash', AR.lava.length || M.random() < .5 ? 'hover' : 'tread'];
- if (AR.shape === 'city') { cityPickups(); jobsInit(); hzClear(); crowdBuild(); return }
- hazBuild(); crowdBuild();
+ if (AR.shape === 'city') { cityPickups(); jobsInit(); hzClear(); crowdBuild(); spotBuild(); return }
+ hazBuild(); crowdBuild(); spotBuild();
  ks.forEach((k, i) => { let x, z, t = 0; do { const a = i / ks.length * TAU + rnd(-.3, .3), r = rnd(.25, .65) * (ext() - (AR.bank || 0)); x = M.cos(a) * r; z = M.sin(a) * r } while ((inLava(x, z) || STAT.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 2) ** 2) || hRamp(x, z) > 0) && t++ < 40);
   puMake(k, x, z) }) }
 function puMake(k, x, z) {

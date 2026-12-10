@@ -436,6 +436,8 @@ function cityPropsTick() { cityParkSlots(); const me = G.me; let moved = 0; for 
 // jump ramps in the right-hand lane of the long streets, the same ones every visit
 function cityRamps() { const T = CT, C = T.C, out = []; let sd = 7771; const sr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
  for (let t = 0; t < 400 && out.length < 16; t++) { const i = sr() * (C.NX + 1) | 0, j = sr() * (C.NY + 1) | 0, nb = T.nbrs(i, j); if (!nb.length) continue; const Q = nb[sr() * nb.length | 0], ln = cityLane([i, j], Q); if (ln.l < 55 || j === C.JC || Q[1] === C.JC + 1 && j === C.JC) continue; const x = ln.ax + ln.dx * ln.l * .5, z = ln.az + ln.dz * ln.l * .5; if (out.some(r => (r[0] - x) ** 2 + (r[1] - z) ** 2 < 90 * 90) || M.hypot(x - T.nx[C.BX], z - T.nz[C.BY]) < 40) continue; out.push([x, z, M.atan2(-ln.dz, ln.dx), 5, 9, 1.5]) }
+ // mega jumps: tall kickers on the longest straights, worth big air
+ for (let t = 0, nM = 0; t < 600 && nM < 4; t++) { const i = sr() * (C.NX + 1) | 0, j = sr() * (C.NY + 1) | 0, nb = T.nbrs(i, j); if (!nb.length) continue; const Q = nb[sr() * nb.length | 0], ln = cityLane([i, j], Q); if (ln.l < 80 || j === C.JC) continue; const x = ln.ax + ln.dx * ln.l * .35, z = ln.az + ln.dz * ln.l * .35; if (out.some(r => (r[0] - x) ** 2 + (r[1] - z) ** 2 < 70 * 70) || M.hypot(x - T.nx[C.BX], z - T.nz[C.BY]) < 50) continue; out.push([x, z, M.atan2(-ln.dz, ln.dx), 7, 20, 3.4]); nM++ }
  return out }
 function cityRampMeshes(A) { const rampM = new THREE.MeshStandardMaterial({side: THREE.DoubleSide, map: hazTex(), roughness: .8});
  for (const r of A.ramps) { const w = r[3] / 2, l = r[4] / 2, up = l * .5, hh = r[5], pos = [], uv = [], idx = [], v0 = (u, y, v, uu, vv) => { pos.push(u, y, v); uv.push(uu, vv); return pos.length / 3 - 1 };
