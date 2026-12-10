@@ -464,6 +464,9 @@ html.jssc-scrap #act #bSp{--edge:linear-gradient(170deg,#fff,var(--sc,#c04bff) 4
 html.jssc-scrap #act #bSp.rdy .jssc-fr,html.jssc-scrap #act #bAoe.rdy .jssc-fr,html.jssc-scrap #act #bRk.rdy .jssc-fr{filter:drop-shadow(0 0 10px #ffd23f)}
 html.jssc-scrap #stick{border:0!important;background:radial-gradient(circle at 50% 8%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle at 50% 92%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle at 8% 50%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle at 92% 50%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle,transparent 63%,#2a2e33 64% 72%,#7d858e 73% 75%,#2a2e33 76% 100%),radial-gradient(circle,#0007 0 63%,transparent 64%)!important}
 html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 35% 40%,#0000 41%),repeating-conic-gradient(#9aa2ac 0 10deg,#4c535b 10deg 20deg)!important;box-shadow:0 4px 12px #0009,inset 0 0 0 2px #2a2e33!important}
+
+/* iPad and phones: CSS glow filters on the touch buttons and dials are redrawn every frame the cooldowns, needles and counters change, on top of the 3D view. Off on touchscreens; the plates and icons stay. */
+@media (pointer:coarse){.jssc-fr,.jssc-ic,.jssc-sk,.jssc-b,#spdo,#spdo *,#rpmo,#rpmo *{filter:none!important}}
 </style>
 <script src="jss-dev.js"></script>
 </head>
