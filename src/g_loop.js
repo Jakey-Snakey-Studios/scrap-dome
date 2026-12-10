@@ -47,7 +47,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('pointerdown', () => audio(), {passive: true});
 // iPhones only count touchend and click as a real tap for starting sound
-addEventListener('touchend', () => audio(), {passive: true, capture: true}); addEventListener('click', () => audio(), {capture: true});
+addEventListener('touchend', () => audio(true), {passive: true, capture: true}); addEventListener('click', () => audio(true), {capture: true}); addEventListener('keydown', () => audio(true), {capture: true});   // the taps iPad Safari accepts for starting sound
 
 // ================= GAMEPAD: drive with a controller, the touch buttons swap for a button map =================
 const GP = {on: 0, prev: [], ps: 0, sel: 0, navT: 0, map: ''};

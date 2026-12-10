@@ -240,18 +240,35 @@ load();
 let ac = null, mg = null, sfxG = null, nb = null, eng = null;
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) {}
 const SB = {}, ST = {};
-function audio() {
- if (!S.set.sound) return;
- try {
-  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); mg = ac.createGain(); mg.gain.value = .5; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; mg.connect(cp); cp.connect(ac.destination);
-   sfxG = ac.createGain(); sfxG.connect(mg);
-   nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = M.random() * 2 - 1;
-   try { navigator.audioSession && (navigator.audioSession.type = 'playback') } catch (e) {}
-   const sil = ac.createBufferSource(); sil.buffer = ac.createBuffer(1, 1, 22050); sil.connect(ac.destination); sil.start(0);
-   loadSnd() }
-  if (ac.state !== 'running') { ac.resume().catch(() => {}); try { const s2 = ac.createBufferSource(); s2.buffer = ac.createBuffer(1, 1, 22050); s2.connect(ac.destination); s2.start(0) } catch (e) {} }
- } catch (e) {}
+// iPad Safari is strict: an audio context made before the player has touched the screen (the attract match behind the menu used to make
+// one at boot) can stay paused for good, and a phone call, Siri or the app going to the background leaves it "interrupted".
+// So: the context is only ever made inside a real tap, every tap wakes it if it isn't running, and one that won't wake is replaced.
+// Decoded sounds (AudioBuffers) work in any context, so a new context needs no reloading.
+let tapped = false, acBorn = 0, sndLoaded = false;
+function acBuild() {
+ if (ac) { try { ac.close() } catch (e) {} } eng = null; voxSrc = null; try { for (const k in REC.loops) delete REC.loops[k] } catch (e) {}   // looping nodes belong to the old context
+ ac = new (window.AudioContext || window.webkitAudioContext)(); acBorn = performance.now();
+ mg = ac.createGain(); mg.gain.value = .5; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; mg.connect(cp); cp.connect(ac.destination);
+ sfxG = ac.createGain(); sfxG.connect(mg);
+ if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = M.random() * 2 - 1 }
+ ac.onstatechange = () => { if (ac.state !== 'running') window.JSS_NOTE && JSS_NOTE('Sound ' + ac.state) };
 }
+function acKick() { try { ac.resume().catch(() => {}); const s2 = ac.createBufferSource(); s2.buffer = ac.createBuffer(1, 1, 22050); s2.connect(ac.destination); s2.start(0) } catch (e) {} }
+function audio(fromTap) {
+ if (fromTap) tapped = true;
+ if (!S.set.sound || !tapped) return;   // never before the first tap
+ try {
+  try { navigator.audioSession && (navigator.audioSession.type = 'playback') } catch (e) {}
+  if (!ac) acBuild();
+  if (ac.state !== 'running') {
+   // a context that has had a tap and still isn't running after half a second won't come back: make a fresh one, in this tap
+   if (fromTap && performance.now() - acBorn > 500) acBuild();
+   acKick();
+  }
+  if (!sndLoaded) { sndLoaded = true; loadSnd() }
+ } catch (e) { window.JSS_NOTE && JSS_NOTE('Sound Error ' + e.message) }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') acKick() });
 function b64buf(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer }
 const FXI = /*FXI*/{}; let FXB = null;
 function loadSnd() {
