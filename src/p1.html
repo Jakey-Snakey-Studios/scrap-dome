@@ -83,7 +83,7 @@ p{margin:3px 0}
 @media (orientation:portrait){#app{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}}
 #app.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:#111214}
-.hide{display:none!important}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
+.hide{display:none!important}.dly{padding:8px 12px;background:#0b0c0eb0;border-left:3px solid var(--gold);max-width:360px;pointer-events:auto}.dly h5{margin:0 0 4px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.dly div{display:flex;justify-content:space-between;gap:10px;font:600 12px 'Chakra Petch',sans-serif;color:#e8e8e8;padding:2px 0}.dly div i{font-style:normal;color:#ffd23f}.dly .dn{color:#8fdc6a;opacity:.85}.dly .dn i{color:#8fdc6a}.dly small{display:block;margin-top:4px;font:500 10px 'Chakra Petch';color:#ffffff88}#tDaily{position:absolute;right:max(16px,var(--sr,0px));bottom:max(16px,var(--sb,0px));z-index:3;width:min(330px,40vw)}.short #tDaily{bottom:auto;top:56px;width:min(260px,36vw)}.short .dly h5{font-size:13px}.short .dly div{font-size:10px}.short .dly small{display:none}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
 .btn{position:relative;font-size:19px;color:#fff;background:linear-gradient(180deg,#f03a2e,#c41c12);border:0;padding:10px 24px;min-height:52px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase;letter-spacing:.04em;touch-action:manipulation;cursor:pointer;transition:filter .12s,transform .08s}
 .btn:active{transform:translateY(2px);filter:brightness(.85)}
 .btn.alt{background:linear-gradient(180deg,#3a4048,#262a30)}
@@ -449,7 +449,7 @@ p{margin:3px 0}
   </div>
 </div>
 
-<div class="scr hide" id="sTitle">
+<div class="scr hide" id="sTitle"><div id="tDaily"></div>
   <div class="tl">
     <h1 class="logo">Scrap<b>Dome</b></h1>
     <div class="tag">Open-city car combat · Arena brawls · Last car running wins</div>

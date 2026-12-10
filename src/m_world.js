@@ -121,4 +121,4 @@ function speedFx(dt) { const me = G && G.me; let k = 0; if (me && me.alive && G.
 function dustStep() { if (!G || G.state !== 'run' || AR.shape === 'city' || AR.ice || (G.wet || 0) > .3 || !/ground|dirt|sand|mud/.test(AR.tex || '')) return; const tc = new THREE.Color(AR.tint || '#c8a070');
  for (const c of G.cars) { if (!c.alive || c.air) continue; const v = M.hypot(c.vx, c.vz); if (v < 10 || M.random() > (c.me ? .7 : .35) || camDist2(c.x, c.z) > 70 * 70) continue; const b = fwd(c, _f);
   PSMK.add(c.x - b.x * c.L * .55 + rnd(-.8, .8), .3, c.z - b.z * c.L * .55 + rnd(-.8, .8), -b.x * v * .15 + rnd(-1, 1), rnd(.6, 1.6), -b.z * v * .15 + rnd(-1, 1), rnd(.9, 1.6), rnd(.8, 1.3), 2.2, tc.r * .9, tc.g * .85, tc.b * .8, .28, -.1, .8) } }
-function worldStep(dt) { if (!G) return; hazStep(dt); crowdStep(dt); wxStep(dt); speedFx(dt); dustStep(); cityLife(dt); if (SPOT.l.length) spotStep() }
+function worldStep(dt) { if (!G) return; hazStep(dt); crowdStep(dt); wxStep(dt); speedFx(dt); dustStep(); cityLife(dt); dailyStep(dt); if (SPOT.l.length) spotStep() }

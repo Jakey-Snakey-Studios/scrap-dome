@@ -87,7 +87,7 @@ p{margin:3px 0}
 @media (orientation:portrait){#app{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}}
 #app.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:#111214}
-.hide{display:none!important}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
+.hide{display:none!important}.dly{padding:8px 12px;background:#0b0c0eb0;border-left:3px solid var(--gold);max-width:360px;pointer-events:auto}.dly h5{margin:0 0 4px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.dly div{display:flex;justify-content:space-between;gap:10px;font:600 12px 'Chakra Petch',sans-serif;color:#e8e8e8;padding:2px 0}.dly div i{font-style:normal;color:#ffd23f}.dly .dn{color:#8fdc6a;opacity:.85}.dly .dn i{color:#8fdc6a}.dly small{display:block;margin-top:4px;font:500 10px 'Chakra Petch';color:#ffffff88}#tDaily{position:absolute;right:max(16px,var(--sr,0px));bottom:max(16px,var(--sb,0px));z-index:3;width:min(330px,40vw)}.short #tDaily{bottom:auto;top:56px;width:min(260px,36vw)}.short .dly h5{font-size:13px}.short .dly div{font-size:10px}.short .dly small{display:none}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
 .btn{position:relative;font-size:19px;color:#fff;background:linear-gradient(180deg,#f03a2e,#c41c12);border:0;padding:10px 24px;min-height:52px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase;letter-spacing:.04em;touch-action:manipulation;cursor:pointer;transition:filter .12s,transform .08s}
 .btn:active{transform:translateY(2px);filter:brightness(.85)}
 .btn.alt{background:linear-gradient(180deg,#3a4048,#262a30)}
@@ -453,7 +453,7 @@ p{margin:3px 0}
   </div>
 </div>
 
-<div class="scr hide" id="sTitle">
+<div class="scr hide" id="sTitle"><div id="tDaily"></div>
   <div class="tl">
     <h1 class="logo">Scrap<b>Dome</b></h1>
     <div class="tag">Open-city car combat · Arena brawls · Last car running wins</div>
@@ -1497,7 +1497,7 @@ function fireGuns(c, dt) {
  c.gunT += g.rate * (c.od > 0 ? .55 : 1) / (.35 + .65 * c.spin2); if (c.gunT < -g.rate) c.gunT = 0; const mz = muzzles(c), near = camDist2(c.x, c.z) < 3000; wst(c, g); c.bar = ((c.bar || 0) + 1) % 2;
  // you fire both Gatlings every tick; rivals alternate barrels with heavier rounds, same damage, half the bullets to draw
  for (let k = 0; k < 2; k++) { if (!c.me && k !== c.bar) continue; const [mx, mzz, my] = mz[k]; for (let pq = 0; pq < (g.pellets || 1); pq++) { const sp = rnd(-1, 1) * g.spread, ca = M.cos(sp), sa = M.sin(sp), dx = ax * ca - az * sa, dz = ax * sa + az * ca, dy = ay + rnd(-1, 1) * g.spread * .3, y0 = c.y + my;
-  BUL.push({x: mx + dx * .2, y: y0, z: mzz + dz * .2, vx: dx * g.sp + c.vx, vy: dy * g.sp, vz: dz * g.sp + c.vz, t: (g.range || GUN_RANGE) / g.sp * (g.pellets ? rnd(.75, 1) : 1), dmg: g.dmg * c.ph.gun * (c.me ? 1.45 : 1.35), o: c, g, hit: null, tr: c.me || g.w > 2.5 ? 0 : c.bar, col: g.colC || (g.colC = new THREE.Color(g.col || '#ffd040')), w: g.w || 2});
+  BUL.push({x: mx + dx * .2, y: y0, z: mzz + dz * .2, vx: dx * g.sp + c.vx, vy: dy * g.sp, vz: dz * g.sp + c.vz, t: (g.range || GUN_RANGE) / g.sp * (g.pellets ? rnd(.75, 1) : 1), dmg: g.dmg * c.ph.gun * (c.me ? 1.45 : G.mode === 'city' ? .7 : 1.35), o: c, g, hit: null, tr: c.me || g.w > 2.5 ? 0 : c.bar, col: g.colC || (g.colC = new THREE.Color(g.col || '#ffd040')), w: g.w || 2});
   if (near && pq === 0) { MFL.push({x: mx, y: y0, z: mzz, dx, dy, dz, t: .07, s: rnd(1, 1.45) * (c.me ? 1.35 : 1), r: rnd(TAU)}); PADD.add(mx + dx * .35, y0, mzz + dz * .35, c.vx, 0, c.vz, .06, c.me ? 3.2 : 2.2, 6, 1, .8, .4, .95); if (c.me || M.random() < .4) PSMK.add(mx + dx * .5, y0 + .05, mzz + dz * .5, c.vx * .7 + dx * 3 + rnd(-.4, .4), rnd(.5, 1.2), c.vz * .7 + dz * 3 + rnd(-.4, .4), rnd(.4, .7), rnd(.25, .4), 1.8, .62, .6, .58, .22, -.3, 2.2); if (c.me) for (let e = 0; e < 2; e++) PADD.add(mx + dx * .4, y0, mzz + dz * .4, c.vx + (dx + rnd(-.5, .5)) * rnd(8, 16), rnd(-1, 2), c.vz + (dz + rnd(-.5, .5)) * rnd(8, 16), rnd(.08, .16), .18, 0, 1, .75, .35, 1, 6, 1) } c.rec = 1; } }
  if (c.me) { cam.kx -= ax * .035; cam.kz -= az * .035; cam.ky += .008; /* recoil: each burst nudges the camera back a touch */
   const [mx, mzz, my] = mz[0], [nx, nz] = mz[1]; lightAt((mx + nx) / 2 + ax * 1.2, c.y + my + .5, (mzz + nz) / 2 + az * 1.2, g.col || 0xffa030, 55, .09, c);
@@ -1926,7 +1926,7 @@ function buildPickups(guns) {
  const ks = guns ? ['fix', 'fix', 'wpn', 'wpn', 'wpn', 'wpn', 'shield', 'shield', 'sp', 'boost', 'cash', AR.lava.length ? 'hover' : AR.ice ? 'tread' : pick(['hover', 'tread']), 'hover'] : ['fix', 'fix', 'shield', 'boost', 'boost', 'cash', AR.lava.length || M.random() < .5 ? 'hover' : 'tread'];
  if (AR.shape === 'city') { cityPickups(); jobsInit(); hzClear(); crowdBuild(); spotBuild(); return }
  hazBuild(); crowdBuild(); spotBuild();
- ks.forEach((k, i) => { let x, z, t = 0; do { const a = i / ks.length * TAU + rnd(-.3, .3), r = rnd(.25, .65) * (ext() - (AR.bank || 0)); x = M.cos(a) * r; z = M.sin(a) * r } while ((inLava(x, z) || STAT.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 2) ** 2) || hRamp(x, z) > 0) && t++ < 40);
+ ks.forEach((k, i) => { let x, z, t = 0; do { const a = i / ks.length * TAU + rnd(-.45, .45), r = rnd(.15, .8) * (ext() - (AR.bank || 0)); x = M.cos(a) * r; z = M.sin(a) * r } while ((inLava(x, z) || STAT.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 2) ** 2) || hRamp(x, z) > 0) && t++ < 40);
   puMake(k, x, z) }) }
 function puMake(k, x, z) {
   const col = PUK[k][0], g = new THREE.Group(), obj = puModel(k); obj.position.y = 1.5; g.add(obj);
@@ -2022,7 +2022,7 @@ function puStep(dt) {
    else if (p.k === 'hover') c.hover = 20; else if (p.k === 'tread') c.tread = 25; else if (p.k === 'boost') c.tank = c.ph.tank; else if (p.k === 'cash') G.cashPick = (G.cashPick || 0) + 250;
    if (!ok) continue; const cx = c.x, cz = c.z; if (p.mag) puHome(p); p.t = p.k === 'hover' || p.k === 'tread' ? 26 : 14; p.pop = .3; const col = PUK[p.k][0], c3 = new THREE.Color(col); lightAt(cx, c.y + 2, cz, col, 90, .35);
    ringFx(cx, c.y, cz, col, 5, .45); for (let n = 0; n < 24; n++) { const a = rnd(TAU); PADD.add(cx, c.y + 1.2, cz, M.cos(a) * rnd(3, 7), rnd(1, 6), M.sin(a) * rnd(3, 7), rnd(.3, .6), rnd(.3, .6), 0, c3.r, c3.g, c3.b, 1, 6, 1) }
-   if (c.me) { sfx.pick(); popTxt(c, txt.toUpperCase() + (p.k === 'cash' ? ' +$250' : p.k === 'fix' ? ' +30%' : ''), col) } break } }
+   if (c.me) { daily('pick'); sfx.pick(); popTxt(c, txt.toUpperCase() + (p.k === 'cash' ? ' +$250' : p.k === 'fix' ? ' +30%' : ''), col) } break } }
 }
 function aiWeapons(c, ai, t, d, ang) {
  if (!G.guns || !t) return;
@@ -2576,13 +2576,13 @@ function cityProps() {
    for (const p of L) PROPS.push({col: (cc.set(pick(pc)), [cc.r, cc.g, cc.b]), k, sm: 'parked', ix: -1, x: p.x, z: p.z, x0: p.x, z0: p.z, a0: p.a, y: 0, vx: 0, vz: 0, vy: 0, a: p.a, w: 0, tx: 0, tz: 0, r: d.r, seg: d.seg, m: d.m, hp: 30, on: 0, air: 0, lit: 0, moved: 0, fix: 1}) }
   cityParkSlots(1) }
  propDraw(1) }
-function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; G.jobSmash = (G.jobSmash || 0) + 1; const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
+function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; G.jobSmash = (G.jobSmash || 0) + 1; daily('smash'); const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
  if (p.k === 'hydrant') { G.gey.push({x: p.x0 ?? p.x, z: p.z0 ?? p.z, t: 7}); fx('thud', .7) } else if (p.k === 'meter') { for (let n = 0; n < 8; n++) PADD.add(p.x, 1.2, p.z, rnd(-3, 3), rnd(3, 7), rnd(-3, 3), .7, .22, 0, 1, .85, .3, 1, 12, 1); G.meters = (G.meters || 0) + 1; cityPay(5); if (G.meters % 6 === 0) cityHeat(1) }
  else if (p.k === 'newsbox') for (let n = 0; n < 14; n++) PADD.add(p.x, 1, p.z, rnd(-4, 4), rnd(3, 8), rnd(-4, 4), 1.4, .32, 0, .95, .95, .9, 1, 6, 1.5)
  else if (p.k === 'planter') for (let n = 0; n < 10; n++) PADD.add(p.x, .8, p.z, rnd(-3, 3), rnd(2, 5), rnd(-3, 3), .8, .25, 0, .35, .6, .25, 1, 12, 1)
  else if (p.k === 'mailbox') for (let n = 0; n < 10; n++) PADD.add(p.x, 1, p.z, rnd(-4, 4), rnd(3, 8), rnd(-4, 4), 1.1, .3, 0, 1, 1, 1, 1, 7, 1.5) }
 // one chain of mayhem: every stunt adds to it and tops up the boost; let it run out and it pays
-function cityCombo(pts, label) { const C = G.cmb; C.n++; C.t = 4.5; C.x = M.min(10, 1 + (C.n / 3 | 0)); C.pts += pts * C.x; const me = G.me; me.tank = M.min(me.ph.tank, me.tank + me.ph.tank * (pts >= 100 ? .5 : .14)); if (label) popTxt(me, label + ' +' + pts * C.x, '#ffd23f'); C.dirty = 1 }
+function cityCombo(pts, label) { if (label === 'NEAR MISS') daily('near'); else if (label === 'DRIFT') daily('drift'); const C = G.cmb; C.n++; C.t = 4.5; C.x = M.min(10, 1 + (C.n / 3 | 0)); C.pts += pts * C.x; const me = G.me; me.tank = M.min(me.ph.tank, me.tank + me.ph.tank * (pts >= 100 ? .5 : .14)); if (label) popTxt(me, label + ' +' + pts * C.x, '#ffd23f'); C.dirty = 1 }
 function cityComboStep(dt) { const C = G.cmb, el = $('cmb'); if (C.n) { C.t -= dt; if (C.t <= 0) { const pay = M.round(C.pts / 10) * 10; if (C.n >= 3) { cityPay(pay); say('MAYHEM ' + fmt(pay), 1.4, 'good'); dropSalvage(G.me, M.min(6, pay / 400 | 0)); if (pay >= 400) sfx.cash() } else cityPay(pay); C.n = 0; C.pts = 0; C.x = 1; C.dirty = 1 } }
  if (C.dirty || C.n) { C.dirty = 0; el.classList.toggle('hide', C.n < 2); if (C.n >= 2) { $('cmbX').textContent = 'x' + C.x; $('cmbP').textContent = M.round(C.pts).toLocaleString('en-CA'); $('cmbT').style.transform = `scaleX(${clamp(C.t / 4.5, 0, 1)})` } } }
 function cityArcade(dt) { // every frame: near misses, drifts, geysers, punted traffic
@@ -2845,7 +2845,7 @@ function jobNextGate(j) {
 
 function jobEnd(ok) {
  const J = G.job, j = J.cur; if (!j) return; jobKill(j.gate); jobKill(j.mark); if (j.tgt) j.tgt.hitTgt = 0;
- if (ok) { const left = M.max(0, j.lim - j.t), pay = {sprint: 450, hit: 650, smash: 400}[j.k] + M.round(left) * 15; cityPay(pay, JOBK[j.k].n + ' done'); say('JOB DONE +' + fmt(pay), 2, 'good'); cityCombo(300, ''); J.done++; sfx.cash && sfx.cash() }
+ if (ok) { const left = M.max(0, j.lim - j.t), pay = {sprint: 450, hit: 650, smash: 400}[j.k] + M.round(left) * 15; cityPay(pay, JOBK[j.k].n + ' done'); say('JOB DONE +' + fmt(pay), 2, 'good'); cityCombo(300, ''); J.done++; daily('job'); sfx.cash && sfx.cash() }
  else { say(j.k === 'hit' && j.tgt && j.tgt.alive ? 'THEY GOT AWAY' : 'OUT OF TIME', 1.8, 'bad') }
  J.cur = null; J.cool = 4; jobPlace(j.k); $('job').classList.add('hide') }
 
@@ -3001,7 +3001,28 @@ function speedFx(dt) { const me = G && G.me; let k = 0; if (me && me.alive && G.
 function dustStep() { if (!G || G.state !== 'run' || AR.shape === 'city' || AR.ice || (G.wet || 0) > .3 || !/ground|dirt|sand|mud/.test(AR.tex || '')) return; const tc = new THREE.Color(AR.tint || '#c8a070');
  for (const c of G.cars) { if (!c.alive || c.air) continue; const v = M.hypot(c.vx, c.vz); if (v < 10 || M.random() > (c.me ? .7 : .35) || camDist2(c.x, c.z) > 70 * 70) continue; const b = fwd(c, _f);
   PSMK.add(c.x - b.x * c.L * .55 + rnd(-.8, .8), .3, c.z - b.z * c.L * .55 + rnd(-.8, .8), -b.x * v * .15 + rnd(-1, 1), rnd(.6, 1.6), -b.z * v * .15 + rnd(-1, 1), rnd(.9, 1.6), rnd(.8, 1.3), 2.2, tc.r * .9, tc.g * .85, tc.b * .8, .28, -.1, .8) } }
-function worldStep(dt) { if (!G) return; hazStep(dt); crowdStep(dt); wxStep(dt); speedFx(dt); dustStep(); cityLife(dt); if (SPOT.l.length) spotStep() }
+function worldStep(dt) { if (!G) return; hazStep(dt); crowdStep(dt); wxStep(dt); speedFx(dt); dustStep(); cityLife(dt); dailyStep(dt); if (SPOT.l.length) spotStep() }
+
+// ---------- daily challenges ----------
+// Three small goals a day, picked fresh each morning. Each pays $750; clear all three for a $1,000 bonus.
+// They're all things you'd do anyway while having fun: no extra difficulty.
+const DAILY = {
+ wreck: {n: 'Wreck 6 Cars', need: 6}, air: {n: '5 Seconds Of Air', need: 5}, smash: {n: 'Smash 20 Street Props', need: 20},
+ job: {n: 'Finish 2 Side Jobs', need: 2}, speed: {n: 'Hit 160 km/h', need: 1}, win: {n: 'Win An Arena Match', need: 1},
+ near: {n: '8 Near Misses', need: 8}, drift: {n: '6 Drifts In Scrap City', need: 6}, pick: {n: 'Grab 10 Pickups', need: 10}};
+function dayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() }
+function dailyGet() { const k = dayKey(); if (!S.daily || S.daily.d !== k) { let sd = 0; for (const ch of k) sd = (sd * 31 + ch.charCodeAt(0)) % 100003; const pool = Object.keys(DAILY), g = [];
+  while (g.length < 3) { sd = (sd * 16807) % 2147483647; const p = pool[sd % pool.length]; if (!g.includes(p)) g.push(p) } S.daily = {d: k, g: g.map(q => ({k: q, n: 0})), bonus: 0}; save() } return S.daily }
+function daily(k, amt = 1) { if (!G || G.demo) return; const D = dailyGet(), q = D.g.find(x => x.k === k); if (!q || q.n >= DAILY[k].need) return;
+ q.n = M.min(DAILY[k].need, q.n + amt); if (q.n >= DAILY[k].need) { S.money += 750; sfx.cash && sfx.cash(); feed(`<b style="color:#ffd23f">★ Daily done: ${DAILY[k].n} · +$750</b>`);
+  if (D.g.every(x => x.n >= DAILY[x.k].need) && !D.bonus) { D.bonus = 1; S.money += 1000; setTimeout(() => say('ALL DAILIES DONE +$1,000', 2, 'good'), 900) } save() } }
+function dailyHtml() { const D = dailyGet(); return `<div class="dly"><h5>Daily Challenges</h5>${D.g.map(q => { const t = DAILY[q.k], dn = q.n >= t.need; return `<div class="${dn ? 'dn' : ''}"><span>${dn ? '✓ ' : ''}${t.n}</span><i>${t.need > 1 ? M.floor(q.n) + '/' + t.need : dn ? 'Done' : ''}</i></div>` }).join('')}<small>$750 each · all three +$1,000 · new ones every day</small></div>` }
+// watch the run for daily progress: wrecks you cause, airtime, top speed
+const DW = {alive: new Set(), air: 0};
+function dailyStep(dt) { if (!G || G.demo || G.state !== 'run') return; const me = G.me; if (!me) return;
+ for (const c of G.cars) { if (c.me) continue; if (c.alive) DW.alive.add(c); else if (DW.alive.has(c)) { DW.alive.delete(c); if (c.lastHit && c.lastHit.by === me) daily('wreck') } }
+ if (me.air && me.alive) { DW.air += dt; if (DW.air >= 1) { DW.air -= 1; daily('air') } }
+ if (M.hypot(me.vx, me.vz) * 3.6 >= 160) daily('speed') }
 
 
 // ================= MATCH =================
@@ -3400,7 +3421,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 function toTitle() {
  paused = false; show('sTitle'); $('hud').classList.add('hide'); $('ctl').classList.add('hide'); $('tags').innerHTML = '';
  const w = Object.values(S.ev).filter(p => p === 1).length; $('tCar').textContent = S.tier >= 3 && w >= 18 ? 'Every circuit beaten. Go again for the cash.' : TIERS[S.tier].n + ': ' + Object.keys(S.ev).filter(k => k[0] == S.tier && S.ev[k] === 1).length + ' of 5 won';
- $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks} wrecks`; if (!G || !G.demo) demo(); music('menu');
+ $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks} wrecks`; $('tDaily').innerHTML = dailyHtml(); if (!G || !G.demo) demo(); music('menu');
  if (S.imported && !S.impShown) { S.impShown = 1; save(); setTimeout(() => modal(`<h2>Garage Imported</h2><p>Your Wreck Rally garage came along: <b>${S.imported}</b> car${S.imported > 1 ? 's' : ''} and every paint job. Money and upgrades start fresh here.</p>`), 600) }
 }
 function demo() { const a = M.random() * ARENAS.length | 0; return startMatch({mode: 'brawl', arena: a, n: IS_PHONE ? 4 : 5, tier: M.random() * 3 | 0, demo: 1}) }
@@ -3630,6 +3651,7 @@ $('tCred').onclick = () => { audio(); modal(`<h2>Credits</h2><div class="cred"><
 function results() {
  if (!G) return; const me = G.me, sv = G.mode === 'survival', n = G.cars.length, place = sv ? 0 : (me.alive ? 1 : me.place || n), ev = G.o.ev, tier = G.tier;
  const rows = []; let tot = 0; const add = (t, v) => { if (v > 0) { rows.push([t, v]); tot += v } }, arc = G.o.arcade !== undefined;
+ if (place === 1 && G.mode !== 'city') daily('win');
  if (arc) return arcResults(me, sv, place);
  if (sv) { const w = M.max(0, G.wave - (me.alive ? 0 : 1)); add('Waves survived: ' + w, G.cashWave || 0) }
  else if (ev) add(ord(place) + ' place', TIERS[tier].prize[place - 1] || 0);

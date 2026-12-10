@@ -47,7 +47,7 @@ function jobNextGate(j) {
 
 function jobEnd(ok) {
  const J = G.job, j = J.cur; if (!j) return; jobKill(j.gate); jobKill(j.mark); if (j.tgt) j.tgt.hitTgt = 0;
- if (ok) { const left = M.max(0, j.lim - j.t), pay = {sprint: 450, hit: 650, smash: 400}[j.k] + M.round(left) * 15; cityPay(pay, JOBK[j.k].n + ' done'); say('JOB DONE +' + fmt(pay), 2, 'good'); cityCombo(300, ''); J.done++; sfx.cash && sfx.cash() }
+ if (ok) { const left = M.max(0, j.lim - j.t), pay = {sprint: 450, hit: 650, smash: 400}[j.k] + M.round(left) * 15; cityPay(pay, JOBK[j.k].n + ' done'); say('JOB DONE +' + fmt(pay), 2, 'good'); cityCombo(300, ''); J.done++; daily('job'); sfx.cash && sfx.cash() }
  else { say(j.k === 'hit' && j.tgt && j.tgt.alive ? 'THEY GOT AWAY' : 'OUT OF TIME', 1.8, 'bad') }
  J.cur = null; J.cool = 4; jobPlace(j.k); $('job').classList.add('hide') }
 

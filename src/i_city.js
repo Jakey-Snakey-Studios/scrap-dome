@@ -407,13 +407,13 @@ function cityProps() {
    for (const p of L) PROPS.push({col: (cc.set(pick(pc)), [cc.r, cc.g, cc.b]), k, sm: 'parked', ix: -1, x: p.x, z: p.z, x0: p.x, z0: p.z, a0: p.a, y: 0, vx: 0, vz: 0, vy: 0, a: p.a, w: 0, tx: 0, tz: 0, r: d.r, seg: d.seg, m: d.m, hp: 30, on: 0, air: 0, lit: 0, moved: 0, fix: 1}) }
   cityParkSlots(1) }
  propDraw(1) }
-function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; G.jobSmash = (G.jobSmash || 0) + 1; const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
+function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; G.jobSmash = (G.jobSmash || 0) + 1; daily('smash'); const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
  if (p.k === 'hydrant') { G.gey.push({x: p.x0 ?? p.x, z: p.z0 ?? p.z, t: 7}); fx('thud', .7) } else if (p.k === 'meter') { for (let n = 0; n < 8; n++) PADD.add(p.x, 1.2, p.z, rnd(-3, 3), rnd(3, 7), rnd(-3, 3), .7, .22, 0, 1, .85, .3, 1, 12, 1); G.meters = (G.meters || 0) + 1; cityPay(5); if (G.meters % 6 === 0) cityHeat(1) }
  else if (p.k === 'newsbox') for (let n = 0; n < 14; n++) PADD.add(p.x, 1, p.z, rnd(-4, 4), rnd(3, 8), rnd(-4, 4), 1.4, .32, 0, .95, .95, .9, 1, 6, 1.5)
  else if (p.k === 'planter') for (let n = 0; n < 10; n++) PADD.add(p.x, .8, p.z, rnd(-3, 3), rnd(2, 5), rnd(-3, 3), .8, .25, 0, .35, .6, .25, 1, 12, 1)
  else if (p.k === 'mailbox') for (let n = 0; n < 10; n++) PADD.add(p.x, 1, p.z, rnd(-4, 4), rnd(3, 8), rnd(-4, 4), 1.1, .3, 0, 1, 1, 1, 1, 7, 1.5) }
 // one chain of mayhem: every stunt adds to it and tops up the boost; let it run out and it pays
-function cityCombo(pts, label) { const C = G.cmb; C.n++; C.t = 4.5; C.x = M.min(10, 1 + (C.n / 3 | 0)); C.pts += pts * C.x; const me = G.me; me.tank = M.min(me.ph.tank, me.tank + me.ph.tank * (pts >= 100 ? .5 : .14)); if (label) popTxt(me, label + ' +' + pts * C.x, '#ffd23f'); C.dirty = 1 }
+function cityCombo(pts, label) { if (label === 'NEAR MISS') daily('near'); else if (label === 'DRIFT') daily('drift'); const C = G.cmb; C.n++; C.t = 4.5; C.x = M.min(10, 1 + (C.n / 3 | 0)); C.pts += pts * C.x; const me = G.me; me.tank = M.min(me.ph.tank, me.tank + me.ph.tank * (pts >= 100 ? .5 : .14)); if (label) popTxt(me, label + ' +' + pts * C.x, '#ffd23f'); C.dirty = 1 }
 function cityComboStep(dt) { const C = G.cmb, el = $('cmb'); if (C.n) { C.t -= dt; if (C.t <= 0) { const pay = M.round(C.pts / 10) * 10; if (C.n >= 3) { cityPay(pay); say('MAYHEM ' + fmt(pay), 1.4, 'good'); dropSalvage(G.me, M.min(6, pay / 400 | 0)); if (pay >= 400) sfx.cash() } else cityPay(pay); C.n = 0; C.pts = 0; C.x = 1; C.dirty = 1 } }
  if (C.dirty || C.n) { C.dirty = 0; el.classList.toggle('hide', C.n < 2); if (C.n >= 2) { $('cmbX').textContent = 'x' + C.x; $('cmbP').textContent = M.round(C.pts).toLocaleString('en-CA'); $('cmbT').style.transform = `scaleX(${clamp(C.t / 4.5, 0, 1)})` } } }
 function cityArcade(dt) { // every frame: near misses, drifts, geysers, punted traffic
