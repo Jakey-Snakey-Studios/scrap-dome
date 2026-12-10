@@ -193,7 +193,7 @@ function cityBuild(A) {
  // street lamps on two corners of every intersection; their glow is one cloud of points
  { const pts = []; for (let j = 0; j <= C.NY; j++) for (let i = 0; i <= C.NX; i++) { if (!T.nbrs(i, j).length) continue; const hx = T.wx[i] / 2 + .7, hz = T.wz[j] / 2 + .7; pts.push([T.nx[i] + hx, T.nz[j] + hz], [T.nx[i] - hx, T.nz[j] - hz]) }
   const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(.09, .13, 7, 6), new THREE.MeshStandardMaterial({color: '#3a3f46', metalness: .7, roughness: .5}), pts.length);
-  pts.forEach((p, n) => { dm.rotation.set(0, 0, 0); dm.scale.set(1, 1, 1); dm.position.set(p[0], 3.5 + KERB, p[1]); dm.updateMatrix(); pole.setMatrixAt(n, dm.matrix) }); ARG.add(pole);
+  pts.forEach((p, n) => { dm.rotation.set(0, 0, 0); dm.scale.set(1, 1, 1); dm.position.set(p[0], 3.5 + KERB, p[1]); dm.updateMatrix(); pole.setMatrixAt(n, dm.matrix) }); ARG.add(pole); T.lampPole = pole; T.lampPts = pts.map(p => ({x: p[0], z: p[1], bent: 0}));
   // pools of warm light on the pavement under every lamp: drawn, not real lights, so they cost almost nothing
   if (A.lamps) { const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 24).rotateX(-M.PI / 2), new THREE.MeshBasicMaterial({map: glowTex, color: night ? '#ffc47a' : '#ffd9a0', transparent: true, opacity: night ? .55 : .3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4}), pts.length); pool.userData.keepMat = 1;
    pts.forEach((p, n) => { dm.rotation.set(0, 0, 0); dm.scale.set(9, 1, 9); dm.position.set(p[0], KERB + .05, p[1]); dm.updateMatrix(); pool.setMatrixAt(n, dm.matrix) }); ARG.add(pool) }

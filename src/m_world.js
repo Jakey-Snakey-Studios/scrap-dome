@@ -92,9 +92,13 @@ function cityLife(dt) { if (!G || G.mode !== 'city' || G.state !== 'run') return
  for (const c of G.cars) if (c.dodge > 0) { c.dodge -= dt; const fz = fwd(me, _f); c.vx += -fz.z * c.dodgeS * 9 * dt; c.vz += fz.x * c.dodgeS * 9 * dt }
  // slam a shop front: glass everywhere
  if (v > 12 && citySdf(me.x, me.z) < 1.4 && G.t - (G.glassT || -9) > .8 && (() => { const e = .3, nx = citySdf(me.x + e, me.z) - citySdf(me.x - e, me.z), nz = citySdf(me.x, me.z + e) - citySdf(me.x, me.z - e), l = M.hypot(nx, nz) || 1; return (me.vx * nx + me.vz * nz) / l < -6 })()) { G.glassT = G.t; for (let n = 0; n < 26; n++) PADD.add(me.x + f.x * 2 + rnd(-1.5, 1.5), rnd(.6, 2.4), me.z + f.z * 2 + rnd(-1.5, 1.5), rnd(-5, 5) - f.x * 3, rnd(2, 6), rnd(-5, 5) - f.z * 3, rnd(.6, 1.1), rnd(.08, .16), 0, .75, .9, 1, 1, 14, .6); noise(.35, .18, 5200, 'highpass'); noise(.18, .12, 2600, 'bandpass'); cityCombo(15, 'SHOP FRONT') }
+ // clip a lamp post: it folds over instead of stopping you
+ const LP = CT && CT.lampPts; if (LP && v > 7) for (let n = 0; n < LP.length; n++) { const q = LP[n]; if (q.bent || (q.x - me.x) ** 2 + (q.z - me.z) ** 2 > 1.6 * 1.6) continue; q.bent = 1;
+  const o = _lo, ang = M.atan2(me.vx, me.vz); o.position.set(q.x, KERB, q.z); o.rotation.set(0, ang, 0); o.rotateX(1.05); o.translateY(3.5); o.updateMatrix(); CT.lampPole.setMatrixAt(n, o.matrix); CT.lampPole.instanceMatrix.needsUpdate = true;
+  sparks(q.x, 1, q.z, 10, -me.vx / v, -me.vz / v); noise(.5, .2, 1800, 'bandpass'); me.vx *= .93; me.vz *= .93; cityCombo(20, 'LAMP POST') }
  // each district tints the night air its own colour
  if (SC.fog) { const z = G.zone >= 0 && G.zone <= 5 ? G.zone : 1, tc = _wc.set(DFOG[z]); SC.fog.color.lerp(tc, M.min(1, dt * .6)) } }
-const _wc = new THREE.Color();
+const _wc = new THREE.Color(), _lo = new THREE.Object3D();
 
 // ===== night arenas: searchlights sweep the floor =====
 const SPOT = {l: []};
