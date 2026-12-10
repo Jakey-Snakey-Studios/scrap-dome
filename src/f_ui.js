@@ -174,7 +174,7 @@ async function bootLoad() {
  showLoad(.04, 'Loading weapons and parts', true); await W3.loadParts(); lg('parts');
  showLoad(.12, 'Loading skies', true); for (const n of new Set([...Object.values(ENVOF), 'night', 'sunset', 'city'])) { await envPre(n); await nap() } lg('skies');
  for (const a of ARENAS) { const im = new Image(); im.src = `shots/${a.id}.jpg` }
- const keep = [...new Set([S.car, S.arcSel ?? S.car, ...IDS.slice(0, 15), ...IDS.filter(i => S.owned[i])])], N = keep.length;
+ const keep = [...new Set([S.car, S.arcSel ?? S.car, ...(IS_PC ? IDS.slice(0, 15) : []), ...IDS.filter(i => S.owned[i])])], N = keep.length;   // tablets and phones: only your own cars up front (the rest load, thumbnail and let go one at a time)
  for (let j = 0; j < N; j++) { const k = keep[j]; showLoad(.2 + .6 * j / N, `Loading cars ${j + 1} of ${N}`, true);
   try { await W3.loadCar(CARS[k].name); thumbMake(k, gObj(k)); thumbMake(k, aObj(k)) } catch (e) {} await nap() }
  lg('cars');
