@@ -407,6 +407,10 @@ p{margin:3px 0}
 /* Dec 9 phone pass: everything smaller and tidier so the street stays clear */
 @media (max-height:500px){#hpBox{zoom:.8}#cashB{zoom:.78}#modeBox{zoom:.74}#topR{gap:5px}.hb{width:36px!important;height:36px!important}.hb svg{width:19px;height:19px}
  #mini{width:78px!important;height:78px!important}#spdo{width:50px!important;right:calc(max(12px,var(--sr)) + 78px + 50px)!important}#feed{zoom:.82;top:calc(max(10px,var(--st)) + 150px)}#cmb,#msg,#sub{zoom:.85}#afire{display:none}}
+/* Title Case menus (Jacob prefers it): buttons, tabs, choices and panel titles show their words as written instead of all capitals */
+.btn,.tabs button,.seg button,.op button,.ar button,.panel h2,.gh h2,.ev h3,.hcap h3,.rh,.sl h4,.up h4,.lohd h4{text-transform:none!important}
+/* long panels (Settings): the list scrolls inside and Done stays on screen */
+#sModal .panel{display:flex;flex-direction:column;overflow:hidden!important}#sModal #mBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#sModal #mClose{flex:none;margin-top:8px}
 </style>
 <script src="jss-dev.js"></script>
 </head>
