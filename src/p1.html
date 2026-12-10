@@ -452,6 +452,18 @@ p{margin:3px 0}
 .btn,.tabs button,.seg button,.op button,.ar button,.panel h2,.gh h2,.ev h3,.hcap h3,.rh,.sl h4,.up h4,.lohd h4{text-transform:none!important}
 /* long panels (Settings): the list scrolls inside and Done stays on screen */
 #sModal .panel{display:flex;flex-direction:column;overflow:hidden!important}#sModal #mBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#sModal #mClose{flex:none;margin-top:8px}
+
+/* Control Kit: the kit draws each button's plate, so the old round discs and their cooldown circles step aside (sizes and positions stay as tuned above) */
+html.jssc #act .cb{border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+html.jssc #act #bFire,html.jssc #act #bTurbo,html.jssc #act #bRk,html.jssc #act #bSp,html.jssc #act #bAoe,html.jssc #act #bHb,html.jssc #act #bMine{background:none!important;border:0!important;box-shadow:none!important}
+html.jssc #act #bRk::after,html.jssc #act #bSp::after,html.jssc #act #bAoe::after{display:none!important}
+html.jssc #act svg.jssc-ic,html.jssc #act svg.jssc-ic path{fill:var(--ink)!important;stroke:none!important}
+html.jssc #act .cb .jssc-lb{font:600 13px/1 Teko,Impact,sans-serif!important;letter-spacing:.06em!important;margin:0!important}
+html.jssc #act .cb u.jssc-n{border-radius:0!important;font:400 13px/18px Teko!important;height:18px;top:4%!important;right:6%!important}
+html.jssc-scrap #act #bSp{--edge:linear-gradient(170deg,#fff,var(--sc,#c04bff) 45%,#1c1f23)}
+html.jssc-scrap #act #bSp.rdy .jssc-fr,html.jssc-scrap #act #bAoe.rdy .jssc-fr,html.jssc-scrap #act #bRk.rdy .jssc-fr{filter:drop-shadow(0 0 10px #ffd23f)}
+html.jssc-scrap #stick{border:0!important;background:radial-gradient(circle at 50% 8%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle at 50% 92%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle at 8% 50%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle at 92% 50%,#d8dde3 0 3px,transparent 4px),radial-gradient(circle,transparent 63%,#2a2e33 64% 72%,#7d858e 73% 75%,#2a2e33 76% 100%),radial-gradient(circle,#0007 0 63%,transparent 64%)!important}
+html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 35% 40%,#0000 41%),repeating-conic-gradient(#9aa2ac 0 10deg,#4c535b 10deg 20deg)!important;box-shadow:0 4px 12px #0009,inset 0 0 0 2px #2a2e33!important}
 </style>
 <script src="jss-dev.js"></script>
 </head>

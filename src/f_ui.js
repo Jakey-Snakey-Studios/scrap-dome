@@ -325,3 +325,9 @@ if (window.JSSDEV) JSSDEV.setup({
     { label: 'No Cooldowns', toggle: { get: () => !!S.set.dCd, set: v => { S.set.dCd = v ? 1 : 0 } } },
   ]
 });
+
+// ----- Jakey Snakey Control Kit (Dec 10): Scrap Dome's touch buttons as riveted steel plates; Turbo is the gold hero, Special takes the car's colour -----
+// The kit only restyles: every button keeps its id, position, size, handlers, labels and counters
+if (window.JSSCTL) JSSCTL.skin({ theme: 'scrap', buttons: {
+  '#bFire': { icon: 'guns', pri: 1 }, '#bTurbo': { icon: 'turbo', alt: 1 }, '#bRk': { icon: 'rear' }, '#bSp': { icon: 'special' },
+  '#bAoe': { icon: 'blast' }, '#bHb': { icon: 'drift' }, '#bMine': { icon: 'mine' } } });
