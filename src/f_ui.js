@@ -174,15 +174,15 @@ async function bootLoad() {
  showLoad(.04, 'Loading weapons and parts', true); await W3.loadParts(); lg('parts');
  showLoad(.12, 'Loading skies', true); for (const n of new Set([...Object.values(ENVOF), 'night', 'sunset', 'city'])) { await envPre(n); await nap() } lg('skies');
  for (const a of ARENAS) { const im = new Image(); im.src = `shots/${a.id}.jpg` }
- const keep = [...new Set([S.car, S.arcSel ?? S.car, ...(IS_PC ? IDS.slice(0, 15) : []), ...IDS.filter(i => S.owned[i])])], N = keep.length;   // tablets and phones: only your own cars up front (the rest load, thumbnail and let go one at a time)
+ const keep = [...new Set([S.car, S.arcSel ?? S.car, ...IDS.slice(0, 15), ...IDS.filter(i => S.owned[i])])], N = keep.length;
  for (let j = 0; j < N; j++) { const k = keep[j]; showLoad(.2 + .6 * j / N, `Loading cars ${j + 1} of ${N}`, true);
   try { await W3.loadCar(CARS[k].name); thumbMake(k, gObj(k)); thumbMake(k, aObj(k)) } catch (e) {} await nap() }
  lg('cars');
  showLoad(.85, 'Building the arena', true); try { await demo() } catch (e) {} lg('arena');
- showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} BOOT = 0;
+ showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts
  bgCars(IDS.filter(i => !keep.includes(i))) }
 // the rest of the fleet: one car at a time while on the menus, never during a real match; keep the thumbnails, drop the models
-function bgCars(list) { if (!list.length) return; if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
+function bgCars(list) { if (!list.length) { if (W3.autoSleep && !garOn && !arcOn) W3.sleep(); return } if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
  const k = list.shift(); W3.loadCar(CARS[k].name).then(() => { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)); if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name) }).catch(() => {}).finally(() => setTimeout(() => bgCars(list), 120)) }
 // drag to spin the car in the garage
 for (const [id, ax] of [['gCv', 0], ['aCv', 1]]) { const h = $(id); if (!h) continue; let on = 0, lx = 0; h.addEventListener('pointerdown', e => { on = 1; lx = ROT ? e.clientY : e.clientX; try { h.setPointerCapture(e.pointerId) } catch (_) {} }); h.addEventListener('pointermove', e => { if (!on) return; const x = ROT ? e.clientY : e.clientX; if (ax) aYaw += (x - lx) * .012; else gYaw += (x - lx) * .012; lx = x }); for (const v of ['pointerup', 'pointercancel']) h.addEventListener(v, () => on = 0) }
