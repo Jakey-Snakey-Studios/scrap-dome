@@ -336,7 +336,7 @@ function cityRules(dt) { citySignals(dt); cityPoolTop();
  for (const p of PU) { if ((p.x - me.x) ** 2 + (p.z - me.z) ** 2 < 170 * 170) continue; const s = citySpot(50, 140); if (!s) continue; p.x = s.x; p.z = s.z; p.g.position.set(s.x, 0, s.z); p.t = 0 }
  G.saveT -= .5; if (G.saveT <= 0 && G.dirty) { G.saveT = 15; G.dirty = 0; save() }
 }
-function cityPickups() { const ks = ['fix', 'fix', 'fix', 'wpn', 'wpn', 'wpn', 'shield', 'sp', 'boost', 'cash']; for (const k of ks) { const s = citySpot(25, 140) || {x: G.me.x + rnd(-30, 30), z: G.me.z}; puMake(k, s.x, s.z) } }
+function cityPickups() { const ks = ['fix', 'fix', 'fix', 'wpn', 'wpn', 'wpn', 'shield', 'sp', 'boost']; for (const k of ks) { const s = citySpot(25, 140) || {x: G.me.x + rnd(-30, 30), z: G.me.z}; puMake(k, s.x, s.z) } }
 function cityHud() { $('mLeft').textContent = G.heat ? '!'.repeat(G.heat) : 'OK'; $('mLab').textContent = G.heat ? 'Mad' : 'All Good'; $('mTime').textContent = S.turf.length + '/6'; $('mTime').classList.remove('sd'); $('mTL').textContent = 'Turf' }
 function cityMini(g) {
  const T = CT, me = G.me, R = 95, s = 62 / R; g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, 124, 124);
