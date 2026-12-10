@@ -320,7 +320,7 @@ function sprStep(dt) { for (let i = SPR.length - 1; i >= 0; i--) { const p = SPR
 const BLK = ['spring', 'emp', 'grav', 'flame', 'frost'], BLN = {spring: 'Spring Shockwave', emp: 'EMP Pulse', grav: 'Gravity Well', flame: 'Flame Nova', frost: 'Frost Nova'}, BLI = {spring: '✹', emp: '⚡', grav: '🌀', flame: '🔥', frost: '❄'};
 const PULLS = [];
 function blastDmg() { return G.mode === 'city' ? 46 : G.guns ? 20 : 8 }
-function blastOther(c, t) { const x = c.x, y = c.y, z = c.z, R = AOE_R * (t === 'grav' ? 1.25 : 1), col = {emp: '#7fd0ff', grav: '#b36bff', flame: '#ff7a1a', frost: '#bfefff'}[t];
+function blastOther(c, t) { blastParked(c, AOE_R * (t === 'grav' ? 1.25 : 1)); const x = c.x, y = c.y, z = c.z, R = AOE_R * (t === 'grav' ? 1.25 : 1), col = {emp: '#7fd0ff', grav: '#b36bff', flame: '#ff7a1a', frost: '#bfefff'}[t];
  const hit = []; for (const o of G.cars) { if (o === c || !o.alive) continue; const dx = o.x - x, dz = o.z - z, d = M.hypot(dx, dz); if (d > R) continue; hit.push([o, dx, dz, d, 1 - d / R]) }
  const shove = (o, dx, dz, d, k) => { const push = (22 + 18 * k) * M.min(1.5, 2400 / M.max(1500, o.m)); o.vx += dx / (d || 1) * push; o.vz += dz / (d || 1) * push; if (!o.air) { o.air = 1; o.airT = 0 } o.vy = M.max(o.vy, 5 + 6 * k); o.w += rnd(-3, 3) * k; o.rollV += rnd(-2, 2) * k };
  for (const [o, dx, dz, d, k] of hit) { o.lastHit = {by: c, t: G.t, how: 'boom'}; if (o.ai) { o.ai.rev = 0; o.ai.st = 0 } if (t !== 'grav') shove(o, dx, dz, d, k);
@@ -342,7 +342,7 @@ function shockwave(c) { if (!c.alive || (c.aoeCD || 0) > 0 || G.state !== 'run')
  for (const o of G.cars) { if (o === c || !o.mesh) continue; const dx = o.x - x, dz = o.z - z, d = M.hypot(dx, dz); if (d > AOE_R) continue;   /* wrecks get thrown too */ const k = 1 - d / AOE_R, push = (22 + 18 * k) * M.min(1.5, 2400 / M.max(1500, o.m));
   o.vx += dx / (d || 1) * push; o.vz += dz / (d || 1) * push; if (!o.air) { o.air = 1; o.airT = 0 } o.vy = M.max(o.vy, 5 + 6 * k); o.w += rnd(-3, 3) * k; o.rollV += rnd(-2, 2) * k;
   if (o.alive) hurt(o, o.civ ? 999 : blastDmg() * (.4 + .6 * k), c, 'total'); o.lastHit = {by: c, t: G.t, how: 'boom'}; if (o.ai) { o.ai.rev = 0; o.ai.st = 0 } }
- for (const p of PROPS) { if (!p.on) continue; const dx = p.x - x, dz = p.z - z, d = M.hypot(dx, dz); if (d > AOE_R) continue; const k = 1 - d / AOE_R; p.vx += dx / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vz += dz / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vy += 6 * k; p.air = 1; p.moved = 1; if (p.sm === 'parked') { p.hp -= 30 * k; p.by = c } if (p.k === 'barrel' && !p.lit) { p.lit = .2; p.by = c } }
+ for (const p of PROPS) { if (!p.on) continue; const dx = p.x - x, dz = p.z - z, d = M.hypot(dx, dz); if (d > AOE_R) continue; const k = 1 - d / AOE_R; p.vx += dx / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vz += dz / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vy += 6 * k; p.air = 1; p.moved = 1; if (p.sm === 'parked' && !p.burnt) { p.hp -= 40 + 40 * k; p.by = c } if (p.k === 'barrel' && !p.lit) { p.lit = .2; p.by = c } }
  // Dec 9 refined blast: the car squats into it, a dust wall rolls out along the ground, chunks of road kick up,
  // and the wave clears incoming fire: enemy bullets in range are wiped out and enemy rockets are turned back at whoever fired them
  c.bobV = (c.bobV || 0) - 4.5; c.pv = (c.pv || 0) + rnd(-2, 2); const gy = hgt(x, z);
@@ -381,3 +381,7 @@ function aiWeapons(c, ai, t, d, ang) {
   if (d >= q[0] && d <= q[1] && (q[2] === 'a' || (q[2] === 'f' && ahead) || (q[2] === 'r' && (back || behind())))) { special(c); ai.spT = G.t + rnd(1, 4) / ai.aggr } }
  if (c.hp < c.hpMax * .35 && !ai.fixGo) { let best = null, bd = 45; for (const p of PU) if (p.k === 'fix' && p.t <= 0) { const dd = M.hypot(p.x - c.x, p.z - c.z); if (dd < bd) { bd = dd; best = p } } if (best) { ai.fixGo = best; ai.fixT = 6 } }
 }
+
+// every blast type wrecks the parked cars it reaches (they go up a moment later) and lights barrels
+function blastParked(c, R) { for (const p of PROPS) { if (!p.on || p.burnt) continue; const d = M.hypot(p.x - c.x, p.z - c.z); if (d > R) continue; const k = 1 - d / R;
+ if (p.sm === 'parked') { p.hp -= 40 + 40 * k; p.by = c; p.vx += (p.x - c.x) / (d || 1) * 10 * k; p.vz += (p.z - c.z) / (d || 1) * 10 * k; p.vy += 4 * k; p.air = 1; p.moved = 1 } else if (p.k === 'barrel' && !p.lit) { p.lit = .2; p.by = c } } }

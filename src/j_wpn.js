@@ -94,7 +94,9 @@ function roofStep(c, dt, firing) {
  else if (g.t === 'fworks') { for (let n = 0; n < 3; n++) setTimeout(() => { if (!G || !c.alive) return; const hue = pick(['#ff3a6a', '#3aff8a', '#3a9aff', '#ffd23f', '#ff6aff', '#ffffff']), a = rnd(-.6, .6); shell(c, x, y + .4, z, 0, 0, 1, {vx: (ax * M.cos(a) - az * M.sin(a)) * 24 + c.vx, vy: 9, vz: (ax * M.sin(a) + az * M.cos(a)) * 24 + c.vz, tg: tgt, dmg: 10, sz: .6, how: 'total', fw: hue, vmax: 44, fl: new THREE.SpriteMaterial({map: glowTex, color: hue, blending: THREE.AdditiveBlending, depthWrite: false})}) }, n * 110); fx('salvo', c.me ? .6 : .35 * dv(c.x, c.z), 1.2, .2) }
  else if (g.t === 'tesla') { zapChain(c, x, y + .4, z, g.range, g.chain, g.col); fx('zap', c.me ? .55 : .3 * dv(c.x, c.z), rnd(1, 1.3), .1) }
  else if (g.t === 'swarm') { for (const s of [-.45, -.27, -.09, .09, .27, .45]) { const ca = M.cos(s), sa = M.sin(s), dx = ax * ca - az * sa, dz = ax * sa + az * ca; shell(c, x, y + .3, z, 0, 0, 1, {vx: dx * 60 + c.vx, vy: 1, vz: dz * 60 + c.vz, homing: 0, vmax: 70, dmg: 12, sz: .6, how: 'total', scale: .7}) } fx('salvo', c.me ? .7 : .4 * dv(c.x, c.z), 1, .2) }
- else if (g.t === 'flak') { const fl = M.min(1.2, d / 40); shell(c, x, y + .4, z, 0, 0, 1, {vx: ax * 40 + c.vx, vy: (tgt.y + 3 - y) / fl, vz: az * 40 + c.vz, homing: 0, vmax: 60, dmg: 16, sz: .9, how: 'total', scale: .8, fuse: fl}); fx('thunk', c.me ? .6 : .35 * dv(c.x, c.z), 1.3, .1) }
+ else if (g.t === 'flak') {
+  // aim where the target will be, burst just above its roof, and a proximity fuse so a near miss still catches it
+  const fl = M.min(1.25, d / 40), lx = tgt.x + tgt.vx * fl - x, lz = tgt.z + tgt.vz * fl - z, ll = M.hypot(lx, lz) || 1, hs = ll / fl; shell(c, x, y + .4, z, 0, 0, 1, {vx: lx / ll * hs, vy: (tgt.y + 1.6 - y - .4) / fl, vz: lz / ll * hs, homing: 0, vmax: 70, dmg: 18, sz: 1.35, how: 'total', scale: .8, fuse: fl + .05, prox: 3.2, lin: 1}); fx('thunk', c.me ? .6 : .35 * dv(c.x, c.z), 1.3, .1) }
  if (near) lightAt(x, y + .4, z, g.col, 40, .1, c)
 }
 // the REAR button

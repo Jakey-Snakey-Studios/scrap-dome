@@ -229,14 +229,14 @@ function fireRocket(c, spread = 0, free = 0) {
  const ca = M.cos(spread), sa = M.sin(spread), fx = f.x * ca - f.z * sa, fz = f.x * sa + f.z * ca;
  RK.push({x: (x0 + x1) / 2, y: c.y + y0 + .5, z: (z0 + z1) / 2, vx: fx * 30 + c.vx, vy: 2 + M.abs(spread) * 6, vz: fz * 30 + c.vz, t: 4, o: c, tg: tgt, m, how: free ? 'total' : 'boom'}); sfx.rocket(); if (c.me) buzz(20); return 1 }
 function rkStep(dt) {
- for (let i = RK.length - 1; i >= 0; i--) { const r = RK[i]; r.t -= dt; let sp = M.hypot(r.vx, r.vy, r.vz); if (!r.grav) sp = M.min(r.vmax || 58, sp + 40 * dt);
+ for (let i = RK.length - 1; i >= 0; i--) { const r = RK[i]; r.t -= dt; let sp = M.hypot(r.vx, r.vy, r.vz); if (!r.grav && !r.lin) sp = M.min(r.vmax || 58, sp + 40 * dt);
   if (r.grav) { r.vy -= GRAV * dt; sp = M.hypot(r.vx, r.vy, r.vz) }
   else if (r.tg && r.tg.alive && r.homing !== 0) { const dx = r.tg.x - r.x, dy = r.tg.y + .7 - r.y, dz = r.tg.z - r.z, l = M.hypot(dx, dy, dz) || 1, k = M.min(1, 3.4 * dt); r.vx = lerp(r.vx / sp, dx / l, k); r.vy = lerp(r.vy / sp, dy / l, k); r.vz = lerp(r.vz / sp, dz / l, k); const n = M.hypot(r.vx, r.vy, r.vz); r.vx *= sp / n; r.vy *= sp / n; r.vz *= sp / n }
-  else if (!r.grav) { const n = M.hypot(r.vx, r.vy, r.vz); r.vx *= sp / n; r.vy = r.vy * sp / n - (r.homing === 0 ? .4 : 2) * dt; r.vz *= sp / n }
+  else if (!r.grav && !r.lin) { const n = M.hypot(r.vx, r.vy, r.vz); r.vx *= sp / n; r.vy = r.vy * sp / n - (r.homing === 0 ? .4 : 2) * dt; r.vz *= sp / n }
   r.x += r.vx * dt; r.y += r.vy * dt; r.z += r.vz * dt; smoke(r.x, r.y, r.z, r.grav ? 1 : 0, .8); PADD.add(r.x, r.y, r.z, rnd(-1, 1), rnd(-1, 1), rnd(-1, 1), .22, 1.5, -3, 1, .55, .15, 1);
   _d.set(r.vx, r.vy, r.vz).normalize(); _q.setFromUnitVectors(_u, _d); r.m.quaternion.copy(_q); r.m.position.set(r.x, r.y, r.z);
   if (r.fuse !== undefined) r.fuse -= dt;
-  let boom = r.t <= 0 || (r.fuse !== undefined && r.fuse <= 0) || sdf(r.x, r.z) < .3 || r.y < hgt(r.x, r.z) + .1; if (!boom) for (const c of G.cars) { if (c === r.o && r.t > 3.6) continue; if (c === r.o) continue; const [u, v] = toLocal(c, r.x, r.z); if (M.abs(u) < c.L + .4 && M.abs(v) < c.Wd + .4 && r.y > c.y - .3 && r.y < c.y + c.Hh + .4) { boom = 1; break } }
+  let boom = r.t <= 0 || (r.fuse !== undefined && r.fuse <= 0) || sdf(r.x, r.z) < .3 || r.y < hgt(r.x, r.z) + .1; if (!boom) for (const c of G.cars) { if (c === r.o && r.t > 3.6) continue; if (c === r.o) continue; if (r.prox && c.alive && (c.x - r.x) ** 2 + (c.z - r.z) ** 2 + (c.y + .8 - r.y) ** 2 < r.prox * r.prox) { boom = 1; break } const [u, v] = toLocal(c, r.x, r.z); if (M.abs(u) < c.L + .4 && M.abs(v) < c.Wd + .4 && r.y > c.y - .3 && r.y < c.y + c.Hh + .4) { boom = 1; break } }
   if (!boom) for (const o of STAT) if ((r.x - o.x) ** 2 + (r.z - o.z) ** 2 < o.r * o.r) { boom = 1; break }
   if (boom) { if (r.cluster) clusterBurst(r);
    else if (r.acid) { zoneAdd('acid', r.x, r.z, 2.7, 6, r.o); for (let n = 0; n < 20; n++) PADD.add(r.x, r.y, r.z, rnd(-5, 5), rnd(2, 6), rnd(-5, 5), .5, .6, 0, .5, 1, .2, 1, 9, 1) }

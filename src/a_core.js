@@ -285,7 +285,7 @@ const sfx = {
  turbo: () => fx('boost', .6, 1, .3),
  rocket: () => fx('missile', .75, rnd(.95, 1.1), .1),
  rank: () => { if (!smp('rank', .7)) [659, 784, 988, 1319].forEach((f, i) => tone(f, .25, 'square', .04, 0, i * .12)) },
- beep: (hi) => tone(hi ? 880 : 440, hi ? .45 : .18, 'square', .06)};
+ beep: (hi) => { if (!fx('beep', hi ? .8 : .6, hi ? 1.5 : 1, .05)) tone(hi ? 880 : 440, hi ? .45 : .18, 'square', .06) }};
 // engine: three recorded-style V8 loops (idle, mid, high revs) rendered from firing pulses; crossfaded and pitched with revs
 const ENGI = {lo:[0, 28800, 1100], mid:[28800, 28800, 2600], hi:[57600, 28800, 5200]}, ENGSR = 24000; let ENGB = null;
 function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => ENGB = x, () => {})).catch(() => {}) }

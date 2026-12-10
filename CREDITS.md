@@ -30,3 +30,6 @@ Wheels split out, body paint mapped to the game's paint, sized and reduced for p
 
 ## World Sounds
 Crowd applause, car horn, thunder, rain, wind, glass, iron bar, hammer on concrete and fire: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0, via free-sfx-download (github.com/mydevspace2/free-sfx-download).
+
+## Weapon And Ability Sounds
+Horn, boost, shield, zap, freeze, lock-on, rail, lightning strike, implode, blink, tow, splat, spit, ghost, siren, spin, wind, roar, jet, black hole, boing and HUD beep are built from recordings by Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0, via free-sfx-download (github.com/mydevspace2/free-sfx-download).

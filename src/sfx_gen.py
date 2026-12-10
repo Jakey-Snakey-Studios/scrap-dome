@@ -126,8 +126,38 @@ if os.path.isdir(REC):
     S['wheel'] = sat(lay((0, trim(ld('bfh1_metal_falling_03.opus'), .42, fade=.1)), (0, trim(ld('metal_hit_02.opus'), .2) * .6)), 1.3)
     S['flip'] = trim(ld('bfh1_metal_falling_01.opus'), .9, fade=.25)
     S['flame'] = trim(ld('flame-thrower.opus'), .8, fade=.2)
+# --- Dec 10, 2026: every remaining synth effect swapped for recorded CC0 sounds (BigSoundBank and Kenney, via free-sfx-download)
+def pk(x, d, lead=.35, fade=.08):
+    # the loudest d-second window, starting a little before the peak, so fly-bys and sweeps keep their best part
+    e = np.convolve(np.abs(x), np.ones(n(.02)) / n(.02), 'same'); i = int(np.argmax(e)); a = max(0, min(len(x) - n(d), i - int(n(d) * lead)))
+    y = x[a:a + n(d)].copy(); f = min(len(y), n(fade)); y[-f:] *= np.linspace(1, 0, f) ** 2; f2 = min(len(y), n(.006)); y[:f2] *= np.linspace(0, 1, f2); return y
+def B(name): return ld('bsb_' + name + '.opus')
+if os.path.isfile(os.path.join(REC, 'bsb_truck-horn.opus')):
+    S['horn'] = trim(B('truck-horn'), 1.0, fade=.15)
+    S['boost'] = sat(lay((0, trim(B('fire-ignition-whoomp'), .7, fade=.25)), (0, trim(B('metal-tube-whoosh-deep'), .55, fade=.15) * .7)), 1.3)
+    S['shield'] = trim(B('sci-fi-force-field-sweep'), .9, fade=.2)
+    S['zap'] = sat(lay((0, pk(B('amp-connection-crackle'), .6)), (0, trim(B('digital-static-burst'), .6, fade=.2) * .6)), 1.4)
+    S['freeze'] = sat(lay((0, trim(B('juice-bottle-open-hiss'), .9, fade=.3)), (.05, trim(B('glass-ornament-break'), .7, fade=.2) * .45)), 1.2)
+    bp1 = trim(B('digital-watch-beep'), .09, fade=.01); S['lock'] = lay(*[(i * .28, bp1) for i in range(4)])
+    S['rail'] = trim(B('laser-blast'), .7, fade=.2)
+    S['strike'] = sat(lay((0, pk(B('thunder-clap-short'), 1.5, lead=.08)), (.05, S['boom3'] * .5)), 1.3)
+    S['implode'] = sat(lay((0, trim(B('downer-sweep'), .38, fade=.05)), (.2, trim(B('deep-bass-boom'), 1.0, fade=.3))), 1.3)
+    S['blink'] = pk(B('sci-fi-fly-by-whoosh'), .5, lead=.6)
+    S['tow'] = sat(lay((0, trim(B('whip-crack-loud'), .5, fade=.15)), (.2, trim(B('metal-gate-slam'), .5, fade=.2) * .7)), 1.3)
+    S['splat'] = pk(B('big-water-splash'), .5, lead=.1)
+    S['spit'] = trim(B('paintball-shots'), .45, fade=.1)
+    S['ghost'] = pk(B('ufo-fly-by'), 1.6, lead=.5, fade=.4)
+    S['wail'] = pk(B('siren-pass-by-doppler'), .9, lead=.4, fade=.25)
+    S['spin'] = pk(B('spinning-fly-by-whoosh'), 1.4, lead=.5, fade=.3)
+    S['wind'] = pk(B('storm-wind-in-trees'), 1.6, lead=.5, fade=.5)
+    S['roar'] = pk(B('motorcycle-rev-up'), 1.2, lead=.6, fade=.3)
+    S['jet'] = pk(B('spaceship-pass-whoosh'), 2.0, lead=.5, fade=.5)
+    S['hole'] = sat(lay(*[(i * .9, trim(B('force-field-hum'), .93, fade=.05)) for i in range(3)], (0, trim(B('downer-sweep'), .38) * .6)), 1.2)
+    S['boing'] = trim(B('cartoon-boing-spring'), .55, fade=.15)
+    S['beep'] = trim(B('digital-watch-beep'), .09, fade=.01)
 # --- a cartoon spring: a fast rising twang with a wobble
-bo = t(.55); S['boing'] = sat(mix((0, np.sin(2 * np.pi * np.cumsum(260 + 520 * (1 - np.exp(-bo / .05)) + 90 * np.sin(2 * np.pi * 14 * bo) * np.exp(-bo / .2)) / SR) * ex(.55, .2, .004) * .9), (0, bp(noise(.05), 2000, 7000) * ex(.05, .008) * .5)), 1.6)
+bo = t(.55)
+if 'boing' not in S: S['boing'] = sat(mix((0, np.sin(2 * np.pi * np.cumsum(260 + 520 * (1 - np.exp(-bo / .05)) + 90 * np.sin(2 * np.pi * 14 * bo) * np.exp(-bo / .2)) / SR) * ex(.55, .2, .004) * .9), (0, bp(noise(.05), 2000, 7000) * ex(.05, .008) * .5)), 1.6)
 # --- pack: one sprite file with silent gaps, plus a JSON index
 GAP = n(.15); idx = {}; out = [np.zeros(GAP)]; pos = GAP
 for k, x in S.items():
