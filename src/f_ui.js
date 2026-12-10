@@ -85,6 +85,9 @@ const aObj = i => { const u = lookCap(i, visUp(AU, S.sv[i], S.ff[i])); return {n
 const svHtml = i => `<span class="svg">${SVK.map((k, n) => `<span title="${k[2]}"><b style="color:${k[1]}">${k[0]}</b><i><u style="width:${S.sv[i][n]}%;background:${k[1]}"></u><em></em></i></span>`).join('')}</span>` + (S.ff[i] ? `<b class="ffb" style="color:${spOf(i)[4]}">★ Final Form</b>` : '');
 function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); gSel = S.car; gYaw = YAW0; gPage = -1; show('sGar'); garOn = 1; gTabDraw() }
 $('gBack').onclick = () => { sfx.click(); garOn = 0; if (gBack === 'res' && G) { show('sRes') } else toTitle() };
+$('gBody').addEventListener('input', e => { if (e.target.id !== 'gRpm') return; S.set.rpmM = +e.target.value / 1000; $('gRpmV').textContent = (+e.target.value).toLocaleString('en-CA') });
+$('gBody').addEventListener('change', e => { if (e.target.id === 'gRpm') save() });
+$('gBody').addEventListener('click', e => { const b = e.target.closest('button[data-nc]'); if (!b) return; sfx.click(); S.set.rpmC = +b.dataset.nc; save(); for (const x of b.parentNode.children) x.classList.toggle('on', x === b) });
 $('gTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; sfx.click(); gTab = b.dataset.t; for (const x of $('gTabs').children) x.classList.toggle('on', x === b); gTabDraw() };
 function statsDraw() {
  const i = gSel, p = phys(i, S.up[i], S.sv[i]), b = phys(i, up0()), row = (n, v, v0, mx) => `<div class="st">${n}<i><s style="left:${v0 / mx * 100}%;width:${M.max(0, (v - v0) / mx * 100)}%"></s><u style="width:${v0 / mx * 100}%"></u></i></div>`;
@@ -114,7 +117,9 @@ function gTabDraw() {
   const cs = S.cos[i], sw = (k, arr) => `<div class="sw">${arr.map(c => `<button data-p="${k}" data-v="${c}" class="${cs[k] === c ? 'on' : ''}" style="background:${c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fb0,#3f6,#39f,#c4f)' : c || '#2a2d33'}">${c ? '' : '✕'}</button>`).join('')}</div>`;
   const op = (k, arr) => `<div class="op">${arr.map(([v, n]) => `<button data-p="${k}" data-v="${v}" class="${String(cs[k]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   B.innerHTML = `<div class="pnt"><div class="prow"><span>Paint</span>${sw('paint', PAINT)}</div><div class="prow"><span>Finish</span>${op('fin', FINS)}</div><div class="prow"><span>Stripe</span>${op('stripe', STRIPES.map((n, k) => [k, n]))}</div>
-   <div class="prow"><span>Rims</span>${op('rim', RIM)}</div><div class="prow"><span>Roof</span>${op('roof', ROOF)}</div><div class="prow"><span>Front</span>${op('front', FRONT)}</div><div class="prow"><span>Decal</span>${op('decal', DECAL)}</div></div>
+   <div class="prow"><span>Rims</span>${op('rim', RIM)}</div><div class="prow"><span>Roof</span>${op('roof', ROOF)}</div><div class="prow"><span>Front</span>${op('front', FRONT)}</div><div class="prow"><span>Decal</span>${op('decal', DECAL)}</div>
+   <div class="prow"><span>Rev Dial</span><input type="range" class="rng" id="gRpm" min="1000" max="20000" step="500" value="${(S.set.rpmM || 7) * 1000}" aria-label="Rev dial maximum RPM"><b class="rpmv" id="gRpmV">${((S.set.rpmM || 7) * 1000).toLocaleString('en-CA')}</b></div>
+   <div class="prow"><span>Needle</span><div class="op">${['Red', 'Cyan', 'Gold', 'Pink', 'Green'].map((n, k) => `<button data-nc="${k}" class="${(S.set.rpmC || 0) === k ? 'on' : ''}">${n}</button>`).join('')}</div></div></div>
    <div class="gfoot"><p>Paint and parts are free. They show up on the car in the arena, dents and all.</p><button class="btn alt sm" id="gRst">Factory Paint</button></div>` }
 }
 $('gBody').onclick = e => {

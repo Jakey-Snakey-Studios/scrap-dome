@@ -316,7 +316,7 @@ p{margin:3px 0}
 .gn b{display:block;font:400 13px "Teko";text-transform:uppercase}.gn span{display:block;font-size:11.5px;color:var(--mut);line-height:1.15}.gn em{font:600 12px Chakra Petch;color:var(--cash);font-style:normal}
 .gn.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.gn i{font-style:normal;color:var(--gold)}
 .pnt{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
-.prow{display:flex;align-items:center;gap:8px}.prow>span{font:400 11px "Teko";letter-spacing:.1em;color:var(--mut);width:62px;flex:none;text-transform:uppercase}
+.prow{display:flex;align-items:center;gap:8px}.prow .rng{flex:1;min-width:0}.prow .rpmv{font:400 15px Teko;color:var(--cash);width:52px;text-align:right;flex:none}.prow>span{font:400 11px "Teko";letter-spacing:.1em;color:var(--mut);width:62px;flex:none;text-transform:uppercase}
 .sw{display:flex;flex-wrap:wrap;gap:5px;flex:1}
 .sw button{width:32px;height:32px;border:2px solid #fff3;padding:0;cursor:pointer;transform:skew(-8deg)}.sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--red)}
 .op{display:flex;flex-wrap:wrap;gap:4px;flex:1}.op button{font:400 12px "Teko";text-transform:uppercase;color:#cfd4da;background:#16181c;border:1px solid var(--line);padding:4px 9px;min-height:32px;cursor:pointer}.op button.on{border-color:var(--gold);color:var(--gold)}
@@ -3115,6 +3115,9 @@ const aObj = i => { const u = lookCap(i, visUp(AU, S.sv[i], S.ff[i])); return {n
 const svHtml = i => `<span class="svg">${SVK.map((k, n) => `<span title="${k[2]}"><b style="color:${k[1]}">${k[0]}</b><i><u style="width:${S.sv[i][n]}%;background:${k[1]}"></u><em></em></i></span>`).join('')}</span>` + (S.ff[i] ? `<b class="ffb" style="color:${spOf(i)[4]}">★ Final Form</b>` : '');
 function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); gSel = S.car; gYaw = YAW0; gPage = -1; show('sGar'); garOn = 1; gTabDraw() }
 $('gBack').onclick = () => { sfx.click(); garOn = 0; if (gBack === 'res' && G) { show('sRes') } else toTitle() };
+$('gBody').addEventListener('input', e => { if (e.target.id !== 'gRpm') return; S.set.rpmM = +e.target.value / 1000; $('gRpmV').textContent = (+e.target.value).toLocaleString('en-CA') });
+$('gBody').addEventListener('change', e => { if (e.target.id === 'gRpm') save() });
+$('gBody').addEventListener('click', e => { const b = e.target.closest('button[data-nc]'); if (!b) return; sfx.click(); S.set.rpmC = +b.dataset.nc; save(); for (const x of b.parentNode.children) x.classList.toggle('on', x === b) });
 $('gTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; sfx.click(); gTab = b.dataset.t; for (const x of $('gTabs').children) x.classList.toggle('on', x === b); gTabDraw() };
 function statsDraw() {
  const i = gSel, p = phys(i, S.up[i], S.sv[i]), b = phys(i, up0()), row = (n, v, v0, mx) => `<div class="st">${n}<i><s style="left:${v0 / mx * 100}%;width:${M.max(0, (v - v0) / mx * 100)}%"></s><u style="width:${v0 / mx * 100}%"></u></i></div>`;
@@ -3144,7 +3147,9 @@ function gTabDraw() {
   const cs = S.cos[i], sw = (k, arr) => `<div class="sw">${arr.map(c => `<button data-p="${k}" data-v="${c}" class="${cs[k] === c ? 'on' : ''}" style="background:${c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fb0,#3f6,#39f,#c4f)' : c || '#2a2d33'}">${c ? '' : '✕'}</button>`).join('')}</div>`;
   const op = (k, arr) => `<div class="op">${arr.map(([v, n]) => `<button data-p="${k}" data-v="${v}" class="${String(cs[k]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   B.innerHTML = `<div class="pnt"><div class="prow"><span>Paint</span>${sw('paint', PAINT)}</div><div class="prow"><span>Finish</span>${op('fin', FINS)}</div><div class="prow"><span>Stripe</span>${op('stripe', STRIPES.map((n, k) => [k, n]))}</div>
-   <div class="prow"><span>Rims</span>${op('rim', RIM)}</div><div class="prow"><span>Roof</span>${op('roof', ROOF)}</div><div class="prow"><span>Front</span>${op('front', FRONT)}</div><div class="prow"><span>Decal</span>${op('decal', DECAL)}</div></div>
+   <div class="prow"><span>Rims</span>${op('rim', RIM)}</div><div class="prow"><span>Roof</span>${op('roof', ROOF)}</div><div class="prow"><span>Front</span>${op('front', FRONT)}</div><div class="prow"><span>Decal</span>${op('decal', DECAL)}</div>
+   <div class="prow"><span>Rev Dial</span><input type="range" class="rng" id="gRpm" min="1000" max="20000" step="500" value="${(S.set.rpmM || 7) * 1000}" aria-label="Rev dial maximum RPM"><b class="rpmv" id="gRpmV">${((S.set.rpmM || 7) * 1000).toLocaleString('en-CA')}</b></div>
+   <div class="prow"><span>Needle</span><div class="op">${['Red', 'Cyan', 'Gold', 'Pink', 'Green'].map((n, k) => `<button data-nc="${k}" class="${(S.set.rpmC || 0) === k ? 'on' : ''}">${n}</button>`).join('')}</div></div></div>
    <div class="gfoot"><p>Paint and parts are free. They show up on the car in the arena, dents and all.</p><button class="btn alt sm" id="gRst">Factory Paint</button></div>` }
 }
 $('gBody').onclick = e => {
