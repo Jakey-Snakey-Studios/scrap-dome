@@ -313,7 +313,7 @@ function engSet(v, thr, on, boost, gH) {
   const r0 = ENGI[ks[j]][2], r1 = ENGI[ks[j + 1]][2], u = clamp(M.log(rpm / r0) / M.log(r1 / r0), 0, 1);
   ks.forEach((k, i) => { const L = eng.L[k], w = i === j ? M.cos(u * M.PI / 2) : i === j + 1 ? M.sin(u * M.PI / 2) : 0; L.s.playbackRate.setTargetAtTime(clamp(rpm / L.rpm, .5, 2), t, .05); L.g.gain.setTargetAtTime(w, t, .07) })
   eng.f.frequency.setTargetAtTime(thr ? 7000 : 2200 + rpm * .4, t, .08);
-  eng.g.gain.setTargetAtTime(on && S.set.sound ? (thr ? .08 : .05) : 0, t, .09);
+  eng.g.gain.setTargetAtTime(on && S.set.sound ? (thr ? .05 : .03) : 0, t, .09);
  } catch (e) {}
 }
 // announcer: the Wreck Rally voice lines
