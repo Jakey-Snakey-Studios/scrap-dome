@@ -306,7 +306,7 @@ function citySignals(dt) { const T = CT, sg = T && T.sig, me = G.me; if (sg) { c
    for (const [n, ax, k] of sg.info) sg.lens.setColorAt(n, c.set(lit(ax) === k ? on[k] : off[k])); sg.lens.instanceColor.needsUpdate = true;
    const P = sg.glow.attributes.position, Cc = sg.glow.attributes.color; let q = 0; for (const J of sg.J) for (let f = 0; f < 4; f++) { const ry = f * M.PI / 2, ax = f % 2, k = lit(ax); P.setXYZ(q, J[4] + M.sin(ry) * .4, KERB + 5.48 - k * .37, J[5] + M.cos(ry) * .4); c.set(on[k]); Cc.setXYZ(q, c.r, c.g, c.b); q++ } P.needsUpdate = Cc.needsUpdate = true } }
  if (T && T.vents && me) for (const [x, z] of T.vents) { if ((x - me.x) ** 2 + (z - me.z) ** 2 > 3600 || M.random() > dt * 5) continue; PSMK.add(x + rnd(-.3, .3), .1, z + rnd(-.3, .3), rnd(-.2, .2), rnd(1.2, 2), rnd(-.2, .2), rnd(2.2, 3.4), rnd(.5, .8), 1.4, .86, .86, .88, .26, -.2, .4) } }
-function cityRules(dt) { citySignals(dt); cityPoolTop();
+function cityRules(dt) { citySignals(dt); cityPoolTop(); jobStep(dt);
  const T = CT, me = G.me; if (T.sky) { T.sky.position.set(CAM.position.x, 0, CAM.position.z); const u = T.sky.material.uniforms; if (u && u.tm) u.tm.value = G.t }
  if (G.cashPick) { cityPay(G.cashPick); G.cashPick = 0 } if (G.cashProp) { cityPay(G.cashProp); G.cashProp = 0 } if (G.cashAir) { cityPay(G.cashAir); G.cashAir = 0 }
  cityArcade(dt);
@@ -340,7 +340,7 @@ function cityMini(g) {
  for (const p of PU) if (p.t <= 0) { const x = 62 + (p.x - me.x) * s, y = 62 + (p.z - me.z) * s; if (x < 0 || y < 0 || x > 124 || y > 124) continue; g.fillStyle = PUK[p.k][0]; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill() }
  for (const c of G.cars) { const x = 62 + (c.x - me.x) * s, y = 62 + (c.z - me.z) * s; if (x < -4 || y < -4 || x > 128 || y > 128) continue; g.save(); g.translate(x, y); g.rotate(-c.h);
   g.fillStyle = c.me ? '#ffffff' : !c.alive ? '#555' : c.cop ? (G.heat ? '#ffd23f' : '#c9ccd0') : c.gang ? GANGS[c.gz][1] : '#8a9098';
-  if (c.me) { g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, 4.5); g.lineTo(-5, -4.5); g.fill() } else { g.fillRect(-3.5, -2.2, 7, 4.4); if (c.gang || (c.cop && G.heat)) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(-3.5, -2.2, 7, 4.4) } } g.restore() } }
+  if (c.me) { g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, 4.5); g.lineTo(-5, -4.5); g.fill() } else { g.fillRect(-3.5, -2.2, 7, 4.4); if (c.gang || (c.cop && G.heat)) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(-3.5, -2.2, 7, 4.4) } } g.restore() } jobMini(g, me, s) }
 async function startCity(tod) {
  const tok = ++loadTok; audio(); await loadScreen({art: 'city', name: 'Scrap City', mode: 'Free Roam', t: 'Building the streets'}); if (tok !== loadTok) return; clearMatch(); hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
  try { await parkedLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod ?? 2] || TOD[2]); /* free roam is a neon city at night */ buildArena(A);
@@ -407,7 +407,7 @@ function cityProps() {
    for (const p of L) PROPS.push({col: (cc.set(pick(pc)), [cc.r, cc.g, cc.b]), k, sm: 'parked', ix: -1, x: p.x, z: p.z, x0: p.x, z0: p.z, a0: p.a, y: 0, vx: 0, vz: 0, vy: 0, a: p.a, w: 0, tx: 0, tz: 0, r: d.r, seg: d.seg, m: d.m, hp: 30, on: 0, air: 0, lit: 0, moved: 0, fix: 1}) }
   cityParkSlots(1) }
  propDraw(1) }
-function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
+function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; G.jobSmash = (G.jobSmash || 0) + 1; const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
  if (p.k === 'hydrant') { G.gey.push({x: p.x0 ?? p.x, z: p.z0 ?? p.z, t: 7}); fx('thud', .7) } else if (p.k === 'meter') { for (let n = 0; n < 8; n++) PADD.add(p.x, 1.2, p.z, rnd(-3, 3), rnd(3, 7), rnd(-3, 3), .7, .22, 0, 1, .85, .3, 1, 12, 1); G.meters = (G.meters || 0) + 1; cityPay(5); if (G.meters % 6 === 0) cityHeat(1) }
  else if (p.k === 'newsbox') for (let n = 0; n < 14; n++) PADD.add(p.x, 1, p.z, rnd(-4, 4), rnd(3, 8), rnd(-4, 4), 1.4, .32, 0, .95, .95, .9, 1, 6, 1.5)
  else if (p.k === 'planter') for (let n = 0; n < 10; n++) PADD.add(p.x, .8, p.z, rnd(-3, 3), rnd(2, 5), rnd(-3, 3), .8, .25, 0, .35, .6, .25, 1, 12, 1)

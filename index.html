@@ -134,6 +134,7 @@ p{margin:3px 0}
 #msg{position:absolute;top:24%;left:0;right:0;z-index:6;text-align:center;font-size:clamp(20px,calc(var(--vh)*6.4),46px);color:#fff;pointer-events:none;font-style:italic;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 4px 0 var(--red2),0 0 24px #000;padding:.04em 0 .08em;background:linear-gradient(90deg,transparent 22%,#0008 38%,#0008 62%,transparent 78%)}
 #msg:empty{display:none}#msg.pop{animation:pop .3s cubic-bezier(.2,.9,.25,1.2)}#msg.good{color:var(--gold);text-shadow:0 4px 0 #6a4a00,0 0 24px #000}#msg.bad{color:#ff6a5a;text-shadow:0 4px 0 #000}
 @keyframes pop{from{transform:scale(1.7);opacity:0}}
+#job{position:absolute;top:calc(env(safe-area-inset-top,0px) + 118px);left:50%;transform:translateX(-50%) skewX(-8deg);z-index:6;pointer-events:none;display:flex;align-items:center;gap:12px;padding:5px 16px;background:#0b0c0ecc;border:1px solid var(--jc,#2fe0ff);box-shadow:0 0 16px color-mix(in srgb,var(--jc,#2fe0ff) 40%,transparent);color:#fff;text-transform:uppercase;white-space:nowrap}#job b{font:400 19px Teko,sans-serif;color:var(--jc,#2fe0ff);letter-spacing:.04em}#job span{font:600 12px 'Chakra Petch',sans-serif;opacity:.9}#job i{font:400 21px Teko,sans-serif;font-style:normal;min-width:34px;text-align:right}#job i.lo{color:#ff5a3c}#app.intro #job{opacity:0}.short #job{top:calc(env(safe-area-inset-top,0px) + 92px);padding:3px 10px;gap:8px}.short #job b{font-size:15px}.short #job span{font-size:10px}.short #job i{font-size:16px}
 #cmb{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);left:50%;transform:translateX(-50%) skewX(-8deg);z-index:6;pointer-events:none;display:flex;align-items:center;gap:10px;padding:4px 14px 7px;background:#0b0c0ecc;border:1px solid #ffd23f88;color:#fff;text-transform:uppercase}#cmb b{font-size:30px;color:var(--gold);font-weight:400;line-height:1}#cmb span{font-size:13px;letter-spacing:.08em;color:#cfd4da}#cmb i{font-style:normal;color:#fff;font-size:17px;margin-left:4px}#cmb u{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff22}#cmb em{display:block;height:100%;background:var(--gold);transform-origin:left}.short #cmb{top:calc(env(safe-area-inset-top,0px) + 58px);padding:2px 10px 5px}.short #cmb b{font-size:22px}
 #sub{position:absolute;top:calc(24% + clamp(30px,calc(var(--vh)*9),62px));left:0;right:0;z-index:6;text-align:center;font-size:clamp(11px,calc(var(--vh)*2.4),16px);color:var(--gold);text-shadow:0 2px 0 #000;pointer-events:none;letter-spacing:.06em;text-transform:uppercase}
 #pops{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
@@ -428,7 +429,7 @@ p{margin:3px 0}
   <div id="topR"><button id="bBack" class="hb" aria-label="Look behind"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg></button><button id="bCam" class="hb" aria-label="Change camera"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="#fff" stroke-width="2"/></svg></button><canvas id="mini" width="124" height="124" aria-label="Arena map"></canvas><button id="pauseB" class="hb" aria-label="Pause"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" fill="#fff"/><rect x="14" y="4" width="5" height="16" fill="#fff"/></svg></button></div>
   <div id="feed"></div>
 </div>
-<div id="cmb" class="rz hide"><b id="cmbX">x2</b><span>Mayhem <i id="cmbP">0</i></span><u><em id="cmbT"></em></u></div><div id="msg" class="rz"></div><div id="sub" class="rz"></div>
+<div id="job" class="rz hide"></div><div id="cmb" class="rz hide"><b id="cmbX">x2</b><span>Mayhem <i id="cmbP">0</i></span><u><em id="cmbT"></em></u></div><div id="msg" class="rz"></div><div id="sub" class="rz"></div>
 
 <div id="gpm" class="hide"></div>
 <div id="ctl" class="hide">
@@ -1911,7 +1912,7 @@ function salvModel(ty) { const [cm, ng, nm, hm] = salvBits(ty), g = new THREE.Gr
 function buildPickups(guns) {
  for (const p of PU) SC.remove(p.g); PU.length = 0; for (const s of SALV) SC.remove(s.s); SALV.length = 0; for (const z of ZONES) SC.remove(z.m); ZONES.length = 0; for (const r of RINGS) SC.remove(r.m); RINGS.length = 0; for (const o of ORB) SC.remove(o.m); ORB.length = 0; for (const h of HOLES) SC.remove(h.m); HOLES.length = 0; for (const p of PARTS) SC.remove(p.m); PARTS.length = 0;
  const ks = guns ? ['fix', 'fix', 'wpn', 'wpn', 'wpn', 'wpn', 'shield', 'shield', 'sp', 'boost', 'cash', AR.lava.length ? 'hover' : AR.ice ? 'tread' : pick(['hover', 'tread']), 'hover'] : ['fix', 'fix', 'shield', 'boost', 'boost', 'cash', AR.lava.length || M.random() < .5 ? 'hover' : 'tread'];
- if (AR.shape === 'city') return cityPickups();
+ if (AR.shape === 'city') { cityPickups(); jobsInit(); return }
  ks.forEach((k, i) => { let x, z, t = 0; do { const a = i / ks.length * TAU + rnd(-.3, .3), r = rnd(.25, .65) * (ext() - (AR.bank || 0)); x = M.cos(a) * r; z = M.sin(a) * r } while ((inLava(x, z) || STAT.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 2) ** 2) || hRamp(x, z) > 0) && t++ < 40);
   puMake(k, x, z) }) }
 function puMake(k, x, z) {
@@ -2460,7 +2461,7 @@ function citySignals(dt) { const T = CT, sg = T && T.sig, me = G.me; if (sg) { c
    for (const [n, ax, k] of sg.info) sg.lens.setColorAt(n, c.set(lit(ax) === k ? on[k] : off[k])); sg.lens.instanceColor.needsUpdate = true;
    const P = sg.glow.attributes.position, Cc = sg.glow.attributes.color; let q = 0; for (const J of sg.J) for (let f = 0; f < 4; f++) { const ry = f * M.PI / 2, ax = f % 2, k = lit(ax); P.setXYZ(q, J[4] + M.sin(ry) * .4, KERB + 5.48 - k * .37, J[5] + M.cos(ry) * .4); c.set(on[k]); Cc.setXYZ(q, c.r, c.g, c.b); q++ } P.needsUpdate = Cc.needsUpdate = true } }
  if (T && T.vents && me) for (const [x, z] of T.vents) { if ((x - me.x) ** 2 + (z - me.z) ** 2 > 3600 || M.random() > dt * 5) continue; PSMK.add(x + rnd(-.3, .3), .1, z + rnd(-.3, .3), rnd(-.2, .2), rnd(1.2, 2), rnd(-.2, .2), rnd(2.2, 3.4), rnd(.5, .8), 1.4, .86, .86, .88, .26, -.2, .4) } }
-function cityRules(dt) { citySignals(dt); cityPoolTop();
+function cityRules(dt) { citySignals(dt); cityPoolTop(); jobStep(dt);
  const T = CT, me = G.me; if (T.sky) { T.sky.position.set(CAM.position.x, 0, CAM.position.z); const u = T.sky.material.uniforms; if (u && u.tm) u.tm.value = G.t }
  if (G.cashPick) { cityPay(G.cashPick); G.cashPick = 0 } if (G.cashProp) { cityPay(G.cashProp); G.cashProp = 0 } if (G.cashAir) { cityPay(G.cashAir); G.cashAir = 0 }
  cityArcade(dt);
@@ -2494,7 +2495,7 @@ function cityMini(g) {
  for (const p of PU) if (p.t <= 0) { const x = 62 + (p.x - me.x) * s, y = 62 + (p.z - me.z) * s; if (x < 0 || y < 0 || x > 124 || y > 124) continue; g.fillStyle = PUK[p.k][0]; g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill() }
  for (const c of G.cars) { const x = 62 + (c.x - me.x) * s, y = 62 + (c.z - me.z) * s; if (x < -4 || y < -4 || x > 128 || y > 128) continue; g.save(); g.translate(x, y); g.rotate(-c.h);
   g.fillStyle = c.me ? '#ffffff' : !c.alive ? '#555' : c.cop ? (G.heat ? '#ffd23f' : '#c9ccd0') : c.gang ? GANGS[c.gz][1] : '#8a9098';
-  if (c.me) { g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, 4.5); g.lineTo(-5, -4.5); g.fill() } else { g.fillRect(-3.5, -2.2, 7, 4.4); if (c.gang || (c.cop && G.heat)) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(-3.5, -2.2, 7, 4.4) } } g.restore() } }
+  if (c.me) { g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, 4.5); g.lineTo(-5, -4.5); g.fill() } else { g.fillRect(-3.5, -2.2, 7, 4.4); if (c.gang || (c.cop && G.heat)) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(-3.5, -2.2, 7, 4.4) } } g.restore() } jobMini(g, me, s) }
 async function startCity(tod) {
  const tok = ++loadTok; audio(); await loadScreen({art: 'city', name: 'Scrap City', mode: 'Free Roam', t: 'Building the streets'}); if (tok !== loadTok) return; clearMatch(); hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
  try { await parkedLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod ?? 2] || TOD[2]); /* free roam is a neon city at night */ buildArena(A);
@@ -2561,7 +2562,7 @@ function cityProps() {
    for (const p of L) PROPS.push({col: (cc.set(pick(pc)), [cc.r, cc.g, cc.b]), k, sm: 'parked', ix: -1, x: p.x, z: p.z, x0: p.x, z0: p.z, a0: p.a, y: 0, vx: 0, vz: 0, vy: 0, a: p.a, w: 0, tx: 0, tz: 0, r: d.r, seg: d.seg, m: d.m, hp: 30, on: 0, air: 0, lit: 0, moved: 0, fix: 1}) }
   cityParkSlots(1) }
  propDraw(1) }
-function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
+function citySmash(p, hit) { if (p.hitT && G.t - p.hitT < 2) return; p.hitT = G.t; G.jobSmash = (G.jobSmash || 0) + 1; const q = SMASH[p.sm || p.k]; if (!q) return; cityCombo(q[1], q[0]);
  if (p.k === 'hydrant') { G.gey.push({x: p.x0 ?? p.x, z: p.z0 ?? p.z, t: 7}); fx('thud', .7) } else if (p.k === 'meter') { for (let n = 0; n < 8; n++) PADD.add(p.x, 1.2, p.z, rnd(-3, 3), rnd(3, 7), rnd(-3, 3), .7, .22, 0, 1, .85, .3, 1, 12, 1); G.meters = (G.meters || 0) + 1; cityPay(5); if (G.meters % 6 === 0) cityHeat(1) }
  else if (p.k === 'newsbox') for (let n = 0; n < 14; n++) PADD.add(p.x, 1, p.z, rnd(-4, 4), rnd(3, 8), rnd(-4, 4), 1.4, .32, 0, .95, .95, .9, 1, 6, 1.5)
  else if (p.k === 'planter') for (let n = 0; n < 10; n++) PADD.add(p.x, .8, p.z, rnd(-3, 3), rnd(2, 5), rnd(-3, 3), .8, .25, 0, .35, .6, .25, 1, 12, 1)
@@ -2779,13 +2780,95 @@ function cityShops(A) { const T = CT, night = A.night, tx = shopAtlas(), SW = 7,
   bl.forEach(([x, z, h, c], n) => { dm.position.set(x, 4.3, z); dm.rotation.set(0, h, 0); dm.scale.set(1, 1, 1); dm.updateMatrix(); bm.setMatrixAt(n, dm.matrix); bm.setColorAt(n, col.set(SHOPK[c % 16].neon)) });
   ARG.add(bm) } }
 
+// ---------- Scrap City side jobs ----------
+// Three glowing job beacons sit around town. Drive into one to start it:
+//   Sprint: race through a chain of neon gates before the clock runs out
+//   Hit Job: a marked car is out there; wreck it before it gets away
+//   Smash Spree: wreck a set number of street props against the clock
+// Each pays cash and boost, then a new beacon of that kind turns up somewhere else.
+const JOBK = {
+ sprint: {n: 'Sprint', col: '#2fe0ff', d: 'Hit every gate before time runs out'},
+ hit: {n: 'Hit Job', col: '#ff3b2e', d: 'Wreck the marked car'},
+ smash: {n: 'Smash Spree', col: '#ffb020', d: 'Smash street props'}
+};
+const JB = {geoBeam: new THREE.CylinderGeometry(2.2, 2.6, 34, 20, 1, true), geoRing: new THREE.TorusGeometry(2.8, .18, 8, 40).rotateX(M.PI / 2), geoGate: new THREE.TorusGeometry(5.5, .55, 10, 44)};
+function jobMat(col, o = .55) { return new THREE.MeshBasicMaterial({map: beamTex, color: col, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false}) }
+function jobBeacon(k, x, z) {
+ const col = JOBK[k].col, g = new THREE.Group(), beam = new THREE.Mesh(JB.geoBeam, jobMat(col)); beam.position.y = 17; g.add(beam);
+ const ring = new THREE.Mesh(JB.geoRing, em(col, 2.6)); ring.position.y = .25; g.add(ring);
+ const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .6, toneMapped: false})); halo.scale.set(9, 9, 1); halo.position.y = 2; g.add(halo);
+ g.position.set(x, hgt(x, z), z); ARG.add(g); return {k, x, z, g, ring} }
+function jobGate(x, z, h) {
+ const col = JOBK.sprint.col, g = new THREE.Group(), r = new THREE.Mesh(JB.geoGate, em(col, 3)); r.position.y = 5.8; g.add(r); const bm = new THREE.Mesh(JB.geoBeam, jobMat(col, .4)); bm.scale.set(.45, 1, .45); bm.position.y = 17; g.add(bm);
+ const fill = new THREE.Mesh(new THREE.CircleGeometry(5.2, 32), new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false})); fill.position.y = 5.8; g.add(fill);
+ g.position.set(x, hgt(x, z), z); g.rotation.y = h; ARG.add(g); return g }
+function jobKill(o) { if (!o) return; ARG && ARG.remove(o); o.traverse(n => { if (n.isMesh || n.isSprite) n.material.dispose() }) }
+
+function jobsInit() { G.job = {b: [], cur: null, cool: 0, done: 0}; for (const k of ['sprint', 'hit', 'smash']) jobPlace(k) }
+function jobPlace(k) { const s = citySpot(70, 220) || citySpot(40, 300); if (!s) return; G.job.b.push(jobBeacon(k, s.x, s.z)) }
+
+function jobStart(b) {
+ const J = G.job, me = G.me;
+ // a hit job needs a car to hunt: the nearest one at least 40 m off, else any car not right beside you
+ let tg = null; if (b.k === 'hit') { const cand = G.cars.filter(c => c.alive && !c.me && !c.cop && M.hypot(c.x - me.x, c.z - me.z) > 15).sort((a, q) => M.hypot(a.x - me.x, a.z - me.z) - M.hypot(q.x - me.x, q.z - me.z)); tg = cand.find(c => M.hypot(c.x - me.x, c.z - me.z) > 40) || cand[0]; if (!tg) { J.cool = 3; sub('No one to hunt yet. Try again in a moment'); return } }
+ J.b.splice(J.b.indexOf(b), 1); jobKill(b.g); sfx.rank && sfx.rank();
+ const j = {k: b.k, t: 0, lim: 0, n: 0, need: 0, gate: null, tgt: null, mark: null};
+ if (b.k === 'sprint') { j.need = 6; j.lim = 16; jobNextGate(j) }
+ else if (b.k === 'hit') {
+  const t = tg; j.tgt = t; t.hitTgt = 1; t.mad = 1; j.lim = 60; j.need = 1;
+  const mk = new THREE.Mesh(new THREE.ConeGeometry(.9, 1.8, 4).rotateX(M.PI), em(JOBK.hit.col, 3)); const bm = new THREE.Mesh(new THREE.CylinderGeometry(.5, .8, 22, 12, 1, true), jobMat(JOBK.hit.col, .5)); bm.position.y = 12;
+  j.mark = new THREE.Group(); j.mark.add(mk, bm); ARG.add(j.mark) }
+ else { j.need = 12; j.lim = 45; j.n0 = G.jobSmash = 0 }
+ J.cur = j; say(JOBK[b.k].n.toUpperCase(), 1.6, 'good'); sub(JOBK[b.k].d + (j.k === 'smash' ? ': ' + j.need : ''), 2.6); jobHud() }
+
+function jobNextGate(j) {
+ jobKill(j.gate); j.gate = null; const me = G.me;
+ // next gate somewhere ahead-ish on the road network, 45 to 110 m away
+ let s = null; for (let t = 0; t < 12 && !s; t++) { const q = citySpot(45, 110); if (!q) continue; const fx = M.sin(me.h), fz = M.cos(me.h), dx = q.x - me.x, dz = q.z - me.z; if ((dx * fx + dz * fz) / M.hypot(dx, dz) > -.3 || t > 8) s = q }
+ if (!s) s = citySpot(30, 200); if (!s) return; j.gx = s.x; j.gz = s.z; j.gate = jobGate(s.x, s.z, M.atan2(s.x - me.x, s.z - me.z)) }
+
+function jobEnd(ok) {
+ const J = G.job, j = J.cur; if (!j) return; jobKill(j.gate); jobKill(j.mark); if (j.tgt) j.tgt.hitTgt = 0;
+ if (ok) { const left = M.max(0, j.lim - j.t), pay = {sprint: 450, hit: 650, smash: 400}[j.k] + M.round(left) * 15; cityPay(pay, JOBK[j.k].n + ' done'); say('JOB DONE +' + fmt(pay), 2, 'good'); cityCombo(300, ''); J.done++; sfx.cash && sfx.cash() }
+ else { say(j.k === 'hit' && j.tgt && j.tgt.alive ? 'THEY GOT AWAY' : 'OUT OF TIME', 1.8, 'bad') }
+ J.cur = null; J.cool = 4; jobPlace(j.k); $('job').classList.add('hide') }
+
+function jobStep(dt) {
+ const J = G.job, me = G.me; if (!J || !me) return;
+ for (const b of J.b) { b.ring.rotation.y += dt * 1.5; b.g.children[0].material.opacity = .45 + .15 * M.sin(G.t * 3 + b.x) }
+ if (J.cool > 0) J.cool -= dt;
+ const j = J.cur;
+ if (!j) { if (J.cool <= 0 && me.alive) for (const b of J.b) if ((b.x - me.x) ** 2 + (b.z - me.z) ** 2 < 4.2 * 4.2) { jobStart(b); break } return }
+ if (!me.alive) return jobEnd(false);
+ j.t += dt;
+ if (j.k === 'sprint') {
+  if (j.gate) { j.gate.children[0].rotation.z += dt; if ((j.gx - me.x) ** 2 + (j.gz - me.z) ** 2 < 6.5 * 6.5) { j.n++; sfx.pick && sfx.pick(); popTxt(me, 'GATE ' + j.n + '/' + j.need, JOBK.sprint.col); if (j.n >= j.need) return jobEnd(true); j.lim += 9; jobNextGate(j) } } }
+ else if (j.k === 'hit') { const t = j.tgt; if (!t.alive) return jobEnd(true); j.mark.position.set(t.x, (t.y || 0) + 3.4 + .3 * M.sin(G.t * 5), t.z); j.mark.rotation.y += dt * 3;
+  if (t.civ && G.t % 2 < dt) t.mad = 1 }
+ else if (j.k === 'smash') { j.n = G.jobSmash || 0; if (j.n >= j.need) return jobEnd(true) }
+ if (j.t >= j.lim) return jobEnd(false);
+ jobHud() }
+
+function jobHud() { const j = G.job && G.job.cur, el = $('job'); if (!j) { el.classList.add('hide'); return } el.classList.remove('hide'); el.style.setProperty('--jc', JOBK[j.k].col);
+ const left = M.max(0, j.lim - j.t), tx = JOBK[j.k].n + '|' + (j.k === 'hit' ? 'Wreck the marked car' : (j.k === 'sprint' ? 'Gate ' : 'Smashed ') + j.n + '/' + j.need) + '|' + M.ceil(left);
+ if (el._t !== tx) { el._t = tx; const [a, b, c] = tx.split('|'); el.innerHTML = `<b>${a}</b><span>${b}</span><i class="${left < 6 ? 'lo' : ''}">${c}s</i>` } }
+
+// minimap: job beacons, the next gate and the hit target, with an edge arrow when off the map
+function jobMini(g, me, s) { const J = G.job; if (!J) return; const pts = [];
+ if (!J.cur) for (const b of J.b) pts.push([b.x, b.z, JOBK[b.k].col, 3.4]);
+ else if (J.cur.k === 'sprint' && J.cur.gate) pts.push([J.cur.gx, J.cur.gz, JOBK.sprint.col, 4]);
+ else if (J.cur.k === 'hit' && J.cur.tgt) pts.push([J.cur.tgt.x, J.cur.tgt.z, JOBK.hit.col, 4]);
+ for (const [px, pz, col, r] of pts) { let x = 62 + (px - me.x) * s, y = 62 + (pz - me.z) * s; const out = x < 6 || y < 6 || x > 118 || y > 118;
+  if (out) { const a = M.atan2(y - 62, x - 62); x = 62 + M.cos(a) * 56; y = 62 + M.sin(a) * 56; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(6, 0); g.lineTo(-4, 4); g.lineTo(-4, -4); g.fill(); g.restore() }
+  else { g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke() } } }
+
 
 // ================= MATCH =================
 let G = null, paused = false, loadTok = 0;
 const inp = {sx: 0, sy: 0, sm: 0, fire: 0, boost: 0, hb: 0, rk: 0, mn: 0, back: 0}, kb = {};
 const ext = () => (AR.shape === 'city' ? 40 : AR.shape === 'circle' ? AR.R : M.min(AR.hx, AR.hz));
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a }
-function clearMatch() {
+function clearMatch() { { const j = document.getElementById('job'); if (j) j.classList.add('hide') }
  if (!G) return; for (const c of G.cars) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove() } for (const h of G.hulks || []) SC.remove(h); wClear(); PADD.clear(); PSMK.clear(); PFX.clear(); PFLM.clear(); skClear(); for (const d of DEB) d.t = 0; kfxClear(); $('feed').innerHTML = ''; $('tags').innerHTML = ''; $('intro').classList.remove('on'); $('app').classList.remove('intro'); $('cmb').classList.add('hide'); G = null }
 async function aiCar(tier, k, name, col, arc) {
  const T = AIT[clamp(tier, 0, 3)], i = arc ? pick(IDS) : pick(T.cars.filter(k => !CARS[k].off)), u = up0(); for (const key in u) u[key] = clamp(T.up + (M.random() < .4 ? 1 : 0) - (M.random() < .3 ? 1 : 0), 0, UPG.find(q => q.k === key).max);
