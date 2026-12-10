@@ -2893,6 +2893,11 @@ function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .25, 16), em('#ff3b2e', 1.6)); cap.position.y = 2.7; g.add(cap);
   const saw = new THREE.Mesh(hzSawGeo, hzM.steel); saw.position.y = .95; g.add(saw);
   g.position.set(s.x, hgt(s.x, s.z), s.z); g.traverse(n => { if (n.isMesh) n.castShadow = true }); ARG.add(g); const st = {x: s.x, z: s.z, r: .8, h: 2.8}; STAT.push(st); HZ.stat.push(st); HZ.list.push({k: 'saw', x: s.x, z: s.z, g, saw}) }
+ // breakable barricades: rows of concrete blocks that open new lines when you ram through them
+ const bm = new THREE.MeshStandardMaterial({color: '#b9b4aa', roughness: .9}), bs = new THREE.MeshStandardMaterial({color: '#e0a020', roughness: .7}), bg = new THREE.BoxGeometry(2.3, 1.1, 1), sg = new THREE.BoxGeometry(2.32, .18, 1.02);
+ for (let w = 0; w < 2; w++) { const s = hzSpot(.2, .5); if (!s) continue; const a = rnd(TAU), ca = M.cos(a), sa = M.sin(a);
+  for (let b = -2; b <= 2; b++) { const x = s.x + ca * b * 2.4, z = s.z + sa * b * 2.4; if (inLava(x, z)) continue; const g = new THREE.Group(), m = new THREE.Mesh(bg, bm), st = new THREE.Mesh(sg, bs); m.position.y = .55; st.position.y = .8; g.add(m, st); g.rotation.y = -a; g.position.set(x, hgt(x, z), z); g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true } }); ARG.add(g);
+   const so = {x, z, r: 1.05, h: 1.1}; STAT.push(so); HZ.stat.push(so); HZ.list.push({k: 'wall', x, z, g, so}) } }
  for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r, 28).rotateX(-M.PI / 2), hzM.mud); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
 
 function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
@@ -2903,6 +2908,10 @@ function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
    else h.on = 0 }
   else if (h.k === 'saw') { h.saw.rotation.y += dt * 14;
    for (const c of G.cars) { if (!c.alive) continue; const dx = c.x - h.x, dz = c.z - h.z, d = M.hypot(dx, dz); if (d < 2.6 + c.Wd * .5) { hurt(c, 26 * dt, null, 'saw'); c.vx += dx / (d || 1) * 9 * dt * 6; c.vz += dz / (d || 1) * 9 * dt * 6; if (M.random() < .6) sparks(h.x + dx / (d || 1) * 1.9, 1, h.z + dz / (d || 1) * 1.9, 3, -dx / (d || 1), -dz / (d || 1)); if (c.me && G.t - (h.said || -9) > 1.5) { h.said = G.t; fx('wheel', .6); cam.sh = M.max(cam.sh, .4) } } } }
+  else if (h.k === 'wall') { if (h.broken) continue; for (const c of G.cars) { if (!c.alive) continue; const v = M.hypot(c.vx, c.vz); if (v < 11 || (c.x - h.x) ** 2 + (c.z - h.z) ** 2 > 2.4 * 2.4) continue;
+    h.broken = 1; ARG.remove(h.g); const i = STAT.indexOf(h.so); if (i >= 0) STAT.splice(i, 1); c.vx *= .72; c.vz *= .72; for (let n = 0; n < 4; n++) smoke(h.x + rnd(-1, 1), .8, h.z + rnd(-1, 1), 0, 1.2); sparks(h.x, .8, h.z, 10, 0, 0);
+    for (let n = 0; n < 18; n++) PADD.add(h.x + rnd(-1, 1), rnd(.4, 1.2), h.z + rnd(-1, 1), c.vx * .4 + rnd(-4, 4), rnd(3, 8), c.vz * .4 + rnd(-4, 4), rnd(.8, 1.4), rnd(.18, .32), 0, .72, .7, .66, 1, 16, .4);
+    if (camDist2(h.x, h.z) < 60 * 60) { fx('thud', .8); noise(.4, .25, 900, 'lowpass') } if (c.me) { popTxt(c, 'SMASHED THROUGH', '#e0a020'); cam.sh = M.max(cam.sh, .5) } break } }
   else if (h.k === 'mud') { for (const c of G.cars) { if (!c.alive || c.air || (c.hover > 0)) continue; if ((c.x - h.x) ** 2 + (c.z - h.z) ** 2 < h.r * h.r) { const k = 1 - M.min(.9, 2.2 * dt); c.vx *= k; c.vz *= k; const v = M.hypot(c.vx, c.vz); if (v > 3 && M.random() < .5) PSMK.add(c.x + rnd(-1, 1), .4, c.z + rnd(-1, 1), rnd(-2, 2), rnd(2, 4), rnd(-2, 2), .9, .5, 0, .29, .21, .13, .5, 1.2, 1); if (c.me && G.t - (h.said || -9) > 4) { h.said = G.t; popTxt(c, 'MUD', '#a07a4a') } } } } } }
 
 // ===== crowd: cheers and camera flashes when a car is wrecked =====
