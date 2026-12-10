@@ -535,11 +535,20 @@ function carFor(o) {
   const ks = Object.keys(cars); if (ks.length > 40) delete cars[ks[0]];
   return c;
 }
-W3.ready = o => { if (!boot()) return false; return !!carFor(o) };
+W3.ready = o => !!carFor(o);   // no renderer needed to dress a car (keeps a sleeping context asleep)
+// tablets and phones (W3.autoSleep): this second 3D context keeps every car it has drawn on the GPU. WebKit measured ~50 MB a car,
+// enough with a fleet of thumbnails to crash a 4 GB iPad mini. Once nothing has drawn for a few seconds, let the whole context go;
+// boot() builds a fresh one on the next draw (the garage re-uploads only the car on show).
+let lastDraw = 0; const drawn = new Set();
+W3.sleep = () => { drawn.clear(); if (!R) return; try { if (turn) turn.clear(); R.dispose(); R.forceContextLoss() } catch (e) {} R = null; scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };
+setInterval(() => { if (W3.autoSleep && R && performance.now() - lastDraw > 6000) W3.sleep() }, 2000);
 
 // draw the car into a 2D context; o: {name, look, up, vis, gun, kit, idx}, view: {yaw, t, zoom, lift}
 W3.draw = (g2, W, H, o, view) => {
-  if (W3.lost || !boot()) return false;
+  lastDraw = performance.now(); if (W3.lost) return false;
+  // autoSleep: hold at most 4 different cars on the GPU (thumbnails of the whole fleet reached ~370 MB); past that, start a fresh context
+  if (W3.autoSleep) { const k = keyOf(o); if (!drawn.has(k) && drawn.size >= 4) W3.sleep(); drawn.add(k) }
+  if (!boot()) return false;
   const c = carFor(o); if (!c) return false;
   const dpr = 1;
   if (R.domElement.width !== W || R.domElement.height !== H) { R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix() }
