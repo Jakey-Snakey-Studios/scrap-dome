@@ -319,8 +319,8 @@ function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0
   $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
  // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
  const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost, me.gi), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
- rpmV += (e.rpm * sc - rpmV) * .25; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
- const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > mx * 850) }
+ rpmV += (e.rpm - rpmV) * .6; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
+ const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > 4600) }
 
 // speedo dial to match the rev counter: ticks and numbers for this car's top speed, a smoothed needle over the glowing arc
 let spdV = 0, spdKey = 0;

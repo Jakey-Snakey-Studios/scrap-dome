@@ -807,7 +807,7 @@ let GTOP = 56;   // your car's top speed in m/s, set while driving; the gear spr
 function gearPts(n, T) { const key = n + '|' + M.round(T); return GEARB[key] || (GEARB[key] = [0, ...Array.from({length: n - 1}, (_, k) => T * M.pow((k + 1) / n, .8)), T]) }
 // top speed by gearbox: 1-5 gears trim or keep the car's own; 6-10 climb to 312 km/h at 10 gears
 function gearTop(base, n) { return n <= 5 ? base * (1 + (n - 5) * .012) : base + (294 / 3.6 - base) * M.max(0, (n - 5) / 5) * (base < 294 / 3.6 ? 1 : 0) }
-function engRpm(v, thr, boost, gHold) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; if (gHold != null && gHold < n) gi = gHold; else while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
+function engRpm(v, thr, boost, gHold) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; if (gHold != null && gHold < n) gi = gHold; else while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + r * 4100} }
 function engSet(v, thr, on, boost, gH) {
  if (!ac || !ENGB) return;
  try {
@@ -3080,8 +3080,8 @@ function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0
   $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
  // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
  const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost, me.gi), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
- rpmV += (e.rpm * sc - rpmV) * .25; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
- const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > mx * 850) }
+ rpmV += (e.rpm - rpmV) * .6; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
+ const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > 4600) }
 
 // speedo dial to match the rev counter: ticks and numbers for this car's top speed, a smoothed needle over the glowing arc
 let spdV = 0, spdKey = 0;
