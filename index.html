@@ -508,8 +508,10 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import './w3.js?v=ccf340b3';
+import './w3.js?v=46862855';
 const W3 = window.W3; window.__sdOK = 1;
+// if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
+const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
 const $ = i => document.getElementById(i), M = Math, TAU = M.PI * 2, GRAV = 9.81;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b) => b === undefined ? M.random() * a : a + M.random() * (b - a), pick = a => a[M.random() * a.length | 0];
 const fmt = n => (n < 0 ? '-$' : '$') + M.round(M.abs(n)).toLocaleString('en-CA');
@@ -874,15 +876,17 @@ if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) =>
  if (onLoad) onLoad(tx) }, onP, onE) }
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
 // Shrink every photo texture in a model before it is first drawn: 256 for traffic, 512 for your own car. Live canvases are left alone.
-const SHRK = new WeakMap();
-function shrinkTex(root, lim) {
+const SHRK = new WeakMap(), SHRV = new WeakSet(); // SHRV: canvases we made ourselves
+function shrinkTex(root, lim, cv) {
  if (IS_PC || !root) return; const done = new Set();
  root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t);
-  const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap))) continue;
+  const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || (cv && im instanceof HTMLCanvasElement && !SHRV.has(im)))) continue;
   const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || M.max(w, h) <= lim) continue;
-  let c = SHRK.get(im); if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c) }
+  let c = SHRK.get(im); if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRV.add(c) }
   t.image = c; t.needsUpdate = true } })
 }
+// every car and part model is shrunk as it is parsed on phones: 15 cars at boot alone uploaded ~210 MB of 512 px textures
+if (IS_PHONE && window.W3) W3.onScene = s => shrinkTex(s, 256);
 function tex(n, rep) { const k = n + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t }
 function texN(n, rep) { const k = n + '_n' + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '_n.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return TEX[k] = t }
 function cvTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }
@@ -1085,7 +1089,7 @@ async function carModel(i, o) {
  await partsReady(); const src = await W3.car(CARS[i].name);
  let u = o.up || up0(), vu = visUp(u, o.sv || sv0(), o.ff); const cs = o.cos || cos0(i); if (o.idx === 7) { vu = lookCap(i, vu); u = lookCap(i, u) }
  const g = W3.dress(src, {name: CARS[i].name, look: o.ff ? ffLook(i) : look(cs), up: {engine: vu.engine, tires: vu.tires, armor: vu.armor, exhaust: vu.exhaust, guns: o.gun ? u.guns : 0, susp: vu.susp}, vis: o.gun ? {rk: u.rockets, mn: u.mines, tb: u.turbo, spk: u.spikes} : {tb: u.turbo, spk: u.spikes}, gun: o.gun || '', lo: o.gun ? o.lo : null, kit: null, idx: o.idx || 0});
- prune(g, CARS[i].name); if (IS_PHONE) shrinkTex(g, o.me || o.idx === 7 ? 512 : 256); const md = bake(g); if (o.ff) finalForm(md, i); return md }
+ prune(g, CARS[i].name); if (IS_PHONE) shrinkTex(g, o.me || o.idx === 7 ? 512 : 256, true); /* also the paint and decal canvases each car is dressed with */ const md = bake(g); if (o.ff) finalForm(md, i); return md }
 // parts a model brings from the factory that clash with ours: drop every triangle wholly inside the box (car space: x back..front, y up)
 const PRUNE = {Voidrunner: [[-9, -1.75, 1.3, 9, -9, 9]]};
 function prune(g, nm) { const B = PRUNE[nm]; if (!B) return; g.updateMatrixWorld(true); const v = new THREE.Vector3(), inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
@@ -3044,8 +3048,8 @@ const SCRS = ['sTitle', 'sCareer', 'sQuick', 'sGar', 'sArc', 'sPause', 'sRes', '
 function hideAll() { for (const s of SCRS) $(s).classList.add('hide'); garOn = 0; arcOn = 0 }
 function show(id) { hideAll(); $(id).classList.remove('hide'); cashChips() }
 function cashChips() { for (const k of ['tCash', 'cCash', 'qCash', 'gCash']) $(k).textContent = fmt(S.money) }
-function showLoad(f, t, force) { const l = $('load'); if (BOOT && !force) return; if (G && G.demo && !force && l.classList.contains('out')) return; l.classList.remove('out', 'hide'); $('ldI').style.width = (f * 100) + '%'; if (t) $('ldT').textContent = t }
-function hideLoad() { HOLD = 0; $('load').classList.add('out'); clearInterval(tipT) }
+function showLoad(f, t, force) { if (t) try { localStorage.setItem('sd_ld', t + '|' + Date.now()) } catch (e) {} /* crash note: the last loading step, cleared when loading finishes */ const l = $('load'); if (BOOT && !force) return; if (G && G.demo && !force && l.classList.contains('out')) return; l.classList.remove('out', 'hide'); $('ldI').style.width = (f * 100) + '%'; if (t) $('ldT').textContent = t }
+function hideLoad() { try { localStorage.removeItem('sd_ld') } catch (e) {} HOLD = 0; $('load').classList.add('out'); clearInterval(tipT) }
 // loading screens: the place you are heading, a tip, a bar; faded in before the heavy work starts and out once the first frames are drawn
 const TIPS = ['Ride the bowl rim straight up and let gravity bring you back down.', 'Near misses, drifts and big air fill your boost in the city.', 'Pick-ups fly to you once you are close. No need to stop.', 'Every wreck drops salvage. Grab it: the parts stay on your car for good.',
  'Total a car with a huge hit for triple salvage.', 'Hit Parking Enforcement and the heat goes up. Lie low and it drops a level every 25 seconds.', 'Barrels blow up. Shove one into a crowd.', 'Your special recharges on its own. Watch the ring on the button.',
@@ -3495,7 +3499,8 @@ function frame(now) {
  if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
-bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad() });
+const lastLd = LAST_LD;
+bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad(); if (lastLd) modal(`<h2>The Game Closed Last Time</h2><p>It stopped while loading: <b>${lastLd.replace(/[<>&]/g, '')}</b></p><p class="mut">Tell Claude this step and it can fix that part.</p><button class="btn" onclick="document.getElementById('sModal').classList.add('hide')">OK</button>`) });
 // Showcase mode (#showcase): used by the studio's Game Showcase page. Arcade-style attract demo of the headline mode,
 // Scrap City free roam: a demo driver takes your car, hunts traffic, rams, boosts, hits ramps and uses every weapon, with a
 // caption the first time each thing happens (wrecks, gang turf, Parking Enforcement, mayhem combos, power-ups, specials).

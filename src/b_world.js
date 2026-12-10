@@ -37,15 +37,17 @@ if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) =>
  if (onLoad) onLoad(tx) }, onP, onE) }
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
 // Shrink every photo texture in a model before it is first drawn: 256 for traffic, 512 for your own car. Live canvases are left alone.
-const SHRK = new WeakMap();
-function shrinkTex(root, lim) {
+const SHRK = new WeakMap(), SHRV = new WeakSet(); // SHRV: canvases we made ourselves
+function shrinkTex(root, lim, cv) {
  if (IS_PC || !root) return; const done = new Set();
  root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t);
-  const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap))) continue;
+  const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || (cv && im instanceof HTMLCanvasElement && !SHRV.has(im)))) continue;
   const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || M.max(w, h) <= lim) continue;
-  let c = SHRK.get(im); if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c) }
+  let c = SHRK.get(im); if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRV.add(c) }
   t.image = c; t.needsUpdate = true } })
 }
+// every car and part model is shrunk as it is parsed on phones: 15 cars at boot alone uploaded ~210 MB of 512 px textures
+if (IS_PHONE && window.W3) W3.onScene = s => shrinkTex(s, 256);
 function tex(n, rep) { const k = n + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t }
 function texN(n, rep) { const k = n + '_n' + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '_n.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return TEX[k] = t }
 function cvTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }

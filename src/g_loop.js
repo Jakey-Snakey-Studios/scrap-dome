@@ -134,7 +134,8 @@ function frame(now) {
  if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
-bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad() });
+const lastLd = LAST_LD;
+bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad(); if (lastLd) modal(`<h2>The Game Closed Last Time</h2><p>It stopped while loading: <b>${lastLd.replace(/[<>&]/g, '')}</b></p><p class="mut">Tell Claude this step and it can fix that part.</p><button class="btn" onclick="document.getElementById('sModal').classList.add('hide')">OK</button>`) });
 // Showcase mode (#showcase): used by the studio's Game Showcase page. Arcade-style attract demo of the headline mode,
 // Scrap City free roam: a demo driver takes your car, hunts traffic, rams, boosts, hits ramps and uses every weapon, with a
 // caption the first time each thing happens (wrecks, gang turf, Parking Enforcement, mayhem combos, power-ups, specials).

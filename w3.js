@@ -52,7 +52,7 @@ function load(path) {
     if (!r || !r.ok) r = await fetch(base + path);
     if (!r.ok) throw new Error('model ' + path + ' ' + r.status);
     const txt = await r.text();
-    return await new Promise((res, rej) => ld.parse(txt, base, g => res(g.scene), rej));
+    return await new Promise((res, rej) => ld.parse(txt, base, g => { try { if (W3.onScene) W3.onScene(g.scene) } catch (e) {} res(g.scene) }, rej));   // onScene: phones shrink the textures before anything draws them
   })();
   return files[path];
 }
