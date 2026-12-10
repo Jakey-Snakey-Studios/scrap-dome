@@ -3,7 +3,9 @@ let BOOT = 1;   // start-up load in progress: only the start-up loader moves the
 // ================= SCREENS =================
 const SCRS = ['sTitle', 'sCareer', 'sQuick', 'sGar', 'sArc', 'sPause', 'sRes', 'sModal'];
 function hideAll() { for (const s of SCRS) $(s).classList.add('hide'); garOn = 0; arcOn = 0 }
-function show(id) { hideAll(); $(id).classList.remove('hide'); cashChips() }
+function show(id) { hideAll(); $(id).classList.remove('hide'); cashChips(); if (id === 'sTitle') requestAnimationFrame(fitTitle) }
+// title menu taller than the screen (iPad mini, iPad in a Safari tab): shrink the whole column to fit instead of cutting the logo and footer off
+function fitTitle() { const tl = document.querySelector('#sTitle .tl'); if (!tl || $('sTitle').classList.contains('hide')) return; tl.style.zoom = ''; const have = tl.clientHeight, need = tl.scrollHeight; if (need > have + 2) tl.style.zoom = M.max(.55, have / need * .98).toFixed(3) }
 function cashChips() { for (const k of ['tCash', 'cCash', 'qCash', 'gCash']) $(k).textContent = fmt(S.money) }
 function showLoad(f, t, force) { if (t) try { localStorage.setItem('sd_ld', t + '|' + Date.now()) } catch (e) {} /* crash note: the last loading step, cleared when loading finishes */ const l = $('load'); if (BOOT && !force) return; if (G && G.demo && !force && l.classList.contains('out')) return; l.classList.remove('out', 'hide'); $('ldI').style.width = (f * 100) + '%'; if (t) $('ldT').textContent = t }
 function hideLoad() { try { localStorage.removeItem('sd_ld') } catch (e) {} HOLD = 0; $('load').classList.add('out'); clearInterval(tipT) }
