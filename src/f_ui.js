@@ -23,12 +23,15 @@ async function warmUp() {
  const tok = loadTok, tick1 = () => new Promise(r => requestAnimationFrame(r)), wait = ms => new Promise(r => setTimeout(r, ms));
  $('ldI').style.width = '92%'; $('ldT').textContent = 'Warming up';
  const zoo = new THREE.Group(); try { for (let t = 0; t < 4; t++) zoo.add(salvModel(t)); for (const k of SPH) zoo.add(sprHead(k)); zoo.add(new THREE.Mesh(sprGeo, sprM)); for (const k in PUK) zoo.add(puModel(k)); zoo.add(new THREE.Mesh(mnGeo, mnMat)); zoo.add(new THREE.Mesh(rkGeo, rkMat)); zoo.add(new THREE.Mesh(runeGeo, runeM)); zoo.add(new THREE.Mesh(healColGeo, new THREE.MeshBasicMaterial({map: beamTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide}))); zoo.add(new THREE.Sprite(new THREE.SpriteMaterial({map: crossTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false}))); if (typeof WARMMD !== 'undefined') { for (const md of WARMMD) zoo.add(md.root); WARMMD.length = 0 } zoo.position.set(CAM.position.x, -50, CAM.position.z); SC.add(zoo) } catch (e) { console.warn('zoo', e) }
+ // the cartoon effect sprites only get a picture when an effect fires: give each kind one now, out of sight, so the first explosion
+ // or blast doesn't stop to build its shader and upload its pictures (the small stutters before some actions)
+ try { for (const k of Object.keys(KAT).concat(Object.keys(KTX))) kfx(k, 0, -400, 0, 1, 1, .05, '#ffffff', {}); for (const k of KF) for (const q in k.tx) RD.initTexture(k.tx[q]); for (const q in KTX) RD.initTexture(KTX[q]); zoo.add(new THREE.Sprite(rkFl)); zoo.add(ringM.clone()); zoo.add(scM.clone()); zoo.add(new THREE.Mesh(zoneGeo, oilMat)); zoo.add(new THREE.Mesh(zoneGeo, new THREE.MeshBasicMaterial({map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false}))) } catch (e) { console.warn('warm fx', e) }
  try { const hid = []; SC.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true } });   // pooled effects, beams and pick-ups too
   const tx = new Set(); SC.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) { const v = m[k]; if (v && v.isTexture) tx.add(v) } });
   if (SC.background && SC.background.isTexture) tx.add(SC.background); if (SC.environment) tx.add(SC.environment);
   for (const t of tx) { try { RD.initTexture(t) } catch (e) {} }
   const pc0 = RD.info.programs.length; RD.compile(SC, CAM); console.log('warm programs', pc0, RD.info.programs.length);   // plain compile: compileAsync can wait forever on some phone browsers
-  for (const o of hid) o.visible = false } catch (e) { console.warn('warm', e) } SC.remove(zoo);
+  for (const o of hid) o.visible = false } catch (e) { console.warn('warm', e) } SC.remove(zoo); try { kfxClear() } catch (e) {}
  if (tok !== loadTok) return;
  for (let k = 0; k < 50 && (!FXB || !ENGB) && ac; k++) await wait(60);   // sounds, at most 3 s
  $('ldI').style.width = '97%';

@@ -177,11 +177,13 @@ const SALV = [], salvMat = new THREE.SpriteMaterial({map: salvTex, depthWrite: f
 function dropSalvage(c, n) { for (let k = 0; k < n; k++) { const ty = M.random() * 4 | 0, s = salvModel(ty); SC.add(s); const a = rnd(TAU), v = rnd(3, 7); SALV.push({x: c.x, z: c.z, y: c.y + 1.5, vx: M.cos(a) * v, vz: M.sin(a) * v, vy: rnd(5, 9), t: 25, s, ty}) } }
 function salvStep(dt) {
  for (let i = SALV.length - 1; i >= 0; i--) { const p = SALV[i]; p.t -= dt; p.vy -= GRAV * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; const gh = hgt(p.x, p.z) + 1.25; if (p.y < gh) { p.y = gh; p.vy = M.abs(p.vy) > 2 ? -p.vy * .4 : 0; p.vx *= .6; p.vz *= .6 } if (sdf(p.x, p.z) < 1) { sdfN(p.x, p.z, _n); p.x += _n.x; p.z += _n.z; p.vx = p.vz = 0 }
+  // Dec 9: once it has landed, salvage near you is pulled in like a magnet, faster the closer it gets
+  const me = G.me; if (me && me.alive && p.t < 24.4) { const dx = me.x - p.x, dz = me.z - p.z, d2 = dx * dx + dz * dz; if (d2 < 280) { const d = M.sqrt(d2) || 1; p.mg = (p.mg || 0) + dt; const sp = 8 + (17 - d) * 2.4 + p.mg * 30; p.x += dx / d * M.min(d, sp * dt); p.z += dz / d * M.min(d, sp * dt); p.vx = p.vz = 0; p.vy = 0; p.y += (me.y + 1.2 - p.y) * M.min(1, dt * 6); if (M.random() < .3) PADD.add(p.x, p.y, p.z, 0, .5, 0, .25, .5, -1, 1, .85, .4, .8) } }
   p.s.position.set(p.x, p.y + M.sin(G.t * 4 + i) * .12, p.z); p.s.rotation.y = G.t * 2.4 + i; let got = null;
   if (p.vy === 0 || p.t < 24) for (const c of G.cars) if (c.alive && (c.x - p.x) ** 2 + (c.z - p.z) ** 2 < 7) { got = c; break }
   if (got || p.t <= 0) { SC.remove(p.s); SALV.splice(i, 1); if (got) salvGet(got, p.ty) } } }
 function salvGet(c, ty) { c.salv = (c.salv || 0) + 8; if (!c.me) { c.hp = M.min(c.hpMax, c.hp + c.hpMax * .04); return }
- const sv = S.sv[c.i], was = sv[ty], l0 = svLv(was); sv[ty] = M.min(100, was + 8); save(); sfx.pick(); popTxt(c, SVK[ty][0].toUpperCase() + ' ' + sv[ty] + '/100', SVK[ty][1]);
+ const sv = S.sv[c.i], was = sv[ty], l0 = svLv(was); sv[ty] = M.min(100, was + 4);   /* Dec 9: half as much per pickup, so the car grows slower */ save(); sfx.pick(); popTxt(c, SVK[ty][0].toUpperCase() + ' ' + sv[ty] + '/100', SVK[ty][1]);
  if (was < 100) { c.ph = Object.assign({}, c.ph, phys(c.i, c.up0, sv), {gun: c.ph.gun, ram: c.ph.ram}); const r = c.ph.hp / c.hpMax; c.hpMax = c.ph.hp; c.hp *= r }
  if (svLv(sv[ty]) > l0) { say('NEW PART', 1.6, 'good'); sub(SVPART[ty][svLv(sv[ty]) - 1] + ' fitted. It shows on the car next match'); sfx.rank(); c.hp = M.min(c.hpMax, c.hp + c.hpMax * .2); ringFx(c.x, c.y, c.z, SVK[ty][1], 7, .5) }
  if (!S.ff[c.i] && sv.every(v => v >= 100)) { S.ff[c.i] = 1; save(); G.ffNew = 1; say('FINAL FORM', 2.4, 'good'); sub(CARS[c.i].name + ' is fully salvaged'); announce('demolition'); for (let k = 0; k < 4; k++) ringFx(c.x, c.y, c.z, spOf(c.i)[4], 6 + k * 5, .5 + k * .15); lightAt(c.x, c.y + 2, c.z, spOf(c.i)[4], 200, .8) } }
@@ -340,6 +342,14 @@ function shockwave(c) { if (!c.alive || (c.aoeCD || 0) > 0 || G.state !== 'run')
   o.vx += dx / (d || 1) * push; o.vz += dz / (d || 1) * push; if (!o.air) { o.air = 1; o.airT = 0 } o.vy = M.max(o.vy, 5 + 6 * k); o.w += rnd(-3, 3) * k; o.rollV += rnd(-2, 2) * k;
   hurt(o, o.civ ? 999 : blastDmg() * (.4 + .6 * k), c, 'total'); o.lastHit = {by: c, t: G.t, how: 'boom'}; if (o.ai) { o.ai.rev = 0; o.ai.st = 0 } }
  for (const p of PROPS) { if (!p.on) continue; const dx = p.x - x, dz = p.z - z, d = M.hypot(dx, dz); if (d > AOE_R) continue; const k = 1 - d / AOE_R; p.vx += dx / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vz += dz / (d || 1) * 18 * k * (p.seg ? .5 : 1); p.vy += 6 * k; p.air = 1; p.moved = 1; if (p.sm === 'parked') { p.hp -= 30 * k; p.by = c } if (p.k === 'barrel' && !p.lit) { p.lit = .2; p.by = c } }
+ // Dec 9 refined blast: the car squats into it, a dust wall rolls out along the ground, chunks of road kick up,
+ // and the wave clears incoming fire: enemy bullets in range are wiped out and enemy rockets are turned back at whoever fired them
+ c.bobV = (c.bobV || 0) - 4.5; c.pv = (c.pv || 0) + rnd(-2, 2); const gy = hgt(x, z);
+ for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + rnd(-.1, .1), s = rnd(17, 24); PSMK.add(x + M.cos(a) * 2, gy + .35, z + M.sin(a) * 2, M.cos(a) * s, rnd(.4, 1.6), M.sin(a) * s, rnd(.6, 1), rnd(1.4, 2.2), 3.2, .62, .6, .58, .5, 0, 3.2) }
+ debris(null, x, gy + .3, z, 8, '#3a3632');
+ let wiped = 0; for (let i = BUL.length - 1; i >= 0; i--) { const b = BUL[i]; if (b.o !== c && (b.x - x) ** 2 + (b.z - z) ** 2 < AOE_R * AOE_R * .6) { PADD.add(b.x, b.y, b.z, 0, 1, 0, .2, .7, 2, .6, .9, 1, 1); BUL.splice(i, 1); wiped++ } }
+ for (const r of RK) if (r.o !== c && (r.x - x) ** 2 + (r.z - z) ** 2 < AOE_R * AOE_R) { const back = r.o; r.vx = -r.vx * 1.2; r.vz = -r.vz * 1.2; r.vy = M.abs(r.vy) + 3; r.tg = back && back.alive ? back : null; r.o = c; r.t = M.max(r.t, 2); wiped++ }
+ if (c.me && wiped) popTxt(c, wiped > 1 ? 'DEFLECTED ×' + wiped : 'DEFLECTED', '#bff4ff');
  ringFx(x, y, z, '#5fe0ff', AOE_R, .45); ringFx(x, y, z, '#ffffff', AOE_R * .6, .3);
  kfx('flash', x, y + 1, z, 3, 14, .14, '#bff4ff', {add: 1, pop: .3, hold: .3}); kfx('ring', x, y + 1, z, 2, AOE_R * 2.2, .35, '#7fe8ff', {add: 1, pop: .9, hold: .4, rot: 0, fps: 30, delay: .08});
  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; kfx('puff', x + M.cos(a) * 2, y + .4, z + M.sin(a) * 2, 1, rnd(2.2, 3), .7, '#e8e0d4', {vx: M.cos(a) * 22, vz: M.sin(a) * 22, vy: 1, drag: 3, pop: .2, hold: .5, fps: 20, a: .8}) }
