@@ -103,7 +103,9 @@ function carStep(c, dt) {
   const mu = ph.grip * (c.tread > 0 ? M.max(1.05, AR.grip * 1.7) : AR.grip) * (c.alive ? 1 : .6) * (c.hover > 0 ? .4 : 1) * (c.slick > 0 ? .12 : 1) * (flip ? .5 : 1) * (1 - .15 * c.lost) * (c.frz > 0 ? .55 : 1);
   if (c.slick > 0) c.w += M.sign(c.w || 1) * 3 * dt;
   const thr2 = flip ? 0 : thr, burn = c.burnT > 0;
-  let a = 0; const vmax = ph.vmax * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (ARC ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (ARC ? 1.45 : 1);
+  // your gearbox (Settings > Gears): more gears keep the engine in its power, so a little more pull and top end; fewer gears cost some
+  const gN = c.me ? clamp(M.round(S.set.gears || 5), 1, 10) - 5 : 0, gA = 1 + gN * .035, gV = 1 + gN * .012;
+  let a = 0; const vmax = ph.vmax * gV * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (ARC ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * gA * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (ARC ? 1.45 : 1);
   if (ARC) {   // arcade: linear pull, strong brakes, steering that works at any speed, a handbrake that drifts and charges boost
    if (thr2 > .05) a = vf < -1 ? 24 * thr2 : acc * thr2 * M.max(0, 1 - M.max(0, vf) / vmax);
    else if (thr2 < -.05) a = vf > 1 ? -24 * -thr2 : acc * .85 * thr2 * M.max(0, 1 - M.max(0, -vf) / (vmax * .5));

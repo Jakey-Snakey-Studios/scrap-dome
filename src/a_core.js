@@ -298,7 +298,7 @@ function engSet(v, thr, on, boost) {
   if (!eng) { const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; g.gain.value = 0; f.connect(g); g.connect(mg); eng = {g, f, gear:0, L:{}};
    for (const k in ENGI) { const q = ENGI[k], s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = ENGB; s.loop = true; s.loopStart = q[0] / ENGSR; s.loopEnd = (q[0] + q[1]) / ENGSR; gg.gain.value = 0; s.connect(gg); gg.connect(f); s.start(0, q[0] / ENGSR + M.random() * .5); eng.L[k] = {s, g:gg, rpm:q[2]} } }
   const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost);
-  if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * .45, t) }
+  if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * ((S.set.gears || 5) > 6 ? .75 : .45), t) }
   const rpm = 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0);
   // weights: idle loop below 1800, mid around 2600-3800, high above 4500
   const wl = clamp((2600 - rpm) / 1500, 0, 1), wh = clamp((rpm - 3600) / 1600, 0, 1), wm = M.max(0, 1 - wl - wh);
