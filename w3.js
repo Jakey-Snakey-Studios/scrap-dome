@@ -22,7 +22,7 @@ function boot() {
     R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true});
   } catch (e) { R = null; W3.fail = 1; return false }
   // if the browser drops the 3D context (too many tabs, GPU reset), keep the page alive and let it come back
-  R.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); W3.lost = 1 }, false);
+  R.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (R && ev.target === R.domElement) W3.lost = 1 }, false);   // a context put to sleep on purpose (W3.sleep) isn't "lost"
   R.domElement.addEventListener('webglcontextrestored', () => { W3.lost = 0; for (const k in tops) delete tops[k] }, false);
   R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.06;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -540,7 +540,7 @@ W3.ready = o => !!carFor(o);   // no renderer needed to dress a car (keeps a sle
 // enough with a fleet of thumbnails to crash a 4 GB iPad mini. Once nothing has drawn for a few seconds, let the whole context go;
 // boot() builds a fresh one on the next draw (the garage re-uploads only the car on show).
 let lastDraw = 0; const drawn = new Set();
-W3.sleep = () => { drawn.clear(); if (!R) return; try { if (turn) turn.clear(); R.dispose(); R.forceContextLoss() } catch (e) {} R = null; scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };
+W3.sleep = () => { drawn.clear(); W3.lost = 0; if (!R) return; try { if (turn) turn.clear(); R.dispose(); R.forceContextLoss() } catch (e) {} R = null; scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };
 setInterval(() => { if (W3.autoSleep && R && performance.now() - lastDraw > 6000) W3.sleep() }, 2000);
 
 // draw the car into a 2D context; o: {name, look, up, vis, gun, kit, idx}, view: {yaw, t, zoom, lift}

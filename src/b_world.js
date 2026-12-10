@@ -12,7 +12,8 @@ try {
  RD = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
  RD.toneMapping = THREE.ACESFilmicToneMapping; RD.toneMappingExposure = 1.05; RD.outputColorSpace = THREE.SRGBColorSpace;
  RD.shadowMap.enabled = false; RD.shadowMap.type = IS_PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
- cv.addEventListener('webglcontextlost', e => e.preventDefault());
+ // the GPU can drop the 3D view (out of memory, driver reset). Don't sit frozen: say so and offer a clean restart (cash and unlocks are saved as they happen).
+ cv.addEventListener('webglcontextlost', e => { e.preventDefault(); window.JSS_NOTE && JSS_NOTE('Graphics lost'); if (document.getElementById('glLost')) return; const d = document.createElement('div'); d.id = 'glLost'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(8,8,10,.92);color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center;padding:24px'; d.innerHTML = '<div><div style="font-size:28px;font-weight:800;margin-bottom:8px">Graphics Reset</div><div style="opacity:.8;margin-bottom:18px">The device ran short of graphics memory.</div><button style="font:700 18px system-ui;padding:14px 28px;border-radius:10px;border:0;background:#ffb020;color:#111" onclick="location.reload()">Restart Scrap Dome</button></div>'; document.body.appendChild(d) });
  { const gl = RD.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info'), n = d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''; WEAK = /intel|uhd|iris|radeon\(tm\) graphics|vega \d+ graphics|mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(n) ? 1 : 0 }
 } catch (e) { $('ldT').textContent = 'This game needs 3D graphics (WebGL), and this device or browser has it turned off.' }
 SC = new THREE.Scene();

@@ -580,7 +580,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import './w3.js?v=27489b04';
+import './w3.js?v=e86132f8';
 const W3 = window.W3; window.__sdOK = 1;
 // if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
 const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
@@ -944,7 +944,8 @@ try {
  RD = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
  RD.toneMapping = THREE.ACESFilmicToneMapping; RD.toneMappingExposure = 1.05; RD.outputColorSpace = THREE.SRGBColorSpace;
  RD.shadowMap.enabled = false; RD.shadowMap.type = IS_PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
- cv.addEventListener('webglcontextlost', e => e.preventDefault());
+ // the GPU can drop the 3D view (out of memory, driver reset). Don't sit frozen: say so and offer a clean restart (cash and unlocks are saved as they happen).
+ cv.addEventListener('webglcontextlost', e => { e.preventDefault(); window.JSS_NOTE && JSS_NOTE('Graphics lost'); if (document.getElementById('glLost')) return; const d = document.createElement('div'); d.id = 'glLost'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(8,8,10,.92);color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center;padding:24px'; d.innerHTML = '<div><div style="font-size:28px;font-weight:800;margin-bottom:8px">Graphics Reset</div><div style="opacity:.8;margin-bottom:18px">The device ran short of graphics memory.</div><button style="font:700 18px system-ui;padding:14px 28px;border-radius:10px;border:0;background:#ffb020;color:#111" onclick="location.reload()">Restart Scrap Dome</button></div>'; document.body.appendChild(d) });
  { const gl = RD.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info'), n = d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''; WEAK = /intel|uhd|iris|radeon\(tm\) graphics|vega \d+ graphics|mali|adreno|powervr|apple gpu|swiftshader|llvmpipe/i.test(n) ? 1 : 0 }
 } catch (e) { $('ldT').textContent = 'This game needs 3D graphics (WebGL), and this device or browser has it turned off.' }
 SC = new THREE.Scene();
@@ -3397,6 +3398,7 @@ function tick(dt) {
   bulStep(dt); rkStep(dt); mnStep(dt); propStep(dt); puStep(dt); v8Step(dt);
   rules(dt)
  }
+ if (!G) return;   // rules() can end the run (totaled in Scrap City) - nothing left to step this frame
  worldStep(dt); trDraw(dt); kfxStep(dt); sprStep(dt); debStep(dt); flStep(dt); PADD.update(dt); PSMK.update(dt); PFX.update(dt); PFLM.update(dt); skFade(dt);
  if (LAVAT) LAVAT.offset.set(G.t * .02, G.t * .013);
  // car visuals
