@@ -316,7 +316,8 @@ function engSet(v, thr, on, boost, gH) {
   eng.g.gain.setTargetAtTime(on && S.set.sound ? (thr ? .05 : .03) : 0, t, .09);
  } catch (e) {}
 }
-// announcer: the Wreck Rally voice lines
+// announcer: "Big Lou" Mayhem, the voice of the Scrap Dome (roaring showman who eulogises wrecked cars).
+// Lines in /home/claude/voices/scrapdome_lines.py, rendered with the character-design skill (Kokoro am_onyx, arena PA).
 const VOXI = /*VOXI*/{};
 let voxB = null, voxSrc = null, annT = 0; const ANNL = {}, ANNCD = {'ouch':5000,'big air':6000,'demolition':7000,'they are mad':25000,'close one':15000,'smashing':9000,'chain reaction':10000,'inferno':15000};
 function announce(t) {

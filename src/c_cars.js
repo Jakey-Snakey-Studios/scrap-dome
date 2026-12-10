@@ -277,6 +277,7 @@ function wreck(c, how) {
  c.fireT = 14; const total = how === 'total'; dropSalvage(c, total ? 3 : 1); setTimeout(() => { if (G && c.mesh) explode(c.x, c.y + 1, c.z, 1.3, null, 0, c) }, 420); if (c.flipped > 0) c.flipped = 99;
  for (const w of c.md.wheels) if (!w.gone && M.random() < (total ? .75 : .45)) tearWheel(c, w); tearPanel(c, 1); if (total || M.random() < .6) tearPanel(c, 0); debris(c, c.x, c.y + 1, c.z, 10);
  if (total) { setTimeout(() => { if (G) explode(c.x, c.y + 1.2, c.z, 1.6, null, 0, c) }, 180); debris(c, c.x, c.y + 1, c.z, 14) }
+ if (c.boss && G && !G.demo) setTimeout(() => announce('boss down'), 1300);
  if (killer && killer !== c) { killer.wrecks++; if (killer.me) { G.wrecks++; G.chain = G.t - (G.lastKill || -9) < 5 ? (G.chain || 1) + 1 : 1; G.lastKill = G.t;
    const n = ['','','double ','triple ','quad ','mega '][M.min(5, G.chain)] || '', wall = how === 'wall', rev = G.nemesis === c;
    const what = rev ? 'revenge' : wall ? 'wall takedown' : how === 'boom' ? 'chain reaction' : how === 'mine' ? 'inferno' : 'takedown';
