@@ -286,8 +286,9 @@ const sfx = {
  rocket: () => fx('missile', .75, rnd(.95, 1.1), .1),
  rank: () => { if (!smp('rank', .7)) [659, 784, 988, 1319].forEach((f, i) => tone(f, .25, 'square', .04, 0, i * .12)) },
  beep: (hi) => { if (!fx('beep', hi ? .8 : .6, hi ? 1.5 : 1, .05)) tone(hi ? 880 : 440, hi ? .45 : .18, 'square', .06) }};
-// engine: three recorded-style V8 loops (idle, mid, high revs) rendered from firing pulses; crossfaded and pitched with revs
-const ENGI = {lo:[0, 28800, 1100], mid:[28800, 28800, 2600], hi:[57600, 28800, 5200]}, ENGSR = 24000; let ENGB = null;
+// engine: four recorded loops (muscle-car idle, low and high revs, plus a sports-car mid) from muted.io Performance Cars (CC0),
+// made by src/eng_rec.py; [start, length, game RPM where the loop plays at its own pitch], crossfaded and pitched with revs
+const ENGI = {lo:[0, 57360, 900], lm:[57360, 16500, 1400], mid:[73860, 25824, 2550], hi:[99684, 47417, 5170]}, ENGSR = 44100; let ENGB = null, ENGK = null;
 function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => ENGB = x, () => {})).catch(() => {}) }
 // engine revs from road speed through a 5-speed box (m/s); shared by the engine sound and the rev counter
 // gearbox: 1-10 gears (Settings / garage), shift points spread up to ~56 m/s: longer low gears, closer upper ones;
@@ -302,13 +303,14 @@ function engSet(v, thr, on, boost, gH) {
  if (!ac || !ENGB) return;
  try {
   if (!eng) { const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; g.gain.value = 0; f.connect(g); g.connect(mg); eng = {g, f, gear:0, L:{}};
-   for (const k in ENGI) { const q = ENGI[k], s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = ENGB; s.loop = true; s.loopStart = q[0] / ENGSR; s.loopEnd = (q[0] + q[1]) / ENGSR; gg.gain.value = 0; s.connect(gg); gg.connect(f); s.start(0, q[0] / ENGSR + M.random() * .5); eng.L[k] = {s, g:gg, rpm:q[2]} } }
+   for (const k in ENGI) { const q = ENGI[k], s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = ENGB; s.loop = true; s.loopStart = q[0] / ENGSR; s.loopEnd = (q[0] + q[1]) / ENGSR; gg.gain.value = 0; s.connect(gg); gg.connect(f); s.start(0, (q[0] + M.random() * q[1] * .9) / ENGSR); eng.L[k] = {s, g:gg, rpm:q[2]} } }
   const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost, gH);
   if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * ((S.set.gears || 5) > 6 ? .75 : .45), t) }
-  const rpm = 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0);
-  // weights: idle loop below 1800, mid around 2600-3800, high above 4500
-  const wl = clamp((2600 - rpm) / 1500, 0, 1), wh = clamp((rpm - 3600) / 1600, 0, 1), wm = M.max(0, 1 - wl - wh);
-  for (const [k, w] of [['lo', wl], ['mid', wm], ['hi', wh]]) { const L = eng.L[k]; L.s.playbackRate.setTargetAtTime(clamp(rpm / L.rpm, .5, 1.9), t, .05); L.g.gain.setTargetAtTime(M.sqrt(w), t, .07) }
+  const rpm = engRpm(v, thr, boost, gH).rpm + (boost ? 400 : 0) + (thr ? 250 : 0);
+  // equal-power crossfade between the two loops either side of the revs (on a log scale, like pitch)
+  const ks = ENGK || (ENGK = Object.keys(ENGI).sort((a, b) => ENGI[a][2] - ENGI[b][2])); let j = 0; while (j < ks.length - 2 && rpm > ENGI[ks[j + 1]][2]) j++;
+  const r0 = ENGI[ks[j]][2], r1 = ENGI[ks[j + 1]][2], u = clamp(M.log(rpm / r0) / M.log(r1 / r0), 0, 1);
+  ks.forEach((k, i) => { const L = eng.L[k], w = i === j ? M.cos(u * M.PI / 2) : i === j + 1 ? M.sin(u * M.PI / 2) : 0; L.s.playbackRate.setTargetAtTime(clamp(rpm / L.rpm, .5, 2), t, .05); L.g.gain.setTargetAtTime(w, t, .07) })
   eng.f.frequency.setTargetAtTime(thr ? 7000 : 2200 + rpm * .4, t, .08);
   eng.g.gain.setTargetAtTime(on && S.set.sound ? (thr ? .08 : .05) : 0, t, .09);
  } catch (e) {}
