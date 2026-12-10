@@ -168,7 +168,8 @@ function camFollow(dt) {
  if (mode === 4) { const [hx, hz] = toWorld(c, c.L * .15, 0); CAM.position.set(hx, c.y + c.Hh + .35, hz); cam.lx = hx + f.x * 20; cam.ly = c.y + 1; cam.lz = hz + f.z * 20; CAM.lookAt(cam.lx, cam.ly, cam.lz); CAM.fov = 70; }
  else {
   const cd = ([.74, 1, 1.32, 1.7][mode] || 1) * (S.set.camZ || 1), dist = 8.2 * cd * sz + v * .06, hh = (2.4 + 1.1 * cd) * sz + (S.set.camH || 0) * cd;
-  let dist2 = dist; for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz); if (al < 0 || al > dist2 + o.r) continue; const lat = M.abs(-ox * fz + oz * fx); if (lat < o.r + .7) dist2 = M.max(3, al - o.r - .8) }
+  let dist2 = dist; for (const o of G.cars) { if (o === c || !o.mesh) continue; const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz), r = (o.L || 4.5) * .45; if (al < 0 || al > dist2 + r) continue; if (M.abs(-ox * fz + oz * fx) < r + .5 && o.y < c.y + 2.5) dist2 = M.max(dist * .55, al - r - .6) } /* never park the camera inside another car */
+  for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz); if (al < 0 || al > dist2 + o.r) continue; const lat = M.abs(-ox * fz + oz * fx); if (lat < o.r + .7) dist2 = M.max(3, al - o.r - .8) }
   let tx = c.x - fx * dist2, tz = c.z - fz * dist2; const dd = sdf(tx, tz), cl = G.mode === 'city' ? 3.2 : 1.5; /* city shop fronts have awnings and signs that stick out past the wall: keep the camera clear of them */ if (dd < cl) { sdfN(tx, tz, _n); tx += _n.x * (cl - dd); tz += _n.z * (cl - dd) }
   const hd = M.hypot(tx - c.x, tz - c.z), ty2 = M.max(M.min(c.y + hh, c.y + 1.2 + hd * .75), hgt(tx, tz) + 1.2), k = M.min(1, dt * 9);
   cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty2, M.min(1, dt * 5)); cam.z = lerp(cam.z, tz, k);
