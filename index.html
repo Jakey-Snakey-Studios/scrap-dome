@@ -87,7 +87,7 @@ p{margin:3px 0}
 @media (orientation:portrait){#app{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}}
 #app.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:#111214}
-.hide{display:none!important}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
+.hide{display:none!important}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
 .btn{position:relative;font-size:19px;color:#fff;background:linear-gradient(180deg,#f03a2e,#c41c12);border:0;padding:10px 24px;min-height:52px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase;letter-spacing:.04em;touch-action:manipulation;cursor:pointer;transition:filter .12s,transform .08s}
 .btn:active{transform:translateY(2px);filter:brightness(.85)}
 .btn.alt{background:linear-gradient(180deg,#3a4048,#262a30)}
@@ -1449,7 +1449,9 @@ function kfxStep(dt) { for (const k of KF) { if (k.t <= 0) continue; if (k.dl > 
   const age = M.floor((k.T - k.t) * k.fps) / k.fps, u = M.min(1, age / k.T), p = M.min(1, u / k.pop), e = 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;   // ease out, a little overshoot
   const sc = k.s0 + (k.s1 - k.s0) * e * (u > k.hold ? 1 - (u - k.hold) / (1 - k.hold) * .45 : 1); k.s.scale.set(sc, sc, 1); k.s.position.set(k.x, k.y, k.z); k.s.material.rotation += k.rv * dt;
   if (k.at && KFB[k.at]) { const f = M.min(8, M.floor(u * 9)); k.tx[k.at].offset.set((f % 3) / 3, 1 - ((f / 3 | 0) + 1) / 3) }
-  k.s.material.opacity = k.a0 * (u < k.hold ? 1 : M.max(0, 1 - (u - k.hold) / (1 - k.hold))); if (k.col2) k.s.material.color.copy(k.c0).lerp(k.col2, M.min(1, u * 1.6)); k.s.visible = true } }
+  // a puff the camera is inside (or nearly) would fill the screen: thin it out with closeness
+  const cd = M.hypot(k.x - CAM.position.x, k.y - CAM.position.y, k.z - CAM.position.z), near = clamp((cd - sc * .3) / (sc * .7), .12, 1);
+  k.s.material.opacity = near * k.a0 * (u < k.hold ? 1 : M.max(0, 1 - (u - k.hold) / (1 - k.hold))); if (k.col2) k.s.material.color.copy(k.c0).lerp(k.col2, M.min(1, u * 1.6)); k.s.visible = true } }
 function kfxClear() { for (const k of KF) { k.t = 0; k.s.visible = false } }
 // one explosion, comic-book style: a white pop, a spiky starburst, a burst of flat orange puffs that cool to black smoke
 function kBoom(x, y, z, sz = 1) {
@@ -1627,7 +1629,7 @@ function propStep(dt) {
 function propNear(p, x, z, r) { if (!p.seg) return (x - p.x) ** 2 + (z - p.z) ** 2 < r * r; const ca = M.cos(p.a), sa = M.sin(p.a), u = clamp((x - p.x) * ca - (z - p.z) * sa, -p.seg, p.seg); return (x - p.x - ca * u) ** 2 + (z - p.z + sa * u) ** 2 < r * r }
 // a parked car that has taken enough blows: a fuel-tank blast, the shell flips, burns and turns black, and the blast can set off the next one
 function parkedBoom(p) { p.burnt = 1; p.fireT = 9; explode(p.x, .9, p.z, 1.6, p.by || null, 32, null, 'boom'); fireball({x: p.x, y: 0, z: p.z}); p.vy = 6 + rnd(3); p.air = 1; p.w += rnd(-3, 3); p.tx = rnd(-.4, .4); p.moved = 1; parkTint(p);
- if (G.mode === 'city' && p.by && p.by.me) { cityCombo(180, 'CAR BOMB'); dropSalvage({x: p.x, y: .5, z: p.z}, 1) } }
+ if (G.mode === 'city' && p.by && p.by.me) { cityCombo(90, 'CAR BOMB'); dropSalvage({x: p.x, y: .5, z: p.z}, 1) } }
 function parkTint(p) { const im = PIM[p.k]; if (!im || p.ix < 0) return; const a = im.geometry.attributes.itint; if (p.burnt) a.setXYZ(p.ix, .09, .08, .075); else a.setXYZ(p.ix, p.col[0], p.col[1], p.col[2]); a.needsUpdate = true }
 // blob shadows: a soft dark patch under each car (and each parked car) instead of a real shadow map; one draw call for all of them
 const BLOBN = 96, blobM = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.72)'); gr.addColorStop(.6, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
@@ -2045,7 +2047,7 @@ const WPN = [
  {k:'acid', s:'hood', n:'Acid Hose', d:'Lobs green globs that leave sizzling puddles.', p:9000, t:'acid', m:'acid', rate:.3, range:24, col:'#7dff3a'},
  // ---- roof: 360° turrets ----
  {k:'rkpod', s:'roof', lb:'ROCKETS', n:'Rocket Pod', d:'A homing rocket every second and a half.', p:8000, t:'rocket', m:'rockets', rate:1.5, range:60, col:'#ffc070'},
- {k:'tgun', s:'roof', lb:'TURRET', n:'Turret Gun', d:'A machine gun on a ring mount. Green tracers, all the way round.', p:6000, t:'bul', m:'gun_mg', rate:.11, sp:150, spread:.03, col:'#5fff7a', w:2},
+ {k:'tgun', s:'roof', lb:'TURRET', n:'Turret Gun', d:'A machine gun on a ring mount. Green tracers, all the way round.', p:0, t:'bul', m:'gun_mg', rate:.11, sp:150, spread:.03, col:'#5fff7a', w:2},
  {k:'mortar', s:'roof', lb:'MORTAR', n:'Mortar', d:'Lobs a fat shell high over walls. Big bang where it lands.', p:9000, t:'mortar', m:'mortar', rate:1.9, range:55, col:'#ffb020'},
  {k:'fworks', s:'roof', lb:'FIREWORK', n:'Firework Battery', d:'Three homing fireworks in every colour.', p:7000, t:'fworks', m:'fworks', rate:2.1, range:50, col:'#ff5ad0'},
  {k:'tcoil', s:'roof', lb:'TESLA', n:'Tesla Coil', d:'Zaps the nearest car, then the one next to it.', p:12000, t:'tesla', m:'tcoil', rate:.9, range:20, chain:2, col:'#9fe8ff'},
@@ -2069,14 +2071,15 @@ const WPN = [
  {k:'magnet', s:'bump', n:'Magnet Ram', d:'Pulls the car in front of you towards your bumper.', p:10000, t:'magnet', m:'magnet', col:'#ff3b4a'}];
 const WK = {}; for (const w of WPN) WK[w.k] = w;
 const wOf = k => WK[k] || null;
-const lo0 = i => { const o = {hood: 'gat'}; return o };
+// every car starts with the Twin Gatling on the hood and the Turret Gun on the roof
+const lo0 = i => ({hood: 'gat', roof: 'tgun'});
 // your mounts for a car; anything on a mount the car does not have is left off
 // weapon upgrades: every weapon has Mk I, Mk II and Mk III. Each stage fires faster (and packs more pellets or range) and bolts more hardware onto the model
 const MKN = ['Mk I', 'Mk II', 'Mk III'], MKR = [1, .84, .7];
 const mkCost = (w, L) => M.max(1500, M.round((w.p || 3000) * (L === 1 ? .6 : 1.1) / 500) * 500);
 const wLv = k => M.min(2, (S.wLv && S.wLv[k]) || 0);
 function mkW(w, L) { if (!w || !L) return w; const o = Object.assign({}, w, {mk: L, rate: w.rate ? w.rate * MKR[L] : w.rate, cd: w.cd ? w.cd * MKR[L] : w.cd, range: w.range ? w.range * (1 + .12 * L) : w.range, n: w.n + ' ' + MKN[L]}); if (w.pellets) o.pellets = w.pellets + L * 2; return o }
-function loOf(i) { if (!S.lo) S.lo = {}; const l = S.lo[i] || (S.lo[i] = lo0(i)), ok = slotsOf(i), out = {}; for (const s of ok) if (l[s] && WK[l[s]] && (WK[l[s]].p === 0 || (S.wOwn || []).includes(l[s]))) out[s] = l[s]; if (!out.hood) out.hood = 'gat'; out.fin = FINK.includes(l.fin) ? l.fin : 'gun'; out.lv = {}; out.vl = {}; for (const s of SLOTK) if (out[s] && wLv(out[s])) { const k = out[s], L = wLv(k), v = S.wLook && S.wLook[k] != null ? M.min(S.wLook[k], L) : L; out.lv[s] = L; if (v) out.vl[s] = v } return out }
+function loOf(i) { if (!S.lo) S.lo = {}; const l = S.lo[i] || (S.lo[i] = lo0(i)), ok = slotsOf(i), out = {}; for (const s of ok) if (l[s] && WK[l[s]] && (WK[l[s]].p === 0 || (S.wOwn || []).includes(l[s]))) out[s] = l[s]; if (!out.hood) out.hood = 'gat'; if (l.roof === undefined && ok.includes('roof')) out.roof = 'tgun'; out.fin = FINK.includes(l.fin) ? l.fin : 'gun'; out.lv = {}; out.vl = {}; for (const s of SLOTK) if (out[s] && wLv(out[s])) { const k = out[s], L = wLv(k), v = S.wLook && S.wLook[k] != null ? M.min(S.wLook[k], L) : L; out.lv[s] = L; if (v) out.vl[s] = v } return out }
 // rivals: a random loadout that gets fuller with the tier
 const FINK = ['gun', 'blk', 'stl', 'brz', 'ti', 'gld', 'tan', 'red'], FINN = {gun: 'Gunmetal', blk: 'Black Chrome', stl: 'Brushed Steel', brz: 'Bronze', ti: 'Titanium Blue', gld: 'Gold', tan: 'Desert', red: 'Candy Red'}, FINC = {gun: '#5a6068', blk: '#1c1e22', stl: '#a8aeb6', brz: '#9a6834', ti: '#4a6a96', gld: '#d4a43c', tan: '#a89068', red: '#a82420'};
 function loRand(i, tier) { const out = {fin: pick(FINK), hood: tier < 1 ? 'gat' : pick(WPN.filter(w => w.s === 'hood').map(w => w.k))}; for (const s of slotsOf(i)) { if (s === 'hood') continue; if (M.random() < .35 + tier * .18) out[s] = pick(WPN.filter(w => w.s === s).map(w => w.k)) } out.lv = {}; for (const s of SLOTK) if (out[s]) { const L = M.min(2, M.floor(rnd(0, tier + .9) / 1.4)); if (L) out.lv[s] = L } out.vl = out.lv; return out }
@@ -2445,9 +2448,9 @@ function cityPay(n, why) { S.money += n; G.cityCash += n; G.dirty = 1; if (why) 
 function cityWreck(c, k) {
  if (!k || !k.me) return;
  G.hitStop = .2;
- if (c.civ) { cityPay(20); cityHeat(1); cityCombo(150, 'WRECK') }
- else if (c.cop) { cityPay(c.big ? 90 : 50); cityHeat(1); cityCombo(250, 'TICKET THIS') }
- else if (c.gang) { const z = c.gz; cityPay(120); cityCombo(300, 'GANG WRECK'); dropSalvage(c, 2); G.gh[z] = (G.gh[z] || 0) + 1; if (G.gh[z] >= 2 && !G.ghSaid[z]) { G.ghSaid[z] = 1; say(GANGS[z][0].toUpperCase() + ' WANT YOU WRECKED', 1.8, 'bad') }
+ if (c.civ) { cityPay(10); cityHeat(1); cityCombo(75, 'WRECK') }
+ else if (c.cop) { cityPay(c.big ? 45 : 25); cityHeat(1); cityCombo(125, 'TICKET THIS') }
+ else if (c.gang) { const z = c.gz; cityPay(60); cityCombo(150, 'GANG WRECK'); dropSalvage(c, 2); G.gh[z] = (G.gh[z] || 0) + 1; if (G.gh[z] >= 2 && !G.ghSaid[z]) { G.ghSaid[z] = 1; say(GANGS[z][0].toUpperCase() + ' WANT YOU WRECKED', 1.8, 'bad') }
   S.gk[z] = (S.gk[z] || 0) + 1; if (!S.turf.includes(z)) { const left = 8 - S.gk[z];
    if (left <= 0) { S.turf.push(z); cityPay(1500, 'Turf taken: ' + DIST[z]); say('TURF TAKEN', 2.2, 'good'); sub(GANGS[z][0] + ' ran off. ' + DIST[z] + ' is yours'); sfx.rank(); dropSalvage(G.me, 10); for (const o of G.cars) if (o.gang && o.gz === z) { o.gang = 0; o.civ = 1; o.mad = 0 } }
    else if (left <= 3) sub(left + ' more to take ' + DIST[z]) } }
@@ -3035,7 +3038,7 @@ function camFollow(dt) {
   const cd = ([.74, 1, 1.32, 1.7][mode] || 1) * (S.set.camZ || 1), dist = 8.2 * cd * sz + v * .06, hh = (2.4 + 1.1 * cd) * sz + (S.set.camH || 0) * cd;
   let dist2 = dist; for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz); if (al < 0 || al > dist2 + o.r) continue; const lat = M.abs(-ox * fz + oz * fx); if (lat < o.r + .7) dist2 = M.max(3, al - o.r - .8) }
   let tx = c.x - fx * dist2, tz = c.z - fz * dist2; const dd = sdf(tx, tz); if (dd < 1.5) { sdfN(tx, tz, _n); tx += _n.x * (1.5 - dd); tz += _n.z * (1.5 - dd) }
-  const ty2 = M.max(c.y + hh, hgt(tx, tz) + 1.2), k = M.min(1, dt * 9);
+  const hd = M.hypot(tx - c.x, tz - c.z), ty2 = M.max(M.min(c.y + hh, c.y + 1.2 + hd * .75), hgt(tx, tz) + 1.2), k = M.min(1, dt * 9);
   cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty2, M.min(1, dt * 5)); cam.z = lerp(cam.z, tz, k);
   CAM.position.set(cam.x, cam.y, cam.z); cam.lx = c.x + fx * 3.5; cam.ly = c.y + 1.3 * sz - (S.set.camH || 0) * .18; cam.lz = c.z + fz * 3.5; CAM.lookAt(cam.lx, cam.ly, cam.lz);
   CAM.fov = lerp(CAM.fov, 60 + M.min(14, v * .28) + (c.boost ? 7 : 0), M.min(1, dt * 3)) }
@@ -3093,7 +3096,7 @@ function tick(dt) {
  if (!G.demo && !paused) { if (G.state === 'intro') { G.introT -= dt; if (G.introT <= 0) { G.state = 'count'; G.cdN = 4; introCard(0) } }
   else if (G.state === 'count') { G.cd -= dt; const n = M.ceil(G.cd); if (n !== G.cdN && n > 0) { G.cdN = n; say(String(n), .9, ''); announce(String(n)); sfx.beep(0) } if (G.cd <= 0) { G.state = 'run'; say('WRECK EM!', 1.1, 'good'); announce('go'); sfx.beep(1); } } }
  if (paused) return;
- if (G.me) playerInput(G.me);
+ if (G.me) { playerInput(G.me); stuckHint(G.me, dt) }
  for (const c of G.cars) if (c.ai) aiThink(c, dt);
  const run = G.state === 'run' || G.state === 'over';
  if (run) {
@@ -3168,7 +3171,7 @@ let cashShow = -1, cashTgt = 0;
 function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o && G.o.arcade !== undefined; box.classList.toggle('hide', arc || G.demo); if (arc || G.demo) return;
  let bank = S.money, run;
  if (G.mode === 'city') run = G.cityCash || 0;
- else { const t = G.tier || 0; run = M.round(G.wrecks * 300 * (1 + t * .6)) + M.round((G.dealt || 0) * 2.5 * (1 + t * .3)) + (me.salv || 0) * 8 + (G.cashAir || 0) + (G.cashPick || 0) + (G.cashProp || 0) + (G.cashWave || 0); bank += run }
+ else { const t = G.tier || 0; run = M.round(G.wrecks * 150 * (1 + t * .6)) + M.round((G.dealt || 0) * 1.25 * (1 + t * .3)) + (me.salv || 0) * 8 + (G.cashAir || 0) + (G.cashPick || 0) + (G.cashProp || 0) + (G.cashWave || 0); bank += run }
  const hb = $('hpBox'); if (hb && !cashHud.h) { cashHud.h = 1; requestAnimationFrame(() => { $('hud').style.setProperty('--hpH', (hb.offsetHeight + 4) + 'px'); cashHud.h = 0 }) }
  if (cashShow < 0 || bank < cashShow) cashShow = bank;
  if (bank > cashTgt && cashShow >= 0 && bank !== cashTgt) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop') } cashTgt = bank;
@@ -3197,6 +3200,10 @@ function spdHud(me) { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = gearTop(me.
   $('spdT').innerHTML = h }
  spdV += (kmh - spdV) * .3; const f = clamp(spdV / mx, 0, 1); $('spdL').setAttribute('transform', `rotate(${(-135 + f * 270).toFixed(1)} 50 50)`);
  $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1) }
+
+// pressing on into a wall: after two seconds say how to get out (once every 20 s at most)
+function stuckHint(c, dt) { if (G.state !== 'run' || !c.alive || c.air) { c.stuckT = 0; return } const pushing = c.inp && c.inp.thr > .3, v = M.hypot(c.vx, c.vz);
+ c.stuckT = pushing && v < 1.5 ? (c.stuckT || 0) + dt : 0; if (c.stuckT > 2 && G.t - (G.stuckSaid || -99) > 20) { G.stuckSaid = G.t; sub(IS_PC ? 'Stuck? Hold S or Down to reverse out' : 'Stuck? Pull the stick back to reverse out', 2.6) } }
 
 let BOOT = 1;   // start-up load in progress: only the start-up loader moves the load bar
 
@@ -3343,7 +3350,7 @@ $('gBody').onclick = e => {
  const mk = t.closest('[data-mk]'); if (mk) { const k = mk.dataset.mk, w = WK[k], L = wLv(k); if (L >= 2) return; const cst = mkCost(w, L + 1); if (S.money < cst) { sfx.click(); return } S.money -= cst; (S.wLv = S.wLv || {})[k] = L + 1; if (S.wLook) delete S.wLook[k]; sfx.cash(); cashChips(); save(); gTabDraw(); return }
  const lw = t.closest('[data-lw]'); if (lw) { const k = lw.dataset.lw, w = WK[k]; if (!S.lo) S.lo = {}; const cur = S.lo[i] || (S.lo[i] = lo0(i));
   if (k && w.p > 0 && !(S.wOwn || []).includes(k)) { if (S.money < w.p) { sfx.click(); return } S.money -= w.p; (S.wOwn = S.wOwn || []).push(k); sfx.cash(); cashChips() } else sfx.click();
-  if (k) cur[loSlot] = k; else delete cur[loSlot]; save(); gTabDraw(); return }
+  if (k) cur[loSlot] = k; else if (loSlot === 'roof') cur.roof = null; else delete cur[loSlot]; save(); gTabDraw(); return }
  const p = t.closest('[data-p]'); if (p) { const k = p.dataset.p; let v = p.dataset.v; if (k === 'stripe') v = +v; S.cos[i][k] = v; save(); sfx.click(); gTabDraw(); return }
  if (t.closest('#gRst')) { S.cos[i] = cos0(i); save(); sfx.click(); gTabDraw() }
 };
@@ -3412,7 +3419,7 @@ addEventListener('resize', () => { if (arcOn) setTimeout(arcPage, 120) });
 function arcResults(me, sv, place) {
  const rows = []; let tot = 0; const add = (t, v) => { if (v > 0) { rows.push([t, v]); tot += v } };
  if (sv) add('Waves survived: ' + M.max(0, G.wave - (me.alive ? 0 : 1)), 500 * G.wave); else add(ord(place) + ' place', [3000, 1500, 700][place - 1] || 200);
- add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), G.wrecks * 500); add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 4)); add('Salvage: ' + (me.salv || 0), (me.salv || 0) * 10); add('Stunts', G.cashAir || 0);
+ add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), G.wrecks * 250); add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 2)); add('Salvage: ' + (me.salv || 0), (me.salv || 0) * 10); add('Stunts', G.cashAir || 0);
  const r = S.arc[me.i] = S.arc[me.i] || {w: 0, best: 0}; if (place === 1) r.w++; const nb = tot > r.best; r.best = M.max(r.best, tot); save(); sfx.cash();
  const pl = $('rPlace'); pl.textContent = sv ? 'Wave ' + G.wave : ord(place); pl.className = 'place' + (place === 1 || (sv && G.wave >= 5) ? '' : ' bad');
  $('rHead').textContent = place === 1 ? 'Last car running' : sv ? 'They got you' : 'Wrecked'; $('rSub').textContent = 'Arcade · ' + CARS[me.i].name + ' · ' + G.arena.name + (nb ? ' · New best score' : '');
@@ -3480,8 +3487,8 @@ function results() {
  if (sv) { const w = M.max(0, G.wave - (me.alive ? 0 : 1)); add('Waves survived: ' + w, G.cashWave || 0) }
  else if (ev) add(ord(place) + ' place', TIERS[tier].prize[place - 1] || 0);
  else add(ord(place) + ' place', M.round(([900, 450, 200][place - 1] || 0) * (1 + n * .12) * [.7, 1, 1.4][G.diff] / 10) * 10);
- add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), M.round(G.wrecks * 300 * (1 + tier * .6)));
- add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 2.5 * (1 + tier * .3)));
+ add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), M.round(G.wrecks * 150 * (1 + tier * .6)));
+ add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 1.25 * (1 + tier * .3)));
  add('Salvage: ' + (me.salv || 0), (me.salv || 0) * 8); add('Stunts', G.cashAir || 0); add('Pickups', G.cashPick || 0); add('Smashed crates', G.cashProp || 0);
  S.money += tot; S.st.wrecks += G.wrecks; S.st.dmg += M.round(G.dealt); if (place === 1) S.st.wins++; if (sv) S.st.wave = M.max(S.st.wave, G.wave);
  let unlock = '', ban = null;

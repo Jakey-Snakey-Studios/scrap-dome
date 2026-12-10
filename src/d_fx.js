@@ -116,7 +116,9 @@ function kfxStep(dt) { for (const k of KF) { if (k.t <= 0) continue; if (k.dl > 
   const age = M.floor((k.T - k.t) * k.fps) / k.fps, u = M.min(1, age / k.T), p = M.min(1, u / k.pop), e = 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;   // ease out, a little overshoot
   const sc = k.s0 + (k.s1 - k.s0) * e * (u > k.hold ? 1 - (u - k.hold) / (1 - k.hold) * .45 : 1); k.s.scale.set(sc, sc, 1); k.s.position.set(k.x, k.y, k.z); k.s.material.rotation += k.rv * dt;
   if (k.at && KFB[k.at]) { const f = M.min(8, M.floor(u * 9)); k.tx[k.at].offset.set((f % 3) / 3, 1 - ((f / 3 | 0) + 1) / 3) }
-  k.s.material.opacity = k.a0 * (u < k.hold ? 1 : M.max(0, 1 - (u - k.hold) / (1 - k.hold))); if (k.col2) k.s.material.color.copy(k.c0).lerp(k.col2, M.min(1, u * 1.6)); k.s.visible = true } }
+  // a puff the camera is inside (or nearly) would fill the screen: thin it out with closeness
+  const cd = M.hypot(k.x - CAM.position.x, k.y - CAM.position.y, k.z - CAM.position.z), near = clamp((cd - sc * .3) / (sc * .7), .12, 1);
+  k.s.material.opacity = near * k.a0 * (u < k.hold ? 1 : M.max(0, 1 - (u - k.hold) / (1 - k.hold))); if (k.col2) k.s.material.color.copy(k.c0).lerp(k.col2, M.min(1, u * 1.6)); k.s.visible = true } }
 function kfxClear() { for (const k of KF) { k.t = 0; k.s.visible = false } }
 // one explosion, comic-book style: a white pop, a spiky starburst, a burst of flat orange puffs that cool to black smoke
 function kBoom(x, y, z, sz = 1) {
@@ -294,7 +296,7 @@ function propStep(dt) {
 function propNear(p, x, z, r) { if (!p.seg) return (x - p.x) ** 2 + (z - p.z) ** 2 < r * r; const ca = M.cos(p.a), sa = M.sin(p.a), u = clamp((x - p.x) * ca - (z - p.z) * sa, -p.seg, p.seg); return (x - p.x - ca * u) ** 2 + (z - p.z + sa * u) ** 2 < r * r }
 // a parked car that has taken enough blows: a fuel-tank blast, the shell flips, burns and turns black, and the blast can set off the next one
 function parkedBoom(p) { p.burnt = 1; p.fireT = 9; explode(p.x, .9, p.z, 1.6, p.by || null, 32, null, 'boom'); fireball({x: p.x, y: 0, z: p.z}); p.vy = 6 + rnd(3); p.air = 1; p.w += rnd(-3, 3); p.tx = rnd(-.4, .4); p.moved = 1; parkTint(p);
- if (G.mode === 'city' && p.by && p.by.me) { cityCombo(180, 'CAR BOMB'); dropSalvage({x: p.x, y: .5, z: p.z}, 1) } }
+ if (G.mode === 'city' && p.by && p.by.me) { cityCombo(90, 'CAR BOMB'); dropSalvage({x: p.x, y: .5, z: p.z}, 1) } }
 function parkTint(p) { const im = PIM[p.k]; if (!im || p.ix < 0) return; const a = im.geometry.attributes.itint; if (p.burnt) a.setXYZ(p.ix, .09, .08, .075); else a.setXYZ(p.ix, p.col[0], p.col[1], p.col[2]); a.needsUpdate = true }
 // blob shadows: a soft dark patch under each car (and each parked car) instead of a real shadow map; one draw call for all of them
 const BLOBN = 96, blobM = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.72)'); gr.addColorStop(.6, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);

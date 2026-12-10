@@ -287,9 +287,9 @@ function cityPay(n, why) { S.money += n; G.cityCash += n; G.dirty = 1; if (why) 
 function cityWreck(c, k) {
  if (!k || !k.me) return;
  G.hitStop = .2;
- if (c.civ) { cityPay(20); cityHeat(1); cityCombo(150, 'WRECK') }
- else if (c.cop) { cityPay(c.big ? 90 : 50); cityHeat(1); cityCombo(250, 'TICKET THIS') }
- else if (c.gang) { const z = c.gz; cityPay(120); cityCombo(300, 'GANG WRECK'); dropSalvage(c, 2); G.gh[z] = (G.gh[z] || 0) + 1; if (G.gh[z] >= 2 && !G.ghSaid[z]) { G.ghSaid[z] = 1; say(GANGS[z][0].toUpperCase() + ' WANT YOU WRECKED', 1.8, 'bad') }
+ if (c.civ) { cityPay(10); cityHeat(1); cityCombo(75, 'WRECK') }
+ else if (c.cop) { cityPay(c.big ? 45 : 25); cityHeat(1); cityCombo(125, 'TICKET THIS') }
+ else if (c.gang) { const z = c.gz; cityPay(60); cityCombo(150, 'GANG WRECK'); dropSalvage(c, 2); G.gh[z] = (G.gh[z] || 0) + 1; if (G.gh[z] >= 2 && !G.ghSaid[z]) { G.ghSaid[z] = 1; say(GANGS[z][0].toUpperCase() + ' WANT YOU WRECKED', 1.8, 'bad') }
   S.gk[z] = (S.gk[z] || 0) + 1; if (!S.turf.includes(z)) { const left = 8 - S.gk[z];
    if (left <= 0) { S.turf.push(z); cityPay(1500, 'Turf taken: ' + DIST[z]); say('TURF TAKEN', 2.2, 'good'); sub(GANGS[z][0] + ' ran off. ' + DIST[z] + ' is yours'); sfx.rank(); dropSalvage(G.me, 10); for (const o of G.cars) if (o.gang && o.gz === z) { o.gang = 0; o.civ = 1; o.mad = 0 } }
    else if (left <= 3) sub(left + ' more to take ' + DIST[z]) } }

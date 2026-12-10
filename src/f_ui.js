@@ -143,7 +143,7 @@ $('gBody').onclick = e => {
  const mk = t.closest('[data-mk]'); if (mk) { const k = mk.dataset.mk, w = WK[k], L = wLv(k); if (L >= 2) return; const cst = mkCost(w, L + 1); if (S.money < cst) { sfx.click(); return } S.money -= cst; (S.wLv = S.wLv || {})[k] = L + 1; if (S.wLook) delete S.wLook[k]; sfx.cash(); cashChips(); save(); gTabDraw(); return }
  const lw = t.closest('[data-lw]'); if (lw) { const k = lw.dataset.lw, w = WK[k]; if (!S.lo) S.lo = {}; const cur = S.lo[i] || (S.lo[i] = lo0(i));
   if (k && w.p > 0 && !(S.wOwn || []).includes(k)) { if (S.money < w.p) { sfx.click(); return } S.money -= w.p; (S.wOwn = S.wOwn || []).push(k); sfx.cash(); cashChips() } else sfx.click();
-  if (k) cur[loSlot] = k; else delete cur[loSlot]; save(); gTabDraw(); return }
+  if (k) cur[loSlot] = k; else if (loSlot === 'roof') cur.roof = null; else delete cur[loSlot]; save(); gTabDraw(); return }
  const p = t.closest('[data-p]'); if (p) { const k = p.dataset.p; let v = p.dataset.v; if (k === 'stripe') v = +v; S.cos[i][k] = v; save(); sfx.click(); gTabDraw(); return }
  if (t.closest('#gRst')) { S.cos[i] = cos0(i); save(); sfx.click(); gTabDraw() }
 };
@@ -212,7 +212,7 @@ addEventListener('resize', () => { if (arcOn) setTimeout(arcPage, 120) });
 function arcResults(me, sv, place) {
  const rows = []; let tot = 0; const add = (t, v) => { if (v > 0) { rows.push([t, v]); tot += v } };
  if (sv) add('Waves survived: ' + M.max(0, G.wave - (me.alive ? 0 : 1)), 500 * G.wave); else add(ord(place) + ' place', [3000, 1500, 700][place - 1] || 200);
- add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), G.wrecks * 500); add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 4)); add('Salvage: ' + (me.salv || 0), (me.salv || 0) * 10); add('Stunts', G.cashAir || 0);
+ add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), G.wrecks * 250); add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 2)); add('Salvage: ' + (me.salv || 0), (me.salv || 0) * 10); add('Stunts', G.cashAir || 0);
  const r = S.arc[me.i] = S.arc[me.i] || {w: 0, best: 0}; if (place === 1) r.w++; const nb = tot > r.best; r.best = M.max(r.best, tot); save(); sfx.cash();
  const pl = $('rPlace'); pl.textContent = sv ? 'Wave ' + G.wave : ord(place); pl.className = 'place' + (place === 1 || (sv && G.wave >= 5) ? '' : ' bad');
  $('rHead').textContent = place === 1 ? 'Last car running' : sv ? 'They got you' : 'Wrecked'; $('rSub').textContent = 'Arcade · ' + CARS[me.i].name + ' · ' + G.arena.name + (nb ? ' · New best score' : '');
@@ -280,8 +280,8 @@ function results() {
  if (sv) { const w = M.max(0, G.wave - (me.alive ? 0 : 1)); add('Waves survived: ' + w, G.cashWave || 0) }
  else if (ev) add(ord(place) + ' place', TIERS[tier].prize[place - 1] || 0);
  else add(ord(place) + ' place', M.round(([900, 450, 200][place - 1] || 0) * (1 + n * .12) * [.7, 1, 1.4][G.diff] / 10) * 10);
- add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), M.round(G.wrecks * 300 * (1 + tier * .6)));
- add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 2.5 * (1 + tier * .3)));
+ add(G.wrecks + ' wreck' + (G.wrecks === 1 ? '' : 's'), M.round(G.wrecks * 150 * (1 + tier * .6)));
+ add('Damage dealt: ' + M.round(G.dealt), M.round(G.dealt * 1.25 * (1 + tier * .3)));
  add('Salvage: ' + (me.salv || 0), (me.salv || 0) * 8); add('Stunts', G.cashAir || 0); add('Pickups', G.cashPick || 0); add('Smashed crates', G.cashProp || 0);
  S.money += tot; S.st.wrecks += G.wrecks; S.st.dmg += M.round(G.dealt); if (place === 1) S.st.wins++; if (sv) S.st.wave = M.max(S.st.wave, G.wave);
  let unlock = '', ban = null;

@@ -20,7 +20,7 @@ const WPN = [
  {k:'acid', s:'hood', n:'Acid Hose', d:'Lobs green globs that leave sizzling puddles.', p:9000, t:'acid', m:'acid', rate:.3, range:24, col:'#7dff3a'},
  // ---- roof: 360° turrets ----
  {k:'rkpod', s:'roof', lb:'ROCKETS', n:'Rocket Pod', d:'A homing rocket every second and a half.', p:8000, t:'rocket', m:'rockets', rate:1.5, range:60, col:'#ffc070'},
- {k:'tgun', s:'roof', lb:'TURRET', n:'Turret Gun', d:'A machine gun on a ring mount. Green tracers, all the way round.', p:6000, t:'bul', m:'gun_mg', rate:.11, sp:150, spread:.03, col:'#5fff7a', w:2},
+ {k:'tgun', s:'roof', lb:'TURRET', n:'Turret Gun', d:'A machine gun on a ring mount. Green tracers, all the way round.', p:0, t:'bul', m:'gun_mg', rate:.11, sp:150, spread:.03, col:'#5fff7a', w:2},
  {k:'mortar', s:'roof', lb:'MORTAR', n:'Mortar', d:'Lobs a fat shell high over walls. Big bang where it lands.', p:9000, t:'mortar', m:'mortar', rate:1.9, range:55, col:'#ffb020'},
  {k:'fworks', s:'roof', lb:'FIREWORK', n:'Firework Battery', d:'Three homing fireworks in every colour.', p:7000, t:'fworks', m:'fworks', rate:2.1, range:50, col:'#ff5ad0'},
  {k:'tcoil', s:'roof', lb:'TESLA', n:'Tesla Coil', d:'Zaps the nearest car, then the one next to it.', p:12000, t:'tesla', m:'tcoil', rate:.9, range:20, chain:2, col:'#9fe8ff'},
@@ -44,14 +44,15 @@ const WPN = [
  {k:'magnet', s:'bump', n:'Magnet Ram', d:'Pulls the car in front of you towards your bumper.', p:10000, t:'magnet', m:'magnet', col:'#ff3b4a'}];
 const WK = {}; for (const w of WPN) WK[w.k] = w;
 const wOf = k => WK[k] || null;
-const lo0 = i => { const o = {hood: 'gat'}; return o };
+// every car starts with the Twin Gatling on the hood and the Turret Gun on the roof
+const lo0 = i => ({hood: 'gat', roof: 'tgun'});
 // your mounts for a car; anything on a mount the car does not have is left off
 // weapon upgrades: every weapon has Mk I, Mk II and Mk III. Each stage fires faster (and packs more pellets or range) and bolts more hardware onto the model
 const MKN = ['Mk I', 'Mk II', 'Mk III'], MKR = [1, .84, .7];
 const mkCost = (w, L) => M.max(1500, M.round((w.p || 3000) * (L === 1 ? .6 : 1.1) / 500) * 500);
 const wLv = k => M.min(2, (S.wLv && S.wLv[k]) || 0);
 function mkW(w, L) { if (!w || !L) return w; const o = Object.assign({}, w, {mk: L, rate: w.rate ? w.rate * MKR[L] : w.rate, cd: w.cd ? w.cd * MKR[L] : w.cd, range: w.range ? w.range * (1 + .12 * L) : w.range, n: w.n + ' ' + MKN[L]}); if (w.pellets) o.pellets = w.pellets + L * 2; return o }
-function loOf(i) { if (!S.lo) S.lo = {}; const l = S.lo[i] || (S.lo[i] = lo0(i)), ok = slotsOf(i), out = {}; for (const s of ok) if (l[s] && WK[l[s]] && (WK[l[s]].p === 0 || (S.wOwn || []).includes(l[s]))) out[s] = l[s]; if (!out.hood) out.hood = 'gat'; out.fin = FINK.includes(l.fin) ? l.fin : 'gun'; out.lv = {}; out.vl = {}; for (const s of SLOTK) if (out[s] && wLv(out[s])) { const k = out[s], L = wLv(k), v = S.wLook && S.wLook[k] != null ? M.min(S.wLook[k], L) : L; out.lv[s] = L; if (v) out.vl[s] = v } return out }
+function loOf(i) { if (!S.lo) S.lo = {}; const l = S.lo[i] || (S.lo[i] = lo0(i)), ok = slotsOf(i), out = {}; for (const s of ok) if (l[s] && WK[l[s]] && (WK[l[s]].p === 0 || (S.wOwn || []).includes(l[s]))) out[s] = l[s]; if (!out.hood) out.hood = 'gat'; if (l.roof === undefined && ok.includes('roof')) out.roof = 'tgun'; out.fin = FINK.includes(l.fin) ? l.fin : 'gun'; out.lv = {}; out.vl = {}; for (const s of SLOTK) if (out[s] && wLv(out[s])) { const k = out[s], L = wLv(k), v = S.wLook && S.wLook[k] != null ? M.min(S.wLook[k], L) : L; out.lv[s] = L; if (v) out.vl[s] = v } return out }
 // rivals: a random loadout that gets fuller with the tier
 const FINK = ['gun', 'blk', 'stl', 'brz', 'ti', 'gld', 'tan', 'red'], FINN = {gun: 'Gunmetal', blk: 'Black Chrome', stl: 'Brushed Steel', brz: 'Bronze', ti: 'Titanium Blue', gld: 'Gold', tan: 'Desert', red: 'Candy Red'}, FINC = {gun: '#5a6068', blk: '#1c1e22', stl: '#a8aeb6', brz: '#9a6834', ti: '#4a6a96', gld: '#d4a43c', tan: '#a89068', red: '#a82420'};
 function loRand(i, tier) { const out = {fin: pick(FINK), hood: tier < 1 ? 'gat' : pick(WPN.filter(w => w.s === 'hood').map(w => w.k))}; for (const s of slotsOf(i)) { if (s === 'hood') continue; if (M.random() < .35 + tier * .18) out[s] = pick(WPN.filter(w => w.s === s).map(w => w.k)) } out.lv = {}; for (const s of SLOTK) if (out[s]) { const L = M.min(2, M.floor(rnd(0, tier + .9) / 1.4)); if (L) out.lv[s] = L } out.vl = out.lv; return out }

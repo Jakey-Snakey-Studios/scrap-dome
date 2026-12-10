@@ -168,7 +168,7 @@ function camFollow(dt) {
   const cd = ([.74, 1, 1.32, 1.7][mode] || 1) * (S.set.camZ || 1), dist = 8.2 * cd * sz + v * .06, hh = (2.4 + 1.1 * cd) * sz + (S.set.camH || 0) * cd;
   let dist2 = dist; for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz); if (al < 0 || al > dist2 + o.r) continue; const lat = M.abs(-ox * fz + oz * fx); if (lat < o.r + .7) dist2 = M.max(3, al - o.r - .8) }
   let tx = c.x - fx * dist2, tz = c.z - fz * dist2; const dd = sdf(tx, tz); if (dd < 1.5) { sdfN(tx, tz, _n); tx += _n.x * (1.5 - dd); tz += _n.z * (1.5 - dd) }
-  const ty2 = M.max(c.y + hh, hgt(tx, tz) + 1.2), k = M.min(1, dt * 9);
+  const hd = M.hypot(tx - c.x, tz - c.z), ty2 = M.max(M.min(c.y + hh, c.y + 1.2 + hd * .75), hgt(tx, tz) + 1.2), k = M.min(1, dt * 9);
   cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty2, M.min(1, dt * 5)); cam.z = lerp(cam.z, tz, k);
   CAM.position.set(cam.x, cam.y, cam.z); cam.lx = c.x + fx * 3.5; cam.ly = c.y + 1.3 * sz - (S.set.camH || 0) * .18; cam.lz = c.z + fz * 3.5; CAM.lookAt(cam.lx, cam.ly, cam.lz);
   CAM.fov = lerp(CAM.fov, 60 + M.min(14, v * .28) + (c.boost ? 7 : 0), M.min(1, dt * 3)) }
@@ -226,7 +226,7 @@ function tick(dt) {
  if (!G.demo && !paused) { if (G.state === 'intro') { G.introT -= dt; if (G.introT <= 0) { G.state = 'count'; G.cdN = 4; introCard(0) } }
   else if (G.state === 'count') { G.cd -= dt; const n = M.ceil(G.cd); if (n !== G.cdN && n > 0) { G.cdN = n; say(String(n), .9, ''); announce(String(n)); sfx.beep(0) } if (G.cd <= 0) { G.state = 'run'; say('WRECK EM!', 1.1, 'good'); announce('go'); sfx.beep(1); } } }
  if (paused) return;
- if (G.me) playerInput(G.me);
+ if (G.me) { playerInput(G.me); stuckHint(G.me, dt) }
  for (const c of G.cars) if (c.ai) aiThink(c, dt);
  const run = G.state === 'run' || G.state === 'over';
  if (run) {
@@ -301,7 +301,7 @@ let cashShow = -1, cashTgt = 0;
 function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o && G.o.arcade !== undefined; box.classList.toggle('hide', arc || G.demo); if (arc || G.demo) return;
  let bank = S.money, run;
  if (G.mode === 'city') run = G.cityCash || 0;
- else { const t = G.tier || 0; run = M.round(G.wrecks * 300 * (1 + t * .6)) + M.round((G.dealt || 0) * 2.5 * (1 + t * .3)) + (me.salv || 0) * 8 + (G.cashAir || 0) + (G.cashPick || 0) + (G.cashProp || 0) + (G.cashWave || 0); bank += run }
+ else { const t = G.tier || 0; run = M.round(G.wrecks * 150 * (1 + t * .6)) + M.round((G.dealt || 0) * 1.25 * (1 + t * .3)) + (me.salv || 0) * 8 + (G.cashAir || 0) + (G.cashPick || 0) + (G.cashProp || 0) + (G.cashWave || 0); bank += run }
  const hb = $('hpBox'); if (hb && !cashHud.h) { cashHud.h = 1; requestAnimationFrame(() => { $('hud').style.setProperty('--hpH', (hb.offsetHeight + 4) + 'px'); cashHud.h = 0 }) }
  if (cashShow < 0 || bank < cashShow) cashShow = bank;
  if (bank > cashTgt && cashShow >= 0 && bank !== cashTgt) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop') } cashTgt = bank;
@@ -330,3 +330,7 @@ function spdHud(me) { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = gearTop(me.
   $('spdT').innerHTML = h }
  spdV += (kmh - spdV) * .3; const f = clamp(spdV / mx, 0, 1); $('spdL').setAttribute('transform', `rotate(${(-135 + f * 270).toFixed(1)} 50 50)`);
  $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1) }
+
+// pressing on into a wall: after two seconds say how to get out (once every 20 s at most)
+function stuckHint(c, dt) { if (G.state !== 'run' || !c.alive || c.air) { c.stuckT = 0; return } const pushing = c.inp && c.inp.thr > .3, v = M.hypot(c.vx, c.vz);
+ c.stuckT = pushing && v < 1.5 ? (c.stuckT || 0) + dt : 0; if (c.stuckT > 2 && G.t - (G.stuckSaid || -99) > 20) { G.stuckSaid = G.t; sub(IS_PC ? 'Stuck? Hold S or Down to reverse out' : 'Stuck? Pull the stick back to reverse out', 2.6) } }
