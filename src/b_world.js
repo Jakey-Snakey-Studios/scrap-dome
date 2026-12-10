@@ -32,7 +32,7 @@ HEMI = new THREE.HemisphereLight(0xcfe0ff, 0x6a5236, 1); SC.add(HEMI);
 const TL = new THREE.TextureLoader(), TEX = {};
 // phones and tablets: shrink big image textures as they load (2048 -> 1024 everywhere, 1024 -> 512 on phones). A quarter of the
 // graphics memory per texture; the city was running iPhones out of memory.
-if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) => _ld(url, tx => { const im = tx.image, lim = IS_PHONE ? 256 : 1024; /* phones: 256 keeps the whole city under ~60 MB of textures */
+if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) => _ld(url, tx => { const im = tx.image, lim = IS_PHONE ? 256 : window.JSS_DEV && JSS_DEV.lock ? 512 : 1024; /* phones: 256 keeps the whole city under ~60 MB of textures */
  if (im && im.width > lim) { const k = lim / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); tx.image = c; tx.needsUpdate = true }
  if (onLoad) onLoad(tx) }, onP, onE) }
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
@@ -48,6 +48,7 @@ function shrinkTex(root, lim, cv) {
 }
 // every car and part model is shrunk as it is parsed on phones: 15 cars at boot alone uploaded ~210 MB of 512 px textures
 if (IS_PHONE && window.W3) W3.onScene = s => shrinkTex(s, 256);
+else if (window.JSS_DEV && JSS_DEV.lock && window.W3) W3.onScene = s => shrinkTex(s, 512);   // family iPads (4 GB): 512 px model textures
 function tex(n, rep) { const k = n + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t }
 function texN(n, rep) { const k = n + '_n' + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '_n.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return TEX[k] = t }
 function cvTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }

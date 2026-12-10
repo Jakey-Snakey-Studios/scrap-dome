@@ -4,38 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>
-/* Jakey Snakey: iOS 26 Home Screen fix. Installed web apps report a viewport that stops short of the
-   bottom of the screen (a dark band, panels cut off). When running from the Home Screen, measure the real
-   screen height (100lvh) and stretch the full-screen layers and window.innerHeight to it. */
+/* Jakey Snakey: device profile + Home Screen fit (v2, Dec 10 2026). Replaces the Dec 9 Home Screen fix, which
+   re-measured on every resize and re-scanned the whole page on every HUD change (shaky screen, resolution jumps).
+   window.JSS_DEV: the family device this is (iPad mini 6, iPad 10th gen, iPhone Air, iPhone 15 Pro) with a fixed
+   render sharpness chosen once at launch. lock = never change resolution during play. */
 (function () {
-  var sa = (window.navigator.standalone === true) || (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches));
+  var sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height), dpr = window.devicePixelRatio || 1;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var P = { id: 'pc', name: 'Computer', dpr: Math.min(dpr, 2), tab: false, phone: false, ios: ios, tex: 1024, msaa: 4, lock: false };
+  var F = [['ipad-mini-6', 'iPad mini', 744, 1133, 1.4, 2], ['ipad-10', 'iPad', 820, 1180, 1.3, 2],
+           ['iphone-air', 'iPhone Air', 420, 912, 2, 4], ['iphone-15-pro', 'iPhone 15 Pro', 393, 852, 2, 4]];
+  for (var i = 0; i < F.length; i++) if (ios && Math.abs(sw - F[i][2]) <= 2 && Math.abs(sh - F[i][3]) <= 2) {
+    P = { id: F[i][0], name: F[i][1], dpr: Math.min(dpr, F[i][4]), tab: sw >= 600, phone: sw < 600, ios: true, tex: 512, msaa: F[i][5], lock: true, family: true }; break }
+  if (!P.family && ios) P = sw >= 600 ? { id: 'ipad', name: 'iPad', dpr: Math.min(dpr, 1.3), tab: true, phone: false, ios: true, tex: 512, msaa: 2, lock: true }
+                                      : { id: 'iphone', name: 'iPhone', dpr: Math.min(dpr, 2), tab: false, phone: true, ios: true, tex: 512, msaa: 2, lock: true };
+  else if (!P.family && (matchMedia('(pointer:coarse)').matches)) { P.phone = sw < 600; P.tab = sw >= 600; P.id = P.phone ? 'phone' : 'tablet'; P.name = P.phone ? 'Phone' : 'Tablet'; P.tex = 512; P.dpr = Math.min(dpr, P.phone ? 2 : 1.5) }
+  try { var q = new URLSearchParams(location.search); if (q.get('dpr')) P.dpr = +q.get('dpr') } catch (e) {}
+  window.JSS_DEV = P;
+  // ---- Home Screen fit: some iOS versions give installed web apps a viewport that stops short of the bottom.
+  var sa = (navigator.standalone === true) || (window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches));
   if (!sa) return;
   var de = document.documentElement, pr = document.createElement('div');
   pr.style.cssText = 'position:absolute;left:-9px;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
   de.appendChild(pr);
   var d = Object.getOwnPropertyDescriptor(window, 'innerHeight') || Object.getOwnPropertyDescriptor(Window.prototype, 'innerHeight');
   var raw = function () { return d && d.get ? d.get.call(window) : de.clientHeight };
-  var H = 0;
-  function measure() {
-    var ih = raw(), p = pr.offsetHeight, land = innerWidth > ih, sh = Math.max(screen.width, screen.height), sw = Math.min(screen.width, screen.height), cap = (land ? sw : sh) + 2;
-    H = (p > ih + 16 && p - ih < 160 && p <= cap) ? p : 0; return H;
-  }
+  var H = 0, lastW = -1, st = document.createElement('style'); de.appendChild(st);
+  function measure() { // only when the width changes (a real rotation); height-only resizes are ignored, so nothing can bounce
+    var w = window.innerWidth; if (w === lastW) return false; lastW = w;
+    var ih = raw(), p = pr.offsetHeight, cap = (w > ih ? sw : sh) + 2;
+    var h = (p > ih + 16 && p - ih < 160 && p <= cap) ? p : 0; if (h === H) return false; H = h; return true }
   try { Object.defineProperty(window, 'innerHeight', { configurable: true, get: function () { return H || raw() } }) } catch (e) {}
-  var st = document.createElement('style'); de.appendChild(st);
-  function apply() {
-    measure();
-    st.textContent = H ? 'html,body{height:' + H + 'px!important;min-height:' + H + 'px}' : '';
-    if (!document.body) return;
-    var all = document.body.querySelectorAll('*');
-    for (var i = 0; i < all.length; i++) { var el = all[i], c;
-      if (el.dataset.jssFit) { el.style.height = H ? H + 'px' : ''; el.style.bottom = H ? 'auto' : ''; continue }
-      c = getComputedStyle(el); if (c.position !== 'fixed' || c.top !== '0px' || c.bottom !== '0px') continue;
-      el.dataset.jssFit = 1; if (H) { el.style.height = H + 'px'; el.style.bottom = 'auto' } }
-  }
-  var tm = 0, later = function () { clearTimeout(tm); tm = setTimeout(apply, 60) };
+  function fit(el) { var c; if (el.dataset.jssFit) { el.style.height = H ? H + 'px' : ''; el.style.bottom = H ? 'auto' : ''; return }
+    c = getComputedStyle(el); if (c.position !== 'fixed' || c.top !== '0px' || c.bottom !== '0px') return;
+    el.dataset.jssFit = 1; if (H) { el.style.height = H + 'px'; el.style.bottom = 'auto' } }
+  function all() { st.textContent = H ? 'html,body{height:' + H + 'px!important;min-height:' + H + 'px}' : '';
+    if (!document.body || !H) return; var a = document.body.querySelectorAll('*'); for (var i = 0; i < a.length; i++) fit(a[i]) }
+  var pend = [], raf = 0;
+  function added(ms) { if (!H) return; for (var i = 0; i < ms.length; i++) for (var n = ms[i].addedNodes, k = 0; k < n.length; k++) if (n[k].nodeType === 1) pend.push(n[k]);
+    if (pend.length && !raf) raf = requestAnimationFrame(function () { raf = 0; var p = pend; pend = []; for (var i = 0; i < p.length; i++) if (p[i].isConnected) fit(p[i]) }) }
+  function check() { if (measure()) all() }
   measure();
-  addEventListener('DOMContentLoaded', function () { apply(); try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }) } catch (e) {} });
-  addEventListener('load', apply); addEventListener('resize', function () { measure(); later() }); addEventListener('orientationchange', function () { setTimeout(apply, 250) });
+  addEventListener('DOMContentLoaded', function () { all(); try { new MutationObserver(added).observe(document.body, { childList: true }) } catch (e) {} });
+  addEventListener('load', all); addEventListener('resize', check);
+  addEventListener('orientationchange', function () { setTimeout(check, 300); setTimeout(check, 900) });
 })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -890,7 +902,7 @@ HEMI = new THREE.HemisphereLight(0xcfe0ff, 0x6a5236, 1); SC.add(HEMI);
 const TL = new THREE.TextureLoader(), TEX = {};
 // phones and tablets: shrink big image textures as they load (2048 -> 1024 everywhere, 1024 -> 512 on phones). A quarter of the
 // graphics memory per texture; the city was running iPhones out of memory.
-if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) => _ld(url, tx => { const im = tx.image, lim = IS_PHONE ? 256 : 1024; /* phones: 256 keeps the whole city under ~60 MB of textures */
+if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) => _ld(url, tx => { const im = tx.image, lim = IS_PHONE ? 256 : window.JSS_DEV && JSS_DEV.lock ? 512 : 1024; /* phones: 256 keeps the whole city under ~60 MB of textures */
  if (im && im.width > lim) { const k = lim / M.max(im.width, im.height), c = document.createElement('canvas'); c.width = M.max(1, M.round(im.width * k)); c.height = M.max(1, M.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); tx.image = c; tx.needsUpdate = true }
  if (onLoad) onLoad(tx) }, onP, onE) }
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
@@ -906,6 +918,7 @@ function shrinkTex(root, lim, cv) {
 }
 // every car and part model is shrunk as it is parsed on phones: 15 cars at boot alone uploaded ~210 MB of 512 px textures
 if (IS_PHONE && window.W3) W3.onScene = s => shrinkTex(s, 256);
+else if (window.JSS_DEV && JSS_DEV.lock && window.W3) W3.onScene = s => shrinkTex(s, 512);   // family iPads (4 GB): 512 px model textures
 function tex(n, rep) { const k = n + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return TEX[k] = t }
 function texN(n, rep) { const k = n + '_n' + rep; if (TEX[k]) return TEX[k]; const t = TL.load('assets/tex/' + n + '_n.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return TEX[k] = t }
 function cvTex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }
@@ -3848,7 +3861,7 @@ function resize() {
  const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
  a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : ''; a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520);
  a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
- const base = M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base;
+ const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base;
  // only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size, even to the same value,
  // blanks it, and iPad Safari reports many tiny viewport changes (that was the flicker, and the churn could crash it)
  const key = W + 'x' + H + '@' + DPR; if (RD && key !== RSZK) { RSZK = key; RD.setPixelRatio(DPR); RD.setSize(W, H, false); RD.shadowMap.enabled = false; if (COMP) { COMP.setPixelRatio(DPR); COMP.setSize(W, H) } } CAM.aspect = W / H; CAM.updateProjectionMatrix(); stickLayout() }
@@ -3860,10 +3873,10 @@ addEventListener('resize', resizeSoon); addEventListener('orientationchange', ()
 
 // glow pass for capable hardware: bright things bleed light (tracers, fire, neon, lava)
 let COMP = null;
-function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {type: THREE.HalfFloatType, samples: 4}); COMP = new EffectComposer(RD, rt); COMP.setPixelRatio(DPR); COMP.setSize(W, H); COMP.addPass(new RenderPass(SC, CAM)); COMP.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82)); COMP.addPass(new OutputPass()) }
+function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {type: THREE.HalfFloatType, samples: window.JSS_DEV ? JSS_DEV.msaa : 4}); COMP = new EffectComposer(RD, rt); COMP.setPixelRatio(DPR); COMP.setSize(W, H); COMP.addPass(new RenderPass(SC, CAM)); COMP.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82)); COMP.addPass(new OutputPass()) }
 
 // ================= LOOP =================
-let HOLD = 0, PROF = null, RS = WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
+let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0, lkSlow = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
 let last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
 function frame(now) {
@@ -3877,7 +3890,9 @@ function frame(now) {
  // auto quality: step the resolution (and then shadows) down if frames run slow, back up if there is room
  // auto resolution: every second, nudge the drawing resolution down when frames run slow and back up when there is room.
  // small steps, so the picture softens gradually instead of jumping
- if (G && !paused && !HOLD && raw < .2 && S.set.q === 0) { slow += (raw - slow) * .08; qT += raw; if (qT > 1) { qT = 0;
+ // family devices (JSS_DEV.lock): the resolution is fixed at launch and never changes; if frames stay slow the glow switches off once instead
+ if (window.JSS_DEV && JSS_DEV.lock) { if (G && !paused && !HOLD && raw < .2 && QL < 2) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 45 ? lkSlow + raw : 0; if (lkSlow > 3) QL = 2 } }
+ else if (G && !paused && !HOLD && raw < .2 && S.set.q === 0) { slow += (raw - slow) * .08; qT += raw; if (qT > 1) { qT = 0;
   if (slow > 1 / 52 && RS > .72) { RS = M.max(.72, RS - (slow > 1 / 35 ? .08 : .04)); upT = 0; applyQ() } else if (slow < 1 / 58.5) { upT++; if (upT >= 10 && RS < 1 && RSUP < 2) { RS = M.min(1, RS + .05); upT = 0; RSUP++; applyQ() } } else upT = 0; QL = RS > .9 ? 0 : RS > .75 ? 1 : 2 } }
  const t0 = PROF ? performance.now() : 0;
  if (HOLD) { if (G && G.me) camFollow(1 / 30) } else tick(dt);

@@ -101,7 +101,7 @@ function resize() {
  const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
  a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : ''; a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520);
  a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
- const base = M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base;
+ const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base;
  // only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size, even to the same value,
  // blanks it, and iPad Safari reports many tiny viewport changes (that was the flicker, and the churn could crash it)
  const key = W + 'x' + H + '@' + DPR; if (RD && key !== RSZK) { RSZK = key; RD.setPixelRatio(DPR); RD.setSize(W, H, false); RD.shadowMap.enabled = false; if (COMP) { COMP.setPixelRatio(DPR); COMP.setSize(W, H) } } CAM.aspect = W / H; CAM.updateProjectionMatrix(); stickLayout() }
@@ -113,10 +113,10 @@ addEventListener('resize', resizeSoon); addEventListener('orientationchange', ()
 
 // glow pass for capable hardware: bright things bleed light (tracers, fire, neon, lava)
 let COMP = null;
-function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {type: THREE.HalfFloatType, samples: 4}); COMP = new EffectComposer(RD, rt); COMP.setPixelRatio(DPR); COMP.setSize(W, H); COMP.addPass(new RenderPass(SC, CAM)); COMP.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82)); COMP.addPass(new OutputPass()) }
+function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {type: THREE.HalfFloatType, samples: window.JSS_DEV ? JSS_DEV.msaa : 4}); COMP = new EffectComposer(RD, rt); COMP.setPixelRatio(DPR); COMP.setSize(W, H); COMP.addPass(new RenderPass(SC, CAM)); COMP.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .55, .5, .82)); COMP.addPass(new OutputPass()) }
 
 // ================= LOOP =================
-let HOLD = 0, PROF = null, RS = WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
+let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0, lkSlow = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
 let last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
 function frame(now) {
@@ -130,7 +130,9 @@ function frame(now) {
  // auto quality: step the resolution (and then shadows) down if frames run slow, back up if there is room
  // auto resolution: every second, nudge the drawing resolution down when frames run slow and back up when there is room.
  // small steps, so the picture softens gradually instead of jumping
- if (G && !paused && !HOLD && raw < .2 && S.set.q === 0) { slow += (raw - slow) * .08; qT += raw; if (qT > 1) { qT = 0;
+ // family devices (JSS_DEV.lock): the resolution is fixed at launch and never changes; if frames stay slow the glow switches off once instead
+ if (window.JSS_DEV && JSS_DEV.lock) { if (G && !paused && !HOLD && raw < .2 && QL < 2) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 45 ? lkSlow + raw : 0; if (lkSlow > 3) QL = 2 } }
+ else if (G && !paused && !HOLD && raw < .2 && S.set.q === 0) { slow += (raw - slow) * .08; qT += raw; if (qT > 1) { qT = 0;
   if (slow > 1 / 52 && RS > .72) { RS = M.max(.72, RS - (slow > 1 / 35 ? .08 : .04)); upT = 0; applyQ() } else if (slow < 1 / 58.5) { upT++; if (upT >= 10 && RS < 1 && RSUP < 2) { RS = M.min(1, RS + .05); upT = 0; RSUP++; applyQ() } } else upT = 0; QL = RS > .9 ? 0 : RS > .75 ? 1 : 2 } }
  const t0 = PROF ? performance.now() : 0;
  if (HOLD) { if (G && G.me) camFollow(1 / 30) } else tick(dt);
