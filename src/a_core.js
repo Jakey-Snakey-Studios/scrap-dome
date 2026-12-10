@@ -323,15 +323,14 @@ function announce(t) {
  try { if (voxSrc) try { voxSrc.stop() } catch (e) {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voxB; g.gain.value = 1.1; s.connect(g); g.connect(ac.destination); s.start(0, v[0], v[1]); voxSrc = s;
   if (musEl) { musEl.volume = .12 * mVol(); setTimeout(() => { if (musEl) musEl.volume = .4 * mVol() }, v[1] * 1000 + 200) } } catch (e) {}
 }
-// music: Kevin MacLeod tracks shared with Crumple Zone (CC BY 4.0)
-// race music: original fast techno / electro made for Scrap Dome (140-160 BPM), plus two of Kevin MacLeod's electronic tracks
-const TRACKS = ['neon-riot','scrap-reactor','pursuit-160','wreckage','nitro-surge','volatile-reaction','cipher'];
+// music: original fast techno / electro made for Scrap Dome (140-160 BPM), nothing slow
+const TRACKS = ['neon-riot','scrap-reactor','pursuit-160','wreckage','nitro-surge'];
 let musEl = null, musK = '';
 const mVol = () => S.set.music ? 1 : 0;
 function music(k) {
  if (!S.set.music || !S.set.sound) { if (musEl) musEl.pause(); return }
  if (k === musK && musEl && !musEl.paused) return; musK = k;
- const tr = k === 'menu' ? 'garage-idle' : pick(TRACKS.filter(t => t !== music.last)); music.last = tr;
+ const tr = k === 'menu' ? 'neon-riot' : pick(TRACKS.filter(t => t !== music.last)); music.last = tr;
  try { if (!musEl) { musEl = new Audio(); musEl.loop = false; musEl.addEventListener('ended', () => { musK = ''; music(G && !G.demo ? 'race' : 'menu') }) }
   musEl.src = 'assets/music/' + tr + '.mp3'; musEl.volume = .4 * mVol(); musEl.play().catch(() => {}) } catch (e) {}
 }

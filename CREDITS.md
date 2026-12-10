@@ -6,8 +6,7 @@
 Built from the shared base fleet (`fleet/` in this repo): detailed low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0, listed in crumple-zone/assets/CREDITS.txt) and "Fictional supercar - V12 Goblin" by ollitei (Sketchfab, CC BY 4.0). Re-centred, scaled, repainted and fitted with the Wreck Rally weapon and upgrade kit. 
 
 ## Music
-Neon Riot, Scrap Reactor, Pursuit 160, Wreckage, Nitro Surge and Garage Idle: original tracks made for Scrap Dome (synthesised, no samples).
-Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Tracks: Hitman, Volatile Reaction, Cut And Run, Iron Horse, Movement Proposition, Shiny Tech, Cipher, Enter The Party. Loaded from `../crumple-zone/assets/music`.
+Neon Riot, Scrap Reactor, Pursuit 160, Wreckage and Nitro Surge: original tracks made for Scrap Dome (synthesised, no samples).
 
 ## Effects And Sound
 Muzzle flash, tracer, smoke, flame, lightning and spark textures from the Kenney Particle Pack (kenney.nl), CC0 (fx/KENNEY-LICENSE.txt). Gun, impact, crash and special-weapon sounds are generated for this game by src/sfx_gen.py.

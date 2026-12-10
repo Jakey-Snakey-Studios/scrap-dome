@@ -833,15 +833,14 @@ function announce(t) {
  try { if (voxSrc) try { voxSrc.stop() } catch (e) {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voxB; g.gain.value = 1.1; s.connect(g); g.connect(ac.destination); s.start(0, v[0], v[1]); voxSrc = s;
   if (musEl) { musEl.volume = .12 * mVol(); setTimeout(() => { if (musEl) musEl.volume = .4 * mVol() }, v[1] * 1000 + 200) } } catch (e) {}
 }
-// music: Kevin MacLeod tracks shared with Crumple Zone (CC BY 4.0)
-// race music: original fast techno / electro made for Scrap Dome (140-160 BPM), plus two of Kevin MacLeod's electronic tracks
-const TRACKS = ['neon-riot','scrap-reactor','pursuit-160','wreckage','nitro-surge','volatile-reaction','cipher'];
+// music: original fast techno / electro made for Scrap Dome (140-160 BPM), nothing slow
+const TRACKS = ['neon-riot','scrap-reactor','pursuit-160','wreckage','nitro-surge'];
 let musEl = null, musK = '';
 const mVol = () => S.set.music ? 1 : 0;
 function music(k) {
  if (!S.set.music || !S.set.sound) { if (musEl) musEl.pause(); return }
  if (k === musK && musEl && !musEl.paused) return; musK = k;
- const tr = k === 'menu' ? 'garage-idle' : pick(TRACKS.filter(t => t !== music.last)); music.last = tr;
+ const tr = k === 'menu' ? 'neon-riot' : pick(TRACKS.filter(t => t !== music.last)); music.last = tr;
  try { if (!musEl) { musEl = new Audio(); musEl.loop = false; musEl.addEventListener('ended', () => { musK = ''; music(G && !G.demo ? 'race' : 'menu') }) }
   musEl.src = 'assets/music/' + tr + '.mp3'; musEl.volume = .4 * mVol(); musEl.play().catch(() => {}) } catch (e) {}
 }
@@ -3361,7 +3360,7 @@ $('tXfer').onclick = () => { audio(); let code = ''; try { code = btoa(unescape(
  $('xLoad').onclick = () => { try { const j = JSON.parse(decodeURIComponent(escape(atob($('xCode').value.trim())))); if (!j || !Array.isArray(j.owned) || !j.set) throw 0; localStorage.setItem(KEY, JSON.stringify(j)); $('xMsg').textContent = 'Loaded. Restarting…'; setTimeout(() => location.reload(), 700) } catch (e) { $('xMsg').textContent = 'That code did not work. Copy the whole thing and try again.' } } };
 $('tCred').onclick = () => { audio(); modal(`<h2>Credits</h2><div class="cred"><p><b>Scrap Dome</b> was built from the Wreck Rally and Crumple Zone garages.</p>
  <p>Car models: low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0), "Fictional supercar - V12 Goblin" by ollitei (CC BY 4.0), Quaternius LowPoly Cars and Free Low Poly Vehicles Pack by Rgsdev (CC0), Scitizia Rally Fleet 64 by kayquer (CC0). Re-centred, repainted and fitted with the Wreck Rally weapon and upgrade kit.</p>
- <p>Music by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0. Tracks: Hitman, Volatile Reaction, Cut And Run, Iron Horse, Movement Proposition, Shiny Tech, Cipher, Enter The Party.</p>
+ <p>Music: Neon Riot, Scrap Reactor, Pursuit 160, Wreckage and Nitro Surge, original tracks made for Scrap Dome.</p>
  <p>Impact sounds by Kenney (kenney.nl), CC0. Ground textures from Poly Haven, CC0. Fonts: Teko and Chakra Petch, SIL Open Font License. three.js, MIT licence.</p></div>`) };
 
 // ---------- results ----------
