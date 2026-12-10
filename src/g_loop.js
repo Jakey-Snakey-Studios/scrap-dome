@@ -119,6 +119,7 @@ function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {ty
 let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0, lkSlow = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
 let last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
+window.JSS_DIAG = () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 function frame(now) {
  requestAnimationFrame(frame);
  const raw = (now - last) / 1000, dt = M.min(1 / 20, raw); last = now; if (!RD) return;

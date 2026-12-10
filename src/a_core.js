@@ -258,8 +258,8 @@ function loadSnd() {
  if (window.SND) for (const k in SND) { try { ac.decodeAudioData(b64buf(SND[k]), b => SB[k] = b, () => {}) } catch (e) {} }
  // the Scrap Dome sound set: one file, every gun, hit, crash and special in it
  engLoad();
- fetch('sfx2.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => FXB = x, () => {})).catch(() => {});
- fetch('assets/vox.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => voxB = x, () => {})).catch(() => {});
+ fetch('sfx2.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => { FXB = x; window.JSS_NOTE && JSS_NOTE('Sounds Ready') }, () => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Decode'))).catch(() => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Load'));
+ fetch('assets/vox.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => { voxB = x; window.JSS_NOTE && JSS_NOTE('Voice Ready') }, () => window.JSS_NOTE && JSS_NOTE('Voice Failed'))).catch(() => window.JSS_NOTE && JSS_NOTE('Voice Failed To Load'));
 }
 function fx(n, v = 1, rate = 1, gap = .05) {
  const q = FXI[n]; if (!q || !FXB || !ac || !S.set.sound || v <= .01) return false; const t = ac.currentTime; if (t - (ST['fx' + n] || -9) < gap) return true; ST['fx' + n] = t;
