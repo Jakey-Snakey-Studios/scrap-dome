@@ -1273,15 +1273,15 @@ function crashFx(a, b, px, pz, nx, nz, j, wall) {
    if (!lt.air) { lt.vy = up * (zl === 'S' ? 1.2 : .7); lt.air = 1; lt.airT = 0 } if (zl === 'S' && k > 30) { const sd = side(lt, _s); lt.rollV += -M.sign((nx * sd.x + nz * sd.z) * dir || 1) * M.min(7, (k - 30) * .3); lt.vy = M.max(lt.vy, 4) } lt.w += rnd(-1, 1) * k * .09 }
   if ((a.me || b.me) && k > 22) G.hitStop = M.min(.06, .025 + k * .001);
   wheelHit(a, px, pz, k); wheelHit(b, px, pz, k); if (k > 18) { panelHit(a, za, k); panelHit(b, zb, k) }
-  if (a.me || b.me) { const other = a.me ? b : a, dealt = a.me ? dB : dA; if (k > 9) shake(M.min(1, k / 26)); if (dealt > 12 && other.alive) popTxt(other, (dealt > 30 ? 'MASSIVE HIT ' : 'HIT ') + M.round(dealt), dealt > 30 ? '#ffd23f' : '#fff'); if (k > 26) announce(pick(['demolition','smashing'])); buzz(k > 15 ? 40 : 15) }
- } else { hurt(a, dA, null, 'wall'); dent(a, px, pz, py, nx, nz, k * .8); if (a.me && k > 8) shake(M.min(.8, k / 30)) }
+  if (a.me || b.me) { const other = a.me ? b : a, dealt = a.me ? dB : dA; if (k > 9) shake(M.min(1, k / 26), a.me ? -nx : nx, a.me ? -nz : nz); if (dealt > 12 && other.alive) popTxt(other, (dealt > 30 ? 'MASSIVE HIT ' : 'HIT ') + M.round(dealt), dealt > 30 ? '#ffd23f' : '#fff'); if (k > 26) announce(pick(['demolition','smashing'])); buzz(k > 15 ? 40 : 15) }
+ } else { hurt(a, dA, null, 'wall'); dent(a, px, pz, py, nx, nz, k * .8); if (a.me && k > 8) shake(M.min(.8, k / 30), -nx, -nz) }
  const vol = clamp(k / 26, .15, 1), d2 = camDist2(px, pz); if (d2 < 3600) { (wall ? sfx.wall : sfx.crash)(vol * clamp(1 - M.sqrt(d2) / 70, .25, 1)) }
  sparks(px, py, pz, M.min(40, 6 + k * 1.3), nx, nz); if (k > 12) debris(a, px, py, pz, M.min(6, k / 8 | 0)); if (k > 12 && b) debris(b, px, py, pz, M.min(4, k / 10 | 0));
 }
 function hurt(c, d, by, how) {
  if (!c.alive || d <= 0 || !G || G.state !== 'run') return; if (c.me && DEV && S.set.dGod) return;
  if (c.shield > 0) d *= .25; if (how === 'gun') d *= c.ph.dodge || 1; if (c.me) d *= [.6, .8, 1][G.diff] * (G.t < 4 ? .5 : 1) * (G.o && G.o.arcade ? .65 : 1) * (G.mode === 'city' ? .7 : 1) * .75;
- c.hp -= d; if (by && by !== c) { c.lastHit = {by, t: G.t, how}; by.dealt += d; if (by.me) G.dealt += d }
+ c.hp -= d; if (by && by !== c) { c.lastHit = {by, t: G.t, how}; by.dealt += d; if (by.me) { G.dealt += d; if (d > 3 && how !== 'gun') c.hitF = M.min(.16, .07 + d * .004) } }
  if (c.me) { flashHit(d); if (d > 25) announce('ouch') }
  if (c.hp <= 0) wreck(c, how);
 }
@@ -1305,10 +1305,12 @@ function wheelHit(c, px, pz, k) { if (k < 6) return; const [u, v] = toLocal(c, p
 function panelHit(c, z, k) { if (z === 'S' || c.hp > c.hpMax * .7) return; if (M.random() < .5 + (k - 18) * .03) tearPanel(c, z === 'F') }
 function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.dentT = .3 }
 function wreck(c, how) {
+ c.hitF = 0; if (c.hitW) { for (const m of c.mats) if (m.emissive && m.userData.e0 !== undefined) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } c.hitW = false }
  c.alive = 0; c.hp = 0; c.deathT = G.t; c.place = G.cars.filter(o => o.alive).length + 1;
  const lh = c.lastHit && G.t - c.lastHit.t < 6 ? c.lastHit : null, killer = lh ? lh.by : null;
  explode(c.x, c.y + .8, c.z, 2.1, killer && killer !== c ? killer : null, 28, c); c.vy = 10 + rnd(4); c.air = 1; c.airT = 0; c.w += rnd(-5, 5); c.rollV += rnd(-1, 1) < 0 ? -rnd(3, 6) : rnd(3, 6); shake(camDist2(c.x, c.z) < 1600 ? .8 : .3);
  G.hitStop = M.max(G.hitStop || 0, c.me || (killer && killer.me) ? .16 : 0); fireball(c);
+ if (killer && killer.me && c !== killer && !G.demo && G.t - (G.slowAt || -9) > 2.5 && S.set.shake) { G.slowAt = G.t; G.slowD = G.slowT = .8; shake(.7, c.x - cam.x, c.z - cam.z) }
  for (const m of c.mats) { if (!m.color) continue; if (m.emissive && m.emissiveIntensity > .2) { m.emissiveIntensity = 0 } m.color.lerp(new THREE.Color('#1c1916'), .82); if (m.roughness !== undefined) m.roughness = .95; if (m.metalness !== undefined) m.metalness = .2; if (m.clearcoat) m.clearcoat = 0 }
  c.fireT = 14; const total = how === 'total'; dropSalvage(c, total ? 3 : 1); setTimeout(() => { if (G && c.mesh) explode(c.x, c.y + 1, c.z, 1.3, null, 0, c) }, 420); if (c.flipped > 0) c.flipped = 99;
  for (const w of c.md.wheels) if (!w.gone && M.random() < (total ? .75 : .45)) tearWheel(c, w); tearPanel(c, 1); if (total || M.random() < .6) tearPanel(c, 0); debris(c, c.x, c.y + 1, c.z, 10);
@@ -1497,7 +1499,8 @@ function fireGuns(c, dt) {
  for (let k = 0; k < 2; k++) { if (!c.me && k !== c.bar) continue; const [mx, mzz, my] = mz[k]; for (let pq = 0; pq < (g.pellets || 1); pq++) { const sp = rnd(-1, 1) * g.spread, ca = M.cos(sp), sa = M.sin(sp), dx = ax * ca - az * sa, dz = ax * sa + az * ca, dy = ay + rnd(-1, 1) * g.spread * .3, y0 = c.y + my;
   BUL.push({x: mx + dx * .2, y: y0, z: mzz + dz * .2, vx: dx * g.sp + c.vx, vy: dy * g.sp, vz: dz * g.sp + c.vz, t: (g.range || GUN_RANGE) / g.sp * (g.pellets ? rnd(.75, 1) : 1), dmg: g.dmg * c.ph.gun * (c.me ? 1.45 : 1.35), o: c, g, hit: null, tr: c.me || g.w > 2.5 ? 0 : c.bar, col: g.colC || (g.colC = new THREE.Color(g.col || '#ffd040')), w: g.w || 2});
   if (near && pq === 0) { MFL.push({x: mx, y: y0, z: mzz, dx, dy, dz, t: .07, s: rnd(1, 1.45) * (c.me ? 1.35 : 1), r: rnd(TAU)}); PADD.add(mx + dx * .35, y0, mzz + dz * .35, c.vx, 0, c.vz, .06, c.me ? 3.2 : 2.2, 6, 1, .8, .4, .95); if (c.me || M.random() < .4) PSMK.add(mx + dx * .5, y0 + .05, mzz + dz * .5, c.vx * .7 + dx * 3 + rnd(-.4, .4), rnd(.5, 1.2), c.vz * .7 + dz * 3 + rnd(-.4, .4), rnd(.4, .7), rnd(.25, .4), 1.8, .62, .6, .58, .22, -.3, 2.2); if (c.me) for (let e = 0; e < 2; e++) PADD.add(mx + dx * .4, y0, mzz + dz * .4, c.vx + (dx + rnd(-.5, .5)) * rnd(8, 16), rnd(-1, 2), c.vz + (dz + rnd(-.5, .5)) * rnd(8, 16), rnd(.08, .16), .18, 0, 1, .75, .35, 1, 6, 1) } c.rec = 1; } }
- if (c.me) { const [mx, mzz, my] = mz[0], [nx, nz] = mz[1]; lightAt((mx + nx) / 2 + ax * 1.2, c.y + my + .5, (mzz + nz) / 2 + az * 1.2, g.col || 0xffa030, 55, .09, c);
+ if (c.me) { cam.kx -= ax * .035; cam.kz -= az * .035; cam.ky += .008; /* recoil: each burst nudges the camera back a touch */
+  const [mx, mzz, my] = mz[0], [nx, nz] = mz[1]; lightAt((mx + nx) / 2 + ax * 1.2, c.y + my + .5, (mzz + nz) / 2 + az * 1.2, g.col || 0xffa030, 55, .09, c);
   c.shellT = (c.shellT || 0) + 1; if (c.shellT % 2 === 0) { const [ex, ez] = toWorld(c, c.md.muz && c.md.muz[0] ? c.md.muz[0][0] - .5 : c.L * .35, (c.shellT % 4 ? 1 : -1) * c.Wd * .6); debris(c, ex, c.y + my, ez, 1, '#d9a83a', .032) } if (c.shellT % 3 === 0) shake(.07) }
  else if (near && M.random() < .5) lightAt(mz[c.bar][0] + ax, c.y + mz[c.bar][2] + .5, mz[c.bar][1] + az, 0xffa030, 30, .08, c);
  if (near) { if (g.snd === 0) fx('zap', c.me ? .35 : .18 * dv(c.x, c.z), 2.4, .05); else { sfx.gun((c.me ? 1 : .5 * dv(c.x, c.z)) * (g.snd || 1)); if (g.snd && g.snd < 1 && c.me) shake(.12) } }
@@ -1935,7 +1938,7 @@ function puMake(k, x, z) {
   g.position.set(x, hgt(x, z), z); SC.add(g); PU.push({k, x, z, g, obj, beam: col2, halo, t: 0}) }
 function puAnim(dt) { scanTex.offset.y -= dt * .35; for (const p of PU) { if (p.t > 0) { if (p.pop > 0) { p.pop -= dt; p.g.visible = true; p.obj.scale.setScalar(M.max(.01, p.pop * 3)); p.halo.material.opacity = p.pop * 2 } else p.g.visible = false; continue }
   p.g.visible = true; const s = p.grow !== undefined ? (p.grow = M.min(1, p.grow + dt * 2.5)) : 1; if (!p.mag) p.obj.scale.setScalar(M.max(.01, s) * 1.5);
-  if (camDist2(p.x, p.z) < 55 * 55 && (p.lt = (p.lt || rnd(.3)) - dt) <= 0) { p.lt = .3; lightAt(p.mag ? p.mx : p.x, 2.2, p.mag ? p.mz : p.z, PUK[p.k][0], 26 + 10 * M.sin(G.t * 6 + p.x), .34, 'pu' + PU.indexOf(p)) } p.obj.position.y = 2.25 + M.sin(G.t * 2.6 + p.x) * .28; p.obj.rotation.y += dt * (p.k === 'cash' ? 3.8 : 1.8); if (p.obj.userData.hx) p.obj.userData.hx.rotation.z -= dt * 3.4;
+  if (camDist2(p.x, p.z) < 55 * 55 && (p.lt = (p.lt || rnd(.3)) - dt) <= 0) { p.lt = .3; lightAt(p.mag ? p.mx : p.x, 2.2, p.mag ? p.mz : p.z, PUK[p.k][0], 26 + 10 * M.sin(G.t * 6 + p.x), .34, 'pu' + PU.indexOf(p)) } p.obj.position.y = 2.25 + M.sin(G.t * 2.6 + p.x) * .28; if (!p.mag) { const cd = M.hypot(cam.x - p.x, cam.z - p.z); if (cd < 7) p.obj.scale.multiplyScalar(M.max(.04, (cd - 1.5) / 5.5)) } p.obj.rotation.y += dt * (p.k === 'cash' ? 3.8 : 1.8); if (p.obj.userData.hx) p.obj.userData.hx.rotation.z -= dt * 3.4;
   p.beam.material.opacity = .32 + .14 * M.sin(G.t * 4 + p.z); p.halo.material.opacity = .45 + .15 * M.sin(G.t * 5 + p.x) } }
 // SHOCKWAVE: every car has one. A ring of force that throws everything near you away, hurts it, and lifts it off the ground
 const AOE_CD = 5, AOE_R = 18;
@@ -3132,8 +3135,10 @@ function playerInput(c) {
 }
 
 // ================= CAMERA =================
-const cam = {x: 0, y: 30, z: 60, sh: 0, mode: 1, lx: 0, ly: 0, lz: 0};
-function shake(k) { cam.sh = M.max(cam.sh, k * (S.set.shake ? 1 : .25)) }
+const cam = {x: 0, y: 30, z: 60, sh: 0, mode: 1, lx: 0, ly: 0, lz: 0, kx: 0, ky: 0, kz: 0, nt: 0};
+// trauma shake: hits add trauma, the camera shakes by trauma squared with smooth noise and a little roll,
+// so small bumps barely move it and big hits really rock it. dx,dz (optional) also kick it away from the hit.
+function shake(k, dx, dz) { const s = S.set.shake ? 1 : .25; cam.sh = M.min(1.25, M.max(cam.sh, k * s) + k * s * .2); if (dx !== undefined) { const d = M.hypot(dx, dz) || 1; cam.kx += dx / d * k * s * .55; cam.kz += dz / d * k * s * .55; cam.ky -= k * s * .18 } }
 // adjustable camera: mouse wheel or pinch zooms, drag (mouse, or two fingers) swings round the car and tilts up and down; it all sticks except the swing, which eases back behind the car
 const camAdj = {orb: 0, idle: 9};
 { const zc = v => clamp(v, .55, 2.4), hc = v => clamp(v, -1.2, 4);
@@ -3169,13 +3174,19 @@ function camFollow(dt) {
  else {
   const cd = ([.74, 1, 1.32, 1.7][mode] || 1) * (S.set.camZ || 1), dist = 8.2 * cd * sz + v * .06, hh = (2.4 + 1.1 * cd) * sz + (S.set.camH || 0) * cd;
   let dist2 = dist; for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz); if (al < 0 || al > dist2 + o.r) continue; const lat = M.abs(-ox * fz + oz * fx); if (lat < o.r + .7) dist2 = M.max(3, al - o.r - .8) }
-  let tx = c.x - fx * dist2, tz = c.z - fz * dist2; const dd = sdf(tx, tz); if (dd < 1.5) { sdfN(tx, tz, _n); tx += _n.x * (1.5 - dd); tz += _n.z * (1.5 - dd) }
+  let tx = c.x - fx * dist2, tz = c.z - fz * dist2; const dd = sdf(tx, tz), cl = G.mode === 'city' ? 3.2 : 1.5; /* city shop fronts have awnings and signs that stick out past the wall: keep the camera clear of them */ if (dd < cl) { sdfN(tx, tz, _n); tx += _n.x * (cl - dd); tz += _n.z * (cl - dd) }
   const hd = M.hypot(tx - c.x, tz - c.z), ty2 = M.max(M.min(c.y + hh, c.y + 1.2 + hd * .75), hgt(tx, tz) + 1.2), k = M.min(1, dt * 9);
   cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty2, M.min(1, dt * 5)); cam.z = lerp(cam.z, tz, k);
   CAM.position.set(cam.x, cam.y, cam.z); cam.lx = c.x + fx * 3.5; cam.ly = c.y + 1.3 * sz - (S.set.camH || 0) * .18; cam.lz = c.z + fz * 3.5; CAM.lookAt(cam.lx, cam.ly, cam.lz);
   CAM.fov = lerp(CAM.fov, 60 + M.min(14, v * .28) + (c.boost ? 7 : 0), M.min(1, dt * 3)) }
- if (cam.sh > .01) { const s = cam.sh * .35; CAM.position.x += rnd(-s, s); CAM.position.y += rnd(-s, s) * .6; CAM.position.z += rnd(-s, s); cam.sh *= M.pow(.02, dt) }
- CAM.updateProjectionMatrix();
+ cam.nt += dt;
+ if (cam.sh > .01) { const tr = M.min(1, cam.sh) ** 2, t = cam.nt * 26, n = o => M.sin(t + o) * .55 + M.sin(t * 2.17 + o * 1.7) * .3 + M.sin(t * 4.3 + o * .6) * .15, s = tr * .7;
+  CAM.position.x += n(0) * s; CAM.position.y += n(3.1) * s * .6; CAM.position.z += n(7.4) * s; CAM.rotateZ(n(11.2) * tr * .045); cam.sh *= M.pow(.05, dt) }
+ // impact kick: a spring that snaps the camera away from a hit and settles back
+ const kd = M.pow(.0015, dt); cam.kx *= kd; cam.ky *= kd; cam.kz *= kd; CAM.position.x += cam.kx; CAM.position.y += cam.ky; CAM.position.z += cam.kz;
+ // takedown: the lens pulls in while time slows
+ if (G && G.slowT > 0) { const f0 = CAM.fov; CAM.fov -= 7 * M.min(1, G.slowT / (G.slowD || 1) * 1.6); CAM.updateProjectionMatrix(); CAM.fov = f0 }
+ else CAM.updateProjectionMatrix();
 }
 
 // ================= HUD =================
@@ -3233,6 +3244,8 @@ function tick(dt) {
  const run = G.state === 'run' || G.state === 'over';
  if (run) {
   if (G.hitStop > 0) { G.hitStop -= dt; dt *= .35 }
+  // takedown slow motion (Burnout style): drops to 30% speed and eases back to full over the takedown
+  else if (G.slowT > 0) { G.slowT -= dt; const u = 1 - M.max(0, G.slowT) / G.slowD; dt *= .3 + .7 * u * u }
   simAcc += dt; let n = 0;
   while (simAcc >= DT && n < 8) { simAcc -= DT; n++; G.t += DT;
    for (const c of G.cars) carStep(c, DT);
@@ -3257,6 +3270,8 @@ function tick(dt) {
    const sd = M.min(dt, .04); if (!(c.pv === c.pv) || c.pv === undefined) c.pv = 0; if (!(c.rv === c.rv) || c.rv === undefined) c.rv = 0; if (!(c.pitch === c.pitch)) c.pitch = 0; if (!(c.roll === c.roll)) c.roll = 0; if (c.hp < c.hpMax * .5 && v > 3 && c.alive) c.rv = (c.rv || 0) + rnd(-1, 1) * (1 - c.hp / c.hpMax) * 6 * sd;
    c.pv = (c.pv || 0) + ((tp - c.pitch) * 260 - c.pv * 17) * sd; c.pitch += c.pv * sd; c.rv = (c.rv || 0) + ((tr - c.roll) * 230 - c.rv * 15) * sd; c.roll += c.rv * sd }
   c.bobV = (c.bobV || 0) + (-(c.bob || 0) * 320 - (c.bobV || 0) * 15) * M.min(dt, .04); c.bob = (c.bob || 0) + c.bobV * M.min(dt, .04);
+  // hit flash: a car you slam blinks hot white for a few frames
+  if (c.hitF > 0 || c.hitW) { c.hitF = M.max(0, (c.hitF || 0) - dt); const w = c.hitF > 0 ? M.min(1, c.hitF / .07) : 0; for (const m of c.mats) if (m.emissive) { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.ei0 = m.emissiveIntensity } if (w > 0) { m.emissive.setHex(0xffffff); m.emissiveIntensity = .9 * w } else { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } } c.hitW = w > 0 }
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }

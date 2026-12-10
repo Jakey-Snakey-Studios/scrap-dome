@@ -130,8 +130,10 @@ function playerInput(c) {
 }
 
 // ================= CAMERA =================
-const cam = {x: 0, y: 30, z: 60, sh: 0, mode: 1, lx: 0, ly: 0, lz: 0};
-function shake(k) { cam.sh = M.max(cam.sh, k * (S.set.shake ? 1 : .25)) }
+const cam = {x: 0, y: 30, z: 60, sh: 0, mode: 1, lx: 0, ly: 0, lz: 0, kx: 0, ky: 0, kz: 0, nt: 0};
+// trauma shake: hits add trauma, the camera shakes by trauma squared with smooth noise and a little roll,
+// so small bumps barely move it and big hits really rock it. dx,dz (optional) also kick it away from the hit.
+function shake(k, dx, dz) { const s = S.set.shake ? 1 : .25; cam.sh = M.min(1.25, M.max(cam.sh, k * s) + k * s * .2); if (dx !== undefined) { const d = M.hypot(dx, dz) || 1; cam.kx += dx / d * k * s * .55; cam.kz += dz / d * k * s * .55; cam.ky -= k * s * .18 } }
 // adjustable camera: mouse wheel or pinch zooms, drag (mouse, or two fingers) swings round the car and tilts up and down; it all sticks except the swing, which eases back behind the car
 const camAdj = {orb: 0, idle: 9};
 { const zc = v => clamp(v, .55, 2.4), hc = v => clamp(v, -1.2, 4);
@@ -167,13 +169,19 @@ function camFollow(dt) {
  else {
   const cd = ([.74, 1, 1.32, 1.7][mode] || 1) * (S.set.camZ || 1), dist = 8.2 * cd * sz + v * .06, hh = (2.4 + 1.1 * cd) * sz + (S.set.camH || 0) * cd;
   let dist2 = dist; for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz); if (al < 0 || al > dist2 + o.r) continue; const lat = M.abs(-ox * fz + oz * fx); if (lat < o.r + .7) dist2 = M.max(3, al - o.r - .8) }
-  let tx = c.x - fx * dist2, tz = c.z - fz * dist2; const dd = sdf(tx, tz); if (dd < 1.5) { sdfN(tx, tz, _n); tx += _n.x * (1.5 - dd); tz += _n.z * (1.5 - dd) }
+  let tx = c.x - fx * dist2, tz = c.z - fz * dist2; const dd = sdf(tx, tz), cl = G.mode === 'city' ? 3.2 : 1.5; /* city shop fronts have awnings and signs that stick out past the wall: keep the camera clear of them */ if (dd < cl) { sdfN(tx, tz, _n); tx += _n.x * (cl - dd); tz += _n.z * (cl - dd) }
   const hd = M.hypot(tx - c.x, tz - c.z), ty2 = M.max(M.min(c.y + hh, c.y + 1.2 + hd * .75), hgt(tx, tz) + 1.2), k = M.min(1, dt * 9);
   cam.x = lerp(cam.x, tx, k); cam.y = lerp(cam.y, ty2, M.min(1, dt * 5)); cam.z = lerp(cam.z, tz, k);
   CAM.position.set(cam.x, cam.y, cam.z); cam.lx = c.x + fx * 3.5; cam.ly = c.y + 1.3 * sz - (S.set.camH || 0) * .18; cam.lz = c.z + fz * 3.5; CAM.lookAt(cam.lx, cam.ly, cam.lz);
   CAM.fov = lerp(CAM.fov, 60 + M.min(14, v * .28) + (c.boost ? 7 : 0), M.min(1, dt * 3)) }
- if (cam.sh > .01) { const s = cam.sh * .35; CAM.position.x += rnd(-s, s); CAM.position.y += rnd(-s, s) * .6; CAM.position.z += rnd(-s, s); cam.sh *= M.pow(.02, dt) }
- CAM.updateProjectionMatrix();
+ cam.nt += dt;
+ if (cam.sh > .01) { const tr = M.min(1, cam.sh) ** 2, t = cam.nt * 26, n = o => M.sin(t + o) * .55 + M.sin(t * 2.17 + o * 1.7) * .3 + M.sin(t * 4.3 + o * .6) * .15, s = tr * .7;
+  CAM.position.x += n(0) * s; CAM.position.y += n(3.1) * s * .6; CAM.position.z += n(7.4) * s; CAM.rotateZ(n(11.2) * tr * .045); cam.sh *= M.pow(.05, dt) }
+ // impact kick: a spring that snaps the camera away from a hit and settles back
+ const kd = M.pow(.0015, dt); cam.kx *= kd; cam.ky *= kd; cam.kz *= kd; CAM.position.x += cam.kx; CAM.position.y += cam.ky; CAM.position.z += cam.kz;
+ // takedown: the lens pulls in while time slows
+ if (G && G.slowT > 0) { const f0 = CAM.fov; CAM.fov -= 7 * M.min(1, G.slowT / (G.slowD || 1) * 1.6); CAM.updateProjectionMatrix(); CAM.fov = f0 }
+ else CAM.updateProjectionMatrix();
 }
 
 // ================= HUD =================
@@ -231,6 +239,8 @@ function tick(dt) {
  const run = G.state === 'run' || G.state === 'over';
  if (run) {
   if (G.hitStop > 0) { G.hitStop -= dt; dt *= .35 }
+  // takedown slow motion (Burnout style): drops to 30% speed and eases back to full over the takedown
+  else if (G.slowT > 0) { G.slowT -= dt; const u = 1 - M.max(0, G.slowT) / G.slowD; dt *= .3 + .7 * u * u }
   simAcc += dt; let n = 0;
   while (simAcc >= DT && n < 8) { simAcc -= DT; n++; G.t += DT;
    for (const c of G.cars) carStep(c, DT);
@@ -255,6 +265,8 @@ function tick(dt) {
    const sd = M.min(dt, .04); if (!(c.pv === c.pv) || c.pv === undefined) c.pv = 0; if (!(c.rv === c.rv) || c.rv === undefined) c.rv = 0; if (!(c.pitch === c.pitch)) c.pitch = 0; if (!(c.roll === c.roll)) c.roll = 0; if (c.hp < c.hpMax * .5 && v > 3 && c.alive) c.rv = (c.rv || 0) + rnd(-1, 1) * (1 - c.hp / c.hpMax) * 6 * sd;
    c.pv = (c.pv || 0) + ((tp - c.pitch) * 260 - c.pv * 17) * sd; c.pitch += c.pv * sd; c.rv = (c.rv || 0) + ((tr - c.roll) * 230 - c.rv * 15) * sd; c.roll += c.rv * sd }
   c.bobV = (c.bobV || 0) + (-(c.bob || 0) * 320 - (c.bobV || 0) * 15) * M.min(dt, .04); c.bob = (c.bob || 0) + c.bobV * M.min(dt, .04);
+  // hit flash: a car you slam blinks hot white for a few frames
+  if (c.hitF > 0 || c.hitW) { c.hitF = M.max(0, (c.hitF || 0) - dt); const w = c.hitF > 0 ? M.min(1, c.hitF / .07) : 0; for (const m of c.mats) if (m.emissive) { if (m.userData.e0 === undefined) { m.userData.e0 = m.emissive.getHex(); m.userData.ei0 = m.emissiveIntensity } if (w > 0) { m.emissive.setHex(0xffffff); m.emissiveIntensity = .9 * w } else { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } } c.hitW = w > 0 }
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
