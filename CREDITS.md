@@ -32,7 +32,7 @@ Wheels split out, body paint mapped to the game's paint, sized and reduced for p
 Crowd applause, car horn, thunder, rain, wind, glass, iron bar, hammer on concrete and fire: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0, via free-sfx-download (github.com/mydevspace2/free-sfx-download).
 
 ## Engine
-Recorded engine loops (muscle-car idle, low and high revs, sports-car mid) from the Performance Cars field recordings by muted.io (muted.io/performance-cars), CC0. Loop cuts prepared by karljayg/geodrive; levelled and packed for Scrap Dome by src/eng_rec.py.
+Engine sound made from "Chevrolet Corvette Z06 - engine and exhaust sound" by Odonnell Chevy Buick (YouTube), via Wikimedia Commons, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0). Changed: cut into five loops, held to a steady pitch, levelled and filtered (src/eng_rec.py).
 
 ## Weapon And Ability Sounds
 Horn, boost, shield, zap, freeze, lock-on, rail, lightning strike, implode, blink, tow, splat, spit, ghost, siren, spin, wind, roar, jet, black hole, boing and HUD beep are built from recordings by Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0, via free-sfx-download (github.com/mydevspace2/free-sfx-download).
