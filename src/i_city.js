@@ -5,9 +5,6 @@ const DIST = ['Rustworks', 'Downtown', 'Maple Heights', 'The Docks', 'Old Town',
 const GANGS = [['Rust Rats', '#b8452f'], ['The Suits', '#3a3a44'], ['Cul-de-Sac Crew', '#7fa37a'], ['Dock Dogs', '#2f6fb8'], ['Old Guard', '#8a6a3a'], ['Neon Kings', '#ff2e7e']];
 const COPSAY = ['THAT WAS A LOADING ZONE', 'I SAW YOU NOT PAY', 'I HAVE A LITTLE PRINTER', 'SIR. SIR. THE METER.', 'THIS IS GOING IN MY BINDER'];
 const CIVS = [[0, 'Commuter'], [0, 'Commuter'], [1, 'Pizza Guy'], [2, 'Ice Cream Guy'], [4, 'Soccer Mom'], [4, 'Carpool'], [5, 'Cab'], [5, 'Cab'], [6, 'Delivery Van'], [7, 'Farmer'], [13, 'Funeral Guy'], [17, 'Garbage Truck']];
-// phones: fewer kinds of car in the city. Every kind is its own model with 13 photo textures, and loading 16 kinds at once
-// ran iPhones out of memory on the loading screen. Phones get 4 traffic kinds, one police car and 2 gang cars, built one at a time.
-const CIVSP = IS_PHONE ? CIVS.filter(q => [0, 1, 4, 5].includes(q[0])) : CIVS, COPS = IS_PHONE ? [4] : [4, 6], GANGC = IS_PHONE ? [3, 10] : [3, 9, 10, 12];
 const TOD = [
  {tod: 0, sky: ['#4f8fd0', '#bcd8ee', '#e8dcc8'], fog: '#c4d0da', sun: [.7, 1.5, .5], sunC: '#fff4e0', sunI: 2.6, hemi: ['#d8e8ff', '#6a6a66', 1.1], night: 0},
  {tod: 1, sky: ['#2a2f5a', '#d07a50', '#f0b070'], fog: '#b98a78', sun: [-1, .55, .4], sunC: '#ffb070', sunI: 2, hemi: ['#b8a8c8', '#504038', .95], night: 0, lamps: 1},
@@ -245,18 +242,17 @@ function citySpot(minD, maxD, zone) { // a lane point that far from the player, 
 // traffic cars wait in a pool, so nothing has to be downloaded or assembled in the middle of a drive
 const CPOOL = {}, WARMMD = [];
 function civLook(i) { const cs = cos0(i); cs.paint = i === 5 ? '#ffd23f' : i === 17 ? '#3f7a4a' : i === 13 ? '#1a1a1e' : i === 2 ? '#f4c6d8' : pick(PAINT); cs.stripe = i === 5 ? 1 : 0; return cs }
-async function cityPrewarm(prog) { const civ = [...new Set(CIVSP.map(q => q[0]))], jobs = [];
+async function cityPrewarm(prog) { const civ = [...new Set(CIVS.map(q => q[0]))], jobs = [];
  for (const i of civ) jobs.push(async () => { const cs = civLook(i), md = await carModel(i, {up: up0(), cos: cs, sv: sv0(), gun: '', idx: 30}); (CPOOL[i] = CPOOL[i] || []).push({md, cs}); WARMMD.push(md) });
- for (const i of COPS) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 2, tires: 2, armor: 1}), cos: Object.assign(cos0(i), {paint: '#f2f2f2', stripe: 1, roof: 'bar', front: 'bull'}), sv: sv0(), gun: '', idx: 31}).then(md => WARMMD.push(md)));
- for (const i of GANGC) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 1, armor: 1, guns: 1, tires: 1}), cos: Object.assign(cos0(i), {stripe: 2, decal: 'flames'}), sv: sv0(), gun: 'mini', idx: 32}).then(md => WARMMD.push(md)));
- let done = 0; if (IS_PHONE) { for (const j of jobs) { try { await j() } catch (e) {} if (prog) prog(++done / jobs.length); await new Promise(r => setTimeout(r, 0)) } return }
- await Promise.all(jobs.map(j => j().catch(() => {}).then(() => prog && prog(++done / jobs.length)))) }
-function cityPoolTop() { if (!G || G.mode !== 'city' || G.poolT > G.t) return; G.poolT = G.t + 4; const civ = [...new Set(CIVSP.map(q => q[0]))], i = civ.find(k => !(CPOOL[k] && CPOOL[k].length)); if (i === undefined) return; const cs = civLook(i); carModel(i, {up: up0(), cos: cs, sv: sv0(), gun: '', idx: 30}).then(md => (CPOOL[i] = CPOOL[i] || []).push({md, cs})).catch(() => {}) }
+ for (const i of [4, 6]) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 2, tires: 2, armor: 1}), cos: Object.assign(cos0(i), {paint: '#f2f2f2', stripe: 1, roof: 'bar', front: 'bull'}), sv: sv0(), gun: '', idx: 31}).then(md => WARMMD.push(md)));
+ for (const i of [3, 9, 10, 12]) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 1, armor: 1, guns: 1, tires: 1}), cos: Object.assign(cos0(i), {stripe: 2, decal: 'flames'}), sv: sv0(), gun: 'mini', idx: 32}).then(md => WARMMD.push(md)));
+ let done = 0; await Promise.all(jobs.map(j => j().catch(() => {}).then(() => prog && prog(++done / jobs.length)))) }
+function cityPoolTop() { if (!G || G.mode !== 'city' || G.poolT > G.t) return; G.poolT = G.t + 4; const civ = [...new Set(CIVS.map(q => q[0]))], i = civ.find(k => !(CPOOL[k] && CPOOL[k].length)); if (i === undefined) return; const cs = civLook(i); carModel(i, {up: up0(), cos: cs, sv: sv0(), gun: '', idx: 30}).then(md => (CPOOL[i] = CPOOL[i] || []).push({md, cs})).catch(() => {}) }
 async function citySpawn(kind, o = {}) {
  const g0 = G; g0.pend++; let i, name, cs, up = up0(), hpK = .4, skill = .5, aggr = .5, gun = '';
- let pre = null; if (kind === 'civ') { const q = pick(CIVSP); i = q[0]; name = q[1]; pre = CPOOL[i] && CPOOL[i].pop(); cs = pre ? pre.cs : civLook(i) }
- else if (kind === 'cop') { i = o.big && !IS_PHONE ? 6 : 4; name = o.big ? 'Head Of Parking' : 'Parking Enforcement'; cs = cos0(i); cs.paint = '#f2f2f2'; cs.stripe = 1; cs.roof = 'bar'; cs.front = 'bull'; up.engine = 2; up.tires = 2; up.armor = o.big ? 3 : 1; hpK = o.big ? .9 : .55; skill = .75; aggr = .9 }
- else { i = pick(GANGC); name = GANGS[o.z][0]; cs = cos0(i); cs.paint = GANGS[o.z][1]; cs.stripe = 2; cs.decal = 'flames'; const t = M.min(3, S.tier); up.engine = t; up.armor = t; up.guns = t; up.tires = 1; hpK = .6 + t * .08; skill = .55 + t * .08; aggr = .7; gun = 'mini' }
+ let pre = null; if (kind === 'civ') { const q = pick(CIVS); i = q[0]; name = q[1]; pre = CPOOL[i] && CPOOL[i].pop(); cs = pre ? pre.cs : civLook(i) }
+ else if (kind === 'cop') { i = o.big ? 6 : 4; name = o.big ? 'Head Of Parking' : 'Parking Enforcement'; cs = cos0(i); cs.paint = '#f2f2f2'; cs.stripe = 1; cs.roof = 'bar'; cs.front = 'bull'; up.engine = 2; up.tires = 2; up.armor = o.big ? 3 : 1; hpK = o.big ? .9 : .55; skill = .75; aggr = .9 }
+ else { i = pick([3, 9, 10, 12]); name = GANGS[o.z][0]; cs = cos0(i); cs.paint = GANGS[o.z][1]; cs.stripe = 2; cs.decal = 'flames'; const t = M.min(3, S.tier); up.engine = t; up.armor = t; up.guns = t; up.tires = 1; hpK = .6 + t * .08; skill = .55 + t * .08; aggr = .7; gun = 'mini' }
  let md; if (pre) md = pre.md; else try { md = await carModel(i, {up, cos: cs, sv: sv0(), gun, idx: 30 + (g0.cars.length % 40)}) } catch (e) { g0.pend--; return null }
  g0.pend--; if (G !== g0) return null; const p = o.at || citySpot(o.minD || 85, o.maxD || 150, kind === 'gang' ? o.z : undefined); if (!p) return null;
  const c = mkCar(i, {name, model: md, up, sv: sv0(), guns: gun ? 1 : 0, gunK: 'mini', col: cs.paint, ai: mkAI({style: 'ram', skill, aggr}), x: p.x, z: p.z, h: p.h});

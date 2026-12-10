@@ -219,7 +219,7 @@ const KEY = 'scrapdome1';
 function retire() { for (const i of CARS.keys()) if (CARS[i].off) { if (S.owned[i] && i) { S.owned[i] = 0; S.money += CARS[i].price } if (S.car === i) S.car = 0; if (S.arcSel === i) S.arcSel = 0 } }
 const def0 = () => ({money:2500,car:0,owned:CARS.map((_, i) => i ? 0 : 1),up:CARS.map(up0),cos:CARS.map((_, i) => cos0(i)),gun:'mg',gunOwn:['mg'],wOwn:[],wLv:{},uLook:{},wLook:{},lo:{},tier:0,ev:{},best:{},
  st:{matches:0,wins:0,wrecks:0,dmg:0,wave:0},q:{mode:'brawl',arena:0,n:5,diff:1},
- set:{sound:1,music:1,voice:1,cam:1,shake:1,q:0,aim:1,fps:0,swap:0,phys:0,camv:1,auto:0,afH:1,afR:1,afB:1,camZ:1,camH:0,steer:1,bsz:1,rpm:1,rpmC:0,rpmM:7,gears:5},arc:{},aq:{mode:'brawl',arena:0,n:5,diff:1},sv:CARS.map(sv0),ff:CARS.map(() => 0)});
+ set:{sound:1,music:1,voice:1,cam:1,shake:1,q:0,aim:1,fps:0,swap:0,phys:0,camv:1,auto:0,afH:1,afR:1,afB:1,camZ:1,camH:0,steer:1,bsz:1,rpm:1,rpmC:0,rpmM:7},arc:{},aq:{mode:'brawl',arena:0,n:5,diff:1},sv:CARS.map(sv0),ff:CARS.map(() => 0)});
 let S = def0();
 function load() {
  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.owned) { const d = def0(); S = Object.assign(d, j); if (j.set && !j.set.camv) { j.set.cam = j.set.cam === 2 ? 4 : j.set.cam === 0 ? 0 : 2; j.set.camv = 1 } for (const k of ['st','q','set','aq']) S[k] = Object.assign(def0()[k], j[k] || {});
@@ -288,16 +288,13 @@ const sfx = {
 const ENGI = {lo:[0, 28800, 1100], mid:[28800, 28800, 2600], hi:[57600, 28800, 5200]}, ENGSR = 24000; let ENGB = null;
 function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => ENGB = x, () => {})).catch(() => {}) }
 // engine revs from road speed through a 5-speed box (m/s); shared by the engine sound and the rev counter
-// gearbox: 1-10 gears (Settings / garage), shift points spread up to ~56 m/s with longer upper gears
-const GEARB = {};
-function gearPts(n) { return GEARB[n] || (GEARB[n] = [0, ...Array.from({length: n - 1}, (_, k) => 56 * M.pow((k + 1) / n, 1.2)), 56]) }
-function engRpm(v, thr, boost) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n); let gi = 0; while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp((v - lo) / (hi - lo), 0, 1), rr = gi === 0 ? .12 + .85 * r : .4 + .6 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
+function engRpm(v, thr, boost) { const G = [0, 9, 17, 26, 36, 1e9]; let gi = 0; while (v > G[gi + 1]) gi++; const lo = G[gi], hi = gi < 4 ? G[gi + 1] : lo + 20, r = clamp((v - lo) / (hi - lo), 0, 1), rr = gi === 0 ? .12 + .85 * r : .4 + .6 * r; return {gi, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
 function engSet(v, thr, on, boost) {
  if (!ac || !ENGB) return;
  try {
   if (!eng) { const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; g.gain.value = 0; f.connect(g); g.connect(mg); eng = {g, f, gear:0, L:{}};
    for (const k in ENGI) { const q = ENGI[k], s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = ENGB; s.loop = true; s.loopStart = q[0] / ENGSR; s.loopEnd = (q[0] + q[1]) / ENGSR; gg.gain.value = 0; s.connect(gg); gg.connect(f); s.start(0, q[0] / ENGSR + M.random() * .5); eng.L[k] = {s, g:gg, rpm:q[2]} } }
-  const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost);
+  const t = ac.currentTime, G = [0, 9, 17, 26, 36, 1e9]; let gi = 0; while (v > G[gi + 1]) gi++; const lo = G[gi], hi = gi < 4 ? G[gi + 1] : lo + 20, r = clamp((v - lo) / (hi - lo), 0, 1), rr = gi === 0 ? .12 + .85 * r : .4 + .6 * r;
   if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * .45, t) }
   const rpm = 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0);
   // weights: idle loop below 1800, mid around 2600-3800, high above 4500

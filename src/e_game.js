@@ -292,22 +292,20 @@ function end(delay) { if (G.ended) return; G.ended = 1; G.state = 'over'; setTim
 
 // money bar under the health box: what's in the bank plus what this run has earned so far, counting up as it comes in
 let cashShow = -1, cashTgt = 0;
-const HE = {}, he = id => HE[id] || (HE[id] = document.getElementById(id)), txt = (id, v) => { const e = he(id); if (e && e._t !== v) { e._t = v; e.textContent = v } }, att = (id, k, v) => { const e = he(id); if (e && e['_' + k] !== v) { e['_' + k] = v; e.setAttribute(k, v) } };
-function cashHud(me) { const box = he('cashB'); if (!box) return; const arc = G.o && G.o.arcade !== undefined, hid = !!(arc || G.demo); if (box._h !== hid) { box._h = hid; box.classList.toggle('hide', hid) } if (hid) return;
+function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o && G.o.arcade !== undefined; box.classList.toggle('hide', arc || G.demo); if (arc || G.demo) return;
  let bank = S.money, run;
  if (G.mode === 'city') run = G.cityCash || 0;
  else { const t = G.tier || 0; run = M.round(G.wrecks * 300 * (1 + t * .6)) + M.round((G.dealt || 0) * 2.5 * (1 + t * .3)) + (me.salv || 0) * 8 + (G.cashAir || 0) + (G.cashPick || 0) + (G.cashProp || 0) + (G.cashWave || 0); bank += run }
- // the health box height only changes with layout: measure it now and then, and only touch the style when it moved
- const now = performance.now(); if (!(now < cashHud.t)) { cashHud.t = now + 1500; const hb = he('hpBox'); if (hb) { const h = hb.offsetHeight + 4; if (h !== cashHud.hh) { cashHud.hh = h; he('hud').style.setProperty('--hpH', h + 'px') } } }
+ const hb = $('hpBox'); if (hb && !cashHud.h) { cashHud.h = 1; requestAnimationFrame(() => { $('hud').style.setProperty('--hpH', (hb.offsetHeight + 4) + 'px'); cashHud.h = 0 }) }
  if (cashShow < 0 || bank < cashShow) cashShow = bank;
  if (bank > cashTgt && cashShow >= 0 && bank !== cashTgt) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop') } cashTgt = bank;
  cashShow = cashShow < bank ? M.min(bank, cashShow + M.max(1, (bank - cashShow) * .2)) : bank;
- txt('cashN', fmt(M.round(cashShow))); txt('cashE', run > 0 ? '+' + fmt(run) + (G.mode === 'city' ? ' today' : ' this match') : '') }
+ $('cashN').textContent = fmt(cashShow); $('cashE').textContent = run > 0 ? '+' + fmt(run) + (G.mode === 'city' ? ' today' : ' this match') : '' }
 
 // rev counter beside the speedo: needle sweeps 0-7k with a smoothed swing, gear in the middle, redline glows past 6k
 let rpmV = 900, rpmBuilt = '';
 const RPMC = ['#ff5a3c', '#3fd8ff', '#ffd23f', '#ff4ad8', '#5dff8a'];
-function rpmHud(me) { const st = S.set, el = he('rpmo'), on = (st.rpm ?? 1) !== 0; if (el._on !== on) { el._on = on; el.classList.toggle('hide', !on) } if (!on) return;
+function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0; el.classList.toggle('hide', !on); if (!on) return;
  const mx = st.rpmM || 7, col = RPMC[st.rpmC || 0] || RPMC[0], key = mx + col;
  if (rpmBuilt !== key) { rpmBuilt = key; let h = ''; const lab = mx <= 2.5 ? .5 : mx <= 6 ? 1 : mx <= 12 ? 2 : 4, tk = lab / 2; for (let k = 0, n = M.round(mx / tk); k <= n; k++) { const val = k * tk, a = (-135 + val / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = M.abs(val / lab - M.round(val / lab)) < 1e-6; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${String(val).replace(/^0\./, '.')}</text>` : '') }
   // redline: the top 15% of the dial
@@ -315,8 +313,8 @@ function rpmHud(me) { const st = S.set, el = he('rpmo'), on = (st.rpm ?? 1) !== 
   $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
  // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
  const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
- rpmV += (e.rpm * sc - rpmV) * .25; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; att('rpmL', 'transform', `rotate(${deg.toFixed(0)} 50 50)`);
- const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); txt('rpmG', g); const red = rpmV > mx * 850; if (el._r !== red) { el._r = red; el.classList.toggle('red', red) } }
+ rpmV += (e.rpm * sc - rpmV) * .25; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
+ const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > mx * 850) }
 
 // speedo dial to match the rev counter: ticks and numbers for this car's top speed, a smoothed needle over the glowing arc
 let spdV = 0, spdKey = 0;
@@ -324,5 +322,5 @@ function spdHud(me) { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = me.ph.vmax 
  if (spdKey !== mx) { spdKey = mx; const lab = mx <= 120 ? 20 : mx <= 260 ? 40 : mx <= 400 ? 80 : 100, tk = lab / 2; let h = '';
   for (let v = 0; v <= mx + .1; v += tk) { const a = (-135 + v / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = v % lab === 0; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${v}</text>` : '') }
   $('spdT').innerHTML = h }
- spdV += (kmh - spdV) * .3; const f = clamp(spdV / mx, 0, 1); att('spdL', 'transform', `rotate(${(-135 + f * 270).toFixed(0)} 50 50)`);
- }
+ spdV += (kmh - spdV) * .3; const f = clamp(spdV / mx, 0, 1); $('spdL').setAttribute('transform', `rotate(${(-135 + f * 270).toFixed(1)} 50 50)`);
+ $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1) }
