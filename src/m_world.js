@@ -2,6 +2,17 @@
 // Arena hazards (flame grates, saw pillars, mud pits), the crowd cheering big wrecks with camera flashes in the stands,
 // rain and lightning, wet roads that slide, spray off the tyres, speed lines and wind at high speed.
 
+// ===== recorded sounds for the world (CC0, BigSoundBank via free-sfx-download): crowd, horn, thunder, rain, wind, glass, metal, concrete, fire =====
+const REC = {b: {}, loading: 0, loops: {}};
+function recLoad() { if (REC.loading || !ac) return; REC.loading = 1; for (const k of ['cheer', 'honk', 'thunder', 'glass', 'clang', 'concrete', 'flame', 'rain', 'wind'])
+ fetch('assets/sfx/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(b => { REC.b[k] = b }).catch(() => {}) }
+function recPlay(k, v = .7, rate = 1) { if (!ac || !S.set.sound) return; recLoad(); const b = REC.b[k]; if (!b) return; try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); g.connect(sfxG); s.start() } catch (e) {} }
+function recLoop(k, v) { if (!ac) return; recLoad(); let L = REC.loops[k]; if (!L) { const b = REC.b[k]; if (!b) return; try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(sfxG); s.start(); L = REC.loops[k] = {s, g} } catch (e) { return } }
+ L.g.gain.setTargetAtTime(S.set.sound ? v : 0, ac.currentTime, .4) }
+function recHush() { if (!ac) return; for (const k in REC.loops) REC.loops[k].g.gain.setTargetAtTime(0, ac.currentTime, .15) }
+// distance falloff for a sound at x,z
+const recVol = (x, z, v, far = 60) => v * M.max(0, 1 - M.sqrt(camDist2(x, z)) / far);
+
 // ===== arena hazards =====
 const HZ = {list: [], stat: []};
 const hzM = {grate: new THREE.MeshStandardMaterial({color: '#2a2d31', metalness: .8, roughness: .4}), steel: new THREE.MeshStandardMaterial({color: '#8d939b', metalness: .9, roughness: .3}),
@@ -30,7 +41,7 @@ function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
 function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
  for (const h of HZ.list) {
   if (h.k === 'jet') { const cyc = (G.t + h.ph) % 7, warn = cyc > 4.2 && cyc < 5, on = cyc >= 5; h.ring.material.emissiveIntensity = on ? 4 : warn ? 1.5 + 1.5 * M.sin(G.t * 30) : .6;
-   if (on) { if (!h.on) { h.on = 1; if (camDist2(h.x, h.z) < 60 * 60) fx('flame', .5) } for (let n = 0; n < 3; n++) fire(h.x + rnd(-.7, .7), hgt(h.x, h.z) + .3 + rnd(0, 3.5), h.z + rnd(-.7, .7), 1.5); if (M.random() < .3) lightAt(h.x, 2.5, h.z, '#ff8a2a', 30, .12, 'hz' + h.x);
+   if (on) { if (!h.on) { h.on = 1; recPlay('flame', recVol(h.x, h.z, .7)) } for (let n = 0; n < 3; n++) fire(h.x + rnd(-.7, .7), hgt(h.x, h.z) + .3 + rnd(0, 3.5), h.z + rnd(-.7, .7), 1.5); if (M.random() < .3) lightAt(h.x, 2.5, h.z, '#ff8a2a', 30, .12, 'hz' + h.x);
     for (const c of G.cars) if (c.alive && !c.air && (c.x - h.x) ** 2 + (c.z - h.z) ** 2 < 2.4 * 2.4) { hurt(c, 32 * dt, null, 'fire'); if (c.fireT !== undefined) c.burnT = M.max(c.burnT || 0, 1.5); if (c.me && G.t - (h.said || -9) > 2) { h.said = G.t; say('FLAME GRATE!', .7, 'bad') } } }
    else h.on = 0 }
   else if (h.k === 'saw') { h.saw.rotation.y += dt * 14;
@@ -38,7 +49,7 @@ function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
   else if (h.k === 'wall') { if (h.broken) continue; for (const c of G.cars) { if (!c.alive) continue; const v = M.hypot(c.vx, c.vz); if (v < 11 || (c.x - h.x) ** 2 + (c.z - h.z) ** 2 > 2.4 * 2.4) continue;
     h.broken = 1; ARG.remove(h.g); const i = STAT.indexOf(h.so); if (i >= 0) STAT.splice(i, 1); c.vx *= .72; c.vz *= .72; for (let n = 0; n < 4; n++) smoke(h.x + rnd(-1, 1), .8, h.z + rnd(-1, 1), 0, 1.2); sparks(h.x, .8, h.z, 10, 0, 0);
     for (let n = 0; n < 18; n++) PADD.add(h.x + rnd(-1, 1), rnd(.4, 1.2), h.z + rnd(-1, 1), c.vx * .4 + rnd(-4, 4), rnd(3, 8), c.vz * .4 + rnd(-4, 4), rnd(.8, 1.4), rnd(.18, .32), 0, .72, .7, .66, 1, 16, .4);
-    if (camDist2(h.x, h.z) < 60 * 60) { fx('thud', .8); noise(.4, .25, 900, 'lowpass') } if (c.me) { popTxt(c, 'SMASHED THROUGH', '#e0a020'); cam.sh = M.max(cam.sh, .5) } break } }
+    if (camDist2(h.x, h.z) < 60 * 60) { fx('thud', .8); recPlay('concrete', recVol(h.x, h.z, .9), rnd(.85, 1.05)) } if (c.me) { popTxt(c, 'SMASHED THROUGH', '#e0a020'); cam.sh = M.max(cam.sh, .5) } break } }
   else if (h.k === 'mud') { for (const c of G.cars) { if (!c.alive || c.air || (c.hover > 0)) continue; if ((c.x - h.x) ** 2 + (c.z - h.z) ** 2 < h.r * h.r) { const k = 1 - M.min(.9, 2.2 * dt); c.vx *= k; c.vz *= k; const v = M.hypot(c.vx, c.vz); if (v > 3 && M.random() < .5) PSMK.add(c.x + rnd(-1, 1), .4, c.z + rnd(-1, 1), rnd(-2, 2), rnd(2, 4), rnd(-2, 2), .9, .5, 0, .29, .21, .13, .5, 1.2, 1); if (c.me && G.t - (h.said || -9) > 4) { h.said = G.t; popTxt(c, 'MUD', '#a07a4a') } } } } } }
 
 // ===== crowd: cheers and camera flashes when a car is wrecked =====
@@ -47,7 +58,7 @@ const flashMat = new THREE.SpriteMaterial({map: glowTex, color: '#ffffff', blend
 function crowdBuild() { for (const s of CROWD.fl) ARG && ARG.remove(s.s); CROWD.fl.length = 0; CROWD.alive = new Set(); if (!ARG || AR.shape === 'city') return;
  const n = IS_PHONE ? 24 : 48, R = ext() + 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.05, .05), s = new THREE.Sprite(flashMat.clone()); s.scale.set(2.4, 2.4, 1); s.material.opacity = 0;
   s.position.set(M.cos(a) * R * (AR.shape === 'circle' ? 1 : 1), (AR.bh || 6) + rnd(3, 9), M.sin(a) * R); ARG.add(s); CROWD.fl.push({s, t: 0}) } }
-function cheer(big) { if (ac && S.set.sound) { noise(big ? 2.4 : 1.6, big ? .32 : .22, 900, 'bandpass'); noise(big ? 2 : 1.3, .16, 2400, 'bandpass') } CROWD.n = big ? 26 : 14 }
+function cheer(big) { recPlay('cheer', big ? .75 : .5, rnd(.95, 1.05)); CROWD.n = big ? 26 : 14 }
 function crowdStep(dt) { if (!G || AR.shape === 'city') return;
  // a car that was alive last frame and isn't now: the crowd goes wild
  for (const c of G.cars) { if (c.alive) CROWD.alive.add(c); else if (CROWD.alive.has(c)) { CROWD.alive.delete(c); if (G.state === 'run') { cheer(c.boss || c.me); if (c.lastHit && c.lastHit.by === G.me && !c.me && M.random() < .7) feed(`<b style="color:#ffd23f">📢 ${pick(CALLS)}</b>`) } } }
@@ -67,6 +78,7 @@ function wxStep(dt) { if (!G) return; const mode = wxMode(), arena = AR.shape !=
  if (mode === 0) { if (G.t > WX.next) { WX.next = G.t + rnd(70, 160); WX.on = arena ? (AR.night && M.random() < .4 ? 1 : 0) : (M.random() < .55 ? 1 : 0); if (WX.on && G.state === 'run' && !G.demo) sub(arena ? 'Rain over the arena · it gets slippery' : 'Rain rolling in · roads get slippery', 2.4) } }
  else WX.on = mode === 2 ? 1 : 0;
  WX.amt += ((WX.on ? 1 : 0) - WX.amt) * M.min(1, dt * .35); G.wet = WX.amt;
+ if (ac) recLoop('rain', WX.amt * (AR.shape === 'city' ? .5 : .4));
  if (WX.amt < .02) { if (WX.lines) WX.lines.visible = false; return }
  wxInit(); WX.lines.visible = true; WX.lines.material.opacity = .42 * WX.amt;
  const fall = 26 * dt, wind = 3 * dt, cy = CAM.position.y, cx = CAM.position.x, cz = CAM.position.z, P = WX.pos;
@@ -76,7 +88,7 @@ function wxStep(dt) { if (!G) return; const mode = wxMode(), arena = AR.shape !=
  // spray off your tyres on a wet road
  const me = G.me; if (me && me.alive && !me.air) { const v = M.hypot(me.vx, me.vz); if (v > 9 && M.random() < WX.amt * .8) { const b = fwd(me, _f); PSMK.add(me.x - b.x * me.L * .5 + rnd(-.8, .8), .35, me.z - b.z * me.L * .5 + rnd(-.8, .8), -b.x * v * .2 + rnd(-1, 1), rnd(1, 2.5), -b.z * v * .2 + rnd(-1, 1), .8, .5, 0, .8, .85, .9, .35, 1.4, 1) } }
  // lightning: two quick flashes and a roll of thunder a moment later
- if (WX.amt > .7 && G.t > WX.bolt) { WX.bolt = G.t + rnd(14, 34); WX.flash = .55; if (ac && S.set.sound) { setTimeout(() => { noise(2.6, .4, 120, 'lowpass'); noise(1.4, .2, 380, 'lowpass') }, 500 + rnd(0, 900)) } }
+ if (WX.amt > .7 && G.t > WX.bolt) { WX.bolt = G.t + rnd(14, 34); WX.flash = .55; if (ac && S.set.sound) { setTimeout(() => recPlay('thunder', .85, rnd(.85, 1.05)), 500 + rnd(0, 900)) } }
  if (WX.flash > 0) { WX.flash -= dt; const k = WX.flash > .4 ? 1 : WX.flash > .3 ? 0 : WX.flash > .15 ? .7 : 0; HEMI.intensity = (HEMI.userData.i0 ?? (HEMI.userData.i0 = HEMI.intensity)) * (1 + k * 2.2); if (WX.flash <= 0) HEMI.intensity = HEMI.userData.i0 }
  else if (HEMI.userData.i0 != null) { HEMI.intensity = HEMI.userData.i0; delete HEMI.userData.i0 } }
 
@@ -87,15 +99,15 @@ function cityLife(dt) { if (!G || G.mode !== 'city' || G.state !== 'run') return
  const v = M.hypot(me.vx, me.vz), f = fwd(me, _f);
  // honk and swerve: a car in your path when you come in fast
  if (v > 14) for (const c of G.cars) { if (!c.alive || !c.civ || c.mad) continue; const dx = c.x - me.x, dz = c.z - me.z, d = M.hypot(dx, dz); if (d > 16 || d < 2) continue; const ahead = (dx * f.x + dz * f.z) / d; if (ahead < .7) continue;
-  if (G.t - (c.honkT || -9) > 3) { c.honkT = G.t; if (camDist2(c.x, c.z) < 40 * 40) { tone(392, .22, 'square', .035); tone(494, .22, 'square', .03) } }
+  if (G.t - (c.honkT || -9) > 3) { c.honkT = G.t; if (camDist2(c.x, c.z) < 40 * 40) recPlay('honk', recVol(c.x, c.z, .55, 40), rnd(.9, 1.1)) }
   const side = (dx * -f.z + dz * f.x) >= 0 ? 1 : -1; c.dodge = .6; c.dodgeS = side }
  for (const c of G.cars) if (c.dodge > 0) { c.dodge -= dt; const fz = fwd(me, _f); c.vx += -fz.z * c.dodgeS * 9 * dt; c.vz += fz.x * c.dodgeS * 9 * dt }
  // slam a shop front: glass everywhere
- if (v > 12 && citySdf(me.x, me.z) < 1.4 && G.t - (G.glassT || -9) > .8 && (() => { const e = .3, nx = citySdf(me.x + e, me.z) - citySdf(me.x - e, me.z), nz = citySdf(me.x, me.z + e) - citySdf(me.x, me.z - e), l = M.hypot(nx, nz) || 1; return (me.vx * nx + me.vz * nz) / l < -6 })()) { G.glassT = G.t; for (let n = 0; n < 26; n++) PADD.add(me.x + f.x * 2 + rnd(-1.5, 1.5), rnd(.6, 2.4), me.z + f.z * 2 + rnd(-1.5, 1.5), rnd(-5, 5) - f.x * 3, rnd(2, 6), rnd(-5, 5) - f.z * 3, rnd(.6, 1.1), rnd(.08, .16), 0, .75, .9, 1, 1, 14, .6); noise(.35, .18, 5200, 'highpass'); noise(.18, .12, 2600, 'bandpass'); cityCombo(15, 'SHOP FRONT') }
+ if (v > 12 && citySdf(me.x, me.z) < 1.4 && G.t - (G.glassT || -9) > .8 && (() => { const e = .3, nx = citySdf(me.x + e, me.z) - citySdf(me.x - e, me.z), nz = citySdf(me.x, me.z + e) - citySdf(me.x, me.z - e), l = M.hypot(nx, nz) || 1; return (me.vx * nx + me.vz * nz) / l < -6 })()) { G.glassT = G.t; for (let n = 0; n < 26; n++) PADD.add(me.x + f.x * 2 + rnd(-1.5, 1.5), rnd(.6, 2.4), me.z + f.z * 2 + rnd(-1.5, 1.5), rnd(-5, 5) - f.x * 3, rnd(2, 6), rnd(-5, 5) - f.z * 3, rnd(.6, 1.1), rnd(.08, .16), 0, .75, .9, 1, 1, 14, .6); recPlay('glass', .75, rnd(.9, 1.1)); cityCombo(15, 'SHOP FRONT') }
  // clip a lamp post: it folds over instead of stopping you
  const LP = CT && CT.lampPts; if (LP && v > 7) for (let n = 0; n < LP.length; n++) { const q = LP[n]; if (q.bent || (q.x - me.x) ** 2 + (q.z - me.z) ** 2 > 1.6 * 1.6) continue; q.bent = 1;
   const o = _lo, ang = M.atan2(me.vx, me.vz); o.position.set(q.x, KERB, q.z); o.rotation.set(0, ang, 0); o.rotateX(1.05); o.translateY(3.5); o.updateMatrix(); CT.lampPole.setMatrixAt(n, o.matrix); CT.lampPole.instanceMatrix.needsUpdate = true;
-  sparks(q.x, 1, q.z, 10, -me.vx / v, -me.vz / v); noise(.5, .2, 1800, 'bandpass'); me.vx *= .93; me.vz *= .93; cityCombo(20, 'LAMP POST') }
+  sparks(q.x, 1, q.z, 10, -me.vx / v, -me.vz / v); recPlay('clang', .7, rnd(.9, 1.15)); me.vx *= .93; me.vz *= .93; cityCombo(20, 'LAMP POST') }
  // each district tints the night air its own colour
  if (SC.fog) { const z = G.zone >= 0 && G.zone <= 5 ? G.zone : 1, tc = _wc.set(DFOG[z]); SC.fog.color.lerp(tc, M.min(1, dt * .6)) } }
 const _wc = new THREE.Color(), _lo = new THREE.Object3D();
@@ -112,14 +124,13 @@ function spotStep() { for (const s of SPOT.l) { const t = G.t * .35 + s.ph; s.g.
 const CALLS = ['WHAT A HIT!', 'Send that one to the scrapyard!', 'Lights out!', 'That car is now modern art.', 'Somebody call a tow truck!', 'Bodywork? What bodywork?', 'Flattened!', 'The crowd loves it!', 'Folded like a lawn chair!', 'That is going on the highlight reel!'];
 
 // ===== speed lines and wind =====
-let SPL = null, windG = null, windS = null;
+let SPL = null;
 function splInit() { SPL = document.createElement('canvas'); SPL.id = 'spl'; const w = 512, h = 512; SPL.width = w; SPL.height = h; const g = SPL.getContext('2d'); g.translate(w / 2, h / 2);
  for (let i = 0; i < 90; i++) { const a = rnd(TAU), r0 = rnd(150, 230), r1 = r0 + rnd(40, 110); g.strokeStyle = `rgba(255,255,255,${rnd(.15, .5)})`; g.lineWidth = rnd(.6, 2); g.beginPath(); g.moveTo(M.cos(a) * r0, M.sin(a) * r0); g.lineTo(M.cos(a) * r1, M.sin(a) * r1); g.stroke() }
  document.getElementById('app').appendChild(SPL) }
 function speedFx(dt) { const me = G && G.me; let k = 0; if (me && me.alive && G.state === 'run' && !G.demo) { const kmh = M.hypot(me.vx, me.vz) * 3.6; k = clamp((kmh - 170) / 140, 0, 1) }
  if (!SPL && k > 0) splInit(); if (SPL) { const o = (k * .55).toFixed(2); if (SPL._o !== o) { SPL._o = o; SPL.style.opacity = o } if (k > 0) SPL.style.transform = `scale(${(1.05 + .05 * M.sin(G.t * 40)).toFixed(3)}) rotate(${(G.t * 20 % 360).toFixed(0)}deg)` }
- if (ac && S.set.sound && nb) { if (!windG) { try { windS = ac.createBufferSource(); windS.buffer = nb; windS.loop = true; const fl = ac.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 700; fl.Q.value = .6; windG = ac.createGain(); windG.gain.value = 0; windS.connect(fl); fl.connect(windG); windG.connect(sfxG); windS.start() } catch (e) { windG = {gain: {value: 0}} } }
-  const tgt = k * .22 + (G && G.wet ? G.wet * .05 : 0); if (windG.gain.setTargetAtTime) windG.gain.setTargetAtTime(tgt, ac.currentTime, .25) } }
+ if (ac) recLoop('wind', k * .5 + (G && G.wet ? G.wet * .08 : 0)) }
 
 // dust kicked up behind cars on dirt floors (not when it's raining)
 function dustStep() { if (!G || G.state !== 'run' || AR.shape === 'city' || AR.ice || (G.wet || 0) > .3 || !/ground|dirt|sand|mud/.test(AR.tex || '')) return; const tc = new THREE.Color(AR.tint || '#c8a070');

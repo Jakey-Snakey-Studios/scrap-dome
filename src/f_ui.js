@@ -224,7 +224,7 @@ function arcResults(me, sv, place) {
 function ffReveal(i) { if (!G || !G.ffNew) return; G.ffNew = 0; setTimeout(() => modal(`<h2 style="color:${spOf(i)[4]}">Final Form</h2><p><b>${CARS[i].name}</b> is fully salvaged. It has rebuilt itself into its Final Form: lower, wider, and glowing. You will drive it from the next match on.</p>`), 900) }
 
 // ---------- pause ----------
-function pause() { if (!G || G.demo || G.ended || paused) return; paused = true; $('pInfo').textContent = G.mode === 'city' ? 'Scrap City · ' + DIST[M.max(0, G.zone)] : MODES[G.mode].n + ' · ' + G.arena.name; $('sPause').classList.remove('hide'); engSet(0, 0, false); if (musEl) musEl.volume = .15 * mVol() }
+function pause() { if (!G || G.demo || G.ended || paused) return; paused = true; recHush(); $('pInfo').textContent = G.mode === 'city' ? 'Scrap City · ' + DIST[M.max(0, G.zone)] : MODES[G.mode].n + ' · ' + G.arena.name; $('sPause').classList.remove('hide'); engSet(0, 0, false); if (musEl) musEl.volume = .15 * mVol() }
 function resume() { paused = false; $('sPause').classList.add('hide'); $('sModal').classList.add('hide'); if (musEl) musEl.volume = .4 * mVol() }
 $('pauseB').onclick = () => { audio(); pause() }; $('pRes').onclick = () => { sfx.click(); resume() };
 $('pRe').onclick = () => { sfx.click(); const o = G.o; paused = false; startMatch(o) };

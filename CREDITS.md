@@ -27,3 +27,6 @@ Weapon models: Quaternius (quaternius.com), CC0 public domain: Sci-Fi Modular Gu
 - Specter: "FREE Sci-Fi Vehicle 022" by Unity Fan (@unityfan777), CC0 - https://sketchfab.com/3d-models/eba7965b617d4b97a79dbb0a673934c4
 - Levitator: "Hover car" by Ihor SDK (@Igor.Friedman), CC BY 4.0 - https://sketchfab.com/3d-models/703eba5d2b60405dbeaf53552331ec24
 Wheels split out, body paint mapped to the game's paint, sized and reduced for phones and tablets.
+
+## World Sounds
+Crowd applause, car horn, thunder, rain, wind, glass, iron bar, hammer on concrete and fire: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0, via free-sfx-download (github.com/mydevspace2/free-sfx-download).
