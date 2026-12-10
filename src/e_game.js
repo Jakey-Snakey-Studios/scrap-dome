@@ -57,7 +57,7 @@ function introCard(on, o, A) { const el = $('intro'); $('app').classList.toggle(
 function mkAI(s) { return {style: s.style, skill: s.skill, aggr: s.aggr, tg: null, rt: 0, rev: 0, st: 0, rkT: rnd(4, 9), mnT: rnd(3, 6), fireT: 1.5, wpT: rnd(4, 8), spT: rnd(9, 15), seed: rnd(100), wob: 0} }
 function spawnWave() {
  G.wave++; const w = G.wave, n = M.min(1 + M.ceil(w * .7), 7), tier = M.min(3, (w - 1) / 3 | 0); say('WAVE ' + w, 2, 'good'); announce('wave ' + M.min(20, w)); sub(n + ' cars incoming');
- if (G.me && w > 1) { G.me.hp = M.min(G.me.hpMax, G.me.hp + G.me.hpMax * .25); G.me.rk = M.max(G.me.rk, 2); G.me.mn = M.max(G.me.mn, 2); popTxt(G.me, 'PIT CREW +25%', '#3fdc6a') }
+ if (G.me && w > 1) { { const miss = 1 - G.me.hp / G.me.hpMax; G.me.hp = M.min(G.me.hpMax, G.me.hp + G.me.hpMax * .25); startRepair(G.me, miss > 0 ? .25 / miss : 1) } G.me.rk = M.max(G.me.rk, 2); G.me.mn = M.max(G.me.mn, 2); popTxt(G.me, 'PIT CREW +25%', '#3fdc6a') }
  // the field is cleared of old wrecks first
  for (const c of G.cars.filter(c => !c.alive && !c.me)) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove() } G.cars = G.cars.filter(c => c.alive || c.me);
  for (let k = 0; k < n; k++) G.spawnQ.push({t: k * 1.4, tier, k});
@@ -271,7 +271,7 @@ function tick(dt) {
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
-  fixNormals(c, dt);
+  repairStep(c, dt); fixNormals(c, dt);
   if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) } } else skid(c, 0);
   // engine smoke, then fire, then a burning wreck
   const hf = c.hp / c.hpMax, [ex, ez] = toWorld(c, c.L * .55, 0);

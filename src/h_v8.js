@@ -364,7 +364,7 @@ function puStep(dt) {
   const me = G.me; if (me && me.alive && !p.mag && !G.demo && (me.x - p.x) ** 2 + (me.z - p.z) ** 2 < 13 * 13 && puWant(me, p.k)) { p.mag = 1; p.mx = p.x; p.mz = p.z; p.my = 0; p.mv = 3; for (const ch of p.g.children) ch.visible = ch === p.obj }
   if (p.mag) { if (!me || !me.alive) { puHome(p); continue } p.mv += dt * 55; const dx = me.x - p.mx, dz = me.z - p.mz, dy = me.y - p.my, d = M.hypot(dx, dz, dy) || 1, st = M.min(d, p.mv * dt); p.mx += dx / d * st; p.mz += dz / d * st; p.my += dy / d * st; p.g.position.set(p.mx, p.my, p.mz); p.obj.scale.setScalar(M.max(.35, M.min(1, d / 6)) * 1.5) }
   for (const c of G.cars) { const px = p.mag ? p.mx : p.x, pz = p.mag ? p.mz : p.z; if (p.mag && c !== me) continue; if (!c.alive || (c.x - px) ** 2 + (c.z - pz) ** 2 > (p.mag ? 4 : 10)) continue; if (c.ai && p.k === 'cash') continue; let ok = 1, txt = PUK[p.k][1];
-   if (p.k === 'fix') { if (c.hp >= c.hpMax * .98) ok = 0; else { c.hp = M.min(c.hpMax, c.hp + c.hpMax * .3); healFx(c) } }
+   if (p.k === 'fix') { if (c.hp >= c.hpMax * .98 && !c.lost) ok = 0; else { const miss = 1 - c.hp / c.hpMax; c.hp = M.min(c.hpMax, c.hp + c.hpMax * .3); healFx(c); startRepair(c, miss > 0 ? .3 / miss : 1) } }
    else if (p.k === 'wpn') { c.od = 8; c.rearCD = 0; txt = 'Overdrive: weapons fire faster' }
    else if (p.k === 'shield') { c.shield = M.max(c.shield, 8); if (c.me) fx('shield', .8) }
    else if (p.k === 'sp') { if (c.spCD <= 0) ok = 0; else { c.spCD = 0; txt = spOf(c.i)[1] + ' ready' } }

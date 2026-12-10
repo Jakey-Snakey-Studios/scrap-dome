@@ -158,6 +158,13 @@ if os.path.isfile(os.path.join(REC, 'bsb_truck-horn.opus')):
 # --- a cartoon spring: a fast rising twang with a wobble
 bo = t(.55)
 if 'boing' not in S: S['boing'] = sat(mix((0, np.sin(2 * np.pi * np.cumsum(260 + 520 * (1 - np.exp(-bo / .05)) + 90 * np.sin(2 * np.pi * 14 * bo) * np.exp(-bo / .2)) / SR) * ex(.55, .2, .004) * .9), (0, bp(noise(.05), 2000, 7000) * ex(.05, .008) * .5)), 1.6)
+# --- repair: a recorded heavy ratchet and a latch clunk (CC0, assets/lib/sfx) for the Carmageddon-style rebuild
+import os
+for k, fn in [('ratchet', 'mechanical-ratchet-heavy.mp3'), ('latch', 'mechanical-latch-heavy.mp3')]:
+    p = '/home/claude/assets/lib/sfx/' + fn
+    if os.path.exists(p) and k not in S:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True).stdout
+        S[k] = np.frombuffer(raw, np.int16).astype(np.float64) / 32767
 # --- pack: one sprite file with silent gaps, plus a JSON index
 GAP = n(.15); idx = {}; out = [np.zeros(GAP)]; pos = GAP
 for k, x in S.items():

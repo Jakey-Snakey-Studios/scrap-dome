@@ -246,6 +246,25 @@ function dent(c, px, pz, py, nx, nz, k) {
 // a corner that keeps taking hits loses its wheel; big front or rear hits pop the hood or trunk
 function wheelHit(c, px, pz, k) { if (k < 6) return; const [u, v] = toLocal(c, px, pz); for (const w of c.md.wheels) { if (w.gone || (w.x - u) ** 2 + (w.z - v) ** 2 > 3.2) continue; w.dmg = (w.dmg || 0) + k; if (w.dmg > (c.me ? 95 : 70) && c.lost < 2 && c.hp < c.hpMax * .75) tearWheel(c, w) } }
 function panelHit(c, z, k) { if (z === 'S' || c.hp > c.hpMax * .7) return; if (M.random() < .5 + (k - 18) * .03) tearPanel(c, z === 'F') }
+// repair (Carmageddon 2 style): the dents ease back out, bent wheels straighten and lost wheels bolt back on
+// over about 1.4 s, with a ratchet while it works and a clunk as the wheels go on. f = share of the damage undone
+function startRepair(c, f) {
+ if (!c.md || !c.alive) return; const near = c.me || camDist2(c.x, c.z) < 1600;
+ c.rep = {t: 0, T: 1.4, f: clamp(f, .25, 1), from: c.md.meshes.map(m => m.geometry.attributes.position.array.slice()), sp: 0};
+ if (near) { fx('ratchet', c.me ? .95 : .5 * dv(c.x, c.z), 1, .05); setTimeout(() => { if (c.rep) fx('ratchet', c.me ? .8 : .4 * dv(c.x, c.z), 1.12, .05) }, 560) }
+}
+function repairStep(c, dt) {
+ const R = c.rep; if (!R) return; R.t += dt; const u = M.min(1, R.t / R.T), e = u * u * (3 - 2 * u) * R.f;
+ c.md.meshes.forEach((m, j) => { const a = m.geometry.attributes.position.array, f0 = R.from[j], rest = m.userData.rest; if (!rest || !f0) return; for (let i = 0; i < a.length; i++) a[i] = f0[i] + (rest[i] - f0[i]) * e; m.geometry.attributes.position.needsUpdate = true; c.dirty.add(m) });
+ for (const w of c.md.wheels) { if (w.bend) w.bend *= 1 - M.min(1, dt * 2.6 * R.f); w.dmg = (w.dmg || 0) * (1 - M.min(1, dt * R.f)) }
+ // lost wheels pop back on just past halfway, springing to size with a clunk
+ if (!R.wh && u > .55) { R.wh = 1; let n = 0; if (R.f >= .3) for (const w of c.md.wheels) if (w.gone) { w.gone = 0; w.dmg = 0; w.bend = 0; w.piv.visible = true; w.grow = 0; n++ }
+  if (n) { c.lost = M.max(0, (c.lost || 0) - n); if (!c.lost) { c.pull = 0; c.lean2 = 0; c.pitch2 = 0 } fx('latch', c.me ? 1 : .5 * dv(c.x, c.z), 1, .05); if (c.me) { sub(n > 1 ? 'Wheels back on' : 'Wheel back on'); shake(.2) } } }
+ for (const w of c.md.wheels) if (w.grow !== undefined) { w.grow = M.min(1, w.grow + dt * 5); const g = w.grow, s = 1 + 2.7 * (g - 1) ** 3 + 1.7 * (g - 1) ** 2; w.piv.scale.setScalar(M.max(.01, s)); if (g >= 1) { w.piv.scale.setScalar(1); delete w.grow } }
+ // welding sparks while it works
+ if ((R.sp -= dt) <= 0 && u < .9 && camDist2(c.x, c.z) < 2500) { R.sp = .09; const [sx, sz] = toWorld(c, rnd(-.45, .45) * c.L, rnd(-.5, .5) * c.Wd); sparks(sx, c.y + rnd(.3, 1.1), sz, 3, rnd(-.5, .5), rnd(-.5, .5)) }
+ if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0 }
+}
 function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.dentT = .3 }
 function wreck(c, how) {
  c.hitF = 0; if (c.hitW) { for (const m of c.mats) if (m.emissive && m.userData.e0 !== undefined) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } c.hitW = false }

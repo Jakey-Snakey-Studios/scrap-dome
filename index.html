@@ -771,7 +771,7 @@ function audio() {
  } catch (e) {}
 }
 function b64buf(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer }
-const FXI = {"gat1": [0.15, 0.2], "gat2": [0.5, 0.2012], "gat3": [0.8511, 0.2081], "hit1": [1.2092, 0.1994], "hit2": [1.5586, 0.22], "hit3": [1.9286, 0.22], "crash1": [2.2986, 0.2865], "crash2": [2.7351, 0.36], "crash3": [3.2451, 0.8], "crash4": [4.1951, 0.8366], "wall": [5.1817, 0.55], "thud": [5.8817, 0.3], "wheel": [6.3317, 0.4199], "boom1": [6.9016, 1.3], "boom2": [8.3516, 1.46], "boom3": [9.9616, 0.5916], "missile": [10.7032, 0.7], "salvo": [11.5532, 0.77], "toomp": [12.4732, 0.45], "thunk": [13.0732, 0.45], "fwpop": [13.6732, 0.8], "zap": [14.6232, 0.6], "freeze": [15.3732, 0.9], "horn": [16.4232, 1.0], "pound": [17.5732, 0.9], "blink": [18.6232, 0.5], "rail": [19.2732, 0.6767], "lock": [20.0999, 0.8968], "strike": [21.1466, 1.5], "hole": [22.7966, 2.6968], "implode": [25.6434, 1.2], "flame": [26.9934, 0.8], "tow": [27.9434, 0.7], "splat": [28.7934, 0.5], "spit": [29.4434, 0.45], "ghost": [30.0434, 1.6], "wail": [31.7934, 0.9], "spin": [32.8434, 1.4], "wind": [34.3934, 1.6], "roar": [36.1434, 1.2], "jet": [37.4934, 2.0], "shield": [39.6434, 0.8953], "boost": [40.6887, 0.7], "flip": [41.5388, 0.9], "boing": [42.5887, 0.55], "beep": [43.2888, 0.0568]}; let FXB = null;
+const FXI = {"gat1": [0.15, 0.2], "gat2": [0.5, 0.2012], "gat3": [0.8511, 0.2081], "hit1": [1.2092, 0.1994], "hit2": [1.5586, 0.22], "hit3": [1.9286, 0.22], "crash1": [2.2986, 0.2865], "crash2": [2.7351, 0.36], "crash3": [3.2451, 0.8], "crash4": [4.1951, 0.8366], "wall": [5.1817, 0.55], "thud": [5.8817, 0.3], "wheel": [6.3317, 0.4199], "boom1": [6.9016, 1.3], "boom2": [8.3516, 1.46], "boom3": [9.9616, 0.5916], "missile": [10.7032, 0.7], "salvo": [11.5532, 0.77], "toomp": [12.4732, 0.45], "thunk": [13.0732, 0.45], "fwpop": [13.6732, 0.8], "zap": [14.6232, 0.6], "freeze": [15.3732, 0.9], "horn": [16.4232, 1.0], "pound": [17.5732, 0.9], "blink": [18.6232, 0.5], "rail": [19.2732, 0.6767], "lock": [20.0999, 0.8968], "strike": [21.1466, 1.5], "hole": [22.7966, 2.6968], "implode": [25.6434, 1.2], "flame": [26.9934, 0.8], "tow": [27.9434, 0.7], "splat": [28.7934, 0.5], "spit": [29.4434, 0.45], "ghost": [30.0434, 1.6], "wail": [31.7934, 0.9], "spin": [32.8434, 1.4], "wind": [34.3934, 1.6], "roar": [36.1434, 1.2], "jet": [37.4934, 2.0], "shield": [39.6434, 0.8953], "boost": [40.6887, 0.7], "flip": [41.5388, 0.9], "boing": [42.5887, 0.55], "beep": [43.2888, 0.0568], "ratchet": [43.7955, 0.532], "latch": [44.6275, 0.1905]}; let FXB = null;
 function loadSnd() {
  if (window.SND) for (const k in SND) { try { ac.decodeAudioData(b64buf(SND[k]), b => SB[k] = b, () => {}) } catch (e) {} }
  // the Scrap Dome sound set: one file, every gun, hit, crash and special in it
@@ -1306,6 +1306,25 @@ function dent(c, px, pz, py, nx, nz, k) {
 // a corner that keeps taking hits loses its wheel; big front or rear hits pop the hood or trunk
 function wheelHit(c, px, pz, k) { if (k < 6) return; const [u, v] = toLocal(c, px, pz); for (const w of c.md.wheels) { if (w.gone || (w.x - u) ** 2 + (w.z - v) ** 2 > 3.2) continue; w.dmg = (w.dmg || 0) + k; if (w.dmg > (c.me ? 95 : 70) && c.lost < 2 && c.hp < c.hpMax * .75) tearWheel(c, w) } }
 function panelHit(c, z, k) { if (z === 'S' || c.hp > c.hpMax * .7) return; if (M.random() < .5 + (k - 18) * .03) tearPanel(c, z === 'F') }
+// repair (Carmageddon 2 style): the dents ease back out, bent wheels straighten and lost wheels bolt back on
+// over about 1.4 s, with a ratchet while it works and a clunk as the wheels go on. f = share of the damage undone
+function startRepair(c, f) {
+ if (!c.md || !c.alive) return; const near = c.me || camDist2(c.x, c.z) < 1600;
+ c.rep = {t: 0, T: 1.4, f: clamp(f, .25, 1), from: c.md.meshes.map(m => m.geometry.attributes.position.array.slice()), sp: 0};
+ if (near) { fx('ratchet', c.me ? .95 : .5 * dv(c.x, c.z), 1, .05); setTimeout(() => { if (c.rep) fx('ratchet', c.me ? .8 : .4 * dv(c.x, c.z), 1.12, .05) }, 560) }
+}
+function repairStep(c, dt) {
+ const R = c.rep; if (!R) return; R.t += dt; const u = M.min(1, R.t / R.T), e = u * u * (3 - 2 * u) * R.f;
+ c.md.meshes.forEach((m, j) => { const a = m.geometry.attributes.position.array, f0 = R.from[j], rest = m.userData.rest; if (!rest || !f0) return; for (let i = 0; i < a.length; i++) a[i] = f0[i] + (rest[i] - f0[i]) * e; m.geometry.attributes.position.needsUpdate = true; c.dirty.add(m) });
+ for (const w of c.md.wheels) { if (w.bend) w.bend *= 1 - M.min(1, dt * 2.6 * R.f); w.dmg = (w.dmg || 0) * (1 - M.min(1, dt * R.f)) }
+ // lost wheels pop back on just past halfway, springing to size with a clunk
+ if (!R.wh && u > .55) { R.wh = 1; let n = 0; if (R.f >= .3) for (const w of c.md.wheels) if (w.gone) { w.gone = 0; w.dmg = 0; w.bend = 0; w.piv.visible = true; w.grow = 0; n++ }
+  if (n) { c.lost = M.max(0, (c.lost || 0) - n); if (!c.lost) { c.pull = 0; c.lean2 = 0; c.pitch2 = 0 } fx('latch', c.me ? 1 : .5 * dv(c.x, c.z), 1, .05); if (c.me) { sub(n > 1 ? 'Wheels back on' : 'Wheel back on'); shake(.2) } } }
+ for (const w of c.md.wheels) if (w.grow !== undefined) { w.grow = M.min(1, w.grow + dt * 5); const g = w.grow, s = 1 + 2.7 * (g - 1) ** 3 + 1.7 * (g - 1) ** 2; w.piv.scale.setScalar(M.max(.01, s)); if (g >= 1) { w.piv.scale.setScalar(1); delete w.grow } }
+ // welding sparks while it works
+ if ((R.sp -= dt) <= 0 && u < .9 && camDist2(c.x, c.z) < 2500) { R.sp = .09; const [sx, sz] = toWorld(c, rnd(-.45, .45) * c.L, rnd(-.5, .5) * c.Wd); sparks(sx, c.y + rnd(.3, 1.1), sz, 3, rnd(-.5, .5), rnd(-.5, .5)) }
+ if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0 }
+}
 function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.dentT = .3 }
 function wreck(c, how) {
  c.hitF = 0; if (c.hitW) { for (const m of c.mats) if (m.emissive && m.userData.e0 !== undefined) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } c.hitW = false }
@@ -2018,7 +2037,7 @@ function puStep(dt) {
   const me = G.me; if (me && me.alive && !p.mag && !G.demo && (me.x - p.x) ** 2 + (me.z - p.z) ** 2 < 13 * 13 && puWant(me, p.k)) { p.mag = 1; p.mx = p.x; p.mz = p.z; p.my = 0; p.mv = 3; for (const ch of p.g.children) ch.visible = ch === p.obj }
   if (p.mag) { if (!me || !me.alive) { puHome(p); continue } p.mv += dt * 55; const dx = me.x - p.mx, dz = me.z - p.mz, dy = me.y - p.my, d = M.hypot(dx, dz, dy) || 1, st = M.min(d, p.mv * dt); p.mx += dx / d * st; p.mz += dz / d * st; p.my += dy / d * st; p.g.position.set(p.mx, p.my, p.mz); p.obj.scale.setScalar(M.max(.35, M.min(1, d / 6)) * 1.5) }
   for (const c of G.cars) { const px = p.mag ? p.mx : p.x, pz = p.mag ? p.mz : p.z; if (p.mag && c !== me) continue; if (!c.alive || (c.x - px) ** 2 + (c.z - pz) ** 2 > (p.mag ? 4 : 10)) continue; if (c.ai && p.k === 'cash') continue; let ok = 1, txt = PUK[p.k][1];
-   if (p.k === 'fix') { if (c.hp >= c.hpMax * .98) ok = 0; else { c.hp = M.min(c.hpMax, c.hp + c.hpMax * .3); healFx(c) } }
+   if (p.k === 'fix') { if (c.hp >= c.hpMax * .98 && !c.lost) ok = 0; else { const miss = 1 - c.hp / c.hpMax; c.hp = M.min(c.hpMax, c.hp + c.hpMax * .3); healFx(c); startRepair(c, miss > 0 ? .3 / miss : 1) } }
    else if (p.k === 'wpn') { c.od = 8; c.rearCD = 0; txt = 'Overdrive: weapons fire faster' }
    else if (p.k === 'shield') { c.shield = M.max(c.shield, 8); if (c.me) fx('shield', .8) }
    else if (p.k === 'sp') { if (c.spCD <= 0) ok = 0; else { c.spCD = 0; txt = spOf(c.i)[1] + ' ready' } }
@@ -3107,7 +3126,7 @@ function introCard(on, o, A) { const el = $('intro'); $('app').classList.toggle(
 function mkAI(s) { return {style: s.style, skill: s.skill, aggr: s.aggr, tg: null, rt: 0, rev: 0, st: 0, rkT: rnd(4, 9), mnT: rnd(3, 6), fireT: 1.5, wpT: rnd(4, 8), spT: rnd(9, 15), seed: rnd(100), wob: 0} }
 function spawnWave() {
  G.wave++; const w = G.wave, n = M.min(1 + M.ceil(w * .7), 7), tier = M.min(3, (w - 1) / 3 | 0); say('WAVE ' + w, 2, 'good'); announce('wave ' + M.min(20, w)); sub(n + ' cars incoming');
- if (G.me && w > 1) { G.me.hp = M.min(G.me.hpMax, G.me.hp + G.me.hpMax * .25); G.me.rk = M.max(G.me.rk, 2); G.me.mn = M.max(G.me.mn, 2); popTxt(G.me, 'PIT CREW +25%', '#3fdc6a') }
+ if (G.me && w > 1) { { const miss = 1 - G.me.hp / G.me.hpMax; G.me.hp = M.min(G.me.hpMax, G.me.hp + G.me.hpMax * .25); startRepair(G.me, miss > 0 ? .25 / miss : 1) } G.me.rk = M.max(G.me.rk, 2); G.me.mn = M.max(G.me.mn, 2); popTxt(G.me, 'PIT CREW +25%', '#3fdc6a') }
  // the field is cleared of old wrecks first
  for (const c of G.cars.filter(c => !c.alive && !c.me)) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove() } G.cars = G.cars.filter(c => c.alive || c.me);
  for (let k = 0; k < n; k++) G.spawnQ.push({t: k * 1.4, tier, k});
@@ -3321,7 +3340,7 @@ function tick(dt) {
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
-  fixNormals(c, dt);
+  repairStep(c, dt); fixNormals(c, dt);
   if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) } } else skid(c, 0);
   // engine smoke, then fire, then a burning wreck
   const hf = c.hp / c.hpMax, [ex, ez] = toWorld(c, c.L * .55, 0);
@@ -3913,7 +3932,7 @@ if (/showcase/.test(location.hash)) { document.documentElement.classList.add('sh
   const pu = PU.find(p => p.pop > 0); if (pu) once('pu' + pu.k, 'Power-Up: ' + PUK[pu.k][1], 'Repair, shields, overdrive, nitro and more');
   const now = performance.now() / 1000; if (pend.length && now - last > 3.2) { last = now; cap(...pend.shift()) }
  }, 250) }
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {city: t => startCity(t), g: () => G, special, fireRocket, dropMine, fireball, explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
+if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {city: t => startCity(t), g: () => G, startRepair, tearWheel, dent, special, fireRocket, dropMine, fireball, explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
 
 </script>
 
