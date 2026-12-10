@@ -3667,6 +3667,8 @@ bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hi
 // Scrap City free roam: a demo driver takes your car, hunts traffic, rams, boosts, hits ramps and uses every weapon, with a
 // caption the first time each thing happens (wrecks, gang turf, Parking Enforcement, mayhem combos, power-ups, specials).
 if (/showcase/.test(location.hash)) { document.documentElement.classList.add('showcase');
+ // the showcase keeps its title card up until the city is really running (sc-wait), not just while the page is still loading it
+ document.documentElement.classList.add('sc-wait'); const scW = setInterval(() => { if (G && G.mode === 'city' && G.me && $('load').classList.contains('out')) { document.documentElement.classList.remove('sc-wait'); clearInterval(scW) } }, 250);
  const cap = (t, s = '') => { try { if (parent !== window) parent.postMessage({ jssCap: { t, s } }, '*') } catch (e) { } };
  let seen = {}, last = 0, started = 0, pend = [];
  const once = (k, t, s) => { if (seen[k]) return; seen[k] = 1; pend.push([t, s]) };
