@@ -104,8 +104,8 @@ function carStep(c, dt) {
   if (c.slick > 0) c.w += M.sign(c.w || 1) * 3 * dt;
   const thr2 = flip ? 0 : thr, burn = c.burnT > 0;
   // your gearbox (Settings > Gears): more gears keep the engine in its power, so a little more pull and top end; fewer gears cost some
-  const gN = c.me ? clamp(M.round(S.set.gears || 5), 1, 10) - 5 : 0, gA = 1 + gN * .035, gV = 1 + gN * .012;
-  let a = 0; const vmax = ph.vmax * gV * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (ARC ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * gA * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (ARC ? 1.45 : 1);
+  const gN = c.me ? clamp(M.round(S.set.gears || 5), 1, 10) - 5 : 0, gA = 1 + gN * .035, gTop = c.me ? gearTop(ph.vmax, gN + 5) : ph.vmax; c.gDrag = (ph.vmax / gTop) ** 2; if (c.me) GTOP = gTop * 1.04;
+  let a = 0; const vmax = gTop * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (ARC ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * gA * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (ARC ? 1.45 : 1);
   if (ARC) {   // arcade: linear pull, strong brakes, steering that works at any speed, a handbrake that drifts and charges boost
    if (thr2 > .05) a = vf < -1 ? 24 * thr2 : acc * thr2 * M.max(0, 1 - M.max(0, vf) / vmax);
    else if (thr2 < -.05) a = vf > 1 ? -24 * -thr2 : acc * .85 * thr2 * M.max(0, 1 - M.max(0, -vf) / (vmax * .5));
@@ -134,7 +134,7 @@ function carStep(c, dt) {
   c.vx -= GRAV * gx * sl * dt; c.vz -= GRAV * gz * sl * dt;
   c.squat += ((-a / 14) - c.squat) * M.min(1, dt * 12); c.lean += ((-c.w * vf / 60) - c.lean) * M.min(1, dt * 12);
  } else { c.w *= 1 - .6 * dt; if (ARC && c.alive && !c.recover) c.w += (c.steer * 1.6 - c.w) * M.min(1, 2.5 * dt); c.vy -= GRAV * (ARC ? 1.5 : 1.15) * dt; c.airT += dt; c.flipR += c.rollV * dt; if (!c.recover) c.rollV *= 1 - .4 * dt }
- const v = M.hypot(c.vx, c.vz); if (v > 0) { const drag = 1 - (.012 + .0009 * v) * dt; c.vx *= drag; c.vz *= drag }
+ const v = M.hypot(c.vx, c.vz); if (v > 0) { const drag = 1 - (.012 + .0009 * v * (c.gDrag || 1)) * dt; c.vx *= drag; c.vz *= drag }
  c.x += c.vx * dt; c.z += c.vz * dt; c.h += c.w * dt;
  const gh = hgt(c.x, c.z);
  if (!c.air) { const gr = (gh - c.y) / dt; if (c.vy - gr > (sdf(c.x, c.z) < (AR.bank || 0) + 1 ? 99 : 3.6) && v > 9) { c.air = 1; c.airT = 0; if (AR.ramps && AR.ramps.length && hRamp(c.x - c.vx * dt * 2, c.z - c.vz * dt * 2) > .05) c.vy *= .68; c.y += c.vy * dt } else { c.vy = clamp(gr, -30, 30); c.y = gh } }

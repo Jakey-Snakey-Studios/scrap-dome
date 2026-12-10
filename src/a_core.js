@@ -291,8 +291,11 @@ function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise
 // gearbox: 1-10 gears (Settings / garage), shift points spread up to ~56 m/s: longer low gears, closer upper ones;
 // revs follow road speed in each gear, so each shift drops them by that gear's step (close steps with many gears)
 const GEARB = {};
-function gearPts(n) { return GEARB[n] || (GEARB[n] = [0, ...Array.from({length: n - 1}, (_, k) => 56 * M.pow((k + 1) / n, .8)), 56]) }
-function engRpm(v, thr, boost) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n); let gi = 0; while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
+let GTOP = 56;   // your car's top speed in m/s, set while driving; the gear spread stretches to it
+function gearPts(n, T) { const key = n + '|' + M.round(T); return GEARB[key] || (GEARB[key] = [0, ...Array.from({length: n - 1}, (_, k) => T * M.pow((k + 1) / n, .8)), T]) }
+// top speed by gearbox: 1-5 gears trim or keep the car's own; 6-10 climb to 312 km/h at 10 gears
+function gearTop(base, n) { return n <= 5 ? base * (1 + (n - 5) * .012) : base + (325 / 3.6 - base) * M.max(0, (n - 5) / 5) * (base < 325 / 3.6 ? 1 : 0) }
+function engRpm(v, thr, boost) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + rr * 5000 + (boost ? 500 : 0) + (thr ? 150 : 0)} }
 function engSet(v, thr, on, boost) {
  if (!ac || !ENGB) return;
  try {
