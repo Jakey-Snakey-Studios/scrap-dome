@@ -408,6 +408,9 @@ p{margin:3px 0}
 #hmk.k{animation:hmkk .5s ease-out}#hmk.k::before,#hmk.k::after{background:linear-gradient(90deg,#ff3a2a 0 38%,transparent 38% 62%,#ff3a2a 62%)}
 @keyframes hmk{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.15)}}
 @keyframes hmkk{0%{opacity:1;transform:scale(1.9)}25%{transform:scale(1.25)}100%{opacity:0;transform:scale(1.35)}}
+/* Dec 9 phone pass: everything smaller and tidier so the street stays clear */
+@media (max-height:500px){#hpBox{zoom:.8}#cashB{zoom:.78}#modeBox{zoom:.74}#topR{gap:5px}.hb{width:36px!important;height:36px!important}.hb svg{width:19px;height:19px}
+ #mini{width:78px!important;height:78px!important}#spdo{width:50px!important;right:calc(max(12px,var(--sr)) + 78px + 50px)!important}#feed{zoom:.82;top:calc(max(10px,var(--st)) + 150px)}#cmb,#msg,#sub{zoom:.85}#afire{display:none}}
 </style>
 <script src="jss-dev.js"></script>
 </head>
@@ -3539,16 +3542,18 @@ const STK = {id: null, cx: 0, cy: 0, rest: [0, 0], R: 70};
 function appPt(e) { const q = $('app').getBoundingClientRect(); return ROT ? {x: e.clientY - q.top, y: q.right - e.clientX} : {x: e.clientX - q.left, y: e.clientY - q.top} }
 function stkPlace(x, y) { const k = $('stick'); STK.cx = x; STK.cy = y; k.style.left = (x - STK.R) + 'px'; k.style.top = (y - STK.R) + 'px' }
 function stickLayout() {
- const ap = $('app'), tab = ap.classList.contains('tab'), k = $('stick'), sz = tab ? 176 : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
- STK.rest = [STK.R + (tab ? 50 : 28) + (ROT ? 0 : 0), H - STK.R - (tab ? H * .07 : 18)]; if (STK.id == null) stkPlace(STK.rest[0], STK.rest[1]);
+ // Dec 9 phone pass: a smaller stick that stays clear of the Dynamic Island (safe area), and a roomier, tidier button wheel
+ const ap = $('app'), tab = ap.classList.contains('tab'), ph = !tab && H < 520, k = $('stick'), sz = tab ? 176 : ph ? clamp(H * .3, 100, 128) : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
+ const sl = parseFloat(getComputedStyle(ap).paddingLeft) || 0, slv = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:env(safe-area-inset-left);top:0;width:0;height:0'; ap.appendChild(d); const v = d.offsetLeft; d.remove(); return v })();
+ STK.rest = [STK.R + (tab ? 50 : ph ? 18 : 28) + slv, H - STK.R - (tab ? H * .07 : ph ? 12 : 18)]; if (STK.id == null) stkPlace(STK.rest[0], STK.rest[1]);
  // right thumb "wheel" (Xbox touch guide, Apple HIG, Brawl Stars, Wild Rift): the most-used action sits where the thumb rests,
  // raised off the bottom corner; everything else rings it at one thumb-roll, ranked by use; size setting like Wild Rift's
  const derby = ap.classList.contains('derby'), af = !derby && S.set.afH !== 0, kz = [.85, 1, 1.18][S.set.bsz ?? 1] || 1;
- const P = (tab ? 112 : 92) * kz, s1 = (tab ? 76 : 62) * kz, s2 = (tab ? 62 : 52) * kz, gap = (tab ? 14 : 9) * kz, R = P / 2 + gap + s1 / 2;
+ const P = (tab ? 112 : ph ? 80 : 92) * kz, s1 = (tab ? 76 : ph ? 54 : 62) * kz, s2 = (tab ? 62 : ph ? 46 : 52) * kz, gap = (tab ? 14 : ph ? 12 : 9) * kz, R = P / 2 + gap + s1 / 2;
  const cx = P / 2 + (tab ? 26 : 14), cy = M.max(P / 2 + (tab ? M.max(30, H * .06) : 14), R * .74 + s2 / 2 + 4);   // high enough that the lower-left of the ring stays on screen   // wheel centre from the corner of #act
  let ext = 0; const put = (id, size, ang, r) => { const b = $(id), a = ang * M.PI / 180, x = r * M.cos(a), y = r * M.sin(a); b.style.width = b.style.height = size + 'px'; b.style.right = (cx - x - size / 2) + 'px'; b.style.bottom = (cy + y - size / 2) + 'px'; ext = M.max(ext, cx - x + size / 2, cy + y + size / 2) };
  if (derby) { put('bTurbo', P, 0, 0); put('bAoe', s1, 120, R); put('bHb', s1, 185, R) }
- else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * 1.12, 95, R + s1 * .06); put('bRk', s1, 140, R); put('bAoe', s1, 185, R); put('bHb', s2, 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
+ else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 95, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
  else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, 95, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
  $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px' }
 { const z = $('stickZ'), k = $('stick'), kn = k.querySelector('i');
