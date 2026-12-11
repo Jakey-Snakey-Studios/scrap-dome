@@ -1,7 +1,7 @@
 
 // ================= RENDERER & SCENE =================
 const cv = $('cv');
-let RD = null, SC, CAM, SUN, HEMI, PMREM, ENVT, W = 800, H = 600, ROT = false, DPR = 1, dprCap = 1.5, QL = 0;
+let RD = null, SC, CAM, SUN, HEMI, PMREM, ENVT, W = 800, H = 600, ROT = false, UIS = 1, DPR = 1, dprCap = 1.5, QL = 0;
 const IS_TAB = M.min(screen.width, screen.height) >= 600, IS_PHONE = !IS_TAB;
 // a computer: a mouse or trackpad, no touch screen. It gets the heavy graphics; phones and tablets get the light ones
 // ?as=tab (testing only): lay the game out as it is on a tablet, to check the iPad screens from a computer

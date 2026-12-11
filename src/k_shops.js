@@ -18,7 +18,7 @@ const SHOPK = [
  {k: 'bank', n: ['BANK', 'TRUST CO', 'NAP KING', 'MEAT TORNADO'], wall: 'marble', neon: '#ffe8a0'},
  {k: 'arcade', n: ['ARCADE', 'GAME ON', 'TURBO DINGUS', 'HI SCORE'], wall: 'concrete', neon: '#ff3bd0'}];
 const SHW = 256, SHH = 136, SHC = 8, SHR = 8;   // cell size in pixels, cells per row, rows
-let SHOPTX = null;
+let SHOPTX = null, SHOPCV = null;
 function shopAtlas() { if (SHOPTX) return SHOPTX;
  const mk = () => { const c = document.createElement('canvas'); c.width = SHW * SHC; c.height = SHH * SHR; return c }, day = mk(), lit = mk(), g = day.getContext('2d'), e = lit.getContext('2d');
  e.fillStyle = '#000'; e.fillRect(0, 0, lit.width, lit.height);
@@ -28,7 +28,9 @@ function shopAtlas() { if (SHOPTX) return SHOPTX;
  // phones: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp
  const half = c => { if (!IS_PHONE) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
  const T = c => { const t = new THREE.CanvasTexture(half(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
- return SHOPTX = {day: T(day), lit: T(lit)} }
+ SHOPCV = [day, lit]; return SHOPTX = {day: T(day), lit: T(lit)} }
+// ?shops (testing only): show the day and night storefront pictures over the page, to check the shop art from a computer without a 3D view
+if (/[?&]shops\b/.test(location.search)) setTimeout(() => { try { shopAtlas(); const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;background:#111'; for (const c of SHOPCV) { c.style.cssText = 'display:block;width:100%;margin-bottom:8px'; d.appendChild(c) } document.body.appendChild(d) } catch (e) { console.warn(e) } }, 2500);
 function shopCell(g, e, x, y, t, v, r) {
  const W = SHW, H = SHH, hue = (v * 83 + t.k.length * 37) % 360, nc = t.neon, name = t.n[v];
  // wall
@@ -43,15 +45,28 @@ function shopCell(g, e, x, y, t, v, r) {
  const gr = g.createLinearGradient(0, y + H - 26, 0, y + H); gr.addColorStop(0, '#0000'); gr.addColorStop(1, '#0006'); g.fillStyle = gr; g.fillRect(x, y + H - 26, W, 26);
  // window and door
  const wx = x + 14, wy = y + 46, ww = W - 84, wh = H - 64, dx = x + W - 58, dw = 40;
- const glass = (X, Y, w2, h2, lit2) => { const q = g.createLinearGradient(X, Y, X + w2, Y + h2); q.addColorStop(0, '#2a3a48'); q.addColorStop(.5, '#3e5466'); q.addColorStop(1, '#1e2a34'); g.fillStyle = q; g.fillRect(X, Y, w2, h2); g.fillStyle = '#ffffff22'; g.beginPath(); g.moveTo(X + w2 * .15, Y); g.lineTo(X + w2 * .35, Y); g.lineTo(X + w2 * .05, Y + h2); g.lineTo(X - w2 * .15 + 1, Y + h2); g.fill(); if (lit2) { e.fillStyle = lit2; e.fillRect(X, Y, w2, h2) } };
- const frame = (X, Y, w2, h2, c = '#1a1c20') => { g.strokeStyle = c; g.lineWidth = 3; g.strokeRect(X, Y, w2, h2) };
+ // 0.12.10: the windows read as real glass with a room behind it: a lit back room in perspective, the goods, then the glass on top
+ // (sky reflection, streaks, grime) and a bevelled frame with a sill. Before, a flat blue-grey box sat in front of flat shapes
+ const room = (X, Y, w2, h2, lit2) => { const q = g.createLinearGradient(X, Y, X, Y + h2); q.addColorStop(0, '#2e2922'); q.addColorStop(.7, '#16171b'); q.addColorStop(1, '#2a2723'); g.fillStyle = q; g.fillRect(X, Y, w2, h2);
+  const ix = w2 * .1, iy = h2 * .16, side = (c, a) => { c.fillStyle = a; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + ix, Y + iy); c.lineTo(X + ix, Y + h2 - iy * .6); c.lineTo(X, Y + h2); c.fill(); c.beginPath(); c.moveTo(X + w2, Y); c.lineTo(X + w2 - ix, Y + iy); c.lineTo(X + w2 - ix, Y + h2 - iy * .6); c.lineTo(X + w2, Y + h2); c.fill() };
+  side(g, '#00000050'); g.fillStyle = '#ffffff12'; g.beginPath(); g.moveTo(X, Y + h2); g.lineTo(X + ix, Y + h2 - iy * .6); g.lineTo(X + w2 - ix, Y + h2 - iy * .6); g.lineTo(X + w2, Y + h2); g.fill();
+  if (!lit2) return; const n = w2 > 80 ? 3 : 1;
+  for (let k = 0; k < n; k++) { const cx = X + w2 * (k + .5) / n, cy = Y + iy * .55, rg = g.createRadialGradient(cx, cy, 1, cx, cy, w2 * .5 / n + 10); rg.addColorStop(0, lit2 + '70'); rg.addColorStop(1, lit2 + '00'); g.fillStyle = rg; g.fillRect(X, Y, w2, h2 * .7); g.fillStyle = lit2; g.fillRect(cx - 6, cy - 1, 12, 2) }
+  const q2 = e.createLinearGradient(X, Y, X, Y + h2); q2.addColorStop(0, lit2); q2.addColorStop(1, lit2 + '60'); e.fillStyle = q2; e.fillRect(X, Y, w2, h2); side(e, '#00000060') };
+ const pane = (X, Y, w2, h2) => { const q = g.createLinearGradient(X, Y, X, Y + h2); q.addColorStop(0, 'rgba(190,214,234,.34)'); q.addColorStop(.42, 'rgba(150,175,196,.10)'); q.addColorStop(.6, 'rgba(30,34,40,.16)'); q.addColorStop(1, 'rgba(205,208,212,.18)'); g.fillStyle = q; g.fillRect(X, Y, w2, h2);
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(X + w2 * .15, Y); g.lineTo(X + w2 * .33, Y); g.lineTo(X + w2 * .07, Y + h2); g.lineTo(X - w2 * .11, Y + h2); g.fill(); g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(X + w2 * .4, Y); g.lineTo(X + w2 * .45, Y); g.lineTo(X + w2 * .25, Y + h2); g.lineTo(X + w2 * .2, Y + h2); g.fill();
+  const gd = g.createLinearGradient(0, Y + h2 - 14, 0, Y + h2); gd.addColorStop(0, 'rgba(70,60,48,0)'); gd.addColorStop(1, 'rgba(70,60,48,.35)'); g.fillStyle = gd; g.fillRect(X, Y + h2 - 14, w2, 14);
+  e.fillStyle = 'rgba(0,0,0,.18)'; e.fillRect(X, Y, w2, h2 * .25) };
+ const glass = (X, Y, w2, h2, lit2) => { room(X, Y, w2, h2, lit2); pane(X, Y, w2, h2) };
+ const frame = (X, Y, w2, h2, c = '#1a1c20') => { g.strokeStyle = c; g.lineWidth = 4; g.strokeRect(X, Y, w2, h2); g.strokeStyle = '#ffffff2c'; g.lineWidth = 1; g.beginPath(); g.moveTo(X - 2, Y + h2 + 2); g.lineTo(X - 2, Y - 2); g.lineTo(X + w2 + 2, Y - 2); g.stroke();
+  g.fillStyle = '#b4b0a6'; g.fillRect(X - 5, Y + h2 + 2, w2 + 10, 4); g.fillStyle = '#00000050'; g.fillRect(X - 5, Y + h2 + 6, w2 + 10, 3) };
  if (t.k === 'boarded') { g.fillStyle = '#8a6a44'; for (let k = 0; k < 6; k++) { g.fillStyle = `hsl(30,${30 + r() * 10}%,${36 + r() * 12}%)`; g.fillRect(wx + k * ww / 6, wy, ww / 6 - 1, wh) } g.fillStyle = '#2a2420'; g.fillRect(dx, wy - 6, dw, H - wy + y + 6);
   for (let k = 0; k < 4; k++) { g.strokeStyle = ['#ff3bd0', '#3aff8a', '#2fe0ff', '#ffd23f'][(k + v) % 4]; g.lineWidth = 3; g.beginPath(); g.moveTo(wx + r() * ww, wy + r() * wh); for (let s = 0; s < 5; s++) g.lineTo(wx + r() * ww, wy + r() * wh); g.stroke() }
   for (let k = 0; k < 3; k++) { g.fillStyle = `hsl(${r() * 360},50%,70%)`; g.save(); g.translate(wx + r() * ww, y + 10 + r() * 20); g.rotate(r() - .5); g.fillRect(-10, -8, 20, 16); g.restore() } }
  else if (t.k === 'garage') { g.fillStyle = '#9aa0a8'; g.fillRect(wx - 4, wy - 6, ww + 8, H - wy + y + 6); g.fillStyle = '#0000002a'; for (let yy = wy - 6; yy < y + H; yy += 6) g.fillRect(wx - 4, yy, ww + 8, 2); g.fillStyle = '#ffb020'; for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#16181b' : '#ffb020'; g.fillRect(wx - 4 + k * (ww + 8) / 6, wy - 12, (ww + 8) / 6, 6) } g.fillStyle = '#2a2420'; g.fillRect(dx, wy, dw, H - wy + y); glass(dx + 6, wy + 6, dw - 12, 22, '#ffd08a') }
  else {
   const lc = {diner: '#ffe0b0', laundry: '#d8f0ff', pawn: '#ffe9a0', pizza: '#ffb070', cafe: '#ffd8a0', corner: '#e8ffe0', barber: '#ffe8f0', tattoo: '#b070ff', tv: '#8ad8ff', donut: '#ffd0e0', bar: '#ff9a60', florist: '#e8ffd0', bank: '#fff0c8', arcade: '#ff6ad8'}[t.k];
-  glass(wx, wy, ww, wh, lc); g.fillStyle = '#2a2420'; g.fillRect(dx, wy - 6, dw, H - wy + y + 6); glass(dx + 5, wy, dw - 10, wh * .55, lc); g.fillStyle = '#d8b040'; g.fillRect(dx + dw - 9, wy + wh * .62, 3, 7);
+  room(wx, wy, ww, wh, lc); g.fillStyle = '#2a2420'; g.fillRect(dx, wy - 6, dw, H - wy + y + 6); g.fillStyle = '#ffffff18'; g.fillRect(dx, wy - 6, 2, H - wy + y + 6); glass(dx + 5, wy, dw - 10, wh * .55, lc); g.strokeStyle = '#111'; g.lineWidth = 2; g.strokeRect(dx + 5, wy, dw - 10, wh * .55); g.fillStyle = '#c8c8c8'; g.fillRect(dx + 7, wy + wh * .58, dw - 14, 3); g.fillStyle = '#4a4440'; g.fillRect(dx + 3, y + H - 16, dw - 6, 10);
   // what is in the window
   const ins = (f) => { g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip(); f(); g.restore() };
   ins(() => {
@@ -69,6 +84,8 @@ function shopCell(g, e, x, y, t, v, r) {
    else if (t.k === 'florist') for (let k = 0; k < 16; k++) { g.fillStyle = `hsl(${100 + r() * 40},50%,${30 + r() * 15}%)`; g.beginPath(); g.arc(wx + r() * ww, wy + wh * .5 + r() * wh * .5, 7 + r() * 6, 0, 7); g.fill(); g.fillStyle = `hsl(${r() * 60 + (r() < .5 ? 300 : 0)},80%,65%)`; g.beginPath(); g.arc(wx + r() * ww, wy + wh * .45 + r() * wh * .4, 3, 0, 7); g.fill() }
    else if (t.k === 'bank') { g.strokeStyle = '#d8b040'; g.lineWidth = 2; for (let xx = wx + ww / 4; xx < wx + ww; xx += ww / 4) { g.beginPath(); g.moveTo(xx, wy); g.lineTo(xx, wy + wh); g.stroke() } }
    else if (t.k === 'arcade') for (let k = 0; k < 4; k++) { const cx = wx + 8 + k * ww / 4; g.fillStyle = '#1a1030'; g.fillRect(cx, wy + 8, ww / 4 - 12, wh - 8); const c2 = `hsl(${k * 80 + v * 30},90%,60%)`; g.fillStyle = c2; g.fillRect(cx + 4, wy + 14, ww / 4 - 20, 18); e.fillStyle = c2; e.fillRect(cx + 4, wy + 14, ww / 4 - 20, 18) } });
+  pane(wx, wy, ww, wh); if (t.k !== 'cafe' && t.k !== 'pawn') { g.fillStyle = '#1a1c20'; g.fillRect(wx, wy + wh * .2, ww, 3) }
+  { const dec = ['OPEN 7 DAYS', 'SINCE 1978', 'CASH ONLY', 'EST. 1991'][v]; g.font = '700 9px Arial'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.72)'; g.fillText(dec, wx + 6, wy + wh - 5); e.font = g.font; e.textAlign = 'left'; e.fillStyle = 'rgba(0,0,0,.6)'; e.fillText(dec, wx + 6, wy + wh - 5) }
   frame(wx, wy, ww, wh) }
  // sign: style by kind, name by look
  if (name) { const lab = name, fs = lab.length > 12 ? 15 : lab.length > 8 ? 19 : 24;

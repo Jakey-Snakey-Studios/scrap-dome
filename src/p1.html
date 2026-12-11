@@ -200,7 +200,7 @@ p{margin:3px 0}
 #ctl.c1 #pedals,#ctl.c2 #pedals{display:flex}#ctl.c2 #bGas{display:none}
 #pedals .cb{position:relative;right:auto;bottom:auto;border-radius:14px}
 #bGas{width:92px;height:132px}#bBrk{width:80px;height:92px}
-.tab #bGas{width:108px;height:156px}.tab #bBrk{width:94px;height:108px}
+.tab:not(.uis) #bGas{width:108px;height:156px}.tab:not(.uis) #bBrk{width:94px;height:108px}
 #ctl.c1 #stick em,#ctl.c2 #stick em{display:none}
 #ctl.c1 #stick::after,#ctl.c2 #stick::after{content:"STEER";position:absolute;left:50%;top:-20px;transform:translateX(-50%);font:400 12px "Teko";letter-spacing:.12em;color:#fffa}
 #cpick .cp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:.4em 0 .8em}#cpick .cp button{display:flex;flex-direction:column;gap:4px;padding:12px 10px;min-height:120px;text-align:left;background:#14171c;border:1.5px solid #ffffff26;color:#fff;font:inherit;cursor:pointer}
@@ -237,7 +237,7 @@ p{margin:3px 0}
 #cashB{position:absolute;left:max(12px,var(--sl));top:calc(max(10px,var(--st)) + var(--hpH,74px));display:flex;align-items:baseline;gap:8px;padding:3px 18px 3px 12px;background:linear-gradient(90deg,#0b0c0ee6,#0b0c0e80);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);pointer-events:none}#cashB b{font:400 clamp(18px,2.2vw,24px)/1 "Teko";color:var(--cash);letter-spacing:.02em;text-shadow:0 0 10px #8fdc6a55}#cashB em{font:600 11px "Chakra Petch";font-style:normal;color:#cfe9c2;opacity:.85}#cashB.pop b{animation:cashPop .45s ease-out}@keyframes cashPop{30%{transform:scale(1.18);color:#d8ffc4;text-shadow:0 0 16px #b6ff8f}}#cashB b{display:inline-block;transform-origin:left center}#app.intro #cashB{opacity:0}
 #salvB{position:relative;height:5px;margin-top:4px;background:#ffffff14}#salvB i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a08020,var(--gold));transform-origin:left;transform:scaleX(0)}#salvB b{position:absolute;right:0;top:7px;text-shadow:0 1px 2px #000;font:400 10px 'Teko';color:var(--gold)}
 #bMine{background:radial-gradient(circle at 50% 30%,#5a6a2a,#232a0c);border-color:#cfe08aaa}
-.tab .cb{font-size:11px}.tab #bFire{font-size:15px}.tab #stick{width:176px;height:176px}
+.tab .cb{font-size:11px}.tab #bFire{font-size:15px}.tab:not(.uis) #stick{width:176px;height:176px}
 .derby #bFire,.derby #bRk,.derby #bSp{display:none}
 #ctl.noc{display:none}
 .short #spdo{width:52px;top:calc(max(8px,var(--st)) + 50px);right:calc(max(12px,var(--sr)) + clamp(84px,13vw,124px) + 62px)}.short #spdo b{font-size:17px}

@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.12.10 — 2026-12-11 · Bigger iPad Screens And Real Shop Windows
+- iPad and other tablets: the menus, HUD and touch controls were drawn at phone size on the bigger screen. The whole game is now laid out for the tablet and scaled up to fit (about a quarter bigger on the iPad mini, up to 40% on a 13 inch iPad). The 3D view draws the same number of pixels as before, so it costs nothing extra.
+- Scrap City shop windows: each window now shows a lit room behind the glass with depth, the shop's goods, then the glass itself (sky reflection, streaks, grime), a bevelled frame, a sill and a small door sign. The shop doors get a glass panel, push bar and kick plate. Before, they were flat blue-grey boxes that looked like placeholders.
+
 ## 0.12.9 — 2026-12-11 · Scrap City On The iPad Mini
 - Scrap City: the first traffic is built behind the load screen, so it is ready on the graphics card when you start driving (building it in the first seconds of play froze the game for over a second).
 - Scrap City: traffic that drives off undamaged is reused for the next car on the road instead of being thrown away and rebuilt, so driving around makes fewer hitches and holds less graphics memory. Each visit no longer adds more parked spare cars.

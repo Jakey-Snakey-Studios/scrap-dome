@@ -204,7 +204,7 @@ p{margin:3px 0}
 #ctl.c1 #pedals,#ctl.c2 #pedals{display:flex}#ctl.c2 #bGas{display:none}
 #pedals .cb{position:relative;right:auto;bottom:auto;border-radius:14px}
 #bGas{width:92px;height:132px}#bBrk{width:80px;height:92px}
-.tab #bGas{width:108px;height:156px}.tab #bBrk{width:94px;height:108px}
+.tab:not(.uis) #bGas{width:108px;height:156px}.tab:not(.uis) #bBrk{width:94px;height:108px}
 #ctl.c1 #stick em,#ctl.c2 #stick em{display:none}
 #ctl.c1 #stick::after,#ctl.c2 #stick::after{content:"STEER";position:absolute;left:50%;top:-20px;transform:translateX(-50%);font:400 12px "Teko";letter-spacing:.12em;color:#fffa}
 #cpick .cp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:.4em 0 .8em}#cpick .cp button{display:flex;flex-direction:column;gap:4px;padding:12px 10px;min-height:120px;text-align:left;background:#14171c;border:1.5px solid #ffffff26;color:#fff;font:inherit;cursor:pointer}
@@ -241,7 +241,7 @@ p{margin:3px 0}
 #cashB{position:absolute;left:max(12px,var(--sl));top:calc(max(10px,var(--st)) + var(--hpH,74px));display:flex;align-items:baseline;gap:8px;padding:3px 18px 3px 12px;background:linear-gradient(90deg,#0b0c0ee6,#0b0c0e80);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);pointer-events:none}#cashB b{font:400 clamp(18px,2.2vw,24px)/1 "Teko";color:var(--cash);letter-spacing:.02em;text-shadow:0 0 10px #8fdc6a55}#cashB em{font:600 11px "Chakra Petch";font-style:normal;color:#cfe9c2;opacity:.85}#cashB.pop b{animation:cashPop .45s ease-out}@keyframes cashPop{30%{transform:scale(1.18);color:#d8ffc4;text-shadow:0 0 16px #b6ff8f}}#cashB b{display:inline-block;transform-origin:left center}#app.intro #cashB{opacity:0}
 #salvB{position:relative;height:5px;margin-top:4px;background:#ffffff14}#salvB i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a08020,var(--gold));transform-origin:left;transform:scaleX(0)}#salvB b{position:absolute;right:0;top:7px;text-shadow:0 1px 2px #000;font:400 10px 'Teko';color:var(--gold)}
 #bMine{background:radial-gradient(circle at 50% 30%,#5a6a2a,#232a0c);border-color:#cfe08aaa}
-.tab .cb{font-size:11px}.tab #bFire{font-size:15px}.tab #stick{width:176px;height:176px}
+.tab .cb{font-size:11px}.tab #bFire{font-size:15px}.tab:not(.uis) #stick{width:176px;height:176px}
 .derby #bFire,.derby #bRk,.derby #bSp{display:none}
 #ctl.noc{display:none}
 .short #spdo{width:52px;top:calc(max(8px,var(--st)) + 50px);right:calc(max(12px,var(--sr)) + clamp(84px,13vw,124px) + 62px)}.short #spdo b{font-size:17px}
@@ -617,7 +617,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.9';
+const VERSION = '0.12.10';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -969,7 +969,7 @@ function music(k) {
 
 // ================= RENDERER & SCENE =================
 const cv = $('cv');
-let RD = null, SC, CAM, SUN, HEMI, PMREM, ENVT, W = 800, H = 600, ROT = false, DPR = 1, dprCap = 1.5, QL = 0;
+let RD = null, SC, CAM, SUN, HEMI, PMREM, ENVT, W = 800, H = 600, ROT = false, UIS = 1, DPR = 1, dprCap = 1.5, QL = 0;
 const IS_TAB = M.min(screen.width, screen.height) >= 600, IS_PHONE = !IS_TAB;
 // a computer: a mouse or trackpad, no touch screen. It gets the heavy graphics; phones and tablets get the light ones
 // ?as=tab (testing only): lay the game out as it is on a tablet, to check the iPad screens from a computer
@@ -2873,7 +2873,7 @@ const SHOPK = [
  {k: 'bank', n: ['BANK', 'TRUST CO', 'NAP KING', 'MEAT TORNADO'], wall: 'marble', neon: '#ffe8a0'},
  {k: 'arcade', n: ['ARCADE', 'GAME ON', 'TURBO DINGUS', 'HI SCORE'], wall: 'concrete', neon: '#ff3bd0'}];
 const SHW = 256, SHH = 136, SHC = 8, SHR = 8;   // cell size in pixels, cells per row, rows
-let SHOPTX = null;
+let SHOPTX = null, SHOPCV = null;
 function shopAtlas() { if (SHOPTX) return SHOPTX;
  const mk = () => { const c = document.createElement('canvas'); c.width = SHW * SHC; c.height = SHH * SHR; return c }, day = mk(), lit = mk(), g = day.getContext('2d'), e = lit.getContext('2d');
  e.fillStyle = '#000'; e.fillRect(0, 0, lit.width, lit.height);
@@ -2883,7 +2883,9 @@ function shopAtlas() { if (SHOPTX) return SHOPTX;
  // phones: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp
  const half = c => { if (!IS_PHONE) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
  const T = c => { const t = new THREE.CanvasTexture(half(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
- return SHOPTX = {day: T(day), lit: T(lit)} }
+ SHOPCV = [day, lit]; return SHOPTX = {day: T(day), lit: T(lit)} }
+// ?shops (testing only): show the day and night storefront pictures over the page, to check the shop art from a computer without a 3D view
+if (/[?&]shops\b/.test(location.search)) setTimeout(() => { try { shopAtlas(); const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;background:#111'; for (const c of SHOPCV) { c.style.cssText = 'display:block;width:100%;margin-bottom:8px'; d.appendChild(c) } document.body.appendChild(d) } catch (e) { console.warn(e) } }, 2500);
 function shopCell(g, e, x, y, t, v, r) {
  const W = SHW, H = SHH, hue = (v * 83 + t.k.length * 37) % 360, nc = t.neon, name = t.n[v];
  // wall
@@ -2898,15 +2900,28 @@ function shopCell(g, e, x, y, t, v, r) {
  const gr = g.createLinearGradient(0, y + H - 26, 0, y + H); gr.addColorStop(0, '#0000'); gr.addColorStop(1, '#0006'); g.fillStyle = gr; g.fillRect(x, y + H - 26, W, 26);
  // window and door
  const wx = x + 14, wy = y + 46, ww = W - 84, wh = H - 64, dx = x + W - 58, dw = 40;
- const glass = (X, Y, w2, h2, lit2) => { const q = g.createLinearGradient(X, Y, X + w2, Y + h2); q.addColorStop(0, '#2a3a48'); q.addColorStop(.5, '#3e5466'); q.addColorStop(1, '#1e2a34'); g.fillStyle = q; g.fillRect(X, Y, w2, h2); g.fillStyle = '#ffffff22'; g.beginPath(); g.moveTo(X + w2 * .15, Y); g.lineTo(X + w2 * .35, Y); g.lineTo(X + w2 * .05, Y + h2); g.lineTo(X - w2 * .15 + 1, Y + h2); g.fill(); if (lit2) { e.fillStyle = lit2; e.fillRect(X, Y, w2, h2) } };
- const frame = (X, Y, w2, h2, c = '#1a1c20') => { g.strokeStyle = c; g.lineWidth = 3; g.strokeRect(X, Y, w2, h2) };
+ // 0.12.10: the windows read as real glass with a room behind it: a lit back room in perspective, the goods, then the glass on top
+ // (sky reflection, streaks, grime) and a bevelled frame with a sill. Before, a flat blue-grey box sat in front of flat shapes
+ const room = (X, Y, w2, h2, lit2) => { const q = g.createLinearGradient(X, Y, X, Y + h2); q.addColorStop(0, '#2e2922'); q.addColorStop(.7, '#16171b'); q.addColorStop(1, '#2a2723'); g.fillStyle = q; g.fillRect(X, Y, w2, h2);
+  const ix = w2 * .1, iy = h2 * .16, side = (c, a) => { c.fillStyle = a; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + ix, Y + iy); c.lineTo(X + ix, Y + h2 - iy * .6); c.lineTo(X, Y + h2); c.fill(); c.beginPath(); c.moveTo(X + w2, Y); c.lineTo(X + w2 - ix, Y + iy); c.lineTo(X + w2 - ix, Y + h2 - iy * .6); c.lineTo(X + w2, Y + h2); c.fill() };
+  side(g, '#00000050'); g.fillStyle = '#ffffff12'; g.beginPath(); g.moveTo(X, Y + h2); g.lineTo(X + ix, Y + h2 - iy * .6); g.lineTo(X + w2 - ix, Y + h2 - iy * .6); g.lineTo(X + w2, Y + h2); g.fill();
+  if (!lit2) return; const n = w2 > 80 ? 3 : 1;
+  for (let k = 0; k < n; k++) { const cx = X + w2 * (k + .5) / n, cy = Y + iy * .55, rg = g.createRadialGradient(cx, cy, 1, cx, cy, w2 * .5 / n + 10); rg.addColorStop(0, lit2 + '70'); rg.addColorStop(1, lit2 + '00'); g.fillStyle = rg; g.fillRect(X, Y, w2, h2 * .7); g.fillStyle = lit2; g.fillRect(cx - 6, cy - 1, 12, 2) }
+  const q2 = e.createLinearGradient(X, Y, X, Y + h2); q2.addColorStop(0, lit2); q2.addColorStop(1, lit2 + '60'); e.fillStyle = q2; e.fillRect(X, Y, w2, h2); side(e, '#00000060') };
+ const pane = (X, Y, w2, h2) => { const q = g.createLinearGradient(X, Y, X, Y + h2); q.addColorStop(0, 'rgba(190,214,234,.34)'); q.addColorStop(.42, 'rgba(150,175,196,.10)'); q.addColorStop(.6, 'rgba(30,34,40,.16)'); q.addColorStop(1, 'rgba(205,208,212,.18)'); g.fillStyle = q; g.fillRect(X, Y, w2, h2);
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(X + w2 * .15, Y); g.lineTo(X + w2 * .33, Y); g.lineTo(X + w2 * .07, Y + h2); g.lineTo(X - w2 * .11, Y + h2); g.fill(); g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(X + w2 * .4, Y); g.lineTo(X + w2 * .45, Y); g.lineTo(X + w2 * .25, Y + h2); g.lineTo(X + w2 * .2, Y + h2); g.fill();
+  const gd = g.createLinearGradient(0, Y + h2 - 14, 0, Y + h2); gd.addColorStop(0, 'rgba(70,60,48,0)'); gd.addColorStop(1, 'rgba(70,60,48,.35)'); g.fillStyle = gd; g.fillRect(X, Y + h2 - 14, w2, 14);
+  e.fillStyle = 'rgba(0,0,0,.18)'; e.fillRect(X, Y, w2, h2 * .25) };
+ const glass = (X, Y, w2, h2, lit2) => { room(X, Y, w2, h2, lit2); pane(X, Y, w2, h2) };
+ const frame = (X, Y, w2, h2, c = '#1a1c20') => { g.strokeStyle = c; g.lineWidth = 4; g.strokeRect(X, Y, w2, h2); g.strokeStyle = '#ffffff2c'; g.lineWidth = 1; g.beginPath(); g.moveTo(X - 2, Y + h2 + 2); g.lineTo(X - 2, Y - 2); g.lineTo(X + w2 + 2, Y - 2); g.stroke();
+  g.fillStyle = '#b4b0a6'; g.fillRect(X - 5, Y + h2 + 2, w2 + 10, 4); g.fillStyle = '#00000050'; g.fillRect(X - 5, Y + h2 + 6, w2 + 10, 3) };
  if (t.k === 'boarded') { g.fillStyle = '#8a6a44'; for (let k = 0; k < 6; k++) { g.fillStyle = `hsl(30,${30 + r() * 10}%,${36 + r() * 12}%)`; g.fillRect(wx + k * ww / 6, wy, ww / 6 - 1, wh) } g.fillStyle = '#2a2420'; g.fillRect(dx, wy - 6, dw, H - wy + y + 6);
   for (let k = 0; k < 4; k++) { g.strokeStyle = ['#ff3bd0', '#3aff8a', '#2fe0ff', '#ffd23f'][(k + v) % 4]; g.lineWidth = 3; g.beginPath(); g.moveTo(wx + r() * ww, wy + r() * wh); for (let s = 0; s < 5; s++) g.lineTo(wx + r() * ww, wy + r() * wh); g.stroke() }
   for (let k = 0; k < 3; k++) { g.fillStyle = `hsl(${r() * 360},50%,70%)`; g.save(); g.translate(wx + r() * ww, y + 10 + r() * 20); g.rotate(r() - .5); g.fillRect(-10, -8, 20, 16); g.restore() } }
  else if (t.k === 'garage') { g.fillStyle = '#9aa0a8'; g.fillRect(wx - 4, wy - 6, ww + 8, H - wy + y + 6); g.fillStyle = '#0000002a'; for (let yy = wy - 6; yy < y + H; yy += 6) g.fillRect(wx - 4, yy, ww + 8, 2); g.fillStyle = '#ffb020'; for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#16181b' : '#ffb020'; g.fillRect(wx - 4 + k * (ww + 8) / 6, wy - 12, (ww + 8) / 6, 6) } g.fillStyle = '#2a2420'; g.fillRect(dx, wy, dw, H - wy + y); glass(dx + 6, wy + 6, dw - 12, 22, '#ffd08a') }
  else {
   const lc = {diner: '#ffe0b0', laundry: '#d8f0ff', pawn: '#ffe9a0', pizza: '#ffb070', cafe: '#ffd8a0', corner: '#e8ffe0', barber: '#ffe8f0', tattoo: '#b070ff', tv: '#8ad8ff', donut: '#ffd0e0', bar: '#ff9a60', florist: '#e8ffd0', bank: '#fff0c8', arcade: '#ff6ad8'}[t.k];
-  glass(wx, wy, ww, wh, lc); g.fillStyle = '#2a2420'; g.fillRect(dx, wy - 6, dw, H - wy + y + 6); glass(dx + 5, wy, dw - 10, wh * .55, lc); g.fillStyle = '#d8b040'; g.fillRect(dx + dw - 9, wy + wh * .62, 3, 7);
+  room(wx, wy, ww, wh, lc); g.fillStyle = '#2a2420'; g.fillRect(dx, wy - 6, dw, H - wy + y + 6); g.fillStyle = '#ffffff18'; g.fillRect(dx, wy - 6, 2, H - wy + y + 6); glass(dx + 5, wy, dw - 10, wh * .55, lc); g.strokeStyle = '#111'; g.lineWidth = 2; g.strokeRect(dx + 5, wy, dw - 10, wh * .55); g.fillStyle = '#c8c8c8'; g.fillRect(dx + 7, wy + wh * .58, dw - 14, 3); g.fillStyle = '#4a4440'; g.fillRect(dx + 3, y + H - 16, dw - 6, 10);
   // what is in the window
   const ins = (f) => { g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip(); f(); g.restore() };
   ins(() => {
@@ -2924,6 +2939,8 @@ function shopCell(g, e, x, y, t, v, r) {
    else if (t.k === 'florist') for (let k = 0; k < 16; k++) { g.fillStyle = `hsl(${100 + r() * 40},50%,${30 + r() * 15}%)`; g.beginPath(); g.arc(wx + r() * ww, wy + wh * .5 + r() * wh * .5, 7 + r() * 6, 0, 7); g.fill(); g.fillStyle = `hsl(${r() * 60 + (r() < .5 ? 300 : 0)},80%,65%)`; g.beginPath(); g.arc(wx + r() * ww, wy + wh * .45 + r() * wh * .4, 3, 0, 7); g.fill() }
    else if (t.k === 'bank') { g.strokeStyle = '#d8b040'; g.lineWidth = 2; for (let xx = wx + ww / 4; xx < wx + ww; xx += ww / 4) { g.beginPath(); g.moveTo(xx, wy); g.lineTo(xx, wy + wh); g.stroke() } }
    else if (t.k === 'arcade') for (let k = 0; k < 4; k++) { const cx = wx + 8 + k * ww / 4; g.fillStyle = '#1a1030'; g.fillRect(cx, wy + 8, ww / 4 - 12, wh - 8); const c2 = `hsl(${k * 80 + v * 30},90%,60%)`; g.fillStyle = c2; g.fillRect(cx + 4, wy + 14, ww / 4 - 20, 18); e.fillStyle = c2; e.fillRect(cx + 4, wy + 14, ww / 4 - 20, 18) } });
+  pane(wx, wy, ww, wh); if (t.k !== 'cafe' && t.k !== 'pawn') { g.fillStyle = '#1a1c20'; g.fillRect(wx, wy + wh * .2, ww, 3) }
+  { const dec = ['OPEN 7 DAYS', 'SINCE 1978', 'CASH ONLY', 'EST. 1991'][v]; g.font = '700 9px Arial'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(255,255,255,.72)'; g.fillText(dec, wx + 6, wy + wh - 5); e.font = g.font; e.textAlign = 'left'; e.fillStyle = 'rgba(0,0,0,.6)'; e.fillText(dec, wx + 6, wy + wh - 5) }
   frame(wx, wy, ww, wh) }
  // sign: style by kind, name by look
  if (name) { const lab = name, fs = lab.length > 12 ? 15 : lab.length > 8 ? 19 : 24;
@@ -3835,7 +3852,7 @@ $('gBody').onclick = e => {
 // the car list shows as many full-size tiles as fit, in pages, so nothing gets squashed or scrolled
 let gPage = -1, gPer = 6;
 function carPage() {
- const box = $('gCars'); if (!box) return; const r = box.getBoundingClientRect(), w = ROT ? r.height : r.width, h = ROT ? r.width : r.height, sh = $('app').classList.contains('short');
+ const box = $('gCars'); if (!box) return; const r = box.getBoundingClientRect(), w = (ROT ? r.height : r.width) / UIS, h = (ROT ? r.width : r.height) / UIS, sh = $('app').classList.contains('short');
  const tw = sh ? 104 : 128, th = sh ? 74 : 96, cols = M.max(2, M.floor((w + 6) / (tw + 6))), rows = M.max(1, M.floor((h + 6) / (th + 6))); gPer = cols * rows;
  const pages = M.ceil(IDS.length / gPer); if (gPage < 0 || gPage >= pages) gPage = M.floor(M.max(0, IDS.indexOf(gSel)) / gPer); gPage = clamp(gPage, 0, pages - 1);
  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
@@ -3905,7 +3922,7 @@ function arcDraw() { const i = aSel, sp = spOf(i), p = phys(i, AU, S.sv[i]), row
  $('aName').innerHTML = `<span class="cls"${CARS[i].prem ? ' style="background:#ffb000;color:#16181b"' : ''}>${CARS[i].prem ? 'Premium' : CLASS(i)}</span>${CARS[i].name}`; $('aBlurb').innerHTML = `<b style="color:${sp[4]}">${sp[1]}</b> · ${sp[2]}`; $('aSv').innerHTML = svHtml(i);
  $('aStats').innerHTML = row('Speed', p.vmax, 42) + row('Pull', p.acc, 26) + row('Armour', p.hp, 880) + row('Grip', p.grip, 1.8) + row('Weight', p.mass, 4200) + row('Recharge', 14 - sp[3] * p.sp, 10);
  const w = Object.values(S.arc).reduce((a, r) => a + (r.w ? 1 : 0), 0); $('aWins').textContent = `🏆 ${w} / ${IDS.length} cars have a win`; arcPage() }
-function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w = ROT ? r.height : r.width, h = ROT ? r.width : r.height, sh = $('app').classList.contains('short');
+function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w = (ROT ? r.height : r.width) / UIS, h = (ROT ? r.width : r.height) / UIS, sh = $('app').classList.contains('short');
  const tw = sh ? 104 : 128, th = sh ? 74 : 96, cols = M.max(2, M.floor((w + 6) / (tw + 6))), rows = M.max(1, M.floor((h + 6) / (th + 6))), per = cols * rows, pages = M.ceil(IDS.length / per);
  if (aPage < 0 || aPage >= pages) aPage = M.floor(M.max(0, IDS.indexOf(aSel)) / per); box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
  W3.preload((IS_PC ? IDS.slice(aPage * per, aPage * per + per).concat([aSel]) : [aSel]).map(i => CARS[i].name));
@@ -4088,15 +4105,15 @@ for (const id in BTN) { const b = $(id); let over = null, down = 0;
  for (const v of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(v, up) }
 // floating joystick under the left thumb
 const STK = {id: null, cx: 0, cy: 0, rest: [0, 0], R: 70};
-function appPt(e) { const q = $('app').getBoundingClientRect(); return ROT ? {x: e.clientY - q.top, y: q.right - e.clientX} : {x: e.clientX - q.left, y: e.clientY - q.top} }
+function appPt(e) { const q = $('app').getBoundingClientRect(); return ROT ? {x: (e.clientY - q.top) / UIS, y: (q.right - e.clientX) / UIS} : {x: (e.clientX - q.left) / UIS, y: (e.clientY - q.top) / UIS} }
 function stkPlace(x, y) { const k = $('stick'); STK.cx = x; STK.cy = y; k.style.left = (x - STK.R) + 'px'; k.style.top = (y - STK.R) + 'px' }
 // the kill feed sits just under the speed dials (it was tucked behind them on tablets and in Scrap City)
 function feedLayout() { try { const f = $('feed'), sp = $('spdo'); f.style.top = ''; const r = sp.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (!r.height) return; const z = parseFloat(getComputedStyle(f).zoom) || 1, ar = $('app').getBoundingClientRect();
- if (fr.top < r.bottom + 6 && r.right > ar.right - r.width * 3) f.style.top = ((r.bottom - ar.top + 8) / z) + 'px' } catch (e) {} }
+ if (fr.top < r.bottom + 6 && r.right > ar.right - r.width * 3) f.style.top = ((r.bottom - ar.top) / UIS + 8) / z + 'px' } catch (e) {} }
 addEventListener('resize', () => setTimeout(feedLayout, 120));
 function stickLayout() { requestAnimationFrame(feedLayout);
  // Dec 9 phone pass: a smaller stick that stays clear of the Dynamic Island (safe area), and a roomier, tidier button wheel
- const ap = $('app'), tab = ap.classList.contains('tab'), ph = !tab && H < 520, k = $('stick'), sz = tab ? 176 : ph ? clamp(H * .3, 100, 128) : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
+ const ap = $('app'), tab = ap.classList.contains('tab') && UIS === 1, ph = !tab && H < 520, k = $('stick'), sz = tab ? 176 : ph ? clamp(H * .3, 100, 128) : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
  const sl = parseFloat(getComputedStyle(ap).paddingLeft) || 0, slv = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:env(safe-area-inset-left);top:0;width:0;height:0'; ap.appendChild(d); const v = d.offsetLeft; d.remove(); return v })();
  STK.rest = [STK.R + (tab ? 50 : ph ? 18 : 28) + slv, H - STK.R - (tab ? H * .07 : ph ? 12 : 18)]; if (STK.id == null) stkPlace(STK.rest[0], STK.rest[1]);
  // right thumb "wheel" (Xbox touch guide, Apple HIG, Brawl Stars, Wild Rift): the most-used action sits where the thumb rests,
@@ -4183,9 +4200,13 @@ function gpPoll() {
 function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document.documentElement.clientWidth], hs = [innerHeight, document.documentElement.clientHeight]; if (vv && M.abs((vv.scale || 1) - 1) < .01) { ws.push(vv.width); hs.push(vv.height) } return [M.round(M.min(...ws.filter(v => v > 50))), M.round(M.min(...hs.filter(v => v > 50)))] }
 function resize() {
  const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
- a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : ''; a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520);
- a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(AS_TAB || matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
- const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base; if (!IS_PC && S.set.q < 2 && (() => { try { return G && G.demo } catch (e) { return false } })()) DPR = M.min(DPR, 1);   // phones and tablets: the attract match behind the menu draws at a lower resolution, so the menu stays smooth
+ const tabL = M.min(iw, ih) >= 600 && !!(AS_TAB || matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window);
+ // tablets (0.12.10): menus and HUD were laid out at the phone's size on the iPad's bigger screen, so the whole page is laid out
+ // for a ~600 px tall screen and scaled up (iPad mini about 1.24x, 13 inch iPad 1.4x). The 3D view draws at the same pixel count as before
+ UIS = tabL ? +clamp(H / 600, 1, 1.4).toFixed(3) : 1; W = M.round(W / UIS); H = M.round(H / UIS);
+ a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = (ROT ? `translateX(${iw}px) rotate(90deg)` : '') + (UIS > 1 ? ` scale(${UIS})` : ''); a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520);
+ a.classList.toggle('tab', tabL); a.classList.toggle('uis', UIS > 1); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
+ const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base; if (!IS_PC && S.set.q < 2 && (() => { try { return G && G.demo } catch (e) { return false } })()) DPR = M.min(DPR, 1); DPR = +(DPR * UIS).toFixed(3);   // phones and tablets: the attract match behind the menu draws at a lower resolution, so the menu stays smooth
  // only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size, even to the same value,
  // blanks it, and iPad Safari reports many tiny viewport changes (that was the flicker, and the churn could crash it)
  const key = W + 'x' + H + '@' + DPR; if (RD && key !== RSZK) { RSZK = key; RD.setPixelRatio(DPR); RD.setSize(W, H, false); RD.shadowMap.enabled = false; if (COMP) { COMP.setPixelRatio(DPR); COMP.setSize(W, H) } } CAM.aspect = W / H; CAM.updateProjectionMatrix(); stickLayout() }

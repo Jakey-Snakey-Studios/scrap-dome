@@ -160,7 +160,7 @@ $('gBody').onclick = e => {
 // the car list shows as many full-size tiles as fit, in pages, so nothing gets squashed or scrolled
 let gPage = -1, gPer = 6;
 function carPage() {
- const box = $('gCars'); if (!box) return; const r = box.getBoundingClientRect(), w = ROT ? r.height : r.width, h = ROT ? r.width : r.height, sh = $('app').classList.contains('short');
+ const box = $('gCars'); if (!box) return; const r = box.getBoundingClientRect(), w = (ROT ? r.height : r.width) / UIS, h = (ROT ? r.width : r.height) / UIS, sh = $('app').classList.contains('short');
  const tw = sh ? 104 : 128, th = sh ? 74 : 96, cols = M.max(2, M.floor((w + 6) / (tw + 6))), rows = M.max(1, M.floor((h + 6) / (th + 6))); gPer = cols * rows;
  const pages = M.ceil(IDS.length / gPer); if (gPage < 0 || gPage >= pages) gPage = M.floor(M.max(0, IDS.indexOf(gSel)) / gPer); gPage = clamp(gPage, 0, pages - 1);
  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
@@ -230,7 +230,7 @@ function arcDraw() { const i = aSel, sp = spOf(i), p = phys(i, AU, S.sv[i]), row
  $('aName').innerHTML = `<span class="cls"${CARS[i].prem ? ' style="background:#ffb000;color:#16181b"' : ''}>${CARS[i].prem ? 'Premium' : CLASS(i)}</span>${CARS[i].name}`; $('aBlurb').innerHTML = `<b style="color:${sp[4]}">${sp[1]}</b> · ${sp[2]}`; $('aSv').innerHTML = svHtml(i);
  $('aStats').innerHTML = row('Speed', p.vmax, 42) + row('Pull', p.acc, 26) + row('Armour', p.hp, 880) + row('Grip', p.grip, 1.8) + row('Weight', p.mass, 4200) + row('Recharge', 14 - sp[3] * p.sp, 10);
  const w = Object.values(S.arc).reduce((a, r) => a + (r.w ? 1 : 0), 0); $('aWins').textContent = `🏆 ${w} / ${IDS.length} cars have a win`; arcPage() }
-function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w = ROT ? r.height : r.width, h = ROT ? r.width : r.height, sh = $('app').classList.contains('short');
+function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w = (ROT ? r.height : r.width) / UIS, h = (ROT ? r.width : r.height) / UIS, sh = $('app').classList.contains('short');
  const tw = sh ? 104 : 128, th = sh ? 74 : 96, cols = M.max(2, M.floor((w + 6) / (tw + 6))), rows = M.max(1, M.floor((h + 6) / (th + 6))), per = cols * rows, pages = M.ceil(IDS.length / per);
  if (aPage < 0 || aPage >= pages) aPage = M.floor(M.max(0, IDS.indexOf(aSel)) / per); box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
  W3.preload((IS_PC ? IDS.slice(aPage * per, aPage * per + per).concat([aSel]) : [aSel]).map(i => CARS[i].name));
