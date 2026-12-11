@@ -196,7 +196,7 @@ function camFollow(dt) {
 let msgT = 0, subT = 0;
 function say(t, d = 1.6, cls = '') { const m = $('msg'); m.textContent = t; m.className = 'rz pop ' + cls; m.style.opacity = 1; void m.offsetWidth; msgT = d }
 function sub(t, d = 2.4) { const e = $('sub'); e.textContent = t; e.style.opacity = 1; subT = d }
-function feed(h) { const f = $('feed'), d = document.createElement('div'); d.innerHTML = h; f.appendChild(d); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => d.classList.add('out'), 3400); setTimeout(() => d.remove(), 4200) }
+function feed(h) { const f = $('feed'), d = document.createElement('div'); d.innerHTML = h; f.appendChild(d); while (f.children.length > 4) f.firstChild.remove(); feedRoom(); setTimeout(() => d.classList.add('out'), 3400); setTimeout(() => d.remove(), 4200) }
 const _p3 = new THREE.Vector3();
 function scr(x, y, z) { _p3.set(x, y, z).project(CAM); return [(_p3.x + 1) / 2 * W, (1 - _p3.y) / 2 * H, _p3.z < 1] }
 function popTxt(c, t, col = '#fff') { if (!G || G.demo) return; const [x, y, ok] = scr(c.x, c.y + c.Hh + 1, c.z); if (!ok) return; const d = document.createElement('div'); d.className = 'pp'; d.textContent = t; d.style.color = col; d.style.left = clamp(x, 60, W - 60) + 'px'; d.style.top = clamp(y, 60, H - 60) + 'px'; $('pops').appendChild(d); setTimeout(() => d.remove(), 1150) }

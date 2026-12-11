@@ -256,7 +256,7 @@ p{margin:3px 0}
 #bSp{border-width:2px}
 #stick{opacity:.5;transition:opacity .15s}#stick.act{opacity:1}
 #act.af #bFire{display:none}
-#afire{position:absolute;right:0;bottom:calc(100% + 2px);font:400 10px 'Teko';letter-spacing:.14em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000;white-space:nowrap;pointer-events:none}
+#afire{position:absolute;right:calc(100% + 8px);bottom:6px;font:400 10px 'Teko';letter-spacing:.14em;color:#ff8a7a;opacity:0;transition:opacity .15s;text-shadow:0 0 6px #000;white-space:nowrap;pointer-events:none}
 #afire.on{opacity:1}
 
 
@@ -325,7 +325,7 @@ p{margin:3px 0}
 .stats{position:absolute;left:14px;right:14px;bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;pointer-events:none}
 .st{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font:400 11px "Teko";letter-spacing:.06em;color:#cfd4da;text-transform:uppercase}
 .st i{height:7px;background:#ffffff18;position:relative;overflow:hidden}.st i u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--red),#ff6a4a)}.st i s{position:absolute;top:0;bottom:0;background:var(--gold);text-decoration:none}
-.svg{display:flex;gap:10px;margin-top:5px}.svg>span{display:flex;flex-direction:column;gap:2px;width:62px}.svg b{font:400 10px 'Teko';letter-spacing:.06em;text-transform:uppercase}.svg i{position:relative;height:6px;background:#ffffff1c;display:block}.svg u{position:absolute;left:0;top:0;bottom:0}.svg .svn{color:#c9ced6;font-size:.8em;letter-spacing:0;margin-left:2px}.svg em{position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;background:#0b0c0e}
+.svg{display:flex;gap:10px;margin-top:5px}.svh{display:block;margin-top:3px;font:500 11px 'Chakra Petch',sans-serif;color:#ffffff80}.svg>span{display:flex;flex-direction:column;gap:2px;width:62px}.svg b{font:400 10px 'Teko';letter-spacing:.06em;text-transform:uppercase}.svg i{position:relative;height:6px;background:#ffffff1c;display:block}.svg u{position:absolute;left:0;top:0;bottom:0}.svg .svn{color:#c9ced6;font-size:.8em;letter-spacing:0;margin-left:2px}.svg em{position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;background:#0b0c0e}
 .ffb{display:inline-block;margin-top:4px;font:400 13px 'Teko';letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 10px currentColor}
 .short .svg>span{width:50px}.short .svg b{font-size:9px}
 .gside{display:flex;flex-direction:column;min-height:0}
@@ -605,7 +605,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import './w3.js?v=fde83f8a';
+import './w3.js?v=536c7520';
 const W3 = window.W3; window.__sdOK = 1;
 // if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
 const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
@@ -617,7 +617,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.10';
+const VERSION = '0.12.11';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -3530,7 +3530,7 @@ function camFollow(dt) {
 let msgT = 0, subT = 0;
 function say(t, d = 1.6, cls = '') { const m = $('msg'); m.textContent = t; m.className = 'rz pop ' + cls; m.style.opacity = 1; void m.offsetWidth; msgT = d }
 function sub(t, d = 2.4) { const e = $('sub'); e.textContent = t; e.style.opacity = 1; subT = d }
-function feed(h) { const f = $('feed'), d = document.createElement('div'); d.innerHTML = h; f.appendChild(d); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => d.classList.add('out'), 3400); setTimeout(() => d.remove(), 4200) }
+function feed(h) { const f = $('feed'), d = document.createElement('div'); d.innerHTML = h; f.appendChild(d); while (f.children.length > 4) f.firstChild.remove(); feedRoom(); setTimeout(() => d.classList.add('out'), 3400); setTimeout(() => d.remove(), 4200) }
 const _p3 = new THREE.Vector3();
 function scr(x, y, z) { _p3.set(x, y, z).project(CAM); return [(_p3.x + 1) / 2 * W, (1 - _p3.y) / 2 * H, _p3.z < 1] }
 function popTxt(c, t, col = '#fff') { if (!G || G.demo) return; const [x, y, ok] = scr(c.x, c.y + c.Hh + 1, c.z); if (!ok) return; const d = document.createElement('div'); d.className = 'pp'; d.textContent = t; d.style.color = col; d.style.left = clamp(x, 60, W - 60) + 'px'; d.style.top = clamp(y, 60, H - 60) + 'px'; $('pops').appendChild(d); setTimeout(() => d.remove(), 1150) }
@@ -3784,7 +3784,7 @@ let loSlot = 'hood', garOn = 0, gSel = 0, gTab = 'cars', gYaw = YAW0, gBack = 't
 const gObj = i => { const u0 = S.up[i], cs = S.cos[i], ff = S.ff[i] && S.owned[i], u = lookCap(i, Object.assign({}, u0, visUp(u0, S.owned[i] ? S.sv[i] : sv0(), ff))); return {name: CARS[i].name, look: ff ? ffLook(i) : look(cs), up: {engine: u.engine, tires: u.tires, armor: u.armor, exhaust: u.exhaust, guns: u.guns, susp: u.susp}, vis: {tb: u.turbo}, gun: 'mini', lo: loOf(i), kit: null, idx: 7} };
 const AU = {engine: 2, armor: 2, tires: 2, spikes: 1, exhaust: 2, susp: 2, guns: 2, rockets: 0, special: 2, turbo: 2};
 const aObj = i => { const u = lookCap(i, visUp(AU, S.sv[i], S.ff[i])); return {name: CARS[i].name, look: S.ff[i] ? ffLook(i) : look(S.cos[i]), up: {engine: u.engine, tires: u.tires, armor: u.armor, exhaust: u.exhaust, guns: 2, susp: u.susp}, vis: {tb: 2}, gun: 'mini', lo: loOf(i), kit: null, idx: 7} };
-const svHtml = i => `<span class="svg">${SVK.map((k, n) => `<span title="${k[2]}: grab ${k[0]} salvage in matches to fill this"><b style="color:${k[1]}">${k[0]} <small class="svn">${S.sv[i][n]}/100</small></b><i><u style="width:${S.sv[i][n]}%;background:${k[1]}"></u><em></em></i></span>`).join('')}</span>` + (S.ff[i] ? `<b class="ffb" style="color:${spOf(i)[4]}">★ Final Form</b>` : '');
+const svHtml = i => `<span class="svg">${SVK.map((k, n) => `<span title="${k[2]}: grab ${k[0]} salvage in matches to fill this"><b style="color:${k[1]}">${k[0]} <small class="svn">${S.sv[i][n]}/100</small></b><i><u style="width:${S.sv[i][n]}%;background:${k[1]}"></u><em></em></i></span>`).join('')}</span>` + (!IS_PC && S.sv[i].some(v => v < 100) ? '<small class="svh">Grab salvage in matches to fill these bars</small>' : '') + (S.ff[i] ? `<b class="ffb" style="color:${spOf(i)[4]}">★ Final Form</b>` : '');
 let RESO = null;   // phones and tablets: what the results page needs once the finished match is cleared for the garage
 function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); if (!IS_PC && G && G.demo) { loadTok++; clearMatch() }
  if (!IS_PC && G && !G.demo) { RESO = {o: G.o, nextEv: G.nextEv}; loadTok++; clearMatch(); freeArena() }   // free the arena and cars while the garage is up   // phones and tablets: stop the match behind the menu while the garage's own 3D view is up (the title starts it again)
@@ -4111,6 +4111,10 @@ function stkPlace(x, y) { const k = $('stick'); STK.cx = x; STK.cy = y; k.style.
 function feedLayout() { try { const f = $('feed'), sp = $('spdo'); f.style.top = ''; const r = sp.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (!r.height) return; const z = parseFloat(getComputedStyle(f).zoom) || 1, ar = $('app').getBoundingClientRect();
  if (fr.top < r.bottom + 6 && r.right > ar.right - r.width * 3) f.style.top = ((r.bottom - ar.top) / UIS + 8) / z + 'px' } catch (e) {} }
 addEventListener('resize', () => setTimeout(feedLayout, 120));
+// the kill feed never runs down behind the touch buttons (laptop iPad check, 0.12.10: its second line sat behind the Turret button):
+// the oldest lines go first when the newest would reach the top of the button wheel
+function appYs(el) { const q = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(); return ROT ? [(q.right - r.right) / UIS, (q.right - r.left) / UIS] : [(r.top - q.top) / UIS, (r.bottom - q.top) / UIS] }
+function feedRoom() { try { const f = $('feed'); if (f.children.length < 2) return; let top = 1e9; for (const b of $('act').children) { if (b.id === 'afire' || !b.offsetWidth) continue; top = M.min(top, appYs(b)[0]) } if (top > 1e8) return; while (f.children.length > 1 && appYs(f)[1] > top - 4) f.firstChild.remove() } catch (e) {} }
 function stickLayout() { requestAnimationFrame(feedLayout);
  // Dec 9 phone pass: a smaller stick that stays clear of the Dynamic Island (safe area), and a roomier, tidier button wheel
  const ap = $('app'), tab = ap.classList.contains('tab') && UIS === 1, ph = !tab && H < 520, k = $('stick'), sz = tab ? 176 : ph ? clamp(H * .3, 100, 128) : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
@@ -4225,14 +4229,18 @@ let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 :
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
 let fpsV = 0, fpsM = null, demoQ = false, last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
 // rough graphics memory in MB (pictures, shapes and the screen itself), shown with the frame rate. The iPad mini 6 budget is 250 MB
-function vram() { if (!RD) return null; const P = RD.properties, seen = new Set(); let tex = 0, geo = 0;
+function vramOf(R, scene, main) { const P = R.properties, seen = new Set(); let tex = 0, geo = 0;
  const up = t => { try { return !!P.get(t).__webglTexture } catch (e) { return false } };
  const addT = t => { if (!t || !t.isTexture || seen.has(t.source || t) || !up(t)) return; seen.add(t.source || t); const im = t.image || {}, w = im.naturalWidth || im.width || 0, h = im.naturalHeight || im.height || 0, d = im.depth || 1; if (!w || !h) return;
   const b = t.type === THREE.HalfFloatType ? 8 : t.type === THREE.FloatType ? 16 : 4, mip = t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 4 / 3 : 1; tex += w * h * d * b * mip * (t.isCubeTexture ? 6 : 1) };
- const gs = new Set(); SC.traverse(o => { if (o.geometry && !gs.has(o.geometry)) { gs.add(o.geometry); const g = o.geometry; for (const k in g.attributes) geo += g.attributes[k].array.byteLength; if (g.index) geo += g.index.array.byteLength }
+ const gs = new Set(); scene.traverse(o => { if (o.geometry && !gs.has(o.geometry)) { gs.add(o.geometry); const g = o.geometry; for (const k in g.attributes) geo += g.attributes[k].array.byteLength; if (g.index) geo += g.index.array.byteLength }
   if (o.material) for (const m of [].concat(o.material)) for (const k in m) addT(m[k]) });
- addT(SC.environment); addT(SC.background); for (const k in ENVC) addT(ENVC[k]); for (const k in TEX) addT(TEX[k]);
- const cv = RD.domElement, aa = RD.getContextAttributes && RD.getContextAttributes().antialias, fb = cv.width * cv.height * (aa ? 40 : 12) + (COMP ? cv.width * cv.height * 16 : 0);
+ addT(scene.environment); addT(scene.background); if (main) { for (const k in ENVC) addT(ENVC[k]); for (const k in TEX) addT(TEX[k]) }
+ const cv = R.domElement, ca = R.getContextAttributes ? R.getContextAttributes() || {} : {}, fb = cv.width * cv.height * (ca.antialias ? 40 : 12) + (ca.preserveDrawingBuffer ? cv.width * cv.height * 4 : 0) + (main && COMP ? cv.width * cv.height * 16 : 0);
+ return {tex, geo, fb} }
+// 0.12.10 laptop check: on the garage pages this left out the garage's own 3D view (about 40 MB shown, about 88 MB real), so it is added in
+function vram() { if (!RD) return null; const a = vramOf(RD, SC, 1), wp = typeof W3 !== 'undefined' && W3.parts && W3.parts(), b = wp ? vramOf(wp.R, wp.scene, 0) : {tex: 0, geo: 0, fb: 0};
+ const tex = a.tex + b.tex, geo = a.geo + b.geo, fb = a.fb + b.fb;
  return {mb: M.round((tex + geo + fb) / 1e6), tex: M.round(tex / 1e6), geo: M.round(geo / 1e6), screen: M.round(fb / 1e6)} }
 window.JSS_VRAM = vram;
 () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;

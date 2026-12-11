@@ -33,7 +33,9 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Laptop iPad check fixes: car picture cards, garage frees the arena, Frame Counter on menus, salvage bar values, Auto Gas with keys, name tags, kill feed — 0.12.8
 - [x] Scrap City at iPad mini speed: traffic built behind the load screen, undamaged traffic reused, one sharpness step if still slow — 0.12.9 (needs the laptop recheck)
 - [ ] Scrap City: long green and magenta bars seen on screen (needs a screenshot to find)
-- [ ] Stutters still to chase: opening the Garage (about 1.3 s), the freeze about 13 s into a match
+- [x] Laptop check of 0.12.10: kill feed behind the Turret button, Auto Fire label over the feed, Frame Counter's garage memory, salvage hint on touch — 0.12.11
+- [ ] Stutters still to chase (laptop, 0.12.10, 2x CPU): Scrap City entry 2.2 s then 0.4-1 s frames for 5 s; match start 1.5 s then 0.6-1 s; Scrap City 22-29 fps on the laptop's Intel chip (Garage now opens in 0.5 s). Needs a performance profile naming the long tasks
+- [ ] A flat dark-red square on one road in Scrap City (laptop screenshot, worth a look)
 
 - [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed
 

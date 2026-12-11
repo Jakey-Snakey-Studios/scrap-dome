@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.12.11 — 2026-12-11 · HUD Fixes From The iPad Check
+- Kill feed: it no longer runs down behind the touch buttons. When a new line would reach the top of the button wheel, the oldest line goes first.
+- The "Auto Fire" label now sits to the left of the button wheel instead of above it, so it no longer prints over the kill feed or the Daily Challenge lines.
+- Frame Counter: the graphics memory on the Garage, Quick Match and Arcade pages now counts the garage's 3D car view too (it showed about 40 MB when the real total was about 88 MB).
+- Garage on phones and tablets: a line under the salvage bars says how to fill them (the hint only showed when a mouse hovered over them).
+
 ## 0.12.10 — 2026-12-11 · Bigger iPad Screens And Real Shop Windows
 - iPad and other tablets: the menus, HUD and touch controls were drawn at phone size on the bigger screen. The whole game is now laid out for the tablet and scaled up to fit (about a quarter bigger on the iPad mini, up to 40% on a 13 inch iPad). The 3D view draws the same number of pixels as before, so it costs nothing extra.
 - Scrap City shop windows: each window now shows a lit room behind the glass with depth, the shop's goods, then the glass itself (sky reflection, streaks, grime), a bevelled frame, a sill and a small door sign. The shop doors get a glass panel, push bar and kick plate. Before, they were flat blue-grey boxes that looked like placeholders.

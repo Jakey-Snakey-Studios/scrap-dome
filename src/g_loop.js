@@ -22,6 +22,10 @@ function stkPlace(x, y) { const k = $('stick'); STK.cx = x; STK.cy = y; k.style.
 function feedLayout() { try { const f = $('feed'), sp = $('spdo'); f.style.top = ''; const r = sp.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (!r.height) return; const z = parseFloat(getComputedStyle(f).zoom) || 1, ar = $('app').getBoundingClientRect();
  if (fr.top < r.bottom + 6 && r.right > ar.right - r.width * 3) f.style.top = ((r.bottom - ar.top) / UIS + 8) / z + 'px' } catch (e) {} }
 addEventListener('resize', () => setTimeout(feedLayout, 120));
+// the kill feed never runs down behind the touch buttons (laptop iPad check, 0.12.10: its second line sat behind the Turret button):
+// the oldest lines go first when the newest would reach the top of the button wheel
+function appYs(el) { const q = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(); return ROT ? [(q.right - r.right) / UIS, (q.right - r.left) / UIS] : [(r.top - q.top) / UIS, (r.bottom - q.top) / UIS] }
+function feedRoom() { try { const f = $('feed'); if (f.children.length < 2) return; let top = 1e9; for (const b of $('act').children) { if (b.id === 'afire' || !b.offsetWidth) continue; top = M.min(top, appYs(b)[0]) } if (top > 1e8) return; while (f.children.length > 1 && appYs(f)[1] > top - 4) f.firstChild.remove() } catch (e) {} }
 function stickLayout() { requestAnimationFrame(feedLayout);
  // Dec 9 phone pass: a smaller stick that stays clear of the Dynamic Island (safe area), and a roomier, tidier button wheel
  const ap = $('app'), tab = ap.classList.contains('tab') && UIS === 1, ph = !tab && H < 520, k = $('stick'), sz = tab ? 176 : ph ? clamp(H * .3, 100, 128) : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
@@ -136,14 +140,18 @@ let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 :
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
 let fpsV = 0, fpsM = null, demoQ = false, last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
 // rough graphics memory in MB (pictures, shapes and the screen itself), shown with the frame rate. The iPad mini 6 budget is 250 MB
-function vram() { if (!RD) return null; const P = RD.properties, seen = new Set(); let tex = 0, geo = 0;
+function vramOf(R, scene, main) { const P = R.properties, seen = new Set(); let tex = 0, geo = 0;
  const up = t => { try { return !!P.get(t).__webglTexture } catch (e) { return false } };
  const addT = t => { if (!t || !t.isTexture || seen.has(t.source || t) || !up(t)) return; seen.add(t.source || t); const im = t.image || {}, w = im.naturalWidth || im.width || 0, h = im.naturalHeight || im.height || 0, d = im.depth || 1; if (!w || !h) return;
   const b = t.type === THREE.HalfFloatType ? 8 : t.type === THREE.FloatType ? 16 : 4, mip = t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 4 / 3 : 1; tex += w * h * d * b * mip * (t.isCubeTexture ? 6 : 1) };
- const gs = new Set(); SC.traverse(o => { if (o.geometry && !gs.has(o.geometry)) { gs.add(o.geometry); const g = o.geometry; for (const k in g.attributes) geo += g.attributes[k].array.byteLength; if (g.index) geo += g.index.array.byteLength }
+ const gs = new Set(); scene.traverse(o => { if (o.geometry && !gs.has(o.geometry)) { gs.add(o.geometry); const g = o.geometry; for (const k in g.attributes) geo += g.attributes[k].array.byteLength; if (g.index) geo += g.index.array.byteLength }
   if (o.material) for (const m of [].concat(o.material)) for (const k in m) addT(m[k]) });
- addT(SC.environment); addT(SC.background); for (const k in ENVC) addT(ENVC[k]); for (const k in TEX) addT(TEX[k]);
- const cv = RD.domElement, aa = RD.getContextAttributes && RD.getContextAttributes().antialias, fb = cv.width * cv.height * (aa ? 40 : 12) + (COMP ? cv.width * cv.height * 16 : 0);
+ addT(scene.environment); addT(scene.background); if (main) { for (const k in ENVC) addT(ENVC[k]); for (const k in TEX) addT(TEX[k]) }
+ const cv = R.domElement, ca = R.getContextAttributes ? R.getContextAttributes() || {} : {}, fb = cv.width * cv.height * (ca.antialias ? 40 : 12) + (ca.preserveDrawingBuffer ? cv.width * cv.height * 4 : 0) + (main && COMP ? cv.width * cv.height * 16 : 0);
+ return {tex, geo, fb} }
+// 0.12.10 laptop check: on the garage pages this left out the garage's own 3D view (about 40 MB shown, about 88 MB real), so it is added in
+function vram() { if (!RD) return null; const a = vramOf(RD, SC, 1), wp = typeof W3 !== 'undefined' && W3.parts && W3.parts(), b = wp ? vramOf(wp.R, wp.scene, 0) : {tex: 0, geo: 0, fb: 0};
+ const tex = a.tex + b.tex, geo = a.geo + b.geo, fb = a.fb + b.fb;
  return {mb: M.round((tex + geo + fb) / 1e6), tex: M.round(tex / 1e6), geo: M.round(geo / 1e6), screen: M.round(fb / 1e6)} }
 window.JSS_VRAM = vram;
 () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;

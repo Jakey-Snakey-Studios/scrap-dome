@@ -542,6 +542,7 @@ function carFor(o) {
   return c;
 }
 W3.touch = () => { lastDraw = performance.now() };   // the garage keeps an unchanged picture without redrawing it; this keeps the context awake meanwhile
+W3.parts = () => R && scene && !W3.asleep ? {R, scene} : null;   // the Frame Counter's graphics memory adds this view in
 W3.info = () => R && scene && !W3.asleep ? {calls: R.info.render.calls, triangles: R.info.render.triangles, tex: R.info.memory.textures, geo: R.info.memory.geometries} : null;   // the Frame Counter on the garage pages
 W3.ready = o => !!carFor(o);   // no renderer needed to dress a car (keeps a sleeping context asleep)
 // tablets and phones (W3.autoSleep): this second 3D context keeps every car it has drawn on the GPU. WebKit measured ~50 MB a car,
