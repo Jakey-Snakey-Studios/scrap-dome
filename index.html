@@ -616,7 +616,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.0';
+const VERSION = '0.12.1';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1222,7 +1222,12 @@ function bake(g) {
   n.traverse(m => { if (!m.isMesh || !vis(m)) return; const mt = Array.isArray(m.material) ? m.material[0] : m.material; if (!mt) return; const vc = vcKey(mt), k = vc || matKey(mt); if (!mg2.has(k)) mg2.set(k, {mt: vc ? vcMat(mt, vc) : mt.clone(), gs: []}); const fg = toFloat(m.geometry, new THREE.Matrix4().multiplyMatrices(ni, m.matrixWorld)); if (vc) tint(fg, vc[0] === 'g' ? glowCol(mt) : mt.color); mg2.get(k).gs.push(fg) });
   for (const {mt, gs} of mg2.values()) { const mm = gs.length > 1 ? mergeGeometries(gs, false) : gs[0]; if (!mm) continue; const mesh = new THREE.Mesh(mm, mt); mesh.castShadow = false; piv.add(mesh) }
   body.add(piv); if (n.name === 'sd_turret') turret = {piv, x: p.x, y: p.y, z: p.z, yaw: 0}; else if (n.name === 'sd_gun') guns.push({piv, x0: p.x}); else spins.push(piv) });
+ root.traverse(n => { if (n.isMesh) n.userData.own = 1 });   // made here, so carFree may let go of them
  root.userData.meta = g.userData.meta || {}; return {root, body, meshes, wheels: W, muz, turret, spins, guns} }
+// let go of a car's own geometry and materials once it leaves the scene. Before 0.12.1 nothing did, and the renderer keeps
+// every geometry it has drawn until it is disposed: each attract match behind the title, each wave and each car that left
+// Scrap City stayed in memory for good, which is what crashed the iPad mini at the title screen
+function carFree(o) { if (!o) return; o.traverse(n => { if (!n.isMesh || !n.userData.own) return; try { n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : [n.material]; for (const m of ms) m && m.dispose() } catch (e) {} }) }
 async function carModel(i, o) {
  await partsReady(); const src = await W3.car(CARS[i].name);
  let u = o.up || up0(), vu = visUp(u, o.sv || sv0(), o.ff); const cs = o.cos || cos0(i); if (o.idx === 7) { vu = lookCap(i, vu); u = lookCap(i, u) }
@@ -2563,7 +2568,7 @@ async function citySpawn(kind, o = {}) {
  const c = mkCar(i, {name, model: md, up, sv: sv0(), guns: gun ? 1 : 0, gunK: 'mini', col: cs.paint, ai: mkAI({style: 'ram', skill, aggr}), x: p.x, z: p.z, h: p.h});
  c.hp = c.hpMax = c.hpMax * hpK; c[kind] = 1; if (kind === 'gang') c.gz = o.z; if (o.big) c.big = 1; c.ai.P = p.P; c.ai.Q = p.Q; c.ai.cap = kind === 'civ' ? (i === 17 ? 9 : rnd(10, 14)) : 13; c.ai.losT = 0; c.spCD = 1e9; if (kind === 'civ') { c.m *= .55; c.I *= .55 }
  G.cars.push(c); if (kind !== 'civ') tagOne(c); return c }
-function cityGone(c) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
+function cityGone(c) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
 function cityThink(c, dt) {
  const a = c.ai, ip = c.inp, T = CT, me = G.me; ip.fire = 0; ip.boost = 0; ip.hb = 0; if (!c.alive) return;
  if (G.state !== 'run') { ip.thr = 0; ip.steer = 0; return }
@@ -3297,7 +3302,7 @@ const inp = {sx: 0, sy: 0, sm: 0, fire: 0, boost: 0, hb: 0, rk: 0, mn: 0, back: 
 const ext = () => (AR.shape === 'city' ? 40 : AR.shape === 'circle' ? AR.R : M.min(AR.hx, AR.hz));
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a }
 function clearMatch() { { const j = document.getElementById('job'); if (j) j.classList.add('hide') } recHush();
- if (!G) return; for (const c of G.cars) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove() } for (const h of G.hulks || []) SC.remove(h); wClear(); PADD.clear(); PSMK.clear(); PFX.clear(); PFLM.clear(); skClear(); for (const d of DEB) d.t = 0; kfxClear(); $('feed').innerHTML = ''; $('tags').innerHTML = ''; $('intro').classList.remove('on'); $('app').classList.remove('intro'); $('cmb').classList.add('hide'); G = null }
+ if (!G) return; for (const c of G.cars) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove() } for (const h of G.hulks || []) { SC.remove(h); carFree(h) } wClear(); PADD.clear(); PSMK.clear(); PFX.clear(); PFLM.clear(); skClear(); for (const d of DEB) d.t = 0; kfxClear(); $('feed').innerHTML = ''; $('tags').innerHTML = ''; $('intro').classList.remove('on'); $('app').classList.remove('intro'); $('cmb').classList.add('hide'); G = null }
 async function aiCar(tier, k, name, col, arc) {
  const T = AIT[clamp(tier, 0, 3)], i = arc ? pick(IDS) : pick(T.cars.filter(k => !CARS[k].off)), u = up0(); for (const key in u) u[key] = clamp(T.up + (M.random() < .4 ? 1 : 0) - (M.random() < .3 ? 1 : 0), 0, UPG.find(q => q.k === key).max);
  const cs = cos0(i); cs.paint = col || pick(PAINT); cs.stripe = M.random() < .5 ? (1 + (M.random() * 3 | 0)) : 0; cs.decal = pick(['', 'num', 'flames', 'check', '']); cs.glow = tier >= 2 && M.random() < .5 ? pick(GLOW.slice(1)) : ''; cs.roof = pick(['', '', 'wing', 'bar', 'rack']); cs.front = pick(['', 'bull', 'plow', '']); cs.rim = pick(['', '', '#16181b', '#f2f2f2']);
@@ -3352,7 +3357,7 @@ function spawnWave() {
  G.wave++; const w = G.wave, n = M.min(1 + M.ceil(w * .7), 7), tier = M.min(3, (w - 1) / 3 | 0); say('WAVE ' + w, 2, 'good'); announce('wave ' + M.min(20, w)); sub(n + ' cars incoming');
  if (G.me && w > 1) { { const miss = 1 - G.me.hp / G.me.hpMax; G.me.hp = M.min(G.me.hpMax, G.me.hp + G.me.hpMax * .25); startRepair(G.me, miss > 0 ? .25 / miss : 1) } G.me.rk = M.max(G.me.rk, 2); G.me.mn = M.max(G.me.mn, 2); popTxt(G.me, 'PIT CREW +25%', '#3fdc6a') }
  // the field is cleared of old wrecks first
- for (const c of G.cars.filter(c => !c.alive && !c.me)) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove() } G.cars = G.cars.filter(c => c.alive || c.me);
+ for (const c of G.cars.filter(c => !c.alive && !c.me)) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove() } G.cars = G.cars.filter(c => c.alive || c.me);
  for (let k = 0; k < n; k++) G.spawnQ.push({t: k * 1.4, tier, k});
 }
 async function spawnOne(q) {
@@ -3701,7 +3706,9 @@ function toTitle() {
  $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks + (S.cw || 0)} wrecks`; trophyChip(); storyCheck(); $('tDaily').innerHTML = storyBar() + dailyHtml(); storyNew = []; if (!G || !G.demo) demo(); music('menu');
  if (S.imported && !S.impShown) { S.impShown = 1; save(); setTimeout(() => modal(`<h2>Garage Imported</h2><p>Your Wreck Rally garage came along: <b>${S.imported}</b> car${S.imported > 1 ? 's' : ''} and every paint job. Money and upgrades start fresh here.</p>`), 600) }
 }
-function demo() { const a = M.random() * ARENAS.length | 0; return startMatch({mode: 'brawl', arena: a, n: IS_PHONE ? 4 : 5, tier: M.random() * 3 | 0, demo: 1}) }
+// phones and tablets keep the same arena for every attract match behind the menu (a new one each round loaded more textures each time)
+let demoA = -1;
+function demo() { const a = IS_PC || demoA < 0 ? M.random() * ARENAS.length | 0 : demoA; demoA = a; return startMatch({mode: 'brawl', arena: a, n: IS_PC ? 5 : 4, tier: M.random() * 3 | 0, demo: 1}) }
 
 // ---------- career ----------
 let cTier = 0;
@@ -3832,7 +3839,8 @@ async function bootLoad() {
  showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts
  bgCars(IDS.filter(i => !keep.includes(i))) }
 // the rest of the fleet: one car at a time while on the menus, never during a real match; keep the thumbnails, drop the models
-function bgCars(list) { if (!list.length) { if (W3.autoSleep && !garOn && !arcOn) W3.sleep(); return } if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
+function bgCars(list) { if (!IS_PC) list.length = 0;   // phones and tablets: no background loading of the whole fleet on the title screen (the iPad mini ran out of memory there); a garage page loads its own cars when you open it
+ if (!list.length) { if (W3.autoSleep && !garOn && !arcOn) W3.sleep(); return } if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
  const k = list.shift(); W3.loadCar(CARS[k].name).then(() => { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)); if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name) }).catch(() => {}).finally(() => setTimeout(() => bgCars(list), 120)) }
 // drag to spin the car in the garage
 for (const [id, ax] of [['gCv', 0], ['aCv', 1]]) { const h = $(id); if (!h) continue; let on = 0, lx = 0; h.addEventListener('pointerdown', e => { on = 1; lx = ROT ? e.clientY : e.clientX; try { h.setPointerCapture(e.pointerId) } catch (_) {} }); h.addEventListener('pointermove', e => { if (!on) return; const x = ROT ? e.clientY : e.clientX; if (ax) aYaw += (x - lx) * .012; else gYaw += (x - lx) * .012; lx = x }); for (const v of ['pointerup', 'pointercancel']) h.addEventListener(v, () => on = 0) }
@@ -4126,7 +4134,7 @@ function resize() {
  const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
  a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : ''; a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520);
  a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
- const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base;
+ const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base; if (!IS_PC && S.set.q < 2 && (() => { try { return G && G.demo } catch (e) { return false } })()) DPR = M.min(DPR, 1);   // phones and tablets: the attract match behind the menu draws at a lower resolution, so the menu stays smooth
  // only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size, even to the same value,
  // blanks it, and iPad Safari reports many tiny viewport changes (that was the flicker, and the churn could crash it)
  const key = W + 'x' + H + '@' + DPR; if (RD && key !== RSZK) { RSZK = key; RD.setPixelRatio(DPR); RD.setSize(W, H, false); RD.shadowMap.enabled = false; if (COMP) { COMP.setPixelRatio(DPR); COMP.setSize(W, H) } } CAM.aspect = W / H; CAM.updateProjectionMatrix(); stickLayout() }
@@ -4143,7 +4151,7 @@ function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {ty
 // ================= LOOP =================
 let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0, lkSlow = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
-let last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
+let demoQ = false, last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
 window.JSS_DIAG = () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 // Visual Editor hook (studio playtest captures): window.__mi.tick(dt) steps and draws one frame by hand while __mi.manual is on
 window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get IN() { return inp }, tick(dt) { stepFrame(dt, dt) }};
@@ -4154,6 +4162,7 @@ function frame(now) {
  stepFrame(raw, dt);
 }
 function stepFrame(raw, dt) {
+ { const dm = !IS_PC && !!(G && G.demo); if (dm !== demoQ) { demoQ = dm; applyQ() } }
  if (BOOT) return;   // nothing to see behind the start-up load screen: leave the CPU to the loader
  gpPoll();
  const solid = ['sCareer', 'sQuick', 'sGar', 'sArc'].some(s => !$(s).classList.contains('hide'));

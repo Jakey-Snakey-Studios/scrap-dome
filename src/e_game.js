@@ -5,7 +5,7 @@ const inp = {sx: 0, sy: 0, sm: 0, fire: 0, boost: 0, hb: 0, rk: 0, mn: 0, back: 
 const ext = () => (AR.shape === 'city' ? 40 : AR.shape === 'circle' ? AR.R : M.min(AR.hx, AR.hz));
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a }
 function clearMatch() { { const j = document.getElementById('job'); if (j) j.classList.add('hide') } recHush();
- if (!G) return; for (const c of G.cars) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove() } for (const h of G.hulks || []) SC.remove(h); wClear(); PADD.clear(); PSMK.clear(); PFX.clear(); PFLM.clear(); skClear(); for (const d of DEB) d.t = 0; kfxClear(); $('feed').innerHTML = ''; $('tags').innerHTML = ''; $('intro').classList.remove('on'); $('app').classList.remove('intro'); $('cmb').classList.add('hide'); G = null }
+ if (!G) return; for (const c of G.cars) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove() } for (const h of G.hulks || []) { SC.remove(h); carFree(h) } wClear(); PADD.clear(); PSMK.clear(); PFX.clear(); PFLM.clear(); skClear(); for (const d of DEB) d.t = 0; kfxClear(); $('feed').innerHTML = ''; $('tags').innerHTML = ''; $('intro').classList.remove('on'); $('app').classList.remove('intro'); $('cmb').classList.add('hide'); G = null }
 async function aiCar(tier, k, name, col, arc) {
  const T = AIT[clamp(tier, 0, 3)], i = arc ? pick(IDS) : pick(T.cars.filter(k => !CARS[k].off)), u = up0(); for (const key in u) u[key] = clamp(T.up + (M.random() < .4 ? 1 : 0) - (M.random() < .3 ? 1 : 0), 0, UPG.find(q => q.k === key).max);
  const cs = cos0(i); cs.paint = col || pick(PAINT); cs.stripe = M.random() < .5 ? (1 + (M.random() * 3 | 0)) : 0; cs.decal = pick(['', 'num', 'flames', 'check', '']); cs.glow = tier >= 2 && M.random() < .5 ? pick(GLOW.slice(1)) : ''; cs.roof = pick(['', '', 'wing', 'bar', 'rack']); cs.front = pick(['', 'bull', 'plow', '']); cs.rim = pick(['', '', '#16181b', '#f2f2f2']);
@@ -60,7 +60,7 @@ function spawnWave() {
  G.wave++; const w = G.wave, n = M.min(1 + M.ceil(w * .7), 7), tier = M.min(3, (w - 1) / 3 | 0); say('WAVE ' + w, 2, 'good'); announce('wave ' + M.min(20, w)); sub(n + ' cars incoming');
  if (G.me && w > 1) { { const miss = 1 - G.me.hp / G.me.hpMax; G.me.hp = M.min(G.me.hpMax, G.me.hp + G.me.hpMax * .25); startRepair(G.me, miss > 0 ? .25 / miss : 1) } G.me.rk = M.max(G.me.rk, 2); G.me.mn = M.max(G.me.mn, 2); popTxt(G.me, 'PIT CREW +25%', '#3fdc6a') }
  // the field is cleared of old wrecks first
- for (const c of G.cars.filter(c => !c.alive && !c.me)) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove() } G.cars = G.cars.filter(c => c.alive || c.me);
+ for (const c of G.cars.filter(c => !c.alive && !c.me)) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove() } G.cars = G.cars.filter(c => c.alive || c.me);
  for (let k = 0; k < n; k++) G.spawnQ.push({t: k * 1.4, tier, k});
 }
 async function spawnOne(q) {

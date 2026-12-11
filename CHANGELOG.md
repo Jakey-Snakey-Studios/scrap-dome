@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.12.1 — 2026-12-11 · iPad Mini Crash Fix
+- Fixed the crash at the title screen on the iPad mini. Every car that left the screen (each round of the match behind the menu, each survival wave, each car that drove out of Scrap City) stayed in memory for good, so memory kept climbing until iPad Safari closed the game. Cars are now let go of as soon as they leave.
+- Phones and tablets no longer load the whole fleet in the background while the title screen is up. A garage page loads its own cars when you open it.
+- On phones and tablets the match behind the menu keeps one arena and draws at a lower resolution, so the menus run smoother.
+
 ## 0.12.0 — 2026-12-11 · App Store Kit
 - Scrap Dome now has its own iPhone and iPad app project (in the app folder), set up the same way as Wreck Rally's: bundle ID com.jakeysnakeystudios.scrapdome, Scrap Dome icon and launch screen, landscape only, works fully offline.
 - A cloud build file (codemagic.yaml) builds the app and sends it to TestFlight, so no Mac is needed.

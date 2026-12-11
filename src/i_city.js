@@ -254,7 +254,7 @@ async function citySpawn(kind, o = {}) {
  const c = mkCar(i, {name, model: md, up, sv: sv0(), guns: gun ? 1 : 0, gunK: 'mini', col: cs.paint, ai: mkAI({style: 'ram', skill, aggr}), x: p.x, z: p.z, h: p.h});
  c.hp = c.hpMax = c.hpMax * hpK; c[kind] = 1; if (kind === 'gang') c.gz = o.z; if (o.big) c.big = 1; c.ai.P = p.P; c.ai.Q = p.Q; c.ai.cap = kind === 'civ' ? (i === 17 ? 9 : rnd(10, 14)) : 13; c.ai.losT = 0; c.spCD = 1e9; if (kind === 'civ') { c.m *= .55; c.I *= .55 }
  G.cars.push(c); if (kind !== 'civ') tagOne(c); return c }
-function cityGone(c) { SC.remove(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
+function cityGone(c) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
 function cityThink(c, dt) {
  const a = c.ai, ip = c.inp, T = CT, me = G.me; ip.fire = 0; ip.boost = 0; ip.hb = 0; if (!c.alive) return;
  if (G.state !== 'run') { ip.thr = 0; ip.steer = 0; return }

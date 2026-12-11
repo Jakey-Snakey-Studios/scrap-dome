@@ -51,7 +51,9 @@ function toTitle() {
  $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks + (S.cw || 0)} wrecks`; trophyChip(); storyCheck(); $('tDaily').innerHTML = storyBar() + dailyHtml(); storyNew = []; if (!G || !G.demo) demo(); music('menu');
  if (S.imported && !S.impShown) { S.impShown = 1; save(); setTimeout(() => modal(`<h2>Garage Imported</h2><p>Your Wreck Rally garage came along: <b>${S.imported}</b> car${S.imported > 1 ? 's' : ''} and every paint job. Money and upgrades start fresh here.</p>`), 600) }
 }
-function demo() { const a = M.random() * ARENAS.length | 0; return startMatch({mode: 'brawl', arena: a, n: IS_PHONE ? 4 : 5, tier: M.random() * 3 | 0, demo: 1}) }
+// phones and tablets keep the same arena for every attract match behind the menu (a new one each round loaded more textures each time)
+let demoA = -1;
+function demo() { const a = IS_PC || demoA < 0 ? M.random() * ARENAS.length | 0 : demoA; demoA = a; return startMatch({mode: 'brawl', arena: a, n: IS_PC ? 5 : 4, tier: M.random() * 3 | 0, demo: 1}) }
 
 // ---------- career ----------
 let cTier = 0;
@@ -182,7 +184,8 @@ async function bootLoad() {
  showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts
  bgCars(IDS.filter(i => !keep.includes(i))) }
 // the rest of the fleet: one car at a time while on the menus, never during a real match; keep the thumbnails, drop the models
-function bgCars(list) { if (!list.length) { if (W3.autoSleep && !garOn && !arcOn) W3.sleep(); return } if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
+function bgCars(list) { if (!IS_PC) list.length = 0;   // phones and tablets: no background loading of the whole fleet on the title screen (the iPad mini ran out of memory there); a garage page loads its own cars when you open it
+ if (!list.length) { if (W3.autoSleep && !garOn && !arcOn) W3.sleep(); return } if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
  const k = list.shift(); W3.loadCar(CARS[k].name).then(() => { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)); if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name) }).catch(() => {}).finally(() => setTimeout(() => bgCars(list), 120)) }
 // drag to spin the car in the garage
 for (const [id, ax] of [['gCv', 0], ['aCv', 1]]) { const h = $(id); if (!h) continue; let on = 0, lx = 0; h.addEventListener('pointerdown', e => { on = 1; lx = ROT ? e.clientY : e.clientX; try { h.setPointerCapture(e.pointerId) } catch (_) {} }); h.addEventListener('pointermove', e => { if (!on) return; const x = ROT ? e.clientY : e.clientX; if (ax) aYaw += (x - lx) * .012; else gYaw += (x - lx) * .012; lx = x }); for (const v of ['pointerup', 'pointercancel']) h.addEventListener(v, () => on = 0) }

@@ -51,7 +51,12 @@ function bake(g) {
   n.traverse(m => { if (!m.isMesh || !vis(m)) return; const mt = Array.isArray(m.material) ? m.material[0] : m.material; if (!mt) return; const vc = vcKey(mt), k = vc || matKey(mt); if (!mg2.has(k)) mg2.set(k, {mt: vc ? vcMat(mt, vc) : mt.clone(), gs: []}); const fg = toFloat(m.geometry, new THREE.Matrix4().multiplyMatrices(ni, m.matrixWorld)); if (vc) tint(fg, vc[0] === 'g' ? glowCol(mt) : mt.color); mg2.get(k).gs.push(fg) });
   for (const {mt, gs} of mg2.values()) { const mm = gs.length > 1 ? mergeGeometries(gs, false) : gs[0]; if (!mm) continue; const mesh = new THREE.Mesh(mm, mt); mesh.castShadow = false; piv.add(mesh) }
   body.add(piv); if (n.name === 'sd_turret') turret = {piv, x: p.x, y: p.y, z: p.z, yaw: 0}; else if (n.name === 'sd_gun') guns.push({piv, x0: p.x}); else spins.push(piv) });
+ root.traverse(n => { if (n.isMesh) n.userData.own = 1 });   // made here, so carFree may let go of them
  root.userData.meta = g.userData.meta || {}; return {root, body, meshes, wheels: W, muz, turret, spins, guns} }
+// let go of a car's own geometry and materials once it leaves the scene. Before 0.12.1 nothing did, and the renderer keeps
+// every geometry it has drawn until it is disposed: each attract match behind the title, each wave and each car that left
+// Scrap City stayed in memory for good, which is what crashed the iPad mini at the title screen
+function carFree(o) { if (!o) return; o.traverse(n => { if (!n.isMesh || !n.userData.own) return; try { n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : [n.material]; for (const m of ms) m && m.dispose() } catch (e) {} }) }
 async function carModel(i, o) {
  await partsReady(); const src = await W3.car(CARS[i].name);
  let u = o.up || up0(), vu = visUp(u, o.sv || sv0(), o.ff); const cs = o.cos || cos0(i); if (o.idx === 7) { vu = lookCap(i, vu); u = lookCap(i, u) }

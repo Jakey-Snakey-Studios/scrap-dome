@@ -5,6 +5,13 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.12.1 (Dec 11, 2026)
+- [x] iPad mini crash at the title screen (Jacob, Dec 11): cars that left the scene were never freed; phones and tablets no longer load the whole fleet on the title screen; the menu backdrop keeps one arena at a lower resolution.
+
+## iPad Mini 6 Budget (Jacob, Dec 11: "these games all need to run on the ipad flawlessly", iPad mini 6)
+- [ ] Throttled test profile on the laptop: 1133x744 landscape at 2x, CPU slowed 4x, muted; read JSS_DIAG() (textures, geometries, draw calls) at the title after 10 minutes and after 3 city visits. Geometry and texture counts must stay flat.
+- [ ] Budget: under ~400 MB for the tab, model textures 256 px (512 px for your own car), at most ~150 draw calls and 300k triangles on the title.
+
 ## Done In 0.8.0 (Dec 11, 2026)
 - [x] Models 77 MB to 33 MB (shared textures, binary geometry)
 - [x] Touch controls revamp: Auto Gas, Pedals, Stick; first-run picker
