@@ -342,6 +342,7 @@ function cityMini(g) {
   g.fillStyle = c.me ? '#ffffff' : !c.alive ? '#555' : c.cop ? (G.heat ? '#ffd23f' : '#c9ccd0') : c.gang ? GANGS[c.gz][1] : '#8a9098';
   if (c.me) { g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, 4.5); g.lineTo(-5, -4.5); g.fill() } else { g.fillRect(-3.5, -2.2, 7, 4.4); if (c.gang || (c.cop && G.heat)) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(-3.5, -2.2, 7, 4.4) } } g.restore() } jobMini(g, me, s) }
 async function startCity(tod) {
+ if (needPick()) return ctlPick(() => startCity(tod));
  const tok = ++loadTok; audio(); await loadScreen({art: 'city', name: 'Scrap City', mode: 'Free Roam', t: 'Building the streets'}); if (tok !== loadTok) return; clearMatch(); hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
  try { await parkedLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod ?? 2] || TOD[2]); /* free roam is a neon city at night */ buildArena(A);
  for (const k of ['disc', 'turf']) if (!Array.isArray(S[k])) S[k] = []; if (!Array.isArray(S.gk)) S.gk = [0, 0, 0, 0, 0, 0];

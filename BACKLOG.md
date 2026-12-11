@@ -1,0 +1,27 @@
+# Scrap Dome Backlog
+
+Goal: Release 1.0 on the App Store, paid up front, no in-app purchases (Jacob, Dec 10, 2026).
+Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: optimize compression and loading, graphics and gameplay; revamp the controls.
+
+P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
+
+## Done In 0.8.0 (Dec 11, 2026)
+- [x] Models 77 MB to 33 MB (shared textures, binary geometry)
+- [x] Touch controls revamp: Auto Gas, Pedals, Stick; first-run picker
+
+## P1: Before 1.0
+- [ ] Story mode set in Scrap City (Jacob asked; city is playable now) with goals that run through the career circuits, bosses, V8 upgrades and Final Form
+- [ ] Records page and Trophies with rewards (same system as Wreck Rally)
+- [ ] Settings tidy-up: group the 20 options into Controls, Camera, Sound and Display; Volume and Music Volume sliders; Reduce Motion
+- [ ] Hide Developer Mode in the App Store build
+- [ ] App Store kit: Capacitor project, `com.jakeysnakeystudios.scrapdome`, copy script, listing, screenshots, privacy page
+- [ ] Credits: list every CC BY asset (Sketchfab premium cars, Corvette engine recording, game-icons.net)
+- [ ] Version shown on the title and in Credits
+- [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
+
+## P2: Jacob Asked For
+- [ ] Graphics pass on the arenas and the city
+- [ ] Gameplay pass for fun (not difficulty)
+- [ ] Upgrade tokens instead of money for upgrades (he leaned this way)
+- [ ] No solid static props that don't move in arenas; no turbo tanks on the cars
+EOF

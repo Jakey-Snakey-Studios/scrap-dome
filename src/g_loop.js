@@ -2,7 +2,9 @@
 // ================= INPUT =================
 const lastTap = {};
 // right-thumb buttons. Hold FIRE and roll the thumb onto another button to use it without letting go of the trigger
-const BTN = {bFire: ['fire', 1], bTurbo: ['boost', 1], bHb: ['hb', 1], bBack: ['back', 1], bRk: ['rk', 0], bSp: ['sp', 1], bAoe: ['aoe', 0]};
+const BTN = {bFire: ['fire', 1], bTurbo: ['boost', 1], bHb: ['hb', 1], bBack: ['back', 1], bRk: ['rk', 0], bSp: ['sp', 1], bAoe: ['aoe', 0], bGas: ['gas', 1], bBrk: ['brk', 1]};
+// control layout: 0 Stick, 1 Pedals, 2 Auto Gas
+const CTLM = () => S.set.ctl ?? 0;
 // double-tap FIRE to switch auto-fire on or off; it fires on its own whenever a car is in your sights
 function toggleAuto() { return; // forward guns always auto-fire now
  S.set.auto = S.set.auto ? 0 : 1; save(); $('bFire').classList.toggle('auto', !!S.set.auto); if (G && !G.demo) { sub(S.set.auto ? 'Auto-fire on. Double-tap FIRE to turn it off' : 'Auto-fire off', 1.6); sfx.click() } }
@@ -30,7 +32,13 @@ function stickLayout() {
  if (derby) { put('bTurbo', P, 0, 0); put('bAoe', s1, 120, R); put('bHb', s1, 185, R) }
  else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 95, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
  else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, 95, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
- $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px' }
+ $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px';
+ const cm = CTLM(), cl = $('ctl'); cl.classList.toggle('c1', cm === 1); cl.classList.toggle('c2', cm === 2);
+ // pedals sit in the bottom-right corner; the action wheel moves up to sit on top of them
+ if (cm) { const pd = $('pedals'), ph2 = (cm === 1 ? $('bGas') : $('bBrk')).offsetHeight || (tab ? 156 : 132), pw = pd.offsetWidth || (cm === 1 ? 184 : 80);
+  // tall screens: the wheel sits on top of the pedals; short phone screens: it moves left of them so it never reaches the gauges and map
+  if (H - ph2 - ext > (tab ? 150 : 120)) { $('act').style.bottom = `calc(max(14px, var(--sb)) + ${ph2 + (tab ? 14 : 8)}px)`; $('act').style.right = `calc(max(16px, var(--sr)) + ${tab ? 6 : 0}px)` }
+  else { $('act').style.bottom = ''; $('act').style.right = `calc(max(16px, var(--sr)) + ${pw + 10}px)` } } else { $('act').style.bottom = ''; $('act').style.right = '' } }
 { const z = $('stickZ'), k = $('stick'), kn = k.querySelector('i');
  const put = e => { const p = appPt(e), R0 = STK.R; let dx = p.x - STK.cx, dy = p.y - STK.cy, d = M.hypot(dx, dy); if (d > R0 * 1.15) { const f = (d - R0 * 1.15) / d; stkPlace(STK.cx + dx * f, STK.cy + dy * f); dx = p.x - STK.cx; dy = p.y - STK.cy; d = M.hypot(dx, dy) }
   inp.sm = M.min(1, d / R0); inp.sx = d ? dx / d : 0; inp.sy = d ? dy / d : 0; const kd = M.min(d, R0 * .62); kn.style.transform = `translate(${inp.sx * kd}px,${inp.sy * kd}px)` };

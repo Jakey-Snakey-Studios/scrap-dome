@@ -195,6 +195,16 @@ p{margin:3px 0}
 #stick em{position:absolute;inset:-18px;font:400 10px "Teko";color:#fff9;font-style:normal;letter-spacing:.1em}
 #stick em b,#stick em s{position:absolute;left:50%;transform:translateX(-50%);text-decoration:none;font-weight:400}#stick em b{top:0}#stick em s{bottom:0}
 #act{position:absolute;right:max(16px,var(--sr));bottom:max(16px,var(--sb));width:200px;height:200px;pointer-events:none}
+/* Dec 11 control revamp: three layouts. Stick (up drives, down reverses), Pedals (stick steers, Gas and Brake pedals), Auto Gas (stick steers, the car drives itself, Brake to slow or back up) */
+#pedals{position:absolute;right:max(16px,var(--sr));bottom:max(14px,var(--sb));display:none;gap:12px;align-items:flex-end;pointer-events:none}
+#ctl.c1 #pedals,#ctl.c2 #pedals{display:flex}#ctl.c2 #bGas{display:none}
+#pedals .cb{position:relative;right:auto;bottom:auto;border-radius:14px}
+#bGas{width:92px;height:132px}#bBrk{width:80px;height:92px}
+.tab #bGas{width:108px;height:156px}.tab #bBrk{width:94px;height:108px}
+#ctl.c1 #stick em,#ctl.c2 #stick em{display:none}
+#ctl.c1 #stick::after,#ctl.c2 #stick::after{content:"STEER";position:absolute;left:50%;top:-20px;transform:translateX(-50%);font:400 12px "Teko";letter-spacing:.12em;color:#fffa}
+#cpick .cp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:.4em 0 .8em}#cpick .cp button{display:flex;flex-direction:column;gap:4px;padding:12px 10px;min-height:120px;text-align:left;background:#14171c;border:1.5px solid #ffffff26;color:#fff;font:inherit;cursor:pointer}
+#cpick .cp button b{font:400 22px Teko;letter-spacing:.02em}#cpick .cp button span{font-size:13px;color:#aab3bd;line-height:1.25}#cpick .cp button.rec{border-color:#ffb020;box-shadow:0 0 0 1px #ffb020 inset}#cpick .cp button i{font-style:normal;font-size:11px;color:#ffb020;letter-spacing:.08em}
 .cb{position:absolute;right:0;bottom:0;width:66px;height:66px;border-radius:50%;border:1.5px solid var(--rc,#ffffff59);background:#0b0d11e0;box-shadow:inset 0 1px 0 #ffffff1c,0 2px 8px #0009;color:#fff;font-size:10px;letter-spacing:.04em;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;transition:transform .07s,box-shadow .12s}
 .cb svg{width:46%;height:46%;pointer-events:none}.cb span{pointer-events:none}
 .cb.on{transform:scale(.92);box-shadow:0 0 18px #fff6}
@@ -494,6 +504,7 @@ html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 3
 <div id="ctl" class="hide">
   <div id="stickZ"></div>
   <div id="stick"><em><b>GAS</b><s>REVERSE</s></em><i></i></div>
+  <div id="pedals"><button class="cb" id="bBrk" aria-label="Brake and reverse"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8 9h8M8 13h8" stroke="#fff" stroke-width="2"/></svg><span>BRAKE</span></button><button class="cb" id="bGas" aria-label="Gas"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M9 7h6M9 11h6M9 15h6" stroke="#fff" stroke-width="2"/></svg><span>GAS</span></button></div>
   <div id="act"><div id="afire">Auto Fire</div>
     <button class="cb" id="bFire" aria-label="Fire guns"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6" stroke="#fff" stroke-width="2.2"/></svg><span>FIRE</span></button>
     <button class="cb" id="bTurbo" aria-label="Turbo boost"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-2 8 9-12h-7z" fill="#fff"/></svg><span>BOOST</span></button>

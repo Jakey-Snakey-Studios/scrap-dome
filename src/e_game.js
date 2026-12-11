@@ -13,6 +13,7 @@ async function aiCar(tier, k, name, col, arc) {
  return {i, u, cs, sv, ff: svv >= 100 ? 1 : 0, gunK: 'mini', lo: loRand(i, tier), tier, name, col: cs.paint, style: pick(STYLES), skill: T.skill, aggr: T.aggr}
 }
 async function startMatch(o) {
+ if (!o.demo && needPick()) return ctlPick(() => startMatch(o));
  const tok = ++loadTok; audio(); if (!o.demo) { await loadScreen({art: ARENAS[o.arena].id, name: ARENAS[o.arena].name, mode: MODES[o.mode].n + (o.ev ? ' · ' + o.ev[2] : o.arcade !== undefined ? ' · Arcade' : ''), t: 'Building the arena'}); if (tok !== loadTok) return }
  clearMatch(); if (!o.demo) hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
  const A = ARENAS[o.arena], guns = MODES[o.mode].guns; buildArena(A);
@@ -109,7 +110,13 @@ function aiThink(c, dt) {
 // ================= PLAYER INPUT =================
 function playerInput(c) {
  const ip = c.inp; let st = 0, th = 0;
- if (inp.sm > .12) { // the stick: up drives, down reverses, sideways steers; any forward-ish push still drives
+ const cm = CTLM();
+ if (cm && inp.sm > .08) { // Pedals and Auto Gas: the stick only steers; a small dead zone, then a gentle curve so small pushes make small turns
+  const SF = [[1.75, 1.8], [1.4, 1.5], [1.05, 1.25]][S.set.steer ?? 1] || [1.4, 1.5], x = clamp(inp.sx * inp.sm / .85, -1, 1);
+  st = M.sign(x) * M.pow(M.max(0, M.abs(x) - .06) / .94, SF[1] * .85) }
+ if (cm === 1) th = inp.brk ? -1 : inp.gas ? 1 : 0;
+ else if (cm === 2) th = inp.brk ? -1 : (G.state === 'run' ? 1 : 0);
+ if (!cm && inp.sm > .12) { // the stick: up drives, down reverses, sideways steers; any forward-ish push still drives
   const a = M.atan2(inp.sx, -inp.sy), m = clamp((inp.sm - .12) / .7, 0, 1);
   // steering feel: Gentle reaches full lock only with the stick pushed fully sideways, and small pushes barely turn; Sharp is the old feel
   const SF = [[1.75, 1.8], [1.4, 1.5], [1.05, 1.25]][S.set.steer ?? 1] || [1.4, 1.5];
