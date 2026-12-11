@@ -176,9 +176,11 @@ async function bootLoad() {
  showLoad(.04, 'Loading weapons and parts', true); await W3.loadParts(); lg('parts');
  showLoad(.12, 'Loading skies', true); for (const n of new Set([...Object.values(ENVOF), 'night', 'sunset', 'city'])) { await envPre(n); await nap() } lg('skies');
  for (const a of ARENAS) { const im = new Image(); im.src = `shots/${a.id}.jpg` }
- const keep = [...new Set([S.car, S.arcSel ?? S.car, ...IDS.slice(0, 15), ...IDS.filter(i => S.owned[i])])], N = keep.length;
+ // phones and tablets load only your own cars at start-up and draw no thumbnails yet (a garage page draws its own when you open it):
+ // the start-up thumbnails were what ran the iPad mini out of graphics memory as the title screen came up
+ const keep = [...new Set([S.car, S.arcSel ?? S.car, ...(IS_PC ? IDS.slice(0, 15) : []), ...IDS.filter(i => S.owned[i])])], N = keep.length;
  for (let j = 0; j < N; j++) { const k = keep[j]; showLoad(.2 + .6 * j / N, `Loading cars ${j + 1} of ${N}`, true);
-  try { await W3.loadCar(CARS[k].name); thumbMake(k, gObj(k)); thumbMake(k, aObj(k)) } catch (e) {} await nap() }
+  try { await W3.loadCar(CARS[k].name); if (IS_PC) { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)) } } catch (e) {} await nap() }
  lg('cars');
  showLoad(.85, 'Building the arena', true); try { await demo() } catch (e) {} lg('arena');
  showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts

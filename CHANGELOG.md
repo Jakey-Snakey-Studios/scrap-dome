@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.12.3 — 2026-12-11 · iPad Mini Start-Up Fix
+- Fixed the "ran short of graphics memory" screen on the iPad mini as the title screen comes up. At start-up the game drew a garage thumbnail of about 15 cars, in two looks each, on its second 3D view (the one that draws the garage cars) without ever letting any of them go, about 30 cars on the graphics card at once.
+- Phones and tablets now load only your own cars at start-up. Garage and Arcade thumbnails are drawn when you open those pages, at most 6 cars at a time before the garage view lets them go.
+
 ## 0.12.2 — 2026-12-11 · iPad Mini Graphics Memory
 - Phones and tablets: when you change arenas, the last arena's ground and wall pictures leave the graphics card (every arena you visited used to stay there).
 - Phones and tablets: when a match ends, its cars' pictures leave the graphics card too, not just their shapes.

@@ -553,7 +553,9 @@ W3.draw = (g2, W, H, o, view) => {
   lastDraw = performance.now(); if (W3.lost) return false;
   // autoSleep: the big garage view holds at most 4 different cars on the GPU; past that, start a fresh context. Thumbnails (view.fit) don't
   // count (rebuilding the context every few thumbnails made the menus choppy) - the game sleeps the context once a batch of thumbnails is done.
-  if (W3.autoSleep && !view.fit) { const k = keyOf(o); if (!drawn.has(k) && drawn.size >= 4) W3.sleep(); drawn.add(k) }
+  // 0.12.3: thumbnails count too (at most 6 cars). Uncounted, the start-up thumbnails put ~30 dressed cars on this context at once,
+  // and the iPad mini dropped the game's own 3D view as the title screen came up ("ran short of graphics memory")
+  if (W3.autoSleep) { const k = keyOf(o); if (!drawn.has(k) && drawn.size >= (view.fit ? 6 : 4)) W3.sleep(); drawn.add(k) }
   if (!boot()) return false;
   const c = carFor(o); if (!c) return false;
   const dpr = 1;
