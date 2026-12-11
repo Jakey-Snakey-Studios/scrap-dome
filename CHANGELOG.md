@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.12.2 — 2026-12-11 · iPad Mini Graphics Memory
+- Phones and tablets: when you change arenas, the last arena's ground and wall pictures leave the graphics card (every arena you visited used to stay there).
+- Phones and tablets: when a match ends, its cars' pictures leave the graphics card too, not just their shapes.
+- The Frame Counter (Settings, Display) now also shows roughly how much graphics memory the game is using. The iPad mini 6 budget is 250 MB.
+
 ## 0.12.1 — 2026-12-11 · iPad Mini Crash Fix
 - Fixed the crash at the title screen on the iPad mini. Every car that left the screen (each round of the match behind the menu, each survival wave, each car that drove out of Scrap City) stayed in memory for good, so memory kept climbing until iPad Safari closed the game. Cars are now let go of as soon as they leave.
 - Phones and tablets no longer load the whole fleet in the background while the title screen is up. A garage page loads its own cars when you open it.

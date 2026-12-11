@@ -126,8 +126,19 @@ function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {ty
 // ================= LOOP =================
 let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0, lkSlow = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
-let demoQ = false, last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
-window.JSS_DIAG = () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
+let fpsV = 0, fpsM = null, demoQ = false, last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
+// rough graphics memory in MB (pictures, shapes and the screen itself), shown with the frame rate. The iPad mini 6 budget is 250 MB
+function vram() { if (!RD) return null; const P = RD.properties, seen = new Set(); let tex = 0, geo = 0;
+ const up = t => { try { return !!P.get(t).__webglTexture } catch (e) { return false } };
+ const addT = t => { if (!t || !t.isTexture || seen.has(t.source || t) || !up(t)) return; seen.add(t.source || t); const im = t.image || {}, w = im.naturalWidth || im.width || 0, h = im.naturalHeight || im.height || 0, d = im.depth || 1; if (!w || !h) return;
+  const b = t.type === THREE.HalfFloatType ? 8 : t.type === THREE.FloatType ? 16 : 4, mip = t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 4 / 3 : 1; tex += w * h * d * b * mip * (t.isCubeTexture ? 6 : 1) };
+ const gs = new Set(); SC.traverse(o => { if (o.geometry && !gs.has(o.geometry)) { gs.add(o.geometry); const g = o.geometry; for (const k in g.attributes) geo += g.attributes[k].array.byteLength; if (g.index) geo += g.index.array.byteLength }
+  if (o.material) for (const m of [].concat(o.material)) for (const k in m) addT(m[k]) });
+ addT(SC.environment); addT(SC.background); for (const k in ENVC) addT(ENVC[k]); for (const k in TEX) addT(TEX[k]);
+ const cv = RD.domElement, aa = RD.getContextAttributes && RD.getContextAttributes().antialias, fb = cv.width * cv.height * (aa ? 40 : 12) + (COMP ? cv.width * cv.height * 16 : 0);
+ return {mb: M.round((tex + geo + fb) / 1e6), tex: M.round(tex / 1e6), geo: M.round(geo / 1e6), screen: M.round(fb / 1e6)} }
+window.JSS_VRAM = vram;
+() => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 // Visual Editor hook (studio playtest captures): window.__mi.tick(dt) steps and draws one frame by hand while __mi.manual is on
 window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get IN() { return inp }, tick(dt) { stepFrame(dt, dt) }};
 function frame(now) {
@@ -157,7 +168,7 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
+ if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null } if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;

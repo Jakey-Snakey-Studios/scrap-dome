@@ -56,7 +56,9 @@ function bake(g) {
 // let go of a car's own geometry and materials once it leaves the scene. Before 0.12.1 nothing did, and the renderer keeps
 // every geometry it has drawn until it is disposed: each attract match behind the title, each wave and each car that left
 // Scrap City stayed in memory for good, which is what crashed the iPad mini at the title screen
-function carFree(o) { if (!o) return; o.traverse(n => { if (!n.isMesh || !n.userData.own) return; try { n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : [n.material]; for (const m of ms) m && m.dispose() } catch (e) {} }) }
+// tex: also take the car's pictures off the graphics card (phones and tablets, between matches). They are shared with other
+// cars of the same model, so a car still on screen just uploads them again on its next frame; only used when a whole match ends
+function carFree(o, tex) { if (!o) return; o.traverse(n => { if (!n.isMesh || !n.userData.own) return; try { n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : [n.material]; for (const m of ms) { if (!m) continue; if (tex) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.dispose() } m.dispose() } } catch (e) {} }) }
 async function carModel(i, o) {
  await partsReady(); const src = await W3.car(CARS[i].name);
  let u = o.up || up0(), vu = visUp(u, o.sv || sv0(), o.ff); const cs = o.cos || cos0(i); if (o.idx === 7) { vu = lookCap(i, vu); u = lookCap(i, u) }

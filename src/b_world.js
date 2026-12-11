@@ -122,6 +122,7 @@ function lineTex(A) { // painted parking bays over the asphalt
 
 function buildArena(A) {
  AR = A; if (ARG) { SC.remove(ARG); const keep = new Set(Object.values(TEX)); ARG.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { for (const k in m) { const tx = m[k]; if (tx && tx.isTexture && !keep.has(tx)) tx.dispose() } m.dispose() } }) } // free the old arena's textures and materials too, not just its geometry (the city leaked on every visit)
+ if (!IS_PC) for (const k in TEX) TEX[k].dispose();   // phones and tablets: only the arena you're in keeps its ground and wall pictures on the graphics card (each arena visited used to stay there for good)
  ARG = new THREE.Group(); SC.add(ARG); STAT.length = 0; LAVAT = null;
  SC.background = null; ARG.add(sky(A)); SC.fog = new THREE.Fog(A.fog, 70, 300);
  SUN.color.set(A.sunC); SUN.intensity = A.sunI; HEMI.color.set(A.hemi[0]); HEMI.groundColor.set(A.hemi[1]); HEMI.intensity = A.hemi[2];

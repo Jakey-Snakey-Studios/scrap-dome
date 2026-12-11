@@ -616,7 +616,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.1';
+const VERSION = '0.12.2';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1089,6 +1089,7 @@ function lineTex(A) { // painted parking bays over the asphalt
 
 function buildArena(A) {
  AR = A; if (ARG) { SC.remove(ARG); const keep = new Set(Object.values(TEX)); ARG.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { for (const k in m) { const tx = m[k]; if (tx && tx.isTexture && !keep.has(tx)) tx.dispose() } m.dispose() } }) } // free the old arena's textures and materials too, not just its geometry (the city leaked on every visit)
+ if (!IS_PC) for (const k in TEX) TEX[k].dispose();   // phones and tablets: only the arena you're in keeps its ground and wall pictures on the graphics card (each arena visited used to stay there for good)
  ARG = new THREE.Group(); SC.add(ARG); STAT.length = 0; LAVAT = null;
  SC.background = null; ARG.add(sky(A)); SC.fog = new THREE.Fog(A.fog, 70, 300);
  SUN.color.set(A.sunC); SUN.intensity = A.sunI; HEMI.color.set(A.hemi[0]); HEMI.groundColor.set(A.hemi[1]); HEMI.intensity = A.hemi[2];
@@ -1227,7 +1228,9 @@ function bake(g) {
 // let go of a car's own geometry and materials once it leaves the scene. Before 0.12.1 nothing did, and the renderer keeps
 // every geometry it has drawn until it is disposed: each attract match behind the title, each wave and each car that left
 // Scrap City stayed in memory for good, which is what crashed the iPad mini at the title screen
-function carFree(o) { if (!o) return; o.traverse(n => { if (!n.isMesh || !n.userData.own) return; try { n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : [n.material]; for (const m of ms) m && m.dispose() } catch (e) {} }) }
+// tex: also take the car's pictures off the graphics card (phones and tablets, between matches). They are shared with other
+// cars of the same model, so a car still on screen just uploads them again on its next frame; only used when a whole match ends
+function carFree(o, tex) { if (!o) return; o.traverse(n => { if (!n.isMesh || !n.userData.own) return; try { n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : [n.material]; for (const m of ms) { if (!m) continue; if (tex) for (const k in m) { const t = m[k]; if (t && t.isTexture) t.dispose() } m.dispose() } } catch (e) {} }) }
 async function carModel(i, o) {
  await partsReady(); const src = await W3.car(CARS[i].name);
  let u = o.up || up0(), vu = visUp(u, o.sv || sv0(), o.ff); const cs = o.cos || cos0(i); if (o.idx === 7) { vu = lookCap(i, vu); u = lookCap(i, u) }
@@ -3302,7 +3305,7 @@ const inp = {sx: 0, sy: 0, sm: 0, fire: 0, boost: 0, hb: 0, rk: 0, mn: 0, back: 
 const ext = () => (AR.shape === 'city' ? 40 : AR.shape === 'circle' ? AR.R : M.min(AR.hx, AR.hz));
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a }
 function clearMatch() { { const j = document.getElementById('job'); if (j) j.classList.add('hide') } recHush();
- if (!G) return; for (const c of G.cars) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove() } for (const h of G.hulks || []) { SC.remove(h); carFree(h) } wClear(); PADD.clear(); PSMK.clear(); PFX.clear(); PFLM.clear(); skClear(); for (const d of DEB) d.t = 0; kfxClear(); $('feed').innerHTML = ''; $('tags').innerHTML = ''; $('intro').classList.remove('on'); $('app').classList.remove('intro'); $('cmb').classList.add('hide'); G = null }
+ if (!G) return; for (const c of G.cars) { SC.remove(c.mesh); carFree(c.mesh, !IS_PC); if (c.tagEl) c.tagEl.remove() } for (const h of G.hulks || []) { SC.remove(h); carFree(h, !IS_PC) } wClear(); PADD.clear(); PSMK.clear(); PFX.clear(); PFLM.clear(); skClear(); for (const d of DEB) d.t = 0; kfxClear(); $('feed').innerHTML = ''; $('tags').innerHTML = ''; $('intro').classList.remove('on'); $('app').classList.remove('intro'); $('cmb').classList.add('hide'); G = null }
 async function aiCar(tier, k, name, col, arc) {
  const T = AIT[clamp(tier, 0, 3)], i = arc ? pick(IDS) : pick(T.cars.filter(k => !CARS[k].off)), u = up0(); for (const key in u) u[key] = clamp(T.up + (M.random() < .4 ? 1 : 0) - (M.random() < .3 ? 1 : 0), 0, UPG.find(q => q.k === key).max);
  const cs = cos0(i); cs.paint = col || pick(PAINT); cs.stripe = M.random() < .5 ? (1 + (M.random() * 3 | 0)) : 0; cs.decal = pick(['', 'num', 'flames', 'check', '']); cs.glow = tier >= 2 && M.random() < .5 ? pick(GLOW.slice(1)) : ''; cs.roof = pick(['', '', 'wing', 'bar', 'rack']); cs.front = pick(['', 'bull', 'plow', '']); cs.rim = pick(['', '', '#16181b', '#f2f2f2']);
@@ -4151,8 +4154,19 @@ function mkComp() { const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, {ty
 // ================= LOOP =================
 let HOLD = 0, PROF = null, RS = window.JSS_DEV && JSS_DEV.lock ? 1 : WEAK ? .9 : IS_PHONE ? .92 : 1, upT = 0, RSUP = 0, lkSlow = 0;   // RSUP: how many times the sharpness went back up (capped, so it can't bounce up and down on a 60 Hz iPad)
   // RS: auto-resolution scale // HOLD: the loading screen is up, draw but don't run the match
-let demoQ = false, last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
-window.JSS_DIAG = () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
+let fpsV = 0, fpsM = null, demoQ = false, last = performance.now(), slow = 1 / 60, qT = 0, fpsN = 0, fpsT = 0, fpsEl = null;
+// rough graphics memory in MB (pictures, shapes and the screen itself), shown with the frame rate. The iPad mini 6 budget is 250 MB
+function vram() { if (!RD) return null; const P = RD.properties, seen = new Set(); let tex = 0, geo = 0;
+ const up = t => { try { return !!P.get(t).__webglTexture } catch (e) { return false } };
+ const addT = t => { if (!t || !t.isTexture || seen.has(t.source || t) || !up(t)) return; seen.add(t.source || t); const im = t.image || {}, w = im.naturalWidth || im.width || 0, h = im.naturalHeight || im.height || 0, d = im.depth || 1; if (!w || !h) return;
+  const b = t.type === THREE.HalfFloatType ? 8 : t.type === THREE.FloatType ? 16 : 4, mip = t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 4 / 3 : 1; tex += w * h * d * b * mip * (t.isCubeTexture ? 6 : 1) };
+ const gs = new Set(); SC.traverse(o => { if (o.geometry && !gs.has(o.geometry)) { gs.add(o.geometry); const g = o.geometry; for (const k in g.attributes) geo += g.attributes[k].array.byteLength; if (g.index) geo += g.index.array.byteLength }
+  if (o.material) for (const m of [].concat(o.material)) for (const k in m) addT(m[k]) });
+ addT(SC.environment); addT(SC.background); for (const k in ENVC) addT(ENVC[k]); for (const k in TEX) addT(TEX[k]);
+ const cv = RD.domElement, aa = RD.getContextAttributes && RD.getContextAttributes().antialias, fb = cv.width * cv.height * (aa ? 40 : 12) + (COMP ? cv.width * cv.height * 16 : 0);
+ return {mb: M.round((tex + geo + fb) / 1e6), tex: M.round(tex / 1e6), geo: M.round(geo / 1e6), screen: M.round(fb / 1e6)} }
+window.JSS_VRAM = vram;
+() => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 // Visual Editor hook (studio playtest captures): window.__mi.tick(dt) steps and draws one frame by hand while __mi.manual is on
 window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get IN() { return inp }, tick(dt) { stepFrame(dt, dt) }};
 function frame(now) {
@@ -4182,7 +4196,7 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
+ if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null } if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;
