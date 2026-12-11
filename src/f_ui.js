@@ -48,7 +48,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 function toTitle() {
  paused = false; show('sTitle'); $('hud').classList.add('hide'); $('ctl').classList.add('hide'); $('tags').innerHTML = '';
  const w = Object.values(S.ev).filter(p => p === 1).length; $('tCar').textContent = S.tier >= 3 && w >= 18 ? 'Every circuit beaten. Go again for the cash.' : TIERS[S.tier].n + ': ' + Object.keys(S.ev).filter(k => k[0] == S.tier && S.ev[k] === 1).length + ' of 5 won';
- $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks + (S.cw || 0)} wrecks`; trophyChip(); $('tDaily').innerHTML = dailyHtml(); if (!G || !G.demo) demo(); music('menu');
+ $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks + (S.cw || 0)} wrecks`; trophyChip(); storyCheck(); $('tDaily').innerHTML = storyBar() + dailyHtml(); storyNew = []; if (!G || !G.demo) demo(); music('menu');
  if (S.imported && !S.impShown) { S.impShown = 1; save(); setTimeout(() => modal(`<h2>Garage Imported</h2><p>Your Wreck Rally garage came along: <b>${S.imported}</b> car${S.imported > 1 ? 's' : ''} and every paint job. Money and upgrades start fresh here.</p>`), 600) }
 }
 function demo() { const a = M.random() * ARENAS.length | 0; return startMatch({mode: 'brawl', arena: a, n: IS_PHONE ? 4 : 5, tier: M.random() * 3 | 0, demo: 1}) }

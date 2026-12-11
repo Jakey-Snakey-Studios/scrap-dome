@@ -10,7 +10,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Touch controls revamp: Auto Gas, Pedals, Stick; first-run picker
 
 ## P1: Before 1.0
-- [ ] Story mode set in Scrap City (Jacob asked; city is playable now) with goals that run through the career circuits, bosses, V8 upgrades and Final Form
+- [x] Story mode set in Scrap City (Jacob asked; city is playable now) with goals that run through the career circuits, bosses, V8 upgrades and Final Form — 0.11.0
 - [x] Records page and Trophies with rewards (same system as Wreck Rally) — 0.10.0
 - [x] Settings tidy-up: group the 20 options into Controls, Camera, Sound and Display; Volume and Music Volume sliders; Reduce Motion — 0.9.0
 - [x] Hide Developer Mode in the App Store build (hidden when the game runs inside the Capacitor app) — 0.9.0

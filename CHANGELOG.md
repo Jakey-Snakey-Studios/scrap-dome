@@ -1,5 +1,14 @@
 # Scrap Dome Changelog
 
+## 0.11.0 — 2026-12-11 · Story Mode
+- New story set in Scrap City, the last city under the Dome: 16 goals, one at a time, each paying cash ($500 up to $50,000).
+- The goals run through everything: driving into the city, side jobs, districts and gang turfs, all four career circuits and their bosses, salvage parts, buying cars and Final Form, ending with King Of Scrap City.
+- The current goal shows on the title screen above the daily challenges. Tap it to see the whole story.
+- In Scrap City the goal pops up when you arrive, and a finished goal pays out on the spot with the next one shown.
+- Goals only ask for things you already do, so the story never makes the game harder. Saves that are further along skip ahead and collect the cash for goals already done.
+- The salvage trophy is now New Parts: fill a salvage meter halfway (the old one was the same as Final Form).
+- Daily challenge text is a little bigger.
+
 ## 0.10.0 — 2026-12-11 · Records And Trophies
 - New Trophies link on the title screen (next to Credits). A red number shows how many are ready to claim.
 - Trophies: 30 of them, each paying cash when you claim it. They're for things you'd do anyway: wins, wrecks, beating each circuit's boss, Scrap City districts, gang turfs and side jobs, cars owned, V8 upgrades, Final Form, money earned and play time.

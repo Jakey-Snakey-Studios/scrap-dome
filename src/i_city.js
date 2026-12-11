@@ -356,7 +356,7 @@ async function startCity(tod) {
  const ln = cityLane([C.BX, C.BY], [C.BX + 1, C.BY]);
  G.me = mkCar(S.car, {me: 1, name: 'You', model: md, up: S.up[S.car], sv: S.sv[S.car].slice(), guns: 1, gunK: 'mini', lo: loOf(S.car), col: S.cos[S.car].paint, x: ln.ax + ln.dx * 14, z: ln.az + ln.dz * 14, h: M.atan2(-ln.dz, ln.dx)}); G.cars.push(G.me); cityTune(G.me);
  buildPickups(1); cityProps(); G.camYaw = G.me.h; cam.x = G.me.x - 10; cam.y = 6; cam.z = G.me.z;
- loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; save(); tagsBuild();
+ loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; S.cityIn = 1; save(); tagsBuild(); setTimeout(() => { if (!G || G.mode !== 'city' || G.demo) return; storyCheck(); const g = STORY[S.story || 0]; if (g) feed(`<b style="color:#ffd23f">Story goal: ${g[0]}</b> <em>${g[3]()}</em>`) }, 2600);
 }
 
 // ---------- arcade layer: smashable streets, mayhem chains, ramps ----------

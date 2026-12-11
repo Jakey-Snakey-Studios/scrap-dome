@@ -128,7 +128,7 @@ p{margin:3px 0}
 @media (orientation:portrait){#app{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}}
 #app.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:#111214}
-.hide{display:none!important}.dly{padding:8px 12px;background:#0b0c0eb0;border-left:3px solid var(--gold);max-width:360px;pointer-events:auto}.dly h5{margin:0 0 4px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.dly div{display:flex;justify-content:space-between;gap:10px;font:600 12px 'Chakra Petch',sans-serif;color:#e8e8e8;padding:2px 0}.dly div i{font-style:normal;color:#ffd23f}.dly .dn{color:#8fdc6a;opacity:.85}.dly .dn i{color:#8fdc6a}.dly small{display:block;margin-top:4px;font:500 10px 'Chakra Petch';color:#ffffff88}#tDaily{position:absolute;right:max(16px,var(--sr,0px));bottom:max(16px,var(--sb,0px));z-index:3;width:min(330px,40vw)}.short #tDaily{bottom:auto;top:56px;width:min(260px,36vw)}.short .dly h5{font-size:13px}.short .dly div{font-size:10px}.short .dly small{display:none}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
+.hide{display:none!important}.sgoal{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 12px;min-height:44px;background:#0b0c0eb0;border:0;border-left:3px solid var(--red);color:#e8e8e8;cursor:pointer;pointer-events:auto}.sgoal h5{margin:0 0 2px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--red);text-transform:uppercase}.sgoal b{display:block;font:600 14px 'Chakra Petch',sans-serif}.sgoal span{display:block;font:600 13px 'Chakra Petch',sans-serif;color:#ffd23f}.sgoal .sdone{display:block;font:600 13px 'Chakra Petch',sans-serif;font-style:normal;color:#8fdc6a;margin-bottom:3px}.dly{padding:8px 12px;background:#0b0c0eb0;border-left:3px solid var(--gold);max-width:360px;pointer-events:auto}.dly h5{margin:0 0 4px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.dly div{display:flex;justify-content:space-between;gap:10px;font:600 13px 'Chakra Petch',sans-serif;color:#e8e8e8;padding:2px 0}.dly div i{font-style:normal;color:#ffd23f}.dly .dn{color:#8fdc6a;opacity:.85}.dly .dn i{color:#8fdc6a}.dly small{display:block;margin-top:4px;font:500 13px 'Chakra Petch';color:#ffffff88}#tDaily{position:absolute;right:max(16px,var(--sr,0px));bottom:max(16px,var(--sb,0px));z-index:3;width:min(330px,40vw)}.short #tDaily{bottom:auto;top:56px;width:min(260px,36vw)}.short .dly h5{font-size:13px}.short .dly div{font-size:10px}.short .dly small{display:none}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
 .btn{position:relative;font-size:19px;color:#fff;background:linear-gradient(180deg,#f03a2e,#c41c12);border:0;padding:10px 24px;min-height:52px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase;letter-spacing:.04em;touch-action:manipulation;cursor:pointer;transition:filter .12s,transform .08s}
 .btn:active{transform:translateY(2px);filter:brightness(.85)}
 .btn.alt{background:linear-gradient(180deg,#3a4048,#262a30)}
@@ -616,7 +616,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.10.0';
+const VERSION = '0.11.0';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -2665,7 +2665,7 @@ async function startCity(tod) {
  const ln = cityLane([C.BX, C.BY], [C.BX + 1, C.BY]);
  G.me = mkCar(S.car, {me: 1, name: 'You', model: md, up: S.up[S.car], sv: S.sv[S.car].slice(), guns: 1, gunK: 'mini', lo: loOf(S.car), col: S.cos[S.car].paint, x: ln.ax + ln.dx * 14, z: ln.az + ln.dz * 14, h: M.atan2(-ln.dz, ln.dx)}); G.cars.push(G.me); cityTune(G.me);
  buildPickups(1); cityProps(); G.camYaw = G.me.h; cam.x = G.me.x - 10; cam.y = 6; cam.z = G.me.z;
- loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; save(); tagsBuild();
+ loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; S.cityIn = 1; save(); tagsBuild(); setTimeout(() => { if (!G || G.mode !== 'city' || G.demo) return; storyCheck(); const g = STORY[S.story || 0]; if (g) feed(`<b style="color:#ffd23f">Story goal: ${g[0]}</b> <em>${g[3]()}</em>`) }, 2600);
 }
 
 // ---------- arcade layer: smashable streets, mayhem chains, ramps ----------
@@ -3188,7 +3188,7 @@ const own = () => CARS.filter((c, i) => !c.off && S.owned[i]).length, ownAll = (
 const wrk = () => (S.st.wrecks || 0) + (S.cw || 0);
 const boss = t => S.ev[evKey(t, 'boss')] === 1, bosses = () => [0, 1, 2, 3].filter(boss).length;
 const rounds = () => Object.values(S.ev).filter(p => p === 1).length;
-const svMax = () => CARS.some((c, i) => S.owned[i] && (S.sv[i] || []).every(v => v >= 100)), ffAny = () => CARS.some((c, i) => S.owned[i] && S.ff[i]);
+const svHalf = () => CARS.some((c, i) => S.owned[i] && (S.sv[i] || []).some(v => v >= 50)), ffAny = () => CARS.some((c, i) => S.owned[i] && S.ff[i]);
 const n2 = (v, n) => M.min(M.floor(v || 0), n) + '/' + n;
 // [id, name, description, done(), cash reward, progress()]
 const TROPH = [
@@ -3217,7 +3217,7 @@ const TROPH = [
  ['c3', 'Car Guy', 'Own 3 cars.', () => own() >= 3, 2000, () => n2(own(), 3)],
  ['c10', 'Collector', 'Own 10 cars.', () => own() >= 10, 10000, () => n2(own(), 10)],
  ['call', 'Full Garage', 'Own every car.', () => own() >= ownAll(), 60000, () => own() + '/' + ownAll()],
- ['v8', 'V8 Built', 'Max every salvage upgrade on one car.', () => svMax(), 8000, () => svMax() ? '1/1' : '0/1'],
+ ['v8', 'New Parts', 'Fill a salvage meter halfway to fit your first new part.', () => svHalf(), 4000, () => svHalf() ? '1/1' : '0/1'],
  ['ff', 'Final Form', 'Unlock Final Form on any car.', () => ffAny(), 15000, () => ffAny() ? '1/1' : '0/1'],
  ['e1', 'Payday', 'Earn $100,000 in total.', () => (S.earned || 0) >= 1e5, 5000, () => fmt(M.min(S.earned || 0, 1e5))],
  ['e2', 'Millionaire', 'Earn $1,000,000 in total.', () => (S.earned || 0) >= 1e6, 50000, () => fmt(M.min(S.earned || 0, 1e6))],
@@ -3246,6 +3246,49 @@ $('mBody').addEventListener('click', e => {
 $('tTro').onclick = () => { audio(); sfx.click(); trophies() };
 // play time: counted only while actually playing (not menus, pauses, the demo or a hidden tab)
 setInterval(() => { try { if (G && !G.demo && G.state === 'run' && !paused && !document.hidden) S.pt = (S.pt || 0) + 5 } catch (e) {} }, 5000);
+
+// ---------- story mode: Scrap City ----------
+// One goal at a time, set in Scrap City, the last city under the Dome. The goals run through the city, the four
+// career circuits and their bosses, salvage parts and Final Form. Each pays cash; finishing one shows the next.
+// Goals only ask for things the game already has you doing, so the story never makes it harder (Jacob: more fun,
+// never harder). Older saves skip straight past anything already done.
+const svAny = n => CARS.some((c, i) => S.owned[i] && (S.sv[i] || []).some(v => v >= n));
+const STORY = [
+ ['Welcome To The Dome', 'Drive into Scrap City. Big Lou says the Dome keeps the weather out and the wreckers in.', () => !!S.cityIn, () => S.cityIn ? '1/1' : '0/1', 500],
+ ['Make Some Noise', 'Wreck 10 cars, in the arenas or out on the streets. Big Lou needs highlights.', () => wrk() >= 10, () => n2(wrk(), 10), 1000],
+ ['First Blood', 'Win the first round of Backyard Brawl in Career.', () => evWon(0, 0), () => evWon(0, 0) ? '1/1' : '0/1', 1000],
+ ['Odd Job', 'Drive into a glowing job beacon in Scrap City and finish the job.', () => (S.jobs || 0) >= 1, () => n2(S.jobs, 1), 1500],
+ ['Bertha Has To Go', 'Beat Big Bertha, the Junkyard Hauler, at the end of Backyard Brawl.', () => boss(0), () => boss(0) ? '1/1' : '0/1', 3000],
+ ['Bolt-On', 'Grab salvage from wrecks until a meter is half full and a new part bolts onto your car.', () => svAny(50), () => svAny(50) ? '1/1' : '0/1', 2000],
+ ['Sightseeing', 'Find 3 districts of Scrap City.', () => (S.disc || []).length >= 3, () => n2((S.disc || []).length, 3), 2000],
+ ['Turf War', 'Wreck 8 gang cars in one district to run that gang out of town.', () => (S.turf || []).length >= 1, () => n2((S.turf || []).length, 1), 3000],
+ ['Curb Appeal', 'Beat The Compactor, King Of The Curb, at the end of Street Wars.', () => boss(1), () => boss(1) ? '1/1' : '0/1', 6000],
+ ['Two Car Garage', 'Own 3 cars. The Dome is big; you need options.', () => own() >= 3, () => n2(own(), 3), 3000],
+ ['Fully Fitted', 'Fill one salvage meter all the way to fit the top part.', () => svAny(100), () => svAny(100) ? '1/1' : '0/1', 4000],
+ ['Lay Down The Brick', 'Beat Iron Curtain, the Armoured Brick, at the end of Death Circuit.', () => boss(2), () => boss(2) ? '1/1' : '0/1', 10000],
+ ['Half The City', 'Take 3 gang turfs.', () => (S.turf || []).length >= 3, () => n2((S.turf || []).length, 3), 8000],
+ ['Final Form', 'Fill all four salvage meters on one car. It turns into its Final Form.', () => ffAny(), () => ffAny() ? '1/1' : '0/1', 15000],
+ ['Lord Of The Pit', 'Beat The Warlord at the end of Legend Circuit.', () => boss(3), () => boss(3) ? '1/1' : '0/1', 30000],
+ ['King Of Scrap City', 'Take all six gang turfs. The whole Dome answers to you now.', () => (S.turf || []).length >= 6, () => n2((S.turf || []).length, 6), 50000]];
+let storyNew = [];
+function storyCheck() {
+ if (!S || /showcase/.test(location.hash)) return 0; S.story = S.story || 0; let got = 0;
+ while (S.story < STORY.length && STORY[S.story][2]()) { const g = STORY[S.story]; got += g[4]; storyNew.push(g); S.story++ }
+ if (!got) return 0; S.money += got; save(); try { cashChips() } catch (e) {}
+ if (G && G.mode === 'city' && !G.demo) { for (const g of storyNew) feed(`<b style="color:#ffd23f">★ Story: ${g[0]} · +${fmt(g[4])}</b>`); storyNew = [];
+  say('STORY GOAL', 2, 'good'); const n = STORY[S.story]; setTimeout(() => { if (G && G.mode === 'city') sub(n ? 'Next goal: ' + n[0] : 'Story complete. Scrap City is yours') }, 2200); sfx.rank && sfx.rank() }
+ return got }
+function storyBar() {
+ const g = STORY[S.story || 0], done = storyNew.length ? storyNew[storyNew.length - 1] : null;
+ const top = done ? `<i class="sdone">✓ ${done[0]} · +${fmt(storyNew.reduce((a, x) => a + x[4], 0))}</i>` : '';
+ return `<button class="sgoal" id="tStory">${top}<h5>Story ${M.min((S.story || 0) + 1, STORY.length)}/${STORY.length}</h5>${g ? `<b>${g[0]}</b><span>${g[3]()}</span>` : '<b>Story Complete</b><span>Scrap City is yours</span>'}</button>` }
+function storyPage() {
+ const n = S.story || 0;
+ modal(`<h2>Scrap City Story</h2><p class="mut" style="margin:0 0 8px;font-size:14px">The last city on Earth, safe under the Dome. The gangs run the streets, the circuits run the arenas, and Big Lou wants a champion. One goal at a time.</p><div class="tlist">${STORY.map((g, i) => { const has = i < n, cur = i === n;
+  return `<div class="trow${has ? ' got' : cur ? ' rdy' : ''}"><div class="tic">${has ? '★' : cur ? '▶' : '☆'}</div><div class="ttx"><b>${i + 1}. ${g[0]}</b><span>${i <= n ? g[1] : 'Finish the goal before this one to see it.'}</span></div><div class="tpr">${has ? '<span class="mut">Done</span>' : cur ? `<span class="mut">${g[3]()}</span><span class="tcash">${fmt(g[4])}</span>` : `<span class="tcash">${fmt(g[4])}</span>`}</div></div>` }).join('')}</div>`) }
+document.addEventListener('click', e => { if (!e.target.closest('#tStory')) return; audio(); sfx.click(); storyNew = []; storyPage() });
+// check the story every couple of seconds while driving around Scrap City, so goals pay out on the spot
+setInterval(() => { try { if (G && G.mode === 'city' && !G.demo && G.state === 'run') storyCheck() } catch (e) {} }, 2000);
 
 
 // ================= MATCH =================
@@ -3655,7 +3698,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 function toTitle() {
  paused = false; show('sTitle'); $('hud').classList.add('hide'); $('ctl').classList.add('hide'); $('tags').innerHTML = '';
  const w = Object.values(S.ev).filter(p => p === 1).length; $('tCar').textContent = S.tier >= 3 && w >= 18 ? 'Every circuit beaten. Go again for the cash.' : TIERS[S.tier].n + ': ' + Object.keys(S.ev).filter(k => k[0] == S.tier && S.ev[k] === 1).length + ' of 5 won';
- $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks + (S.cw || 0)} wrecks`; trophyChip(); $('tDaily').innerHTML = dailyHtml(); if (!G || !G.demo) demo(); music('menu');
+ $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks + (S.cw || 0)} wrecks`; trophyChip(); storyCheck(); $('tDaily').innerHTML = storyBar() + dailyHtml(); storyNew = []; if (!G || !G.demo) demo(); music('menu');
  if (S.imported && !S.impShown) { S.impShown = 1; save(); setTimeout(() => modal(`<h2>Garage Imported</h2><p>Your Wreck Rally garage came along: <b>${S.imported}</b> car${S.imported > 1 ? 's' : ''} and every paint job. Money and upgrades start fresh here.</p>`), 600) }
 }
 function demo() { const a = M.random() * ARENAS.length | 0; return startMatch({mode: 'brawl', arena: a, n: IS_PHONE ? 4 : 5, tier: M.random() * 3 | 0, demo: 1}) }

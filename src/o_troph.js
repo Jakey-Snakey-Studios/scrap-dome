@@ -6,7 +6,7 @@ const own = () => CARS.filter((c, i) => !c.off && S.owned[i]).length, ownAll = (
 const wrk = () => (S.st.wrecks || 0) + (S.cw || 0);
 const boss = t => S.ev[evKey(t, 'boss')] === 1, bosses = () => [0, 1, 2, 3].filter(boss).length;
 const rounds = () => Object.values(S.ev).filter(p => p === 1).length;
-const svMax = () => CARS.some((c, i) => S.owned[i] && (S.sv[i] || []).every(v => v >= 100)), ffAny = () => CARS.some((c, i) => S.owned[i] && S.ff[i]);
+const svHalf = () => CARS.some((c, i) => S.owned[i] && (S.sv[i] || []).some(v => v >= 50)), ffAny = () => CARS.some((c, i) => S.owned[i] && S.ff[i]);
 const n2 = (v, n) => M.min(M.floor(v || 0), n) + '/' + n;
 // [id, name, description, done(), cash reward, progress()]
 const TROPH = [
@@ -35,7 +35,7 @@ const TROPH = [
  ['c3', 'Car Guy', 'Own 3 cars.', () => own() >= 3, 2000, () => n2(own(), 3)],
  ['c10', 'Collector', 'Own 10 cars.', () => own() >= 10, 10000, () => n2(own(), 10)],
  ['call', 'Full Garage', 'Own every car.', () => own() >= ownAll(), 60000, () => own() + '/' + ownAll()],
- ['v8', 'V8 Built', 'Max every salvage upgrade on one car.', () => svMax(), 8000, () => svMax() ? '1/1' : '0/1'],
+ ['v8', 'New Parts', 'Fill a salvage meter halfway to fit your first new part.', () => svHalf(), 4000, () => svHalf() ? '1/1' : '0/1'],
  ['ff', 'Final Form', 'Unlock Final Form on any car.', () => ffAny(), 15000, () => ffAny() ? '1/1' : '0/1'],
  ['e1', 'Payday', 'Earn $100,000 in total.', () => (S.earned || 0) >= 1e5, 5000, () => fmt(M.min(S.earned || 0, 1e5))],
  ['e2', 'Millionaire', 'Earn $1,000,000 in total.', () => (S.earned || 0) >= 1e6, 50000, () => fmt(M.min(S.earned || 0, 1e6))],
