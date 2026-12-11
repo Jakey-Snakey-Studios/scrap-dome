@@ -201,7 +201,7 @@ const _p3 = new THREE.Vector3();
 function scr(x, y, z) { _p3.set(x, y, z).project(CAM); return [(_p3.x + 1) / 2 * W, (1 - _p3.y) / 2 * H, _p3.z < 1] }
 function popTxt(c, t, col = '#fff') { if (!G || G.demo) return; const [x, y, ok] = scr(c.x, c.y + c.Hh + 1, c.z); if (!ok) return; const d = document.createElement('div'); d.className = 'pp'; d.textContent = t; d.style.color = col; d.style.left = clamp(x, 60, W - 60) + 'px'; d.style.top = clamp(y, 60, H - 60) + 'px'; $('pops').appendChild(d); setTimeout(() => d.remove(), 1150) }
 let flT = 0; function flashHit(d) { flT = M.min(.8, flT + d / 30) }
-function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms) } catch (e) {} }
+function buzz(ms) { try { const H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics; if (H) { H.impact({ style: ms > 45 ? 'HEAVY' : ms > 18 ? 'MEDIUM' : 'LIGHT' }); return } navigator.vibrate && navigator.vibrate(ms) } catch (e) {} }
 function tagsBuild() { $('tags').innerHTML = ''; if (!G || G.demo) return; for (const c of G.cars) if (!c.me) tagOne(c) }
 function tagOne(c) { const d = document.createElement('div'); d.className = 'tg'; d.innerHTML = `<span>${c.name}</span><i><u></u></i>`; $('tags').appendChild(d); c.tagEl = d; c.tagU = d.querySelector('u') }
 let hudT = 0;

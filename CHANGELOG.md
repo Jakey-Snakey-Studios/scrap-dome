@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.12.0 — 2026-12-11 · App Store Kit
+- Scrap Dome now has its own iPhone and iPad app project (in the app folder), set up the same way as Wreck Rally's: bundle ID com.jakeysnakeystudios.scrapdome, Scrap Dome icon and launch screen, landscape only, works fully offline.
+- A cloud build file (codemagic.yaml) builds the app and sends it to TestFlight, so no Mac is needed.
+- The App Store listing text is written (store/listing.md), and the game has a privacy page: it collects nothing.
+- In the app, hits and wrecks give a little phone vibration.
+
 ## 0.11.0 — 2026-12-11 · Story Mode
 - New story set in Scrap City, the last city under the Dome: 16 goals, one at a time, each paying cash ($500 up to $50,000).
 - The goals run through everything: driving into the city, side jobs, districts and gang turfs, all four career circuits and their bosses, salvage parts, buying cars and Final Form, ending with King Of Scrap City.

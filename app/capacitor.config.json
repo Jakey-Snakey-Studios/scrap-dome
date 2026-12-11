@@ -1,0 +1,10 @@
+{
+  "appId": "com.jakeysnakeystudios.scrapdome",
+  "appName": "Scrap Dome",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#111214",
+    "scrollEnabled": false
+  }
+}
