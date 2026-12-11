@@ -5,7 +5,7 @@
 // ===== recorded sounds for the world (CC0, BigSoundBank via free-sfx-download): crowd, horn, thunder, rain, wind, glass, metal, concrete, fire =====
 const REC = {b: {}, loading: 0, loops: {}};
 function recLoad() { if (REC.loading || !ac) return; REC.loading = 1; for (const k of ['cheer', 'honk', 'thunder', 'glass', 'clang', 'concrete', 'flame', 'rain', 'wind'])
- fetch('assets/sfx/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(b => { REC.b[k] = b }).catch(() => {}) }
+ fetch('assets/sfx/' + k + '.mp3').then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => dec().decodeAudioData(a, ok, no))).then(b => { REC.b[k] = b }).catch(() => {}) }
 function recPlay(k, v = .7, rate = 1) { if (!ac || !S.set.sound) return; recLoad(); const b = REC.b[k]; if (!b) return; try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); g.connect(sfxG); s.start() } catch (e) {} }
 function recLoop(k, v) { if (!ac) return; recLoad(); let L = REC.loops[k]; if (!L) { const b = REC.b[k]; if (!b) return; try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(sfxG); s.start(); L = REC.loops[k] = {s, g} } catch (e) { return } }
  L.g.gain.setTargetAtTime(S.set.sound ? v : 0, ac.currentTime, .4) }

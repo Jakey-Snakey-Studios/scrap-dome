@@ -269,14 +269,18 @@ function audio(fromTap) {
  } catch (e) { window.JSS_NOTE && JSS_NOTE('Sound Error ' + e.message) }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') acKick() });
+// Sounds are decoded in their own offline context, never in the live one: the live context can be closed and rebuilt (above), and a
+// decode still running in a closed context fails - which left the game with music only. Decoded buffers play in any context.
+let DEC = null;
+function dec() { if (DEC) return DEC; try { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (O) DEC = new O(2, 4410, 44100) } catch (e) {} return DEC || ac }
 function b64buf(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer }
 const FXI = /*FXI*/{}; let FXB = null;
 function loadSnd() {
- if (window.SND) for (const k in SND) { try { ac.decodeAudioData(b64buf(SND[k]), b => SB[k] = b, () => {}) } catch (e) {} }
+ if (window.SND) for (const k in SND) { try { dec().decodeAudioData(b64buf(SND[k]), b => SB[k] = b, () => {}) } catch (e) {} }
  // the Scrap Dome sound set: one file, every gun, hit, crash and special in it
  engLoad();
- fetch('sfx2.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => { FXB = x; window.JSS_NOTE && JSS_NOTE('Sounds Ready') }, () => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Decode'))).catch(() => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Load'));
- fetch('assets/vox.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => { voxB = x; window.JSS_NOTE && JSS_NOTE('Voice Ready') }, () => window.JSS_NOTE && JSS_NOTE('Voice Failed'))).catch(() => window.JSS_NOTE && JSS_NOTE('Voice Failed To Load'));
+ fetch('sfx2.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { FXB = x; window.JSS_NOTE && JSS_NOTE('Sounds Ready') }, () => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Decode'))).catch(() => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Load'));
+ fetch('assets/vox.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { voxB = x; window.JSS_NOTE && JSS_NOTE('Voice Ready') }, () => window.JSS_NOTE && JSS_NOTE('Voice Failed'))).catch(() => window.JSS_NOTE && JSS_NOTE('Voice Failed To Load'));
 }
 function fx(n, v = 1, rate = 1, gap = .05) {
  const q = FXI[n]; if (!q || !FXB || !ac || !S.set.sound || v <= .01) return false; const t = ac.currentTime; if (t - (ST['fx' + n] || -9) < gap) return true; ST['fx' + n] = t;
@@ -306,7 +310,7 @@ const sfx = {
 // engine: one real car (Corvette Z06 V8, CC BY 3.0 via Wikimedia Commons): its idle plus four stretches of free revs
 // held to a steady note and looped by src/eng_rec.py; [start, length, game RPM where the loop plays at its own pitch]
 const ENGI = {idle:[0, 174060, 716], low:[174060, 70894, 1062], mid:[244954, 42529, 2068], hi:[287483, 70575, 3849], top:[358058, 33047, 5174]}, ENGSR = 44100; let ENGB = null, ENGK = null;
-function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => ac.decodeAudioData(b, x => ENGB = x, () => {})).catch(() => {}) }
+function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => ENGB = x, () => {})).catch(() => {}) }
 // engine revs from road speed through a 5-speed box (m/s); shared by the engine sound and the rev counter
 // gearbox: 1-10 gears (Settings / garage), shift points spread up to ~56 m/s: longer low gears, closer upper ones;
 // revs follow road speed in each gear, so each shift drops them by that gear's step (close steps with many gears)
