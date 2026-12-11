@@ -24,4 +24,3 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [ ] Gameplay pass for fun (not difficulty)
 - [ ] Upgrade tokens instead of money for upgrades (he leaned this way)
 - [ ] No solid static props that don't move in arenas; no turbo tanks on the cars
-EOF
