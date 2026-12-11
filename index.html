@@ -604,7 +604,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import './w3.js?v=8e7fea2e';
+import './w3.js?v=bf8a5430';
 const W3 = window.W3; window.__sdOK = 1;
 // if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
 const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
@@ -616,7 +616,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.3';
+const VERSION = '0.12.4';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -3825,8 +3825,9 @@ function thumbs() { thumbQ = [...$('gBody').querySelectorAll('canvas[data-th]')]
 // garage and arcade thumbnails are drawn once and kept, so paging through the cars is instant
 const THC = new Map(), thKey = (k, o) => k + '|' + JSON.stringify(o);
 function thumbMake(k, o) { const c = document.createElement('canvas'); c.width = 200; c.height = 96; if (!W3.ready(o) || !W3.draw(c.getContext('2d'), 200, 96, o, {yaw: -2.4, fit: 1, bloom: false})) return null; THC.set(thKey(k, o), c); return c }
-function thumbStep() { if (!thumbQ.length || !(garOn || arcOn)) return; const cvs = thumbQ[0], k = +cvs.dataset.th; const o = arcOn ? aObj(k) : gObj(k); const hit = THC.get(thKey(k, o)) || (W3.ready(o) && thumbMake(k, o));
- if (hit) { const g2 = cvs.getContext('2d'); g2.clearRect(0, 0, 200, 96); g2.drawImage(hit, 0, 0); thumbQ.shift(); if (thumbQ.length) thumbStep() } else { thumbQ.push(thumbQ.shift()) } }
+// phones and tablets draw one new thumbnail a frame (0.12.4), so the garage never has more than one extra car on the graphics card
+function thumbStep(n = 0) { if (!thumbQ.length || !(garOn || arcOn)) return; const cvs = thumbQ[0], k = +cvs.dataset.th; const o = arcOn ? aObj(k) : gObj(k); let hit = THC.get(thKey(k, o)); if (!hit && (IS_PC || !n) && W3.ready(o)) { n++; hit = thumbMake(k, o) }
+ if (hit) { const g2 = cvs.getContext('2d'); g2.clearRect(0, 0, 200, 96); g2.drawImage(hit, 0, 0); thumbQ.shift(); if (thumbQ.length) thumbStep(n) } else { thumbQ.push(thumbQ.shift()) } }
 // start-up: everything loads behind the load screen (parts, skies, the cars on the first garage page with their thumbnails,
 // the arena behind the menu), then the menu fades in ready to go. The rest of the cars load quietly afterwards.
 async function bootLoad() {

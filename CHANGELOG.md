@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.12.4 — 2026-12-11 · iPad Mini Garage Fix
+- Fixed the garage crash on the iPad mini. The garage's 3D view now holds one car at a time on phones and tablets: each thumbnail's car is let go as soon as it is drawn, and the big view lets the last car go when you pick another. Before, every car it drew stayed on the graphics card.
+- Thumbnails draw one a frame on phones and tablets, into a corner of the garage view instead of resizing it (two resizes a frame made the iPad set up its drawing memory again each time).
+- The garage view no longer drops and rebuilds itself every few thumbnails.
+
 ## 0.12.3 — 2026-12-11 · iPad Mini Start-Up Fix
 - Fixed the "ran short of graphics memory" screen on the iPad mini as the title screen comes up. At start-up the game drew a garage thumbnail of about 15 cars, in two looks each, on its second 3D view (the one that draws the garage cars) without ever letting any of them go, about 30 cars on the graphics card at once.
 - Phones and tablets now load only your own cars at start-up. Garage and Arcade thumbnails are drawn when you open those pages, at most 6 cars at a time before the garage view lets them go.

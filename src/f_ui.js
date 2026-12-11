@@ -167,8 +167,9 @@ function thumbs() { thumbQ = [...$('gBody').querySelectorAll('canvas[data-th]')]
 // garage and arcade thumbnails are drawn once and kept, so paging through the cars is instant
 const THC = new Map(), thKey = (k, o) => k + '|' + JSON.stringify(o);
 function thumbMake(k, o) { const c = document.createElement('canvas'); c.width = 200; c.height = 96; if (!W3.ready(o) || !W3.draw(c.getContext('2d'), 200, 96, o, {yaw: -2.4, fit: 1, bloom: false})) return null; THC.set(thKey(k, o), c); return c }
-function thumbStep() { if (!thumbQ.length || !(garOn || arcOn)) return; const cvs = thumbQ[0], k = +cvs.dataset.th; const o = arcOn ? aObj(k) : gObj(k); const hit = THC.get(thKey(k, o)) || (W3.ready(o) && thumbMake(k, o));
- if (hit) { const g2 = cvs.getContext('2d'); g2.clearRect(0, 0, 200, 96); g2.drawImage(hit, 0, 0); thumbQ.shift(); if (thumbQ.length) thumbStep() } else { thumbQ.push(thumbQ.shift()) } }
+// phones and tablets draw one new thumbnail a frame (0.12.4), so the garage never has more than one extra car on the graphics card
+function thumbStep(n = 0) { if (!thumbQ.length || !(garOn || arcOn)) return; const cvs = thumbQ[0], k = +cvs.dataset.th; const o = arcOn ? aObj(k) : gObj(k); let hit = THC.get(thKey(k, o)); if (!hit && (IS_PC || !n) && W3.ready(o)) { n++; hit = thumbMake(k, o) }
+ if (hit) { const g2 = cvs.getContext('2d'); g2.clearRect(0, 0, 200, 96); g2.drawImage(hit, 0, 0); thumbQ.shift(); if (thumbQ.length) thumbStep(n) } else { thumbQ.push(thumbQ.shift()) } }
 // start-up: everything loads behind the load screen (parts, skies, the cars on the first garage page with their thumbnails,
 // the arena behind the menu), then the menu fades in ready to go. The rest of the cars load quietly afterwards.
 async function bootLoad() {

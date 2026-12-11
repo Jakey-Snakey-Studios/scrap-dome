@@ -544,8 +544,8 @@ W3.ready = o => !!carFor(o);   // no renderer needed to dress a car (keeps a sle
 // tablets and phones (W3.autoSleep): this second 3D context keeps every car it has drawn on the GPU. WebKit measured ~50 MB a car,
 // enough with a fleet of thumbnails to crash a 4 GB iPad mini. Once nothing has drawn for a few seconds, let the whole context go;
 // boot() builds a fresh one on the next draw (the garage re-uploads only the car on show).
-let lastDraw = 0; const drawn = new Set();
-W3.sleep = () => { drawn.clear(); if (!R || W3.asleep || !scene) return; W3.asleep = 1; try { if (turn) turn.clear(); R.renderLists.dispose(); R.forceContextLoss() } catch (e) {} scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };   // frees every GPU resource of this context; boot() restores the same one
+let lastDraw = 0, bigKey = ''; const drawn = new Set();
+W3.sleep = () => { drawn.clear(); bigKey = ''; if (!R || W3.asleep || !scene) return; W3.asleep = 1; try { if (turn) turn.clear(); R.renderLists.dispose(); R.forceContextLoss() } catch (e) {} scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };   // frees every GPU resource of this context; boot() restores the same one
 setInterval(() => { if (W3.autoSleep && R && scene && !W3.asleep && performance.now() - lastDraw > 6000) W3.sleep() }, 2000);
 
 // draw the car into a 2D context; o: {name, look, up, vis, gun, kit, idx}, view: {yaw, t, zoom, lift}
@@ -553,13 +553,13 @@ W3.draw = (g2, W, H, o, view) => {
   lastDraw = performance.now(); if (W3.lost) return false;
   // autoSleep: the big garage view holds at most 4 different cars on the GPU; past that, start a fresh context. Thumbnails (view.fit) don't
   // count (rebuilding the context every few thumbnails made the menus choppy) - the game sleeps the context once a batch of thumbnails is done.
-  // 0.12.3: thumbnails count too (at most 6 cars). Uncounted, the start-up thumbnails put ~30 dressed cars on this context at once,
-  // and the iPad mini dropped the game's own 3D view as the title screen came up ("ran short of graphics memory")
-  if (W3.autoSleep) { const k = keyOf(o); if (!drawn.has(k) && drawn.size >= (view.fit ? 6 : 4)) W3.sleep(); drawn.add(k) }
   if (!boot()) return false;
   const c = carFor(o); if (!c) return false;
   const dpr = 1;
-  if (R.domElement.width !== W || R.domElement.height !== H) { R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix() }
+  // thumbnails draw into a corner of the canvas instead of resizing it (two resizes a frame reallocated the drawing buffers on the iPad)
+  const cw = R.domElement.width, ch = R.domElement.height, inset = !!view.fit && cw >= W && ch >= H;
+  if (!inset && (cw !== W || ch !== H)) R.setSize(W, H, false);
+  cam.aspect = W / H; cam.updateProjectionMatrix();
   turn.clear(); turn.add(glowL); turn.add(c);
   const m = c.userData.meta || {L: 2.4};
   glowL.intensity = c.userData.glow ? 3 : 0;
@@ -575,11 +575,17 @@ W3.draw = (g2, W, H, o, view) => {
   const d = Math.max(span / (2 * tn * asp), span * .62 / (2 * tn), tall / (2 * tn));
   const lift = view.lift == null ? top * .36 : Math.max(view.lift, top * .33);
   cam.position.set(0, lift + Math.sin(pit) * d, Math.cos(pit) * d); cam.lookAt(0, lift, 0);
+  if (inset) { R.setViewport(0, 0, W, H); R.setScissor(0, 0, W, H); R.setScissorTest(true) }
   R.render(scene, cam);
-  g2.drawImage(R.domElement, 0, 0, W, H);
-  if (view.bloom !== false) bloom(g2, W, H, c, 0, 0);
+  if (inset) { g2.drawImage(R.domElement, 0, ch - H, W, H, 0, 0, W, H); R.setScissorTest(false); R.setViewport(0, 0, cw, ch) }
+  else g2.drawImage(R.domElement, 0, 0, W, H);
+  if (view.bloom !== false && !inset) bloom(g2, W, H, c, 0, 0);
+  // phones and tablets (0.12.4): this context holds one car at a time. A thumbnail's car is let go as soon as it is drawn, and the big
+  // garage view lets the last car go when you pick another. Before, every car drawn stayed on the graphics card until the context was dropped
+  if (W3.autoSleep) { const k = keyOf(o); turn.remove(c); if (view.fit) { if (k !== bigKey) freeCar(k) } else { if (bigKey && bigKey !== k) freeCar(bigKey); bigKey = k } }
   return true;
 };
+function freeCar(k) { const c = cars[k]; if (!c) return; if (turn) turn.remove(c); c.traverse(n => { if (!n.isMesh) return; try { if (n.geometry) n.geometry.dispose(); for (const m of [].concat(n.material)) { if (!m) continue; for (const p in m) { const t = m[p]; if (t && t.isTexture) t.dispose() } m.dispose() } } catch (e) {} }); delete cars[k] }
 const halves = [];
 function bloom(g2, W, H, car, x0, y0, k = 1) {
   const dull = car.userData.dull || [];
