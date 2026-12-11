@@ -30,6 +30,9 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Credits: list every CC BY asset (Sketchfab premium cars, Corvette engine recording, game-icons.net) — 0.8.1
 - [x] Version shown on the title and in Credits — 0.8.1
 - [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
+- [x] Laptop iPad check fixes: car picture cards, garage frees the arena, Frame Counter on menus, salvage bar values, Auto Gas with keys, name tags, kill feed — 0.12.8
+- [ ] Scrap City at iPad mini speed: 1.7 s freeze after load and 25 to 38 fps stretches; long green and magenta bars seen on screen (needs a screenshot to find)
+- [ ] Stutters still to chase: opening the Garage (about 1.3 s), the freeze about 13 s into a match
 
 - [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed
 

@@ -541,12 +541,14 @@ function carFor(o) {
   const ks = Object.keys(cars); if (ks.length > 40) delete cars[ks[0]];
   return c;
 }
+W3.touch = () => { lastDraw = performance.now() };   // the garage keeps an unchanged picture without redrawing it; this keeps the context awake meanwhile
+W3.info = () => R && scene && !W3.asleep ? {calls: R.info.render.calls, triangles: R.info.render.triangles, tex: R.info.memory.textures, geo: R.info.memory.geometries} : null;   // the Frame Counter on the garage pages
 W3.ready = o => !!carFor(o);   // no renderer needed to dress a car (keeps a sleeping context asleep)
 // tablets and phones (W3.autoSleep): this second 3D context keeps every car it has drawn on the GPU. WebKit measured ~50 MB a car,
 // enough with a fleet of thumbnails to crash a 4 GB iPad mini. Once nothing has drawn for a few seconds, let the whole context go;
 // boot() builds a fresh one on the next draw (the garage re-uploads only the car on show).
 let lastDraw = 0, bigKey = ''; const drawn = new Set();
-W3.sleep = () => { drawn.clear(); bigKey = ''; if (!R || W3.asleep || !scene) return; W3.asleep = 1; try { if (turn) turn.clear(); R.renderLists.dispose(); R.forceContextLoss() } catch (e) {} scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };   // frees every GPU resource of this context; boot() restores the same one
+W3.sleep = () => { drawn.clear(); bigKey = ''; if (!R || W3.asleep || !scene) return; W3.asleep = 1; try { if (turn) turn.clear(); R.renderLists.dispose(); R.properties.dispose(); R.forceContextLoss() } catch (e) {} scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };   // frees every GPU resource of this context; boot() restores the same one
 setInterval(() => { if (W3.autoSleep && R && scene && !W3.asleep && performance.now() - lastDraw > 6000) W3.sleep() }, 2000);
 
 // draw the car into a 2D context; o: {name, look, up, vis, gun, kit, idx}, view: {yaw, t, zoom, lift}
@@ -556,6 +558,8 @@ W3.draw = (g2, W, H, o, view) => {
   // count (rebuilding the context every few thumbnails made the menus choppy) - the game sleeps the context once a batch of thumbnails is done.
   if (!boot()) return false;
   const c = carFor(o); if (!c) return false;
+  // phones and tablets: build a newly picked car's shaders in the background first (building them inside a frame froze the garage for up to a second)
+  if (LITE && !view.fit && R.compileAsync && c.userData.cmp !== 2) { if (!c.userData.cmp) { c.userData.cmp = 1; turn.clear(); turn.add(glowL); turn.add(c); R.compileAsync(c, cam, scene).then(() => { c.userData.cmp = 2 }, () => { c.userData.cmp = 2 }); turn.remove(c) } return false }
   const dpr = 1;
   // thumbnails draw into a corner of the canvas instead of resizing it (two resizes a frame reallocated the drawing buffers on the iPad)
   const cw = R.domElement.width, ch = R.domElement.height, inset = !!view.fit && cw >= W && ch >= H;

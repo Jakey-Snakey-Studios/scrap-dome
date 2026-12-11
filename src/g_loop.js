@@ -18,7 +18,11 @@ for (const id in BTN) { const b = $(id); let over = null, down = 0;
 const STK = {id: null, cx: 0, cy: 0, rest: [0, 0], R: 70};
 function appPt(e) { const q = $('app').getBoundingClientRect(); return ROT ? {x: e.clientY - q.top, y: q.right - e.clientX} : {x: e.clientX - q.left, y: e.clientY - q.top} }
 function stkPlace(x, y) { const k = $('stick'); STK.cx = x; STK.cy = y; k.style.left = (x - STK.R) + 'px'; k.style.top = (y - STK.R) + 'px' }
-function stickLayout() {
+// the kill feed sits just under the speed dials (it was tucked behind them on tablets and in Scrap City)
+function feedLayout() { try { const f = $('feed'), sp = $('spdo'); f.style.top = ''; const r = sp.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (!r.height) return; const z = parseFloat(getComputedStyle(f).zoom) || 1, ar = $('app').getBoundingClientRect();
+ if (fr.top < r.bottom + 6 && r.right > ar.right - r.width * 3) f.style.top = ((r.bottom - ar.top + 8) / z) + 'px' } catch (e) {} }
+addEventListener('resize', () => setTimeout(feedLayout, 120));
+function stickLayout() { requestAnimationFrame(feedLayout);
  // Dec 9 phone pass: a smaller stick that stays clear of the Dynamic Island (safe area), and a roomier, tidier button wheel
  const ap = $('app'), tab = ap.classList.contains('tab'), ph = !tab && H < 520, k = $('stick'), sz = tab ? 176 : ph ? clamp(H * .3, 100, 128) : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
  const sl = parseFloat(getComputedStyle(ap).paddingLeft) || 0, slv = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:env(safe-area-inset-left);top:0;width:0;height:0'; ap.appendChild(d); const v = d.offsetLeft; d.remove(); return v })();
@@ -147,13 +151,23 @@ function frame(now) {
  if (window.__mi.manual) return;
  stepFrame(raw, dt);
 }
+// Frame Counter: counts every screen, including the Garage, Quick Match and Arcade pages (their 3D car view is drawn by the garage renderer)
+function fpsTick(raw, ri) {
+ if (!S.set.fps) { if (fpsEl) { fpsEl.remove(); fpsEl = null } return }
+ fpsN++; fpsT += raw; if (fpsT <= .5) return;
+ if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:fixed;left:50%;bottom:4px;z-index:9999;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; document.body.appendChild(fpsEl) }
+ fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + (ri ? ' · ' + ri.calls + ' calls · ' + (ri.triangles / 1000 | 0) + 'k tris' : '');
+ if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null }
+ if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB (pics ' + fpsM.tex + ', shapes ' + fpsM.geo + ', screen ' + fpsM.screen + ')';
+ if (ri && ri.tex !== undefined) fpsEl.textContent += ' · garage view ' + ri.tex + ' pics, ' + ri.geo + ' shapes';
+ fpsN = fpsT = 0 }
 function stepFrame(raw, dt) {
  { const dm = !IS_PC && !!(G && G.demo); if (dm !== demoQ) { demoQ = dm; applyQ() } }
  if (BOOT) return;   // nothing to see behind the start-up load screen: leave the CPU to the loader
  gpPoll();
  const solid = ['sCareer', 'sQuick', 'sGar', 'sArc'].some(s => !$(s).classList.contains('hide'));
  if (garOn || arcOn) garDraw(dt);
- if (solid) return;
+ if (solid) { let inf = null; try { inf = garOn && window.W3 && W3.info ? W3.info() : null } catch (e) {} fpsTick(raw, inf); return }
  // auto quality: step the resolution (and then shadows) down if frames run slow, back up if there is room
  // auto resolution: every second, nudge the drawing resolution down when frames run slow and back up when there is room.
  // small steps, so the picture softens gradually instead of jumping
@@ -168,7 +182,7 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null } if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB (pics ' + fpsM.tex + ', shapes ' + fpsM.geo + ', screen ' + fpsM.screen + ')'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
+ fpsTick(raw, RD.info.render)
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;

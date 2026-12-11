@@ -44,7 +44,7 @@ async function startMatch(o) {
  G.camYaw = G.me ? G.me.h : 0; cam.x = 0; cam.y = 30; cam.z = 60;
  if (G.demo) { if (!BOOT) hideLoad() } else loadDone(); $('app').classList.toggle('derby', !guns);
  if (!G.demo) { $('hud').classList.remove('hide'); $('ctl').classList.toggle('hide', false); stickLayout(); introCard(1, o, A); music('race'); if (o.boss) setTimeout(() => announce('boss intro'), 900); S.st.matches++; save() }
- else { G.state = 'run'; for (const c of G.cars) c.ai && (c.ai.calm = 1) }
+ else { G.state = 'run'; for (const c of G.cars) { c.ai && (c.ai.calm = 1); if (!IS_PC) { c.hpMax *= 4; c.hp = c.hpMax } } }   // phones and tablets: the menu match lasts about four times longer, so its reset (a short hitch) comes far less often
  tagsBuild();
 }
 // a boss: the truck grows by half, weighs four times as much, carries six to ten times the armour and hits much harder
@@ -122,9 +122,9 @@ function playerInput(c) {
   const SF = [[1.75, 1.8], [1.4, 1.5], [1.05, 1.25]][S.set.steer ?? 1] || [1.4, 1.5];
   if (M.abs(a) < 2.0) { th = m; st = clamp(a / SF[0], -1, 1) } else { th = -m; st = -clamp(angN(M.sign(a) * M.PI - a) / (SF[0] * .86), -1, 1) }
   st = M.sign(st) * M.pow(M.abs(st), SF[1]) }
- if (GP.on && (inp.gpS || inp.gpT)) { st = inp.gpS; th = clamp(inp.gpT, -1, 1) }
+ if (GP.on && (inp.gpS || inp.gpT)) { st = inp.gpS; th = cm === 2 && inp.gpT > -.1 ? (G.state === 'run' ? 1 : 0) : clamp(inp.gpT, -1, 1) }
  const kL = kb.ArrowLeft || kb.a, kR = kb.ArrowRight || kb.d, kU = kb.ArrowUp || kb.w, kD = kb.ArrowDown || kb.s;
- if (kL || kR || kU || kD) { st = (kR ? 1 : 0) - (kL ? 1 : 0); th = (kU ? 1 : 0) - (kD ? 1 : 0) }
+ if (kL || kR || kU || kD) { st = (kR ? 1 : 0) - (kL ? 1 : 0); th = cm === 2 ? (kD ? -1 : G.state === 'run' ? 1 : 0) : (kU ? 1 : 0) - (kD ? 1 : 0) }   // Auto Gas keeps driving while you steer with the keys
  ip.thr = th; ip.steer = -st; ip.hb = inp.hb || kb.x || kb.Control ? 1 : 0; ip.boost = inp.boost || kb.Shift ? 1 : 0; ip.fire = (inp.fire || kb.f) && G.guns ? 1 : 0;
  // forward guns always fire on their own when a car is in your sights
  if (G.guns && !ip.fire && S.set.afH !== 0 && lockOn(c, AIM_ARC, GUN_RANGE * .85)) { ip.fire = 1; G.afT = .25 }
@@ -202,7 +202,7 @@ function scr(x, y, z) { _p3.set(x, y, z).project(CAM); return [(_p3.x + 1) / 2 *
 function popTxt(c, t, col = '#fff') { if (!G || G.demo) return; const [x, y, ok] = scr(c.x, c.y + c.Hh + 1, c.z); if (!ok) return; const d = document.createElement('div'); d.className = 'pp'; d.textContent = t; d.style.color = col; d.style.left = clamp(x, 60, W - 60) + 'px'; d.style.top = clamp(y, 60, H - 60) + 'px'; $('pops').appendChild(d); setTimeout(() => d.remove(), 1150) }
 let flT = 0; function flashHit(d) { flT = M.min(.8, flT + d / 30) }
 function buzz(ms) { try { const H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics; if (H) { H.impact({ style: ms > 45 ? 'HEAVY' : ms > 18 ? 'MEDIUM' : 'LIGHT' }); return } navigator.vibrate && navigator.vibrate(ms) } catch (e) {} }
-function tagsBuild() { $('tags').innerHTML = ''; if (!G || G.demo) return; for (const c of G.cars) if (!c.me) tagOne(c) }
+function tagsBuild() { $('tags').innerHTML = ''; $('tags').classList.remove('hide'); if (!G || G.demo) return; for (const c of G.cars) if (!c.me) tagOne(c) }
 function tagOne(c) { const d = document.createElement('div'); d.className = 'tg'; d.innerHTML = `<span>${c.name}</span><i><u></u></i>`; $('tags').appendChild(d); c.tagEl = d; c.tagU = d.querySelector('u') }
 let hudT = 0;
 function hud(dt) {
@@ -224,7 +224,7 @@ function hud(dt) {
   $('mWr').textContent = G.wrecks; { const B = G.boss, el = $('bossB'); if (B && G.state !== 'intro') { el.classList.remove('hide'); $('bossN').textContent = '☠ ' + B.bossName + (B.alive ? '' : ' · WRECKED'); $('bossI').style.transform = `scaleX(${B.alive ? M.max(0, B.hp / B.hpMax) : 0})` } else el.classList.add('hide') } miniDraw() }
  for (const c of G.cars) { if (!c.tagEl) continue; const d2 = (c.x - CAM.position.x) ** 2 + (c.z - CAM.position.z) ** 2;
   if (!c.alive || d2 > 6400) { c.tagEl.style.display = 'none'; continue } const [x, y, ok] = scr(c.x, c.y + c.Hh + .9, c.z); if (!ok || x < -50 || x > W + 50 || y < -20 || y > H) { c.tagEl.style.display = 'none'; continue }
-  c.tagEl.style.display = ''; c.tagEl.style.transform = `translate(${x | 0}px,${y | 0}px)`; c.tagU.style.transform = `scaleX(${clamp(c.hp / c.hpMax, 0, 1)})`; c.tagEl.classList.toggle('lk', G.lock === c); c.tagEl.style.opacity = d2 > 2500 ? .6 : 1 }
+  c.tagEl.style.display = ''; c.tagEl.style.transform = `translate(${clamp(x, 47, W - 47) | 0}px,${M.max(2, y) | 0}px)`; /* kept fully on screen at the edges */ c.tagU.style.transform = `scaleX(${clamp(c.hp / c.hpMax, 0, 1)})`; c.tagEl.classList.toggle('lk', G.lock === c); c.tagEl.style.opacity = d2 > 2500 ? .6 : 1 }
  flT = M.max(0, flT - dt * 1.5); $('flash').style.opacity = flT;
 }
 function miniDraw() {

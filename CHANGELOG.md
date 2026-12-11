@@ -1,5 +1,16 @@
 # Scrap Dome Changelog
 
+## 0.12.8 — 2026-12-11 · iPad Mini Laptop Check Fixes
+- Garage and Arcade cards on phones and tablets: each card is now a picture of the real car in your paint colour (they all showed the same drawn sedan, sometimes in the wrong colour). No 3D, so nothing extra on the graphics card.
+- Garage on phones and tablets: going to the Garage after a match clears the arena and cars from the graphics card (about 68 MB was held); the car view only redraws when you pick, paint or turn the car, and a new car gets ready in the background instead of freezing the screen.
+- Menu match on phones and tablets: rounds last about four times longer, so its restart hitch comes far less often.
+- Frame Counter: keeps counting on the Garage, Quick Match and Arcade pages and shows the garage view's own numbers.
+- Salvage bars (Speed, Armour, Accel, Dodge) show their value out of 100 and say how to fill them.
+- Auto Gas keeps driving when you steer with the keyboard or a controller (steering with the arrow keys stopped the car).
+- Name tags stay fully on screen at the edges, are cut short if a name is long, and no longer show over the results page.
+- The kill feed sits under the speed dials instead of behind them.
+- Fewer console warnings when the garage view goes to sleep.
+
 ## 0.12.7 — 2026-12-11 · iPad Mini Full Pass, Part 2
 - Garage and Arcade on phones and tablets: the drawn car cards appear as soon as the page opens (they waited for the next 3D frame, so they could show up blank).
 - Settings, Trophies and Story open at the top of their list every time (they kept the last page's scroll position, so Trophies could open halfway down).

@@ -128,6 +128,8 @@ function lineTex(A) { // painted parking bays over the asphalt
   for (const row of [-26, -8, 8, 26]) for (let x = -44; x <= 44; x += 4) { g.beginPath(); g.moveTo((x + AR.hx) * sx, (row - 2.5 + AR.hz) * sz); g.lineTo((x + AR.hx) * sx, (row + 2.5 + AR.hz) * sz); g.stroke() }
   g.strokeStyle = '#f2c230cc'; g.lineWidth = 7; g.strokeRect(6 * sx, 6 * sz, w - 12 * sx, h - 12 * sz) }) }
 
+// phones and tablets: drop the arena from the graphics card while a menu covers it (the garage after a match held ~68 MB)
+function freeArena() { if (!ARG) return; SC.remove(ARG); const keep = new Set(Object.values(TEX)); ARG.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { for (const k in m) { const tx = m[k]; if (tx && tx.isTexture && !keep.has(tx)) tx.dispose() } m.dispose() } }); for (const k in TEX) TEX[k].dispose(); ARG = null; MINIB = null }
 function buildArena(A) {
  AR = A; if (ARG) { SC.remove(ARG); const keep = new Set(Object.values(TEX)); ARG.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { for (const k in m) { const tx = m[k]; if (tx && tx.isTexture && !keep.has(tx)) tx.dispose() } m.dispose() } }) } // free the old arena's textures and materials too, not just its geometry (the city leaked on every visit)
  if (!IS_PC) for (const k in TEX) TEX[k].dispose();   // phones and tablets: only the arena you're in keeps its ground and wall pictures on the graphics card (each arena visited used to stay there for good)
