@@ -345,7 +345,7 @@ function cityMini(g) {
   if (c.me) { g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, 4.5); g.lineTo(-5, -4.5); g.fill() } else { g.fillRect(-3.5, -2.2, 7, 4.4); if (c.gang || (c.cop && G.heat)) { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(-3.5, -2.2, 7, 4.4) } } g.restore() } jobMini(g, me, s) }
 async function startCity(tod) {
  if (needPick()) return ctlPick(() => startCity(tod));
- const tok = ++loadTok; audio(); await loadScreen({art: 'city', name: 'Scrap City', mode: 'Free Roam', t: 'Building the streets'}); if (tok !== loadTok) return; clearMatch(); hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
+ const tok = ++loadTok; audio(); if (W3.autoSleep) W3.sleep(); /* the garage's 3D view sleeps behind the load screen, not a few seconds into the drive (0.12.12) */ await loadScreen({art: 'city', name: 'Scrap City', mode: 'Free Roam', t: 'Building the streets'}); if (tok !== loadTok) return; clearMatch(); hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
  try { await parkedLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod ?? 2] || TOD[2]); /* free roam is a neon city at night */ buildArena(A);
  for (const k of ['disc', 'turf']) if (!Array.isArray(S[k])) S[k] = []; if (!Array.isArray(S.gk)) S.gk = [0, 0, 0, 0, 0, 0];
  showLoad(.5, 'Parking the traffic'); try { await cityPrewarm(f => showLoad(.5 + f * .2, 'Parking the traffic')) } catch (e) {} if (tok !== loadTok) return;

@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.12.12 — 2026-12-11 · Steadier Starts On Phones And Tablets
+- Phones and tablets: the Garage's 3D car view now goes to sleep behind the loading screen when a match or Scrap City starts. Before, it went to sleep on a 6 second idle timer, which could fire a few seconds into play and stall the game while the graphics chip let it go.
+
 ## 0.12.11 — 2026-12-11 · HUD Fixes From The iPad Check
 - Kill feed: it no longer runs down behind the touch buttons. When a new line would reach the top of the button wheel, the oldest line goes first.
 - The "Auto Fire" label now sits to the left of the button wheel instead of above it, so it no longer prints over the kill feed or the Daily Challenge lines.
