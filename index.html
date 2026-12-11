@@ -617,7 +617,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.8';
+const VERSION = '0.12.9';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -2567,7 +2567,7 @@ function citySpot(minD, maxD, zone) { // a lane point that far from the player, 
 const CPOOL = {}, WARMMD = [];
 function civLook(i) { const cs = cos0(i); cs.paint = i === 5 ? '#ffd23f' : i === 17 ? '#3f7a4a' : i === 13 ? '#1a1a1e' : i === 2 ? '#f4c6d8' : pick(PAINT); cs.stripe = i === 5 ? 1 : 0; return cs }
 async function cityPrewarm(prog) { const civ = [...new Set(CIVS.map(q => q[0]))], jobs = [];
- for (const i of civ) jobs.push(async () => { const cs = civLook(i), md = await carModel(i, {up: up0(), cos: cs, sv: sv0(), gun: '', idx: 30}); (CPOOL[i] = CPOOL[i] || []).push({md, cs}); WARMMD.push(md) });
+ for (const i of civ) if (!(CPOOL[i] && CPOOL[i].length)) jobs.push(async () => { const cs = civLook(i), md = await carModel(i, {up: up0(), cos: cs, sv: sv0(), gun: '', idx: 30}); (CPOOL[i] = CPOOL[i] || []).push({md, cs}); WARMMD.push(md) });
  for (const i of [4, 6]) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 2, tires: 2, armor: 1}), cos: Object.assign(cos0(i), {paint: '#f2f2f2', stripe: 1, roof: 'bar', front: 'bull'}), sv: sv0(), gun: '', idx: 31}).then(md => WARMMD.push(md)));
  for (const i of [3, 9, 10, 12]) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 1, armor: 1, guns: 1, tires: 1}), cos: Object.assign(cos0(i), {stripe: 2, decal: 'flames'}), sv: sv0(), gun: 'mini', idx: 32}).then(md => WARMMD.push(md)));
  let done = 0; await Promise.all(jobs.map(j => j().catch(() => {}).then(() => prog && prog(++done / jobs.length)))) }
@@ -2581,8 +2581,10 @@ async function citySpawn(kind, o = {}) {
  g0.pend--; if (G !== g0) return null; const p = o.at || citySpot(o.minD || 85, o.maxD || 150, kind === 'gang' ? o.z : undefined); if (!p) return null;
  const c = mkCar(i, {name, model: md, up, sv: sv0(), guns: gun ? 1 : 0, gunK: 'mini', col: cs.paint, ai: mkAI({style: 'ram', skill, aggr}), x: p.x, z: p.z, h: p.h});
  c.hp = c.hpMax = c.hpMax * hpK; c[kind] = 1; if (kind === 'gang') c.gz = o.z; if (o.big) c.big = 1; c.ai.P = p.P; c.ai.Q = p.Q; c.ai.cap = kind === 'civ' ? (i === 17 ? 9 : rnd(10, 14)) : 13; c.ai.losT = 0; c.spCD = 1e9; if (kind === 'civ') { c.m *= .55; c.I *= .55 }
- G.cars.push(c); if (kind !== 'civ') tagOne(c); return c }
-function cityGone(c) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
+ c.cs = cs; G.cars.push(c); if (kind !== 'civ') tagOne(c); return c }
+// traffic that drives off undamaged goes back in the pool for the next spawn, instead of being thrown away and rebuilt (each rebuild
+// was a hitch and new graphics memory while driving round the city)
+function cityGone(c) { SC.remove(c.mesh); const pl = c.civ && c.alive && !c.lost && c.cs && !c.dirty.size && c.hp >= c.hpMax * .999 && CPOOL[c.i] && CPOOL[c.i].length < 2; if (pl) CPOOL[c.i].push({md: c.md, cs: c.cs}); else carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
 function cityThink(c, dt) {
  const a = c.ai, ip = c.inp, T = CT, me = G.me; ip.fire = 0; ip.boost = 0; ip.hb = 0; if (!c.alive) return;
  if (G.state !== 'run') { ip.thr = 0; ip.steer = 0; return }
@@ -2684,6 +2686,8 @@ async function startCity(tod) {
  const ln = cityLane([C.BX, C.BY], [C.BX + 1, C.BY]);
  G.me = mkCar(S.car, {me: 1, name: 'You', model: md, up: S.up[S.car], sv: S.sv[S.car].slice(), guns: 1, gunK: 'mini', lo: loOf(S.car), col: S.cos[S.car].paint, x: ln.ax + ln.dx * 14, z: ln.az + ln.dz * 14, h: M.atan2(-ln.dz, ln.dx)}); G.cars.push(G.me); cityTune(G.me);
  buildPickups(1); cityProps(); G.camYaw = G.me.h; cam.x = G.me.x - 10; cam.y = 6; cam.z = G.me.z;
+ // the first traffic is built behind the load screen, so the warm-up puts it on the graphics card (building it in the first seconds of play was the freeze after loading)
+ showLoad(.85, 'Filling the streets'); for (let k = 0, n = IS_PHONE ? 7 : IS_TAB ? 10 : 13; k < n; k++) { try { await citySpawn('civ', {minD: 30, maxD: 120}) } catch (e) {} if (tok !== loadTok || !G || G.mode !== 'city') return }
  loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; S.cityIn = 1; save(); tagsBuild(); setTimeout(() => { if (!G || G.mode !== 'city' || G.demo) return; storyCheck(); const g = STORY[S.story || 0]; if (g) feed(`<b style="color:#ffd23f">Story goal: ${g[0]}</b> <em>${g[3]()}</em>`) }, 2600);
 }
 
@@ -4240,7 +4244,8 @@ function stepFrame(raw, dt) {
  // auto resolution: every second, nudge the drawing resolution down when frames run slow and back up when there is room.
  // small steps, so the picture softens gradually instead of jumping
  // family devices (JSS_DEV.lock): the resolution is fixed at launch and never changes; if frames stay slow the glow switches off once instead
- if (window.JSS_DEV && JSS_DEV.lock) { if (G && !paused && !HOLD && raw < .2 && QL < 2) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 45 ? lkSlow + raw : 0; if (lkSlow > 3) QL = 2 } }
+ if (window.JSS_DEV && JSS_DEV.lock) { if (G && !paused && !HOLD && raw < .2 && QL < 2) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 45 ? lkSlow + raw : 0; if (lkSlow > 3) { QL = 2; lkSlow = 0 } }
+  else if (G && G.mode === 'city' && !paused && !HOLD && raw < .2 && QL === 2 && RS > .84) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 40 ? lkSlow + raw : 0; if (lkSlow > 4) { RS = .84; lkSlow = 0; applyQ() } } }   // Scrap City on a family device: if it is still slow with the glow off, drop the sharpness one step, once
  else if (G && !paused && !HOLD && raw < .2 && S.set.q === 0) { slow += (raw - slow) * .08; qT += raw; if (qT > 1) { qT = 0;
   if (slow > 1 / 52 && RS > .72) { RS = M.max(.72, RS - (slow > 1 / 35 ? .08 : .04)); upT = 0; applyQ() } else if (slow < 1 / 58.5) { upT++; if (upT >= 10 && RS < 1 && RSUP < 2) { RS = M.min(1, RS + .05); upT = 0; RSUP++; applyQ() } } else upT = 0; QL = RS > .9 ? 0 : RS > .75 ? 1 : 2 } }
  const t0 = PROF ? performance.now() : 0;

@@ -172,7 +172,8 @@ function stepFrame(raw, dt) {
  // auto resolution: every second, nudge the drawing resolution down when frames run slow and back up when there is room.
  // small steps, so the picture softens gradually instead of jumping
  // family devices (JSS_DEV.lock): the resolution is fixed at launch and never changes; if frames stay slow the glow switches off once instead
- if (window.JSS_DEV && JSS_DEV.lock) { if (G && !paused && !HOLD && raw < .2 && QL < 2) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 45 ? lkSlow + raw : 0; if (lkSlow > 3) QL = 2 } }
+ if (window.JSS_DEV && JSS_DEV.lock) { if (G && !paused && !HOLD && raw < .2 && QL < 2) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 45 ? lkSlow + raw : 0; if (lkSlow > 3) { QL = 2; lkSlow = 0 } }
+  else if (G && G.mode === 'city' && !paused && !HOLD && raw < .2 && QL === 2 && RS > .84) { slow += (raw - slow) * .08; lkSlow = slow > 1 / 40 ? lkSlow + raw : 0; if (lkSlow > 4) { RS = .84; lkSlow = 0; applyQ() } } }   // Scrap City on a family device: if it is still slow with the glow off, drop the sharpness one step, once
  else if (G && !paused && !HOLD && raw < .2 && S.set.q === 0) { slow += (raw - slow) * .08; qT += raw; if (qT > 1) { qT = 0;
   if (slow > 1 / 52 && RS > .72) { RS = M.max(.72, RS - (slow > 1 / 35 ? .08 : .04)); upT = 0; applyQ() } else if (slow < 1 / 58.5) { upT++; if (upT >= 10 && RS < 1 && RSUP < 2) { RS = M.min(1, RS + .05); upT = 0; RSUP++; applyQ() } } else upT = 0; QL = RS > .9 ? 0 : RS > .75 ? 1 : 2 } }
  const t0 = PROF ? performance.now() : 0;

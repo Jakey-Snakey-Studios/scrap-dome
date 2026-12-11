@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.12.9 — 2026-12-11 · Scrap City On The iPad Mini
+- Scrap City: the first traffic is built behind the load screen, so it is ready on the graphics card when you start driving (building it in the first seconds of play froze the game for over a second).
+- Scrap City: traffic that drives off undamaged is reused for the next car on the road instead of being thrown away and rebuilt, so driving around makes fewer hitches and holds less graphics memory. Each visit no longer adds more parked spare cars.
+- Scrap City on the iPad mini and other family devices: if it still runs slow with the glow already off, the picture drops one step in sharpness, once.
+
 ## 0.12.8 — 2026-12-11 · iPad Mini Laptop Check Fixes
 - Garage and Arcade cards on phones and tablets: each card is now a picture of the real car in your paint colour (they all showed the same drawn sedan, sometimes in the wrong colour). No 3D, so nothing extra on the graphics card.
 - Garage on phones and tablets: going to the Garage after a match clears the arena and cars from the graphics card (about 68 MB was held); the car view only redraws when you pick, paint or turn the car, and a new car gets ready in the background instead of freezing the screen.

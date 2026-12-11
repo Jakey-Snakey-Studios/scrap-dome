@@ -239,7 +239,7 @@ function citySpot(minD, maxD, zone) { // a lane point that far from the player, 
 const CPOOL = {}, WARMMD = [];
 function civLook(i) { const cs = cos0(i); cs.paint = i === 5 ? '#ffd23f' : i === 17 ? '#3f7a4a' : i === 13 ? '#1a1a1e' : i === 2 ? '#f4c6d8' : pick(PAINT); cs.stripe = i === 5 ? 1 : 0; return cs }
 async function cityPrewarm(prog) { const civ = [...new Set(CIVS.map(q => q[0]))], jobs = [];
- for (const i of civ) jobs.push(async () => { const cs = civLook(i), md = await carModel(i, {up: up0(), cos: cs, sv: sv0(), gun: '', idx: 30}); (CPOOL[i] = CPOOL[i] || []).push({md, cs}); WARMMD.push(md) });
+ for (const i of civ) if (!(CPOOL[i] && CPOOL[i].length)) jobs.push(async () => { const cs = civLook(i), md = await carModel(i, {up: up0(), cos: cs, sv: sv0(), gun: '', idx: 30}); (CPOOL[i] = CPOOL[i] || []).push({md, cs}); WARMMD.push(md) });
  for (const i of [4, 6]) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 2, tires: 2, armor: 1}), cos: Object.assign(cos0(i), {paint: '#f2f2f2', stripe: 1, roof: 'bar', front: 'bull'}), sv: sv0(), gun: '', idx: 31}).then(md => WARMMD.push(md)));
  for (const i of [3, 9, 10, 12]) jobs.push(() => carModel(i, {up: Object.assign(up0(), {engine: 1, armor: 1, guns: 1, tires: 1}), cos: Object.assign(cos0(i), {stripe: 2, decal: 'flames'}), sv: sv0(), gun: 'mini', idx: 32}).then(md => WARMMD.push(md)));
  let done = 0; await Promise.all(jobs.map(j => j().catch(() => {}).then(() => prog && prog(++done / jobs.length)))) }
@@ -253,8 +253,10 @@ async function citySpawn(kind, o = {}) {
  g0.pend--; if (G !== g0) return null; const p = o.at || citySpot(o.minD || 85, o.maxD || 150, kind === 'gang' ? o.z : undefined); if (!p) return null;
  const c = mkCar(i, {name, model: md, up, sv: sv0(), guns: gun ? 1 : 0, gunK: 'mini', col: cs.paint, ai: mkAI({style: 'ram', skill, aggr}), x: p.x, z: p.z, h: p.h});
  c.hp = c.hpMax = c.hpMax * hpK; c[kind] = 1; if (kind === 'gang') c.gz = o.z; if (o.big) c.big = 1; c.ai.P = p.P; c.ai.Q = p.Q; c.ai.cap = kind === 'civ' ? (i === 17 ? 9 : rnd(10, 14)) : 13; c.ai.losT = 0; c.spCD = 1e9; if (kind === 'civ') { c.m *= .55; c.I *= .55 }
- G.cars.push(c); if (kind !== 'civ') tagOne(c); return c }
-function cityGone(c) { SC.remove(c.mesh); carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
+ c.cs = cs; G.cars.push(c); if (kind !== 'civ') tagOne(c); return c }
+// traffic that drives off undamaged goes back in the pool for the next spawn, instead of being thrown away and rebuilt (each rebuild
+// was a hitch and new graphics memory while driving round the city)
+function cityGone(c) { SC.remove(c.mesh); const pl = c.civ && c.alive && !c.lost && c.cs && !c.dirty.size && c.hp >= c.hpMax * .999 && CPOOL[c.i] && CPOOL[c.i].length < 2; if (pl) CPOOL[c.i].push({md: c.md, cs: c.cs}); else carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
 function cityThink(c, dt) {
  const a = c.ai, ip = c.inp, T = CT, me = G.me; ip.fire = 0; ip.boost = 0; ip.hb = 0; if (!c.alive) return;
  if (G.state !== 'run') { ip.thr = 0; ip.steer = 0; return }
@@ -356,6 +358,8 @@ async function startCity(tod) {
  const ln = cityLane([C.BX, C.BY], [C.BX + 1, C.BY]);
  G.me = mkCar(S.car, {me: 1, name: 'You', model: md, up: S.up[S.car], sv: S.sv[S.car].slice(), guns: 1, gunK: 'mini', lo: loOf(S.car), col: S.cos[S.car].paint, x: ln.ax + ln.dx * 14, z: ln.az + ln.dz * 14, h: M.atan2(-ln.dz, ln.dx)}); G.cars.push(G.me); cityTune(G.me);
  buildPickups(1); cityProps(); G.camYaw = G.me.h; cam.x = G.me.x - 10; cam.y = 6; cam.z = G.me.z;
+ // the first traffic is built behind the load screen, so the warm-up puts it on the graphics card (building it in the first seconds of play was the freeze after loading)
+ showLoad(.85, 'Filling the streets'); for (let k = 0, n = IS_PHONE ? 7 : IS_TAB ? 10 : 13; k < n; k++) { try { await citySpawn('civ', {minD: 30, maxD: 120}) } catch (e) {} if (tok !== loadTok || !G || G.mode !== 'city') return }
  loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; S.cityIn = 1; save(); tagsBuild(); setTimeout(() => { if (!G || G.mode !== 'city' || G.demo) return; storyCheck(); const g = STORY[S.story || 0]; if (g) feed(`<b style="color:#ffd23f">Story goal: ${g[0]}</b> <em>${g[3]()}</em>`) }, 2600);
 }
 
