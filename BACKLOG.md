@@ -15,9 +15,11 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [ ] Settings tidy-up: group the 20 options into Controls, Camera, Sound and Display; Volume and Music Volume sliders; Reduce Motion
 - [ ] Hide Developer Mode in the App Store build
 - [ ] App Store kit: Capacitor project, `com.jakeysnakeystudios.scrapdome`, copy script, listing, screenshots, privacy page
-- [ ] Credits: list every CC BY asset (Sketchfab premium cars, Corvette engine recording, game-icons.net)
-- [ ] Version shown on the title and in Credits
+- [x] Credits: list every CC BY asset (Sketchfab premium cars, Corvette engine recording, game-icons.net) — 0.8.1
+- [x] Version shown on the title and in Credits — 0.8.1
 - [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
+
+- [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed
 
 ## P2: Jacob Asked For
 - [ ] Graphics pass on the arenas and the city

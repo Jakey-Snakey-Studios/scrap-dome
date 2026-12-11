@@ -532,7 +532,7 @@ html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 3
       <button class="btn alt" data-go="garage">Garage<small>Cars, upgrades, guns and paint</small></button>
       <button class="btn alt" data-go="settings">Settings<small>Sound, camera, controls and graphics</small></button>
     </div>
-    <div class="tfoot">Cash <b id="tCash">$0</b> · <span id="tStat"></span> · <a id="tXfer" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Move Progress</a> · <a id="tCred" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Credits</a></div>
+    <div class="tfoot">Cash <b id="tCash">$0</b> · <span id="tStat"></span> · <a id="tXfer" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Move Progress</a> · <a id="tCred" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Credits</a> · <span id="tVer"></span></div>
   </div>
 </div>
 
@@ -600,6 +600,11 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b
 const fmt = n => (n < 0 ? '-$' : '$') + M.round(M.abs(n)).toLocaleString('en-CA');
 const angN = a => { while (a > M.PI) a -= TAU; while (a < -M.PI) a += TAU; return a };
 const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+
+// ================= VERSION =================
+// The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
+const VERSION = '0.8.1';
+{ const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
 const CARS = [
@@ -3792,7 +3797,12 @@ $('tXfer').onclick = () => { audio(); let code = ''; try { code = btoa(unescape(
 $('tCred').onclick = () => { audio(); modal(`<h2>Credits</h2><div class="cred"><p><b>Scrap Dome</b> was built from the Wreck Rally and Crumple Zone garages.</p>
  <p>Car models: low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0), "Fictional supercar - V12 Goblin" by ollitei (CC BY 4.0), Quaternius LowPoly Cars and Free Low Poly Vehicles Pack by Rgsdev (CC0), Scitizia Rally Fleet 64 by kayquer (CC0). Re-centred, repainted and fitted with the Wreck Rally weapon and upgrade kit.</p>
  <p>Music: Neon Riot, Scrap Reactor, Pursuit 160, Wreckage and Nitro Surge, original tracks made for Scrap Dome.</p>
- <p>Impact sounds by Kenney (kenney.nl), CC0. Ground textures from Poly Haven, CC0. Fonts: Teko and Chakra Petch, SIL Open Font License. three.js, MIT licence.</p></div>`) };
+ <p>Premium cars: "Sci - Fi Buggy" by tiyamakes and "Hover car" by Ihor SDK (Sketchfab, CC BY 4.0); FREE ConceptCar 050, 051 and Sci-Fi Vehicle 022 by Unity Fan (CC0). Wheels split out and repainted.</p>
+ <p>Engine sound made from "Chevrolet Corvette Z06 - engine and exhaust sound" by Odonnell Chevy Buick, via Wikimedia Commons, CC BY 3.0 (changed: cut into loops, held to a steady pitch, levelled and filtered).</p>
+ <p>Button icons: game-icons.net by Lorc, Delapouite, Felbrigg, John Colburn, Skoll and Guard13007, CC BY 3.0.</p>
+ <p>Weapon models: Quaternius, CC0. Fire, smoke, explosion and spark effects: Kenney, CC0. Recorded crashes, gunfire and glass: Free-SFX collection and BigSoundBank by Joseph Sardin, CC0.</p>
+ <p>Impact sounds by Kenney (kenney.nl), CC0. Ground textures from Poly Haven, CC0. Fonts: Teko and Chakra Petch, SIL Open Font License. three.js, MIT licence.</p>
+ <p style="opacity:.75">Jakey Snakey Studios · Version ${VERSION}</p></div>`) };
 
 // ---------- results ----------
 function results() {

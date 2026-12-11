@@ -16,6 +16,11 @@ const fmt = n => (n < 0 ? '-$' : '$') + M.round(M.abs(n)).toLocaleString('en-CA'
 const angN = a => { while (a > M.PI) a -= TAU; while (a < -M.PI) a += TAU; return a };
 const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 
+// ================= VERSION =================
+// The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
+const VERSION = '0.8.1';
+{ const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
+
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
 const CARS = [
  {name:'Rustbucket',price:0,spd:330,acc:260,grip:7,hp:100,col:'#d42a1e',stripe:0,blurb:'It runs. Mostly.'},

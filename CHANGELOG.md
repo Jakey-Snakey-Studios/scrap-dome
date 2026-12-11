@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.8.1 — 2026-12-11 · Credits And Version
+- The title screen shows the version (next to Credits), and so does the Credits page.
+- Credits now name everyone whose work needs credit: the two Sketchfab premium cars, the Corvette engine recording, the button icons, plus the weapon models, effects and recorded sounds.
+
 ## 0.8.0 — 2026-12-11 · Faster Loading And New Controls
 - Car and part models are 57% smaller (77 MB down to 33 MB). Textures that many cars share now download once instead of inside every car, and geometry is stored as binary instead of text. The cars look exactly the same.
 - New touch controls, three layouts (Settings > Touch Controls):

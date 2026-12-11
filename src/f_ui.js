@@ -272,7 +272,12 @@ $('tXfer').onclick = () => { audio(); let code = ''; try { code = btoa(unescape(
 $('tCred').onclick = () => { audio(); modal(`<h2>Credits</h2><div class="cred"><p><b>Scrap Dome</b> was built from the Wreck Rally and Crumple Zone garages.</p>
  <p>Car models: low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0), "Fictional supercar - V12 Goblin" by ollitei (CC BY 4.0), Quaternius LowPoly Cars and Free Low Poly Vehicles Pack by Rgsdev (CC0), Scitizia Rally Fleet 64 by kayquer (CC0). Re-centred, repainted and fitted with the Wreck Rally weapon and upgrade kit.</p>
  <p>Music: Neon Riot, Scrap Reactor, Pursuit 160, Wreckage and Nitro Surge, original tracks made for Scrap Dome.</p>
- <p>Impact sounds by Kenney (kenney.nl), CC0. Ground textures from Poly Haven, CC0. Fonts: Teko and Chakra Petch, SIL Open Font License. three.js, MIT licence.</p></div>`) };
+ <p>Premium cars: "Sci - Fi Buggy" by tiyamakes and "Hover car" by Ihor SDK (Sketchfab, CC BY 4.0); FREE ConceptCar 050, 051 and Sci-Fi Vehicle 022 by Unity Fan (CC0). Wheels split out and repainted.</p>
+ <p>Engine sound made from "Chevrolet Corvette Z06 - engine and exhaust sound" by Odonnell Chevy Buick, via Wikimedia Commons, CC BY 3.0 (changed: cut into loops, held to a steady pitch, levelled and filtered).</p>
+ <p>Button icons: game-icons.net by Lorc, Delapouite, Felbrigg, John Colburn, Skoll and Guard13007, CC BY 3.0.</p>
+ <p>Weapon models: Quaternius, CC0. Fire, smoke, explosion and spark effects: Kenney, CC0. Recorded crashes, gunfire and glass: Free-SFX collection and BigSoundBank by Joseph Sardin, CC0.</p>
+ <p>Impact sounds by Kenney (kenney.nl), CC0. Ground textures from Poly Haven, CC0. Fonts: Teko and Chakra Petch, SIL Open Font License. three.js, MIT licence.</p>
+ <p style="opacity:.75">Jakey Snakey Studios · Version ${VERSION}</p></div>`) };
 
 // ---------- results ----------
 function results() {
