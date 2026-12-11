@@ -397,6 +397,18 @@ p{margin:3px 0}
 .sl h4 .rpmv{float:right;color:var(--cash);font-weight:400}.rng{width:100%;accent-color:var(--red);height:30px;touch-action:pan-x}
 .sl{background:#16181c;border:1px solid var(--line);padding:8px 12px}.sl h4{font-size:14px;text-transform:uppercase;margin-bottom:5px}.sl .seg button{min-height:44px;font-size:13px}
 .stabs{display:flex;gap:6px;margin:2px 0 10px}.stabs button{flex:1;min-height:44px;font:400 20px "Teko",Impact,sans-serif;color:var(--mut);background:#16181c;border:1px solid var(--line);border-bottom:3px solid transparent;cursor:pointer}.stabs button.on{color:#fff;border-bottom-color:var(--red);background:#1f2227}
+.tdot{font-style:normal;display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;background:var(--red);color:#fff;font:700 13px "Chakra Petch",sans-serif;line-height:20px;text-align:center;vertical-align:2px}
+.recs{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.rcol{background:#16181c;border:1px solid var(--line);padding:6px 12px}
+.rrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rrow:last-child{border-bottom:0}.rrow span{color:var(--mut)}.rrow b{font-weight:600;text-align:right}
+.tsum{margin:0 0 8px;font-size:14px;color:var(--mut)}.tsum b{color:var(--gold);font-size:16px}
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
+.trow{display:flex;align-items:center;gap:10px;background:#16181c;border:1px solid var(--line);padding:8px 10px;min-height:56px}
+.trow.got{opacity:.6}.trow.rdy{border-color:var(--gold);background:#221e10}
+.tic{flex:0 0 26px;font-size:22px;line-height:1;text-align:center;color:var(--mut)}.trow.got .tic,.trow.rdy .tic{color:var(--gold)}
+.ttx{flex:1;min-width:0}.ttx b{display:block;font-size:15px}.ttx span{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.tpr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}.tcash{color:var(--cash)}
+.tpr .btn{min-height:44px;padding:6px 12px;font-size:18px;white-space:nowrap}
+@media (max-width:700px){.recs,.tlist{grid-template-columns:1fr}}
 #load{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:#111214;transition:opacity .45s ease}
 #load.fade{opacity:0}
 #ldArt{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.08);transition:opacity .5s,transform 6s linear}#load.art #ldArt{opacity:.55;transform:scale(1)}
@@ -533,7 +545,7 @@ html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 3
       <button class="btn alt" data-go="garage">Garage<small>Cars, upgrades, guns and paint</small></button>
       <button class="btn alt" data-go="settings">Settings<small>Sound, camera, controls and graphics</small></button>
     </div>
-    <div class="tfoot">Cash <b id="tCash">$0</b> · <span id="tStat"></span> · <a id="tXfer" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Move Progress</a> · <a id="tCred" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Credits</a> · <span id="tVer"></span></div>
+    <div class="tfoot">Cash <b id="tCash">$0</b> · <span id="tStat"></span> · <a id="tTro" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Trophies</a> · <a id="tXfer" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Move Progress</a> · <a id="tCred" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Credits</a> · <span id="tVer"></span></div>
   </div>
 </div>
 
@@ -824,7 +836,7 @@ function load() {
 }
 const WR_ORDER = ['Rustbucket','Stinger','Bulldog','Fang','Hellfire','Gnat','Brick','Rattler','Juggernaut','Soccer Mom','Mule','Switchblade','Hearse','Thunder Bus','Voidrunner','Scoop','Hook','Cabbie','Stretch','Dune Bug','Garbage King','Comet','Warhorse','Rocket Sled','Phantom'];
 const WR_IDX = {}; WR_ORDER.forEach((n, i) => WR_IDX[n] = i);
-function save() { if (/showcase/.test(location.hash)) return; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+function save() { if (/showcase/.test(location.hash)) return; if (S._m === undefined) S._m = S.money; if (S.money > S._m) S.earned = (S.earned || 0) + S.money - S._m; S._m = S.money; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
 load();
 
 // ================= SOUND =================
@@ -2582,7 +2594,7 @@ function cityThink(c, dt) {
 function cityHeat(n) { const was = G.heat; G.heat = clamp(G.heat + n, 0, 4); G.heatT = 0; if (G.heat > was) { sub(was ? 'Heat ' + G.heat + ' · more of them coming' : 'Parking Enforcement is after you') } }
 function cityPay(n, why) { S.money += n; G.cityCash += n; G.dirty = 1; if (why) feed(`${why} <em>+${fmt(n)}</em>`) }
 function cityWreck(c, k) {
- if (!k || !k.me) return;
+ if (!k || !k.me) return; S.cw = (S.cw || 0) + 1;
  G.hitStop = .2;
  if (c.civ) { cityPay(10); cityHeat(1); cityCombo(75, 'WRECK') }
  else if (c.cop) { cityPay(c.big ? 45 : 25); cityHeat(1); cityCombo(125, 'TICKET THIS') }
@@ -2974,7 +2986,7 @@ function jobNextGate(j) {
 
 function jobEnd(ok) {
  const J = G.job, j = J.cur; if (!j) return; jobKill(j.gate); jobKill(j.mark); if (j.tgt) j.tgt.hitTgt = 0;
- if (ok) { const left = M.max(0, j.lim - j.t), pay = {sprint: 450, hit: 650, smash: 400}[j.k] + M.round(left) * 15; cityPay(pay, JOBK[j.k].n + ' done'); say('JOB DONE +' + fmt(pay), 2, 'good'); cityCombo(300, ''); J.done++; daily('job'); sfx.cash && sfx.cash() }
+ if (ok) { const left = M.max(0, j.lim - j.t), pay = {sprint: 450, hit: 650, smash: 400}[j.k] + M.round(left) * 15; cityPay(pay, JOBK[j.k].n + ' done'); say('JOB DONE +' + fmt(pay), 2, 'good'); cityCombo(300, ''); J.done++; S.jobs = (S.jobs || 0) + 1; daily('job'); sfx.cash && sfx.cash() }
  else { say(j.k === 'hit' && j.tgt && j.tgt.alive ? 'THEY GOT AWAY' : 'OUT OF TIME', 1.8, 'bad') }
  J.cur = null; J.cool = 4; jobPlace(j.k); $('job').classList.add('hide') }
 
@@ -3167,6 +3179,73 @@ function dailyStep(dt) { if (!G || G.demo || G.state !== 'run') return; const me
  for (const c of G.cars) { if (c.me) continue; if (c.alive) DW.alive.add(c); else if (DW.alive.has(c)) { DW.alive.delete(c); if (c.lastHit && c.lastHit.by === me) daily('wreck') } }
  if (me.air && me.alive) { DW.air += dt; if (DW.air >= 1) { DW.air -= 1; daily('air') } }
  if (M.hypot(me.vx, me.vz) * 3.6 >= 160) daily('speed') }
+
+// ---------- records and trophies (the Wreck Rally system, built on Scrap Dome's own stats) ----------
+// Title footer > Trophies opens a page with two tabs: Records (career stats) and Trophies (30 goals, each pays cash
+// once you claim it). Trophies only count things you'd do anyway while having fun, never harder ones.
+const hm = sec => { sec = M.round(sec || 0); const h = M.floor(sec / 3600), m = M.floor(sec / 60) % 60; return h ? h + 'h ' + m + 'm' : m + 'm' };
+const own = () => CARS.filter((c, i) => !c.off && S.owned[i]).length, ownAll = () => CARS.filter(c => !c.off).length;
+const wrk = () => (S.st.wrecks || 0) + (S.cw || 0);
+const boss = t => S.ev[evKey(t, 'boss')] === 1, bosses = () => [0, 1, 2, 3].filter(boss).length;
+const rounds = () => Object.values(S.ev).filter(p => p === 1).length;
+const svMax = () => CARS.some((c, i) => S.owned[i] && (S.sv[i] || []).every(v => v >= 100)), ffAny = () => CARS.some((c, i) => S.owned[i] && S.ff[i]);
+const n2 = (v, n) => M.min(M.floor(v || 0), n) + '/' + n;
+// [id, name, description, done(), cash reward, progress()]
+const TROPH = [
+ ['w1', 'First Blood', 'Win your first match.', () => S.st.wins >= 1, 500, () => n2(S.st.wins, 1)],
+ ['w10', 'Regular', 'Win 10 matches.', () => S.st.wins >= 10, 2500, () => n2(S.st.wins, 10)],
+ ['w50', 'Veteran', 'Win 50 matches.', () => S.st.wins >= 50, 12000, () => n2(S.st.wins, 50)],
+ ['m25', 'Dome Rat', 'Play 25 matches or city runs.', () => S.st.matches >= 25, 2000, () => n2(S.st.matches, 25)],
+ ['k50', 'Wrecking Crew', 'Wreck 50 cars.', () => wrk() >= 50, 1500, () => n2(wrk(), 50)],
+ ['k500', 'Scrap Merchant', 'Wreck 500 cars.', () => wrk() >= 500, 12000, () => n2(wrk(), 500)],
+ ['k2000', 'Public Menace', 'Wreck 2,000 cars.', () => wrk() >= 2000, 45000, () => n2(wrk(), 2000)],
+ ['d10k', 'Heavy Hitter', 'Deal 10,000 damage in the arenas.', () => S.st.dmg >= 1e4, 3000, () => n2(S.st.dmg, 10000)],
+ ['d100k', 'Demolition Expert', 'Deal 100,000 damage in the arenas.', () => S.st.dmg >= 1e5, 20000, () => n2(S.st.dmg, 100000)],
+ ['r5', 'Moving Up', 'Win 5 career rounds.', () => rounds() >= 5, 3000, () => n2(rounds(), 5)],
+ ['b0', 'Hauled Off', 'Beat Big Bertha, the boss of Backyard Brawl.', () => boss(0), 4000, () => n2(boss(0) ? 1 : 0, 1)],
+ ['b1', 'Curb Stomped', 'Beat The Compactor, the boss of Street Wars.', () => boss(1), 8000, () => n2(boss(1) ? 1 : 0, 1)],
+ ['b2', 'Brick Breaker', 'Beat Iron Curtain, the boss of Death Circuit.', () => boss(2), 15000, () => n2(boss(2) ? 1 : 0, 1)],
+ ['b3', 'Lord Of The Dome', 'Beat The Warlord, the boss of Legend Circuit.', () => boss(3), 40000, () => n2(boss(3) ? 1 : 0, 1)],
+ ['r20', 'Every Round', 'Win every career round and boss.', () => rounds() >= 20, 30000, () => n2(rounds(), 20)],
+ ['v5', 'Still Standing', 'Last 5 waves in a Survival match.', () => S.st.wave >= 5, 2500, () => n2(S.st.wave, 5)],
+ ['v10', 'Last One Standing', 'Last 10 waves in a Survival match.', () => S.st.wave >= 10, 10000, () => n2(S.st.wave, 10)],
+ ['dist', 'Tourist', 'Find all 6 districts of Scrap City.', () => (S.disc || []).length >= 6, 5000, () => n2((S.disc || []).length, 6)],
+ ['t1', 'Turf War', 'Take a gang turf in Scrap City.', () => (S.turf || []).length >= 1, 3000, () => n2((S.turf || []).length, 1)],
+ ['t6', 'Kingpin', 'Take all six gang turfs.', () => (S.turf || []).length >= 6, 30000, () => n2((S.turf || []).length, 6)],
+ ['j10', 'Odd Jobs', 'Finish 10 side jobs in Scrap City.', () => (S.jobs || 0) >= 10, 3000, () => n2(S.jobs, 10)],
+ ['j50', 'Career Criminal', 'Finish 50 side jobs.', () => (S.jobs || 0) >= 50, 15000, () => n2(S.jobs, 50)],
+ ['c3', 'Car Guy', 'Own 3 cars.', () => own() >= 3, 2000, () => n2(own(), 3)],
+ ['c10', 'Collector', 'Own 10 cars.', () => own() >= 10, 10000, () => n2(own(), 10)],
+ ['call', 'Full Garage', 'Own every car.', () => own() >= ownAll(), 60000, () => own() + '/' + ownAll()],
+ ['v8', 'V8 Built', 'Max every salvage upgrade on one car.', () => svMax(), 8000, () => svMax() ? '1/1' : '0/1'],
+ ['ff', 'Final Form', 'Unlock Final Form on any car.', () => ffAny(), 15000, () => ffAny() ? '1/1' : '0/1'],
+ ['e1', 'Payday', 'Earn $100,000 in total.', () => (S.earned || 0) >= 1e5, 5000, () => fmt(M.min(S.earned || 0, 1e5))],
+ ['e2', 'Millionaire', 'Earn $1,000,000 in total.', () => (S.earned || 0) >= 1e6, 50000, () => fmt(M.min(S.earned || 0, 1e6))],
+ ['hr', 'Time Well Wasted', 'Play for 10 hours.', () => (S.pt || 0) >= 36000, 10000, () => hm(M.min(S.pt || 0, 36000))]];
+const trReady = () => TROPH.filter(t => !(S.troph || []).includes(t[0]) && t[3]()).length;
+let rtab = 'tro';
+function recordsHTML() {
+ const wr = S.st.matches ? M.round(S.st.wins / S.st.matches * 100) : 0;
+ const R1 = [['Play Time', hm(S.pt)], ['Matches', S.st.matches], ['Wins', S.st.wins + ' (' + wr + '%)'], ['Cars Wrecked', wrk()], ['Damage Dealt', (S.st.dmg || 0).toLocaleString('en-CA')], ['Best Survival', (S.st.wave || 0) + ' Waves'], ['Total Earned', fmt(S.earned || 0)]];
+ const R2 = [['Circuit', TIERS[S.tier].n], ['Rounds Won', rounds() + '/20'], ['Bosses Beaten', bosses() + '/4'], ['Districts Found', (S.disc || []).length + '/6'], ['Gang Turfs', (S.turf || []).length + '/6'], ['Side Jobs', S.jobs || 0], ['Cars Owned', own() + '/' + ownAll()], ['Trophies', (S.troph || []).length + '/' + TROPH.length]];
+ const col = r => r.map(q => `<div class="rrow"><span>${q[0]}</span><b>${q[1]}</b></div>`).join('');
+ return `<div class="recs"><div class="rcol">${col(R1)}</div><div class="rcol">${col(R2)}</div></div>` }
+function trophyHTML() {
+ const got = S.troph || [];
+ const rows = TROPH.map(t => { const has = got.includes(t[0]), rdy = !has && t[3]();
+  return `<div class="trow${has ? ' got' : rdy ? ' rdy' : ''}"><div class="tic">${has ? '★' : rdy ? '!' : '☆'}</div><div class="ttx"><b>${t[1]}</b><span>${t[2]}</span></div><div class="tpr">${has ? '<span class="mut">Claimed</span>' : rdy ? `<button class="btn" data-tr="${t[0]}">Claim ${fmt(t[4])}</button>` : `<span class="mut">${t[5]()}</span><span class="tcash">${fmt(t[4])}</span>`}</div></div>` }).join('');
+ return `<p class="tsum"><b>${got.length}/${TROPH.length}</b> Trophies Claimed</p><div class="tlist">${rows}</div>` }
+function trophies() {
+ const n = trReady();
+ modal(`<h2>Records And Trophies</h2><div class="stabs" role="tablist"><button data-rtab="tro" role="tab" aria-selected="${rtab === 'tro'}" class="${rtab === 'tro' ? 'on' : ''}">Trophies${n ? ' <em class="tdot">' + n + '</em>' : ''}</button><button data-rtab="rec" role="tab" aria-selected="${rtab === 'rec'}" class="${rtab === 'rec' ? 'on' : ''}">Records</button></div>${rtab === 'rec' ? recordsHTML() : trophyHTML()}`) }
+function trophyChip() { const e = $('tTro'); if (e) { const n = trReady(); e.innerHTML = 'Trophies' + (n ? ' <em class="tdot">' + n + '</em>' : '') } }
+$('mBody').addEventListener('click', e => {
+ const t = e.target.closest('[data-rtab]'); if (t) { audio(); sfx.click(); rtab = t.dataset.rtab; trophies(); return }
+ const b = e.target.closest('[data-tr]'); if (!b) return; const T = TROPH.find(x => x[0] === b.dataset.tr); S.troph = S.troph || [];
+ if (!T || S.troph.includes(T[0]) || !T[3]()) return; S.troph.push(T[0]); S.money += T[4]; save(); sfx.cash(); trophies(); trophyChip(); try { cashChips() } catch (er) {} });
+$('tTro').onclick = () => { audio(); sfx.click(); trophies() };
+// play time: counted only while actually playing (not menus, pauses, the demo or a hidden tab)
+setInterval(() => { try { if (G && !G.demo && G.state === 'run' && !paused && !document.hidden) S.pt = (S.pt || 0) + 5 } catch (e) {} }, 5000);
 
 
 // ================= MATCH =================
@@ -3576,7 +3655,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 function toTitle() {
  paused = false; show('sTitle'); $('hud').classList.add('hide'); $('ctl').classList.add('hide'); $('tags').innerHTML = '';
  const w = Object.values(S.ev).filter(p => p === 1).length; $('tCar').textContent = S.tier >= 3 && w >= 18 ? 'Every circuit beaten. Go again for the cash.' : TIERS[S.tier].n + ': ' + Object.keys(S.ev).filter(k => k[0] == S.tier && S.ev[k] === 1).length + ' of 5 won';
- $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks} wrecks`; $('tDaily').innerHTML = dailyHtml(); if (!G || !G.demo) demo(); music('menu');
+ $('tStat').textContent = `${S.st.wins} wins · ${S.st.wrecks + (S.cw || 0)} wrecks`; trophyChip(); $('tDaily').innerHTML = dailyHtml(); if (!G || !G.demo) demo(); music('menu');
  if (S.imported && !S.impShown) { S.impShown = 1; save(); setTimeout(() => modal(`<h2>Garage Imported</h2><p>Your Wreck Rally garage came along: <b>${S.imported}</b> car${S.imported > 1 ? 's' : ''} and every paint job. Money and upgrades start fresh here.</p>`), 600) }
 }
 function demo() { const a = M.random() * ARENAS.length | 0; return startMatch({mode: 'brawl', arena: a, n: IS_PHONE ? 4 : 5, tier: M.random() * 3 | 0, demo: 1}) }

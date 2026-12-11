@@ -18,7 +18,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -238,7 +238,7 @@ function load() {
 }
 const WR_ORDER = ['Rustbucket','Stinger','Bulldog','Fang','Hellfire','Gnat','Brick','Rattler','Juggernaut','Soccer Mom','Mule','Switchblade','Hearse','Thunder Bus','Voidrunner','Scoop','Hook','Cabbie','Stretch','Dune Bug','Garbage King','Comet','Warhorse','Rocket Sled','Phantom'];
 const WR_IDX = {}; WR_ORDER.forEach((n, i) => WR_IDX[n] = i);
-function save() { if (/showcase/.test(location.hash)) return; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+function save() { if (/showcase/.test(location.hash)) return; if (S._m === undefined) S._m = S.money; if (S.money > S._m) S.earned = (S.earned || 0) + S.money - S._m; S._m = S.money; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
 load();
 
 // ================= SOUND =================

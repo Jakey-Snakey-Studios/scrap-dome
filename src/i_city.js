@@ -285,7 +285,7 @@ function cityThink(c, dt) {
 function cityHeat(n) { const was = G.heat; G.heat = clamp(G.heat + n, 0, 4); G.heatT = 0; if (G.heat > was) { sub(was ? 'Heat ' + G.heat + ' · more of them coming' : 'Parking Enforcement is after you') } }
 function cityPay(n, why) { S.money += n; G.cityCash += n; G.dirty = 1; if (why) feed(`${why} <em>+${fmt(n)}</em>`) }
 function cityWreck(c, k) {
- if (!k || !k.me) return;
+ if (!k || !k.me) return; S.cw = (S.cw || 0) + 1;
  G.hitStop = .2;
  if (c.civ) { cityPay(10); cityHeat(1); cityCombo(75, 'WRECK') }
  else if (c.cop) { cityPay(c.big ? 45 : 25); cityHeat(1); cityCombo(125, 'TICKET THIS') }

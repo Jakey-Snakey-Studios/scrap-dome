@@ -393,6 +393,18 @@ p{margin:3px 0}
 .sl h4 .rpmv{float:right;color:var(--cash);font-weight:400}.rng{width:100%;accent-color:var(--red);height:30px;touch-action:pan-x}
 .sl{background:#16181c;border:1px solid var(--line);padding:8px 12px}.sl h4{font-size:14px;text-transform:uppercase;margin-bottom:5px}.sl .seg button{min-height:44px;font-size:13px}
 .stabs{display:flex;gap:6px;margin:2px 0 10px}.stabs button{flex:1;min-height:44px;font:400 20px "Teko",Impact,sans-serif;color:var(--mut);background:#16181c;border:1px solid var(--line);border-bottom:3px solid transparent;cursor:pointer}.stabs button.on{color:#fff;border-bottom-color:var(--red);background:#1f2227}
+.tdot{font-style:normal;display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;background:var(--red);color:#fff;font:700 13px "Chakra Petch",sans-serif;line-height:20px;text-align:center;vertical-align:2px}
+.recs{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.rcol{background:#16181c;border:1px solid var(--line);padding:6px 12px}
+.rrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rrow:last-child{border-bottom:0}.rrow span{color:var(--mut)}.rrow b{font-weight:600;text-align:right}
+.tsum{margin:0 0 8px;font-size:14px;color:var(--mut)}.tsum b{color:var(--gold);font-size:16px}
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
+.trow{display:flex;align-items:center;gap:10px;background:#16181c;border:1px solid var(--line);padding:8px 10px;min-height:56px}
+.trow.got{opacity:.6}.trow.rdy{border-color:var(--gold);background:#221e10}
+.tic{flex:0 0 26px;font-size:22px;line-height:1;text-align:center;color:var(--mut)}.trow.got .tic,.trow.rdy .tic{color:var(--gold)}
+.ttx{flex:1;min-width:0}.ttx b{display:block;font-size:15px}.ttx span{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.tpr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}.tcash{color:var(--cash)}
+.tpr .btn{min-height:44px;padding:6px 12px;font-size:18px;white-space:nowrap}
+@media (max-width:700px){.recs,.tlist{grid-template-columns:1fr}}
 #load{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:#111214;transition:opacity .45s ease}
 #load.fade{opacity:0}
 #ldArt{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.08);transition:opacity .5s,transform 6s linear}#load.art #ldArt{opacity:.55;transform:scale(1)}
@@ -529,7 +541,7 @@ html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 3
       <button class="btn alt" data-go="garage">Garage<small>Cars, upgrades, guns and paint</small></button>
       <button class="btn alt" data-go="settings">Settings<small>Sound, camera, controls and graphics</small></button>
     </div>
-    <div class="tfoot">Cash <b id="tCash">$0</b> · <span id="tStat"></span> · <a id="tXfer" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Move Progress</a> · <a id="tCred" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Credits</a> · <span id="tVer"></span></div>
+    <div class="tfoot">Cash <b id="tCash">$0</b> · <span id="tStat"></span> · <a id="tTro" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Trophies</a> · <a id="tXfer" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Move Progress</a> · <a id="tCred" class="mut" style="text-decoration:underline;pointer-events:auto;cursor:pointer">Credits</a> · <span id="tVer"></span></div>
   </div>
 </div>
 

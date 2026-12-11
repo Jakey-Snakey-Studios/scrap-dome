@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.10.0 — 2026-12-11 · Records And Trophies
+- New Trophies link on the title screen (next to Credits). A red number shows how many are ready to claim.
+- Trophies: 30 of them, each paying cash when you claim it. They're for things you'd do anyway: wins, wrecks, beating each circuit's boss, Scrap City districts, gang turfs and side jobs, cars owned, V8 upgrades, Final Form, money earned and play time.
+- Records: your career in one page, including play time, wins, cars wrecked, damage dealt, best survival wave, total earned, bosses beaten and more.
+- Cars you wreck in Scrap City now count toward your wreck total, and finished side jobs are counted too.
+- Play time and total earned start counting from this version.
+
 ## 0.9.0 — 2026-12-11 · Settings Tidy-Up
 - Settings now has four tabs: Controls, Camera, Sound and Display, instead of one long page of 20 options.
 - Sound: a Volume slider and a separate Music Volume slider. Slide either to 0% to turn it off.
