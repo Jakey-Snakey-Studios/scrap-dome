@@ -272,7 +272,7 @@ function wreck(c, how) {
  const lh = c.lastHit && G.t - c.lastHit.t < 6 ? c.lastHit : null, killer = lh ? lh.by : null;
  explode(c.x, c.y + .8, c.z, 2.1, killer && killer !== c ? killer : null, 28, c); c.vy = 10 + rnd(4); c.air = 1; c.airT = 0; c.w += rnd(-5, 5); c.rollV += rnd(-1, 1) < 0 ? -rnd(3, 6) : rnd(3, 6); shake(camDist2(c.x, c.z) < 1600 ? .8 : .3);
  G.hitStop = M.max(G.hitStop || 0, c.me || (killer && killer.me) ? .16 : 0); fireball(c);
- if (killer && killer.me && c !== killer && !G.demo && G.t - (G.slowAt || -9) > 2.5 && S.set.shake) { G.slowAt = G.t; G.slowD = G.slowT = .8; shake(.7, c.x - cam.x, c.z - cam.z) }
+ if (killer && killer.me && c !== killer && !G.demo && G.t - (G.slowAt || -9) > 2.5 && S.set.shake && !RM()) { G.slowAt = G.t; G.slowD = G.slowT = .8; shake(.7, c.x - cam.x, c.z - cam.z) }
  for (const m of c.mats) { if (!m.color) continue; if (m.emissive && m.emissiveIntensity > .2) { m.emissiveIntensity = 0 } m.color.lerp(new THREE.Color('#1c1916'), .82); if (m.roughness !== undefined) m.roughness = .95; if (m.metalness !== undefined) m.metalness = .2; if (m.clearcoat) m.clearcoat = 0 }
  c.fireT = 14; const total = how === 'total'; dropSalvage(c, total ? 3 : 1); setTimeout(() => { if (G && c.mesh) explode(c.x, c.y + 1, c.z, 1.3, null, 0, c) }, 420); if (c.flipped > 0) c.flipped = 99;
  for (const w of c.md.wheels) if (!w.gone && M.random() < (total ? .75 : .45)) tearWheel(c, w); tearPanel(c, 1); if (total || M.random() < .6) tearPanel(c, 0); debris(c, c.x, c.y + 1, c.z, 10);

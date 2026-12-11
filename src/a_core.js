@@ -18,7 +18,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.8.1';
+const VERSION = '0.9.0';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -253,7 +253,7 @@ let tapped = false, acBorn = 0, sndLoaded = false, acN = 0;
 function acBuild() {
  if (ac) { try { ac.close() } catch (e) {} } eng = null; voxSrc = null; try { for (const k in REC.loops) delete REC.loops[k] } catch (e) {}   // looping nodes belong to the old context
  ac = new (window.AudioContext || window.webkitAudioContext)(); acBorn = performance.now(); acN++;
- mg = ac.createGain(); mg.gain.value = .5; const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; mg.connect(cp); cp.connect(ac.destination);
+ mg = ac.createGain(); mg.gain.value = .5 * (S.set.vol ?? 1); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 6; mg.connect(cp); cp.connect(ac.destination);
  sfxG = ac.createGain(); sfxG.connect(mg);
  if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = M.random() * 2 - 1 }
  ac.onstatechange = () => { if (ac.state !== 'running') window.JSS_NOTE && JSS_NOTE('Sound ' + ac.state) };
@@ -350,13 +350,15 @@ function announce(t) {
  if (!S.set.voice || !S.set.sound || !voxB || !ac) return; const now = performance.now(), k = ('' + t).toLowerCase(), cd = /^[123]$|^go$/.test(k);
  if (now - annT < (cd ? 700 : 1000)) return; if (!cd && now - (ANNL[k] || -1e9) < (ANNCD[k] || 2500)) return; annT = now; ANNL[k] = now;
  const vs = [k]; for (let n = 2; VOXI[k + '#' + n]; n++) vs.push(k + '#' + n); const v = VOXI[pick(vs)]; if (!v) return;
- try { if (voxSrc) try { voxSrc.stop() } catch (e) {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voxB; g.gain.value = 1.1; s.connect(g); g.connect(ac.destination); s.start(0, v[0], v[1]); voxSrc = s;
+ try { if (voxSrc) try { voxSrc.stop() } catch (e) {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voxB; g.gain.value = 1.1 * (S.set.vol ?? 1); s.connect(g); g.connect(ac.destination); s.start(0, v[0], v[1]); voxSrc = s;
   if (musEl) { musEl.volume = .12 * mVol(); setTimeout(() => { if (musEl) musEl.volume = .4 * mVol() }, v[1] * 1000 + 200) } } catch (e) {}
 }
 // music: original fast techno / electro made for Scrap Dome (140-160 BPM), nothing slow
 const TRACKS = ['neon-riot','scrap-reactor','pursuit-160','wreckage','nitro-surge'];
 let musEl = null, musK = '';
-const mVol = () => S.set.music ? 1 : 0;
+const mVol = () => S.set.music ? (S.set.mv ?? 1) : 0;
+// Reduce Motion (Settings > Camera): Auto follows the device's own setting; On stops screen shake and slow-motion kill cams
+const RM = () => { const r = S.set.rmo ?? 2; if (r !== 2) return r === 1; try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } };
 function music(k) {
  if (!S.set.music || !S.set.sound) { if (musEl) musEl.pause(); return }
  if (k === musK && musEl && !musEl.paused) return; musK = k;

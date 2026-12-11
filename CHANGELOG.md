@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.9.0 — 2026-12-11 · Settings Tidy-Up
+- Settings now has four tabs: Controls, Camera, Sound and Display, instead of one long page of 20 options.
+- Sound: a Volume slider and a separate Music Volume slider. Slide either to 0% to turn it off.
+- New Reduce Motion (Camera tab): Auto follows the iPad or iPhone's own setting; On stops screen shake and the slow-motion takedown camera.
+- Every settings button is now at least 44 px tall, so it's easier to hit with a thumb.
+- Developer Mode is left out of the App Store version of the game.
+
 ## 0.8.1 — 2026-12-11 · Credits And Version
 - The title screen shows the version (next to Credits), and so does the Credits page.
 - Credits now name everyone whose work needs credit: the two Sketchfab premium cars, the Corvette engine recording, the button icons, plus the weapon models, effects and recorded sounds.

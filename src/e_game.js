@@ -140,7 +140,7 @@ function playerInput(c) {
 const cam = {x: 0, y: 30, z: 60, sh: 0, mode: 1, lx: 0, ly: 0, lz: 0, kx: 0, ky: 0, kz: 0, nt: 0};
 // trauma shake: hits add trauma, the camera shakes by trauma squared with smooth noise and a little roll,
 // so small bumps barely move it and big hits really rock it. dx,dz (optional) also kick it away from the hit.
-function shake(k, dx, dz) { const s = S.set.shake ? 1 : .25; cam.sh = M.min(1.25, M.max(cam.sh, k * s) + k * s * .2); if (dx !== undefined) { const d = M.hypot(dx, dz) || 1; cam.kx += dx / d * k * s * .55; cam.kz += dz / d * k * s * .55; cam.ky -= k * s * .18 } }
+function shake(k, dx, dz) { const s = RM() ? 0 : S.set.shake ? 1 : .25; cam.sh = M.min(1.25, M.max(cam.sh, k * s) + k * s * .2); if (dx !== undefined) { const d = M.hypot(dx, dz) || 1; cam.kx += dx / d * k * s * .55; cam.kz += dz / d * k * s * .55; cam.ky -= k * s * .18 } }
 // adjustable camera: mouse wheel or pinch zooms, drag (mouse, or two fingers) swings round the car and tilts up and down; it all sticks except the swing, which eases back behind the car
 const camAdj = {orb: 0, idle: 9};
 { const zc = v => clamp(v, .55, 2.4), hc = v => clamp(v, -1.2, 4);
