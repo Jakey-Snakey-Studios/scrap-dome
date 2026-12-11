@@ -16,17 +16,22 @@ let R = null, scene, cam, turn, key, glowL, shadowPlane;
 let w3tries = 0; setInterval(() => { if (W3.fail && w3tries < 8) { w3tries++; W3.fail = 0 } }, 4000);
 
 function boot() {
-  if (R) return true;
+  // asleep (W3.sleep): wake the SAME context rather than making a new one - browsers allow about 16 live WebGL contexts and drop the
+  // oldest (the game's own 3D view) past that, which crashed Scrap City on Jacob's PC. Draws wait until the restore lands.
+  if (W3.asleep) { if (W3.down && !W3.waking) { W3.waking = 1; try { R.forceContextRestore() } catch (e) { W3.waking = 0 } } return false }   // restore only once the loss has landed
+  if (R && scene) return true;
+  if (!R) {
   try {
     const cv = document.createElement('canvas');
     R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true});
   } catch (e) { R = null; W3.fail = 1; return false }
   // if the browser drops the 3D context (too many tabs, GPU reset), keep the page alive and let it come back
-  R.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (R && ev.target === R.domElement) W3.lost = 1 }, false);   // a context put to sleep on purpose (W3.sleep) isn't "lost"
-  R.domElement.addEventListener('webglcontextrestored', () => { W3.lost = 0; for (const k in tops) delete tops[k] }, false);
+  R.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); W3.down = 1; if (!W3.asleep) W3.lost = 1 }, false);   // a context put to sleep on purpose isn't "lost"
+  R.domElement.addEventListener('webglcontextrestored', () => { W3.lost = 0; W3.asleep = 0; W3.waking = 0; W3.down = 0; scene = null; for (const k in tops) delete tops[k] }, false);   // the lighting and reflections are rebuilt on the next draw
   R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.06;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   R.setClearColor(0x000000, 0);
+  }
   scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
   scene.environmentIntensity = 1.0;
@@ -540,8 +545,8 @@ W3.ready = o => !!carFor(o);   // no renderer needed to dress a car (keeps a sle
 // enough with a fleet of thumbnails to crash a 4 GB iPad mini. Once nothing has drawn for a few seconds, let the whole context go;
 // boot() builds a fresh one on the next draw (the garage re-uploads only the car on show).
 let lastDraw = 0; const drawn = new Set();
-W3.sleep = () => { drawn.clear(); W3.lost = 0; if (!R) return; try { if (turn) turn.clear(); R.dispose(); R.forceContextLoss() } catch (e) {} R = null; scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };
-setInterval(() => { if (W3.autoSleep && R && performance.now() - lastDraw > 6000) W3.sleep() }, 2000);
+W3.sleep = () => { drawn.clear(); if (!R || W3.asleep || !scene) return; W3.asleep = 1; try { if (turn) turn.clear(); R.renderLists.dispose(); R.forceContextLoss() } catch (e) {} scene = null; for (const k in cars) delete cars[k]; for (const k in tops) delete tops[k] };   // frees every GPU resource of this context; boot() restores the same one
+setInterval(() => { if (W3.autoSleep && R && scene && !W3.asleep && performance.now() - lastDraw > 6000) W3.sleep() }, 2000);
 
 // draw the car into a 2D context; o: {name, look, up, vis, gun, kit, idx}, view: {yaw, t, zoom, lift}
 W3.draw = (g2, W, H, o, view) => {
