@@ -166,7 +166,7 @@ p{margin:3px 0}
 .hb{pointer-events:auto;width:50px;height:50px;border:2px solid #fff4;background:#0b0c0ecc;display:grid;place-items:center;touch-action:manipulation;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);color:#fff;font:400 10px "Teko"}
 #mini{width:clamp(84px,13vw,124px);height:clamp(84px,13vw,124px);border-radius:50%;background:#0b0c0e99;border:2px solid #ffffff2a}
 #feed{position:absolute;right:max(12px,var(--sr));top:calc(max(10px,var(--st)) + clamp(92px,15vw,134px));display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:400 11px "Teko",sans-serif}
-#feed div{background:#0b0c0ecc;padding:3px 10px;animation:fin .25s ease-out both;white-space:nowrap}#feed b{color:var(--red)}#feed em{font-style:normal;color:var(--gold)}
+#feed div{background:#0b0c0ecc;padding:3px 10px;animation:fin .25s ease-out both;white-space:nowrap;max-width:min(44vw,340px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#feed b{color:var(--red)}#feed em{font-style:normal;color:var(--gold)}
 @keyframes fin{from{opacity:0;transform:translateX(20px)}}
 #msg{position:absolute;top:24%;left:0;right:0;z-index:6;text-align:center;font-size:clamp(20px,calc(var(--vh)*6.4),46px);color:#fff;pointer-events:none;font-style:italic;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 4px 0 var(--red2),0 0 24px #000;padding:.04em 0 .08em;background:linear-gradient(90deg,transparent 22%,#0008 38%,#0008 62%,transparent 78%)}
 #msg:empty{display:none}#msg.pop{animation:pop .3s cubic-bezier(.2,.9,.25,1.2)}#msg.good{color:var(--gold);text-shadow:0 4px 0 #6a4a00,0 0 24px #000}#msg.bad{color:#ff6a5a;text-shadow:0 4px 0 #000}
@@ -396,7 +396,7 @@ p{margin:3px 0}
 .tdot{font-style:normal;display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;background:var(--red);color:#fff;font:700 13px "Chakra Petch",sans-serif;line-height:20px;text-align:center;vertical-align:2px}
 .recs{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.rcol{background:#16181c;border:1px solid var(--line);padding:6px 12px}
 .rrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rrow:last-child{border-bottom:0}.rrow span{color:var(--mut)}.rrow b{font-weight:600;text-align:right}
-.tsum{margin:0 0 8px;font-size:14px;color:var(--mut)}.tsum b{color:var(--gold);font-size:16px}
+.tsum{margin:0 0 8px;font-size:14px;color:var(--mut)}.trdy{color:var(--cash)}.short .sintro{font-size:12px!important;line-height:1.25;margin:0 0 4px!important}.short .trow{min-height:44px;padding:4px 8px;gap:8px}.short .tsum{margin:0 0 4px}.tsum b{color:var(--gold);font-size:16px}
 .tlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
 .trow{display:flex;align-items:center;gap:10px;background:#16181c;border:1px solid var(--line);padding:8px 10px;min-height:56px}
 .trow.got{opacity:.6}.trow.rdy{border-color:var(--gold);background:#221e10}
@@ -474,7 +474,7 @@ p{margin:3px 0}
 /* Title Case menus (Jacob prefers it): buttons, tabs, choices and panel titles show their words as written instead of all capitals */
 .btn,.tabs button,.seg button,.op button,.ar button,.panel h2,.gh h2,.ev h3,.hcap h3,.rh,.sl h4,.up h4,.lohd h4{text-transform:none!important}
 /* long panels (Settings): the list scrolls inside and Done stays on screen */
-#sModal .panel{display:flex;flex-direction:column;overflow:hidden!important}#sModal #mBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#sModal #mClose{flex:none;margin-top:8px}
+#sModal .panel{display:flex;flex-direction:column;overflow:hidden!important}#sModal #mBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#sModal #mClose{flex:none;margin-top:8px}#sModal #mBody{scrollbar-gutter:stable;padding-right:6px}#mBody>h2,#mBody>.stabs{position:sticky;z-index:3;background:#1f2327}#mBody>h2{top:0;margin:0;padding-bottom:4px}#mBody>.stabs{top:0;margin:0 0 6px;padding:2px 0}#mBody>h2+.stabs{top:34px}
 
 /* Control Kit: the kit draws each button's plate, so the old round discs and their cooldown circles step aside (sizes and positions stay as tuned above) */
 html.jssc #act .cb{border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}

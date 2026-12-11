@@ -1,5 +1,15 @@
 # Scrap Dome Changelog
 
+## 0.12.6 — 2026-12-11 · iPad Mini Full Pass, Part 1
+- Graphics memory on phones and tablets: the game's main 3D view and the garage view no longer keep edge-smoothing buffers (about 45 MB on the iPad mini). The garage view's shadow is a quarter of the size.
+- Graphics memory on phones and tablets: the shrunk car pictures are kept as plain bitmaps instead of drawing canvases, which Safari counts against its own canvas memory limit.
+- The Frame Counter now splits the memory figure into pictures, shapes and screen, so a screenshot shows where it goes.
+- Less stutter in the first minute of a match: every part of the arena is sent to the graphics chip behind the loading screen, not the first time the camera turns toward it.
+- Settings: the tabs stay at the top while the list scrolls, nothing sits under the scrollbar, Touch Controls shows Stick picked until you choose, Frame Counter reads On | Off like the rest, and the camera help talks about fingers on touch screens.
+- Trophies: the count reads "2 Ready To Claim" next to how many you've claimed, and trophies ready to claim are listed first.
+- Story: the intro is smaller on short screens and the page opens at your current goal.
+- In a match: the touch buttons sit a little further apart so their labels never touch, and long kill feed lines are cut short instead of running off the screen.
+
 ## 0.12.5 — 2026-12-11 · iPad Mini Garage, Surest Route
 - Phones and tablets: the garage and Arcade car lists show flat drawn cards (the car's shape in its paint colour) instead of live 3D thumbnails. Only the one car on show is drawn in 3D, so the garage never holds more than one car on the graphics card.
 - Phones and tablets: the match behind the menu stops while you're in the garage or Arcade, so the two 3D views never run at once. It starts again when you go back to the title.

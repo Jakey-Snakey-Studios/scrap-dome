@@ -26,12 +26,12 @@ function stickLayout() {
  // right thumb "wheel" (Xbox touch guide, Apple HIG, Brawl Stars, Wild Rift): the most-used action sits where the thumb rests,
  // raised off the bottom corner; everything else rings it at one thumb-roll, ranked by use; size setting like Wild Rift's
  const derby = ap.classList.contains('derby'), af = !derby && S.set.afH !== 0, kz = [.85, 1, 1.18][S.set.bsz ?? 1] || 1;
- const P = (tab ? 112 : ph ? 80 : 92) * kz, s1 = (tab ? 76 : ph ? 54 : 62) * kz, s2 = (tab ? 62 : ph ? 46 : 52) * kz, gap = (tab ? 14 : ph ? 12 : 9) * kz, R = P / 2 + gap + s1 / 2;
+ const P = (tab ? 112 : ph ? 80 : 92) * kz, s1 = (tab ? 76 : ph ? 54 : 62) * kz, s2 = (tab ? 62 : ph ? 46 : 52) * kz, gap = (tab ? 16 : ph ? 12 : 13) * kz, R = P / 2 + gap + s1 / 2;
  const cx = P / 2 + (tab ? 26 : 14), cy = M.max(P / 2 + (tab ? M.max(30, H * .06) : 14), R * .74 + s2 / 2 + 4);   // high enough that the lower-left of the ring stays on screen   // wheel centre from the corner of #act
  let ext = 0; const put = (id, size, ang, r) => { const b = $(id), a = ang * M.PI / 180, x = r * M.cos(a), y = r * M.sin(a); b.style.width = b.style.height = size + 'px'; b.style.right = (cx - x - size / 2) + 'px'; b.style.bottom = (cy + y - size / 2) + 'px'; ext = M.max(ext, cx - x + size / 2, cy + y + size / 2) };
  if (derby) { put('bTurbo', P, 0, 0); put('bAoe', s1, 120, R); put('bHb', s1, 185, R) }
- else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 95, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
- else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, 95, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
+ else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 90, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
+ else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, ph ? 95 : 90, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
  $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px';
  const cm = CTLM(), cl = $('ctl'); cl.classList.toggle('c1', cm === 1); cl.classList.toggle('c2', cm === 2);
  // pedals sit in the bottom-right corner; the action wheel moves up to sit on top of them
@@ -108,7 +108,7 @@ function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document
 function resize() {
  const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
  a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : ''; a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520);
- a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
+ a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(AS_TAB || matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
  const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base; if (!IS_PC && S.set.q < 2 && (() => { try { return G && G.demo } catch (e) { return false } })()) DPR = M.min(DPR, 1);   // phones and tablets: the attract match behind the menu draws at a lower resolution, so the menu stays smooth
  // only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size, even to the same value,
  // blanks it, and iPad Safari reports many tiny viewport changes (that was the flicker, and the churn could crash it)
@@ -168,7 +168,7 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null } if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
+ if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null } if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB (pics ' + fpsM.tex + ', shapes ' + fpsM.geo + ', screen ' + fpsM.screen + ')'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;

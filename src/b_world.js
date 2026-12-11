@@ -4,12 +4,14 @@ const cv = $('cv');
 let RD = null, SC, CAM, SUN, HEMI, PMREM, ENVT, W = 800, H = 600, ROT = false, DPR = 1, dprCap = 1.5, QL = 0;
 const IS_TAB = M.min(screen.width, screen.height) >= 600, IS_PHONE = !IS_TAB;
 // a computer: a mouse or trackpad, no touch screen. It gets the heavy graphics; phones and tablets get the light ones
-const IS_PC = !('ontouchstart' in window) && !(navigator.maxTouchPoints > 0) && matchMedia('(pointer:fine)').matches;
+// ?as=tab (testing only): lay the game out as it is on a tablet, to check the iPad screens from a computer
+const AS_TAB = /[?&]as=tab\b/.test(location.search);
+const IS_PC = !AS_TAB && !('ontouchstart' in window) && !(navigator.maxTouchPoints > 0) && matchMedia('(pointer:fine)').matches;
 // laptop and integrated graphics (Intel, AMD APUs, phone chips) get the light settings on Auto, only a real graphics card gets the heavy ones
 let WEAK = 0;
 const HI = () => S.set.q === 3 || (S.set.q === 0 && IS_PC && !WEAK);
 try {
- RD = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+ RD = new THREE.WebGLRenderer({canvas: cv, antialias: IS_PC, powerPreference: 'high-performance'});   // phones and tablets: no edge-smoothing buffers (about 45 MB on the iPad mini); the sharp screen keeps edges clean
  RD.toneMapping = THREE.ACESFilmicToneMapping; RD.toneMappingExposure = 1.05; RD.outputColorSpace = THREE.SRGBColorSpace;
  RD.shadowMap.enabled = false; RD.shadowMap.type = IS_PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
  // the GPU can drop the 3D view (out of memory, driver reset). Don't sit frozen: say so and offer a clean restart (cash and unlocks are saved as they happen).
@@ -38,15 +40,21 @@ if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) =>
  if (onLoad) onLoad(tx) }, onP, onE) }
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
 // Shrink every photo texture in a model before it is first drawn: 256 for traffic, 512 for your own car. Live canvases are left alone.
-const SHRK = new WeakMap(), SHRV = new WeakSet(); // SHRV: canvases we made ourselves
+const SHRK = new WeakMap(), SHRV = new WeakSet(), SHRKL = new Map(); // SHRV: canvases we made ourselves
 function shrinkTex(root, lim, cv) {
  if (IS_PC || !root) return; const done = new Set();
  root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t);
   const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || (cv && im instanceof HTMLCanvasElement && !SHRV.has(im)))) continue;
   let c = SHRK.get(im); const w = im.naturalWidth || im.width || (c && c.width), h = im.naturalHeight || im.height || (c && c.height); if (!w || (!c && M.max(w, h) <= lim)) continue;
-  if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRV.add(c); if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && im.close) im.close() }   // free the full-size decoded copy
-  t.image = c; t.needsUpdate = true } })
+  if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRKL.set(im, c); SHRV.add(c); if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && im.close && !SHRV.has(im)) im.close() }   // free the full-size decoded copy
+  t.image = c; t.needsUpdate = true; if (t.flipY === false) toBitmap(c, t); else BMK.add(c) } })
 }
+// the shrunk copies are canvases, and Safari counts every canvas against a hard canvas-memory cap (hundreds of car pictures add up):
+// once a copy exists, swap it for a bitmap and empty the canvas. Model textures don't flip, so the bitmap draws the same.
+const BMQ = new Map(), BMK = new WeakSet();   // BMK: copies a flipped texture uses, which stay canvases
+function toBitmap(c, t) { if (typeof createImageBitmap !== 'function') return; let q = BMQ.get(c); if (q) { q.push(t); return } BMQ.set(c, q = [t]);
+ createImageBitmap(c, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'}).then(b => { BMQ.delete(c); if (BMK.has(c) || q.some(x => x.flipY !== false)) { b.close(); for (const [k, v] of SHRKL) if (v === c) SHRKL.delete(k); return }
+  for (const x of q) if (x.image === c) x.image = b; SHRV.add(b); for (const [k, v] of SHRKL) if (v === c) { SHRK.set(k, b); SHRKL.delete(k) } c.width = c.height = 0 }).catch(() => { BMQ.delete(c); for (const [k, v] of SHRKL) if (v === c) SHRKL.delete(k) }) }
 // every car and part model is shrunk as it is parsed on phones: 15 cars at boot alone uploaded ~210 MB of 512 px textures
 // tablets too: WebKit measured the iPad mini build at ~280 model textures of 512 px (~420 MB of GPU memory plus the decoded copies) - over the iPad mini's limit
 if (!IS_PC && window.W3) { W3.onScene = s => shrinkTex(s, 256); W3.autoSleep = 1 }

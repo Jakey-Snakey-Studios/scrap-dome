@@ -170,7 +170,7 @@ p{margin:3px 0}
 .hb{pointer-events:auto;width:50px;height:50px;border:2px solid #fff4;background:#0b0c0ecc;display:grid;place-items:center;touch-action:manipulation;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);color:#fff;font:400 10px "Teko"}
 #mini{width:clamp(84px,13vw,124px);height:clamp(84px,13vw,124px);border-radius:50%;background:#0b0c0e99;border:2px solid #ffffff2a}
 #feed{position:absolute;right:max(12px,var(--sr));top:calc(max(10px,var(--st)) + clamp(92px,15vw,134px));display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:400 11px "Teko",sans-serif}
-#feed div{background:#0b0c0ecc;padding:3px 10px;animation:fin .25s ease-out both;white-space:nowrap}#feed b{color:var(--red)}#feed em{font-style:normal;color:var(--gold)}
+#feed div{background:#0b0c0ecc;padding:3px 10px;animation:fin .25s ease-out both;white-space:nowrap;max-width:min(44vw,340px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#feed b{color:var(--red)}#feed em{font-style:normal;color:var(--gold)}
 @keyframes fin{from{opacity:0;transform:translateX(20px)}}
 #msg{position:absolute;top:24%;left:0;right:0;z-index:6;text-align:center;font-size:clamp(20px,calc(var(--vh)*6.4),46px);color:#fff;pointer-events:none;font-style:italic;text-transform:uppercase;letter-spacing:.03em;text-shadow:0 4px 0 var(--red2),0 0 24px #000;padding:.04em 0 .08em;background:linear-gradient(90deg,transparent 22%,#0008 38%,#0008 62%,transparent 78%)}
 #msg:empty{display:none}#msg.pop{animation:pop .3s cubic-bezier(.2,.9,.25,1.2)}#msg.good{color:var(--gold);text-shadow:0 4px 0 #6a4a00,0 0 24px #000}#msg.bad{color:#ff6a5a;text-shadow:0 4px 0 #000}
@@ -400,7 +400,7 @@ p{margin:3px 0}
 .tdot{font-style:normal;display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;background:var(--red);color:#fff;font:700 13px "Chakra Petch",sans-serif;line-height:20px;text-align:center;vertical-align:2px}
 .recs{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.rcol{background:#16181c;border:1px solid var(--line);padding:6px 12px}
 .rrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rrow:last-child{border-bottom:0}.rrow span{color:var(--mut)}.rrow b{font-weight:600;text-align:right}
-.tsum{margin:0 0 8px;font-size:14px;color:var(--mut)}.tsum b{color:var(--gold);font-size:16px}
+.tsum{margin:0 0 8px;font-size:14px;color:var(--mut)}.trdy{color:var(--cash)}.short .sintro{font-size:12px!important;line-height:1.25;margin:0 0 4px!important}.short .trow{min-height:44px;padding:4px 8px;gap:8px}.short .tsum{margin:0 0 4px}.tsum b{color:var(--gold);font-size:16px}
 .tlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left}
 .trow{display:flex;align-items:center;gap:10px;background:#16181c;border:1px solid var(--line);padding:8px 10px;min-height:56px}
 .trow.got{opacity:.6}.trow.rdy{border-color:var(--gold);background:#221e10}
@@ -478,7 +478,7 @@ p{margin:3px 0}
 /* Title Case menus (Jacob prefers it): buttons, tabs, choices and panel titles show their words as written instead of all capitals */
 .btn,.tabs button,.seg button,.op button,.ar button,.panel h2,.gh h2,.ev h3,.hcap h3,.rh,.sl h4,.up h4,.lohd h4{text-transform:none!important}
 /* long panels (Settings): the list scrolls inside and Done stays on screen */
-#sModal .panel{display:flex;flex-direction:column;overflow:hidden!important}#sModal #mBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#sModal #mClose{flex:none;margin-top:8px}
+#sModal .panel{display:flex;flex-direction:column;overflow:hidden!important}#sModal #mBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#sModal #mClose{flex:none;margin-top:8px}#sModal #mBody{scrollbar-gutter:stable;padding-right:6px}#mBody>h2,#mBody>.stabs{position:sticky;z-index:3;background:#1f2327}#mBody>h2{top:0;margin:0;padding-bottom:4px}#mBody>.stabs{top:0;margin:0 0 6px;padding:2px 0}#mBody>h2+.stabs{top:34px}
 
 /* Control Kit: the kit draws each button's plate, so the old round discs and their cooldown circles step aside (sizes and positions stay as tuned above) */
 html.jssc #act .cb{border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
@@ -604,7 +604,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import './w3.js?v=bf8a5430';
+import './w3.js?v=575478af';
 const W3 = window.W3; window.__sdOK = 1;
 // if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
 const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
@@ -616,7 +616,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.5';
+const VERSION = '0.12.6';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -971,12 +971,14 @@ const cv = $('cv');
 let RD = null, SC, CAM, SUN, HEMI, PMREM, ENVT, W = 800, H = 600, ROT = false, DPR = 1, dprCap = 1.5, QL = 0;
 const IS_TAB = M.min(screen.width, screen.height) >= 600, IS_PHONE = !IS_TAB;
 // a computer: a mouse or trackpad, no touch screen. It gets the heavy graphics; phones and tablets get the light ones
-const IS_PC = !('ontouchstart' in window) && !(navigator.maxTouchPoints > 0) && matchMedia('(pointer:fine)').matches;
+// ?as=tab (testing only): lay the game out as it is on a tablet, to check the iPad screens from a computer
+const AS_TAB = /[?&]as=tab\b/.test(location.search);
+const IS_PC = !AS_TAB && !('ontouchstart' in window) && !(navigator.maxTouchPoints > 0) && matchMedia('(pointer:fine)').matches;
 // laptop and integrated graphics (Intel, AMD APUs, phone chips) get the light settings on Auto, only a real graphics card gets the heavy ones
 let WEAK = 0;
 const HI = () => S.set.q === 3 || (S.set.q === 0 && IS_PC && !WEAK);
 try {
- RD = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+ RD = new THREE.WebGLRenderer({canvas: cv, antialias: IS_PC, powerPreference: 'high-performance'});   // phones and tablets: no edge-smoothing buffers (about 45 MB on the iPad mini); the sharp screen keeps edges clean
  RD.toneMapping = THREE.ACESFilmicToneMapping; RD.toneMappingExposure = 1.05; RD.outputColorSpace = THREE.SRGBColorSpace;
  RD.shadowMap.enabled = false; RD.shadowMap.type = IS_PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
  // the GPU can drop the 3D view (out of memory, driver reset). Don't sit frozen: say so and offer a clean restart (cash and unlocks are saved as they happen).
@@ -1005,15 +1007,21 @@ if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) =>
  if (onLoad) onLoad(tx) }, onP, onE) }
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
 // Shrink every photo texture in a model before it is first drawn: 256 for traffic, 512 for your own car. Live canvases are left alone.
-const SHRK = new WeakMap(), SHRV = new WeakSet(); // SHRV: canvases we made ourselves
+const SHRK = new WeakMap(), SHRV = new WeakSet(), SHRKL = new Map(); // SHRV: canvases we made ourselves
 function shrinkTex(root, lim, cv) {
  if (IS_PC || !root) return; const done = new Set();
  root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t);
   const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || (cv && im instanceof HTMLCanvasElement && !SHRV.has(im)))) continue;
   let c = SHRK.get(im); const w = im.naturalWidth || im.width || (c && c.width), h = im.naturalHeight || im.height || (c && c.height); if (!w || (!c && M.max(w, h) <= lim)) continue;
-  if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRV.add(c); if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && im.close) im.close() }   // free the full-size decoded copy
-  t.image = c; t.needsUpdate = true } })
+  if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRKL.set(im, c); SHRV.add(c); if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && im.close && !SHRV.has(im)) im.close() }   // free the full-size decoded copy
+  t.image = c; t.needsUpdate = true; if (t.flipY === false) toBitmap(c, t); else BMK.add(c) } })
 }
+// the shrunk copies are canvases, and Safari counts every canvas against a hard canvas-memory cap (hundreds of car pictures add up):
+// once a copy exists, swap it for a bitmap and empty the canvas. Model textures don't flip, so the bitmap draws the same.
+const BMQ = new Map(), BMK = new WeakSet();   // BMK: copies a flipped texture uses, which stay canvases
+function toBitmap(c, t) { if (typeof createImageBitmap !== 'function') return; let q = BMQ.get(c); if (q) { q.push(t); return } BMQ.set(c, q = [t]);
+ createImageBitmap(c, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'}).then(b => { BMQ.delete(c); if (BMK.has(c) || q.some(x => x.flipY !== false)) { b.close(); for (const [k, v] of SHRKL) if (v === c) SHRKL.delete(k); return }
+  for (const x of q) if (x.image === c) x.image = b; SHRV.add(b); for (const [k, v] of SHRKL) if (v === c) { SHRK.set(k, b); SHRKL.delete(k) } c.width = c.height = 0 }).catch(() => { BMQ.delete(c); for (const [k, v] of SHRKL) if (v === c) SHRKL.delete(k) }) }
 // every car and part model is shrunk as it is parsed on phones: 15 cars at boot alone uploaded ~210 MB of 512 px textures
 // tablets too: WebKit measured the iPad mini build at ~280 model textures of 512 px (~420 MB of GPU memory plus the decoded copies) - over the iPad mini's limit
 if (!IS_PC && window.W3) { W3.onScene = s => shrinkTex(s, 256); W3.autoSleep = 1 }
@@ -3240,9 +3248,11 @@ function recordsHTML() {
  return `<div class="recs"><div class="rcol">${col(R1)}</div><div class="rcol">${col(R2)}</div></div>` }
 function trophyHTML() {
  const got = S.troph || [];
- const rows = TROPH.map(t => { const has = got.includes(t[0]), rdy = !has && t[3]();
+ const ord = [...TROPH].sort((a, b) => { const r = t => got.includes(t[0]) ? 2 : t[3]() ? 0 : 1; return r(a) - r(b) });
+ const rows = ord.map(t => { const has = got.includes(t[0]), rdy = !has && t[3]();
   return `<div class="trow${has ? ' got' : rdy ? ' rdy' : ''}"><div class="tic">${has ? '★' : rdy ? '!' : '☆'}</div><div class="ttx"><b>${t[1]}</b><span>${t[2]}</span></div><div class="tpr">${has ? '<span class="mut">Claimed</span>' : rdy ? `<button class="btn" data-tr="${t[0]}">Claim ${fmt(t[4])}</button>` : `<span class="mut">${t[5]()}</span><span class="tcash">${fmt(t[4])}</span>`}</div></div>` }).join('');
- return `<p class="tsum"><b>${got.length}/${TROPH.length}</b> Trophies Claimed</p><div class="tlist">${rows}</div>` }
+ const nr = trReady();
+ return `<p class="tsum"><b>${got.length}/${TROPH.length}</b> Claimed${nr ? ` · <b class="trdy">${nr} Ready To Claim</b>` : ''}</p><div class="tlist">${rows}</div>` }
 function trophies() {
  const n = trReady();
  modal(`<h2>Records And Trophies</h2><div class="stabs" role="tablist"><button data-rtab="tro" role="tab" aria-selected="${rtab === 'tro'}" class="${rtab === 'tro' ? 'on' : ''}">Trophies${n ? ' <em class="tdot">' + n + '</em>' : ''}</button><button data-rtab="rec" role="tab" aria-selected="${rtab === 'rec'}" class="${rtab === 'rec' ? 'on' : ''}">Records</button></div>${rtab === 'rec' ? recordsHTML() : trophyHTML()}`) }
@@ -3292,8 +3302,8 @@ function storyBar() {
  return `<button class="sgoal" id="tStory">${top}<h5>Story ${M.min((S.story || 0) + 1, STORY.length)}/${STORY.length}</h5>${g ? `<b>${g[0]}</b><span>${g[3]()}</span>` : '<b>Story Complete</b><span>Scrap City is yours</span>'}</button>` }
 function storyPage() {
  const n = S.story || 0;
- modal(`<h2>Scrap City Story</h2><p class="mut" style="margin:0 0 8px;font-size:14px">The last city on Earth, safe under the Dome. The gangs run the streets, the circuits run the arenas, and Big Lou wants a champion. One goal at a time.</p><div class="tlist">${STORY.map((g, i) => { const has = i < n, cur = i === n;
-  return `<div class="trow${has ? ' got' : cur ? ' rdy' : ''}"><div class="tic">${has ? '★' : cur ? '▶' : '☆'}</div><div class="ttx"><b>${i + 1}. ${g[0]}</b><span>${i <= n ? g[1] : 'Finish the goal before this one to see it.'}</span></div><div class="tpr">${has ? '<span class="mut">Done</span>' : cur ? `<span class="mut">${g[3]()}</span><span class="tcash">${fmt(g[4])}</span>` : `<span class="tcash">${fmt(g[4])}</span>`}</div></div>` }).join('')}</div>`) }
+ modal(`<h2>Scrap City Story</h2><p class="mut sintro" style="margin:0 0 8px;font-size:14px">The last city on Earth, safe under the Dome. The gangs run the streets, the circuits run the arenas, and Big Lou wants a champion. One goal at a time.</p><div class="tlist">${STORY.map((g, i) => { const has = i < n, cur = i === n;
+  return `<div class="trow${has ? ' got' : cur ? ' rdy' : ''}"${cur ? ' id="stCur"' : ''}><div class="tic">${has ? '★' : cur ? '▶' : '☆'}</div><div class="ttx"><b>${i + 1}. ${g[0]}</b><span>${i <= n ? g[1] : 'Finish the goal before this one to see it.'}</span></div><div class="tpr">${has ? '<span class="mut">Done</span>' : cur ? `<span class="mut">${g[3]()}</span><span class="tcash">${fmt(g[4])}</span>` : `<span class="tcash">${fmt(g[4])}</span>`}</div></div>` }).join('')}</div>`); requestAnimationFrame(() => { const c = $('stCur'); if (c && n > 1) c.scrollIntoView({block: 'center'}) }) }
 document.addEventListener('click', e => { if (!e.target.closest('#tStory')) return; audio(); sfx.click(); storyNew = []; storyPage() });
 // check the story every couple of seconds while driving around Scrap City, so goals pay out on the spot
 setInterval(() => { try { if (G && G.mode === 'city' && !G.demo && G.state === 'run') storyCheck() } catch (e) {} }, 2000);
@@ -3690,7 +3700,10 @@ async function warmUp() {
   const tx = new Set(); SC.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) { const v = m[k]; if (v && v.isTexture) tx.add(v) } });
   if (SC.background && SC.background.isTexture) tx.add(SC.background); if (SC.environment) tx.add(SC.environment);
   for (const t of tx) { try { RD.initTexture(t) } catch (e) {} }
-  const pc0 = RD.info.programs.length; RD.compile(SC, CAM); console.log('warm programs', pc0, RD.info.programs.length);   // plain compile: compileAsync can wait forever on some phone browsers
+  const pc0 = RD.info.programs.length; RD.compile(SC, CAM); console.log('warm programs', pc0, RD.info.programs.length);
+  // draw one frame with culling off, so every mesh and shadow caster has its buffers on the GPU before play (turning the camera
+  // toward a part of the arena for the first time no longer stops to upload it: the stutters in the first minute)
+  { const fc = []; SC.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false } }); try { RD.render(SC, CAM) } catch (e) {} for (const o of fc) o.frustumCulled = true }   // plain compile: compileAsync can wait forever on some phone browsers
   for (const o of hid) o.visible = false } catch (e) { console.warn('warm', e) } SC.remove(zoo); try { kfxClear() } catch (e) {}
  if (tok !== loadTok) return;
  for (let k = 0; k < 50 && (!FXB || !ENGB) && ac; k++) await wait(60);   // sounds, at most 3 s
@@ -3916,7 +3929,7 @@ $('pQuit').onclick = () => { sfx.click(); veil(() => { paused = false; $('sPause
 let setTab = 'controls';
 const APPBUILD = (() => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) } catch (e) { return false } })();
 function settings() {
- const s = S.set; s.wx ??= 0; s.rpm ??= 1; s.rpmC ??= 0; s.rpmM ??= 6; s.vol ??= s.sound ? 1 : 0; s.mv ??= s.music ? 1 : 0; s.rmo ??= 2;
+ const s = S.set; s.wx ??= 0; s.rpm ??= 1; s.rpmC ??= 0; s.rpmM ??= 6; s.vol ??= s.sound ? 1 : 0; s.mv ??= s.music ? 1 : 0; s.rmo ??= 2; s.ctl ??= 0;
  const seg = (k, opts) => `<div class="seg">${opts.map(([v, n]) => `<button data-s="${k}" data-v="${v}" class="${s[k] == v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
  const tabs = [['controls', 'Controls'], ['camera', 'Camera'], ['sound', 'Sound'], ['display', 'Display']];
  const W = '<div class="sl" style="grid-column:1/-1">';
@@ -3925,9 +3938,9 @@ function settings() {
  const body = {
   controls: `${W}<h4>Touch Controls</h4>${seg('ctl', [[0, 'Stick'], [1, 'Pedals'], [2, 'Auto Gas']])}</div><div class="sl"><h4>Touch Steering</h4>${seg('steer', [[0, 'Gentle'], [1, 'Normal'], [2, 'Sharp']])}</div><div class="sl"><h4>Button Size</h4>${seg('bsz', [[0, 'Small'], [1, 'Medium'], [2, 'Large']])}</div><div class="sl"><h4>Handling</h4>${seg('phys', [[0, 'Arcade'], [1, 'Sim']])}</div><div class="sl"><h4>Aim Assist</h4>${seg('aim', [[1, 'Strong'], [0, 'Light']])}</div><div class="sl"><h4>Auto Fire: Hood</h4>${seg('afH', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Turret</h4>${seg('afR', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Rear</h4>${seg('afB', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Gears <b class="rpmv" id="gearMv">${s.gears ?? 5}</b></h4><input type="range" class="rng gearsR" min="1" max="10" step="1" value="${s.gears ?? 5}" aria-label="Number of gears"></div>
  <p class="mut khint" style="font-size:13px;grid-column:1/-1">Keyboard: arrows or WASD drive, F fires the hood guns, Space or E fires the turret (or the special without one), Q rear weapon, Shift boost, X handbrake, B look back, C camera, P pause. Controllers work too.</p>`,
-  camera: `${W}<h4>Camera</h4>${seg('cam', [[0, 'Close'], [1, 'Normal'], [2, 'Far'], [3, 'Very Far'], [4, 'Hood']])}</div>${W}<h4>Camera Height</h4>${seg('camH', [[-1, 'Low'], [0, 'Normal'], [1.5, 'High'], [3.5, 'Overhead']])}</div>${W}<h4>Camera Zoom</h4>${seg('camZ', [[.7, 'Closer'], [1, 'Normal'], [1.35, 'Wider'], [1.8, 'Widest']])}<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">In game: mouse wheel or pinch to zoom, drag (or two fingers) to swing round and tilt. Double-click resets.</p></div><div class="sl"><h4>Screen Shake</h4>${seg('shake', [[1, 'Full'], [0, 'Soft']])}</div><div class="sl"><h4>Reduce Motion</h4>${seg('rmo', [[2, 'Auto'], [1, 'On'], [0, 'Off']])}</div>`,
+  camera: `${W}<h4>Camera</h4>${seg('cam', [[0, 'Close'], [1, 'Normal'], [2, 'Far'], [3, 'Very Far'], [4, 'Hood']])}</div>${W}<h4>Camera Height</h4>${seg('camH', [[-1, 'Low'], [0, 'Normal'], [1.5, 'High'], [3.5, 'Overhead']])}</div>${W}<h4>Camera Zoom</h4>${seg('camZ', [[.7, 'Closer'], [1, 'Normal'], [1.35, 'Wider'], [1.8, 'Widest']])}<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">${IS_PC ? 'In game: mouse wheel to zoom, drag to swing round and tilt. Double-click resets.' : 'In game: pinch to zoom, drag with two fingers to swing round and tilt. Pick Normal above to reset.'}</p></div><div class="sl"><h4>Screen Shake</h4>${seg('shake', [[1, 'Full'], [0, 'Soft']])}</div><div class="sl"><h4>Reduce Motion</h4>${seg('rmo', [[2, 'Auto'], [1, 'On'], [0, 'Off']])}</div>`,
   sound: `${W}<h4>Volume <b class="rpmv" id="volV">${M.round(s.vol * 100)}%</b></h4><input type="range" class="rng" id="volR" min="0" max="100" step="5" value="${M.round(s.vol * 100)}" aria-label="Volume"></div>${W}<h4>Music Volume <b class="rpmv" id="mvV">${M.round(s.mv * 100)}%</b></h4><input type="range" class="rng" id="mvR" min="0" max="100" step="5" value="${M.round(s.mv * 100)}" aria-label="Music volume"></div><div class="sl"><h4>Announcer</h4>${seg('voice', [[1, 'On'], [0, 'Off']])}</div>`,
-  display: `<div class="sl"><h4>Graphics</h4>${seg('q', [[0, 'Auto'], [1, 'Fast'], [2, 'Pretty'], [3, 'Ultra']])}</div><div class="sl"><h4>Weather</h4>${seg('wx', [[0, 'Auto'], [1, 'Clear'], [2, 'Rain']])}</div><div class="sl"><h4>Rev Counter</h4>${seg('rpm', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Rev Needle</h4>${seg('rpmC', [[0, 'Red'], [1, 'Cyan'], [2, 'Gold'], [3, 'Pink'], [4, 'Green']])}</div><div class="sl"><h4>Rev Dial Max <b class="rpmv" id="rpmMv">${(s.rpmM * 1000).toLocaleString('en-CA')} RPM</b></h4><input type="range" class="rng" id="rpmMr" min="1000" max="20000" step="500" value="${s.rpmM * 1000}" aria-label="Rev dial maximum RPM"></div><div class="sl"><h4>Frame Counter</h4>${seg('fps', [[0, 'Off'], [1, 'On']])}</div>${dev}`,
+  display: `<div class="sl"><h4>Graphics</h4>${seg('q', [[0, 'Auto'], [1, 'Fast'], [2, 'Pretty'], [3, 'Ultra']])}</div><div class="sl"><h4>Weather</h4>${seg('wx', [[0, 'Auto'], [1, 'Clear'], [2, 'Rain']])}</div><div class="sl"><h4>Rev Counter</h4>${seg('rpm', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Rev Needle</h4>${seg('rpmC', [[0, 'Red'], [1, 'Cyan'], [2, 'Gold'], [3, 'Pink'], [4, 'Green']])}</div><div class="sl"><h4>Rev Dial Max <b class="rpmv" id="rpmMv">${(s.rpmM * 1000).toLocaleString('en-CA')} RPM</b></h4><input type="range" class="rng" id="rpmMr" min="1000" max="20000" step="500" value="${s.rpmM * 1000}" aria-label="Rev dial maximum RPM"></div><div class="sl"><h4>Frame Counter</h4>${seg('fps', [[1, 'On'], [0, 'Off']])}</div>${dev}`,
  };
  modal(`<h2>Settings</h2><div class="stabs" role="tablist">${tabs.map(([k, n]) => `<button data-stab="${k}" role="tab" aria-selected="${setTab === k}" class="${setTab === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="setg">${body[setTab] || body.controls}</div>`) }
 // the sound sliders: master volume on the mix bus (and the announcer), music volume on the music player
@@ -4069,12 +4082,12 @@ function stickLayout() {
  // right thumb "wheel" (Xbox touch guide, Apple HIG, Brawl Stars, Wild Rift): the most-used action sits where the thumb rests,
  // raised off the bottom corner; everything else rings it at one thumb-roll, ranked by use; size setting like Wild Rift's
  const derby = ap.classList.contains('derby'), af = !derby && S.set.afH !== 0, kz = [.85, 1, 1.18][S.set.bsz ?? 1] || 1;
- const P = (tab ? 112 : ph ? 80 : 92) * kz, s1 = (tab ? 76 : ph ? 54 : 62) * kz, s2 = (tab ? 62 : ph ? 46 : 52) * kz, gap = (tab ? 14 : ph ? 12 : 9) * kz, R = P / 2 + gap + s1 / 2;
+ const P = (tab ? 112 : ph ? 80 : 92) * kz, s1 = (tab ? 76 : ph ? 54 : 62) * kz, s2 = (tab ? 62 : ph ? 46 : 52) * kz, gap = (tab ? 16 : ph ? 12 : 13) * kz, R = P / 2 + gap + s1 / 2;
  const cx = P / 2 + (tab ? 26 : 14), cy = M.max(P / 2 + (tab ? M.max(30, H * .06) : 14), R * .74 + s2 / 2 + 4);   // high enough that the lower-left of the ring stays on screen   // wheel centre from the corner of #act
  let ext = 0; const put = (id, size, ang, r) => { const b = $(id), a = ang * M.PI / 180, x = r * M.cos(a), y = r * M.sin(a); b.style.width = b.style.height = size + 'px'; b.style.right = (cx - x - size / 2) + 'px'; b.style.bottom = (cy + y - size / 2) + 'px'; ext = M.max(ext, cx - x + size / 2, cy + y + size / 2) };
  if (derby) { put('bTurbo', P, 0, 0); put('bAoe', s1, 120, R); put('bHb', s1, 185, R) }
- else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 95, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
- else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, 95, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
+ else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 90, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
+ else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, ph ? 95 : 90, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
  $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px';
  const cm = CTLM(), cl = $('ctl'); cl.classList.toggle('c1', cm === 1); cl.classList.toggle('c2', cm === 2);
  // pedals sit in the bottom-right corner; the action wheel moves up to sit on top of them
@@ -4151,7 +4164,7 @@ function vpSize() { const vv = window.visualViewport, ws = [innerWidth, document
 function resize() {
  const [iw, ih] = vpSize(), a = $('app'); ROT = ih > iw; W = ROT ? ih : iw; H = ROT ? iw : ih;
  a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = ROT ? `translateX(${iw}px) rotate(90deg)` : ''; a.classList.toggle('rot', ROT); a.classList.toggle('short', H < 520);
- a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
+ a.classList.toggle('tab', M.min(iw, ih) >= 600 && !!(AS_TAB || matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window)); a.style.setProperty('--vh', H / 100 + 'px'); requestAnimationFrame(() => typeof fitTitle === 'function' && fitTitle());
  const LK = window.JSS_DEV && JSS_DEV.lock, base = LK ? JSS_DEV.dpr : M.min(window.devicePixelRatio || 1, IS_PC ? (WEAK ? 1.25 : 2) : IS_TAB ? 1.5 : 1.2); DPR = +(base * RS).toFixed(3); if (S.set.q === 1) DPR = M.min(DPR, 1); if (S.set.q >= 2) DPR = base; if (!IS_PC && S.set.q < 2 && (() => { try { return G && G.demo } catch (e) { return false } })()) DPR = M.min(DPR, 1);   // phones and tablets: the attract match behind the menu draws at a lower resolution, so the menu stays smooth
  // only rebuild the drawing surface when the size or sharpness really changed: setting a canvas size, even to the same value,
  // blanks it, and iPad Safari reports many tiny viewport changes (that was the flicker, and the churn could crash it)
@@ -4211,7 +4224,7 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null } if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
+ if (S.set.fps) { fpsN++; fpsT += raw; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:absolute;left:50%;bottom:4px;z-index:50;font:12px monospace;color:#0f0;background:#000a;padding:2px 6px;transform:translateX(-50%);pointer-events:none'; $('app').appendChild(fpsEl) } fpsEl.textContent = M.round(fpsN / fpsT) + ' fps · Q' + QL + ' · ' + RD.info.render.calls + ' calls · ' + (RD.info.render.triangles / 1000 | 0) + 'k tris'; if ((fpsV = (fpsV + 1) % 6) === 1) try { fpsM = vram() } catch (e) { fpsM = null } if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB (pics ' + fpsM.tex + ', shapes ' + fpsM.geo + ', screen ' + fpsM.screen + ')'; fpsN = fpsT = 0 } } else if (fpsEl) { fpsEl.remove(); fpsEl = null }
 }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;

@@ -15,6 +15,7 @@ let R = null, scene, cam, turn, key, glowL, shadowPlane;
 // a failed start or a draw error is not final: try again every few seconds, a handful of times
 let w3tries = 0; setInterval(() => { if (W3.fail && w3tries < 8) { w3tries++; W3.fail = 0 } }, 4000);
 
+const LITE = (() => { try { const D = window.JSS_DEV; return !!(D && (D.tab || D.phone || D.ios)) || matchMedia('(pointer:coarse)').matches } catch (e) { return false } })();
 function boot() {
   // asleep (W3.sleep): wake the SAME context rather than making a new one - browsers allow about 16 live WebGL contexts and drop the
   // oldest (the game's own 3D view) past that, which crashed Scrap City on Jacob's PC. Draws wait until the restore lands.
@@ -23,7 +24,7 @@ function boot() {
   if (!R) {
   try {
     const cv = document.createElement('canvas');
-    R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: true});
+    R = new THREE.WebGLRenderer({canvas: cv, antialias: !LITE, alpha: true, preserveDrawingBuffer: true});   // phones and tablets: no edge-smoothing buffers on this second view
   } catch (e) { R = null; W3.fail = 1; return false }
   // if the browser drops the 3D context (too many tabs, GPU reset), keep the page alive and let it come back
   R.domElement.addEventListener('webglcontextlost', ev => { ev.preventDefault(); W3.down = 1; if (!W3.asleep) W3.lost = 1 }, false);   // a context put to sleep on purpose isn't "lost"
@@ -37,7 +38,7 @@ function boot() {
   scene.environmentIntensity = 1.0;
   cam = new THREE.PerspectiveCamera(26, 1, .1, 100);
   key = new THREE.DirectionalLight(0xffffff, 2.7); key.position.set(4, 8, 5); key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, {left: -5, right: 5, top: 5, bottom: -5});
+  key.shadow.mapSize.set(LITE ? 512 : 1024, LITE ? 512 : 1024); Object.assign(key.shadow.camera, {left: -5, right: 5, top: 5, bottom: -5});
   key.shadow.radius = 5; key.shadow.bias = -.0006; scene.add(key);
   const rim = new THREE.DirectionalLight(0x9db8ff, 1.3); rim.position.set(-6, 3, -5); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xffe2cc, 1.1); fill.position.set(-3, 3, 6); scene.add(fill);

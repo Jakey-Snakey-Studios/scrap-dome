@@ -50,9 +50,11 @@ function recordsHTML() {
  return `<div class="recs"><div class="rcol">${col(R1)}</div><div class="rcol">${col(R2)}</div></div>` }
 function trophyHTML() {
  const got = S.troph || [];
- const rows = TROPH.map(t => { const has = got.includes(t[0]), rdy = !has && t[3]();
+ const ord = [...TROPH].sort((a, b) => { const r = t => got.includes(t[0]) ? 2 : t[3]() ? 0 : 1; return r(a) - r(b) });
+ const rows = ord.map(t => { const has = got.includes(t[0]), rdy = !has && t[3]();
   return `<div class="trow${has ? ' got' : rdy ? ' rdy' : ''}"><div class="tic">${has ? '★' : rdy ? '!' : '☆'}</div><div class="ttx"><b>${t[1]}</b><span>${t[2]}</span></div><div class="tpr">${has ? '<span class="mut">Claimed</span>' : rdy ? `<button class="btn" data-tr="${t[0]}">Claim ${fmt(t[4])}</button>` : `<span class="mut">${t[5]()}</span><span class="tcash">${fmt(t[4])}</span>`}</div></div>` }).join('');
- return `<p class="tsum"><b>${got.length}/${TROPH.length}</b> Trophies Claimed</p><div class="tlist">${rows}</div>` }
+ const nr = trReady();
+ return `<p class="tsum"><b>${got.length}/${TROPH.length}</b> Claimed${nr ? ` · <b class="trdy">${nr} Ready To Claim</b>` : ''}</p><div class="tlist">${rows}</div>` }
 function trophies() {
  const n = trReady();
  modal(`<h2>Records And Trophies</h2><div class="stabs" role="tablist"><button data-rtab="tro" role="tab" aria-selected="${rtab === 'tro'}" class="${rtab === 'tro' ? 'on' : ''}">Trophies${n ? ' <em class="tdot">' + n + '</em>' : ''}</button><button data-rtab="rec" role="tab" aria-selected="${rtab === 'rec'}" class="${rtab === 'rec' ? 'on' : ''}">Records</button></div>${rtab === 'rec' ? recordsHTML() : trophyHTML()}`) }
