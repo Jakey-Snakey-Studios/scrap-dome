@@ -45,7 +45,7 @@ async function warmUp() {
  $('ldI').style.width = '100%'; $('ldT').textContent = 'Ready'; await wait(90); HOLD = 0; last = performance.now(); hideLoad() }
 // a quick dip to black between menus and matches
 function veil(fn) { const v = $('veil'); v.classList.add('on'); setTimeout(() => { try { fn() } finally { requestAnimationFrame(() => requestAnimationFrame(() => v.classList.remove('on'))) } }, 230) }
-function modal(h) { $('mBody').innerHTML = h; $('sModal').classList.remove('hide') }
+function modal(h) { const b = $('mBody'), m = $('sModal'), h0 = b.querySelector('h2'), was = m.classList.contains('hide') ? '' : h0 ? h0.textContent : ''; b.innerHTML = h; const h1 = b.querySelector('h2'); if (!was || !h1 || h1.textContent !== was) b.scrollTop = 0; m.classList.remove('hide') }   // a new page opens at its top; a page that redraws itself (a setting picked) keeps its place
 $('mClose').onclick = () => { sfx.click(); $('sModal').classList.add('hide'); if (paused && G && !G.demo) $('sPause').classList.remove('hide') };
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; audio(); sfx.click(); const g = b.dataset.go; if (g === 'title') toTitle(); else if (g === 'career') career(); else if (g === 'quick') quick(); else if (g === 'arcade') arcade(); else if (g === 'city') startCity(); else if (g === 'garage') garage(); else if (g === 'settings') settings() });
 function toTitle() {
@@ -167,7 +167,7 @@ function carPage() {
  $('gPg').textContent = (gPage + 1) + '/' + pages; $('gPrev').disabled = gPage === 0; $('gNext').disabled = gPage >= pages - 1; thumbs() }
 addEventListener('resize', () => { if (garOn && gTab === 'cars') setTimeout(carPage, 120) });
 let thumbQ = [];
-function thumbs() { thumbQ = [...$('gBody').querySelectorAll('canvas[data-th]')] }
+function thumbs() { thumbQ = [...$('gBody').querySelectorAll('canvas[data-th]')]; if (!IS_PC) thumbStep() }   // flat cards draw at once, not on the next 3D frame
 // garage and arcade thumbnails are drawn once and kept, so paging through the cars is instant
 const THC = new Map(), thKey = (k, o) => k + '|' + JSON.stringify(o);
 function thumbMake(k, o) { const c = document.createElement('canvas'); c.width = 200; c.height = 96; if (!W3.ready(o) || !W3.draw(c.getContext('2d'), 200, 96, o, {yaw: -2.4, fit: 1, bloom: false})) return null; THC.set(thKey(k, o), c); return c }
@@ -226,7 +226,7 @@ function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w 
  if (aPage < 0 || aPage >= pages) aPage = M.floor(M.max(0, IDS.indexOf(aSel)) / per); box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
  W3.preload((IS_PC ? IDS.slice(aPage * per, aPage * per + per).concat([aSel]) : [aSel]).map(i => CARS[i].name));
  box.innerHTML = IDS.slice(aPage * per, aPage * per + per).map(k => { const rr = S.arc[k] || {}; return `<button class="ct ${k === aSel ? 'on' : ''}" data-a="${k}"><canvas width="200" height="96" data-th="${k}"></canvas><b>${CARS[k].name}</b><em class="own" style="color:${spOf(k)[4]}">${S.ff[k] ? '★ ' : ''}${rr.w ? '🏆 ' + rr.w + ' · ' : ''}${spOf(k)[5]}</em></button>` }).join('');
- $('aPg').textContent = (aPage + 1) + '/' + pages; $('aPrev').disabled = aPage === 0; $('aNext').disabled = aPage >= pages - 1; thumbQ = [...box.querySelectorAll('canvas[data-th]')] }
+ $('aPg').textContent = (aPage + 1) + '/' + pages; $('aPrev').disabled = aPage === 0; $('aNext').disabled = aPage >= pages - 1; thumbQ = [...box.querySelectorAll('canvas[data-th]')]; if (!IS_PC) thumbStep() }
 $('aCars').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; sfx.click(); aSel = +b.dataset.a; aYaw = YAW0; S.arcSel = aSel; save(); arcDraw() };
 $('aPrev').onclick = () => { sfx.click(); aPage--; arcPage() }; $('aNext').onclick = () => { sfx.click(); aPage++; arcPage() };
 $('aGo').onclick = () => { audio(); sfx.click(); quick(1) };

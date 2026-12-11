@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.12.7 — 2026-12-11 · iPad Mini Full Pass, Part 2
+- Garage and Arcade on phones and tablets: the drawn car cards appear as soon as the page opens (they waited for the next 3D frame, so they could show up blank).
+- Settings, Trophies and Story open at the top of their list every time (they kept the last page's scroll position, so Trophies could open halfway down).
+- Tablets: Settings, Trophies and Story use bigger text and buttons, the Settings box is wider, and the keyboard help is hidden.
+- The Settings tabs stay at the top while the list scrolls, with the title scrolling away instead of sitting behind them.
+
 ## 0.12.6 — 2026-12-11 · iPad Mini Full Pass, Part 1
 - Graphics memory on phones and tablets: the game's main 3D view and the garage view no longer keep edge-smoothing buffers (about 45 MB on the iPad mini). The garage view's shadow is a quarter of the size.
 - Graphics memory on phones and tablets: the shrunk car pictures are kept as plain bitmaps instead of drawing canvases, which Safari counts against its own canvas memory limit.
