@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.12.5 — 2026-12-11 · iPad Mini Garage, Surest Route
+- Phones and tablets: the garage and Arcade car lists show flat drawn cards (the car's shape in its paint colour) instead of live 3D thumbnails. Only the one car on show is drawn in 3D, so the garage never holds more than one car on the graphics card.
+- Phones and tablets: the match behind the menu stops while you're in the garage or Arcade, so the two 3D views never run at once. It starts again when you go back to the title.
+- Phones and tablets: the garage loads only the car on show, not the whole page of cars.
+
 ## 0.12.4 — 2026-12-11 · iPad Mini Garage Fix
 - Fixed the garage crash on the iPad mini. The garage's 3D view now holds one car at a time on phones and tablets: each thumbnail's car is let go as soon as it is drawn, and the big view lets the last car go when you pick another. Before, every car it drew stayed on the graphics card.
 - Thumbnails draw one a frame on phones and tablets, into a corner of the garage view instead of resizing it (two resizes a frame made the iPad set up its drawing memory again each time).

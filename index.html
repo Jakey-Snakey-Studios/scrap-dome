@@ -616,7 +616,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.4';
+const VERSION = '0.12.5';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -3748,7 +3748,8 @@ const gObj = i => { const u0 = S.up[i], cs = S.cos[i], ff = S.ff[i] && S.owned[i
 const AU = {engine: 2, armor: 2, tires: 2, spikes: 1, exhaust: 2, susp: 2, guns: 2, rockets: 0, special: 2, turbo: 2};
 const aObj = i => { const u = lookCap(i, visUp(AU, S.sv[i], S.ff[i])); return {name: CARS[i].name, look: S.ff[i] ? ffLook(i) : look(S.cos[i]), up: {engine: u.engine, tires: u.tires, armor: u.armor, exhaust: u.exhaust, guns: 2, susp: u.susp}, vis: {tb: 2}, gun: 'mini', lo: loOf(i), kit: null, idx: 7} };
 const svHtml = i => `<span class="svg">${SVK.map((k, n) => `<span title="${k[2]}"><b style="color:${k[1]}">${k[0]}</b><i><u style="width:${S.sv[i][n]}%;background:${k[1]}"></u><em></em></i></span>`).join('')}</span>` + (S.ff[i] ? `<b class="ffb" style="color:${spOf(i)[4]}">★ Final Form</b>` : '');
-function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); gSel = S.car; gYaw = YAW0; gPage = -1; show('sGar'); garOn = 1; gTabDraw() }
+function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); if (!IS_PC && G && G.demo) { loadTok++; clearMatch() }   // phones and tablets: stop the match behind the menu while the garage's own 3D view is up (the title starts it again)
+ gSel = S.car; gYaw = YAW0; gPage = -1; show('sGar'); garOn = 1; gTabDraw() }
 $('gBack').onclick = () => { sfx.click(); garOn = 0; if (gBack === 'res' && G) { show('sRes') } else toTitle() };
 $('gBody').addEventListener('input', e => { if (e.target.classList.contains('gearsR')) { S.set.gears = +e.target.value; const v = e.target.parentNode.querySelector('.gearV') || e.target.previousElementSibling.querySelector('.gearV'); if (v) v.textContent = e.target.value; return } if (e.target.id !== 'gRpm') return; S.set.rpmM = +e.target.value / 1000; $('gRpmV').textContent = (+e.target.value).toLocaleString('en-CA') + ($('gRpmV').closest('.rdial') ? ' RPM' : '') });
 $('gBody').addEventListener('change', e => { if (e.target.id === 'gRpm' || e.target.classList.contains('gearsR')) save() });
@@ -3816,7 +3817,7 @@ function carPage() {
  const tw = sh ? 104 : 128, th = sh ? 74 : 96, cols = M.max(2, M.floor((w + 6) / (tw + 6))), rows = M.max(1, M.floor((h + 6) / (th + 6))); gPer = cols * rows;
  const pages = M.ceil(IDS.length / gPer); if (gPage < 0 || gPage >= pages) gPage = M.floor(M.max(0, IDS.indexOf(gSel)) / gPer); gPage = clamp(gPage, 0, pages - 1);
  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
- const list = IDS.slice(gPage * gPer, gPage * gPer + gPer); W3.preload(list.concat([gSel]).map(i => CARS[i].name));   // only the page on show: the whole fleet is too much for an iPad
+ const list = IDS.slice(gPage * gPer, gPage * gPer + gPer); W3.preload((IS_PC ? list.concat([gSel]) : [gSel]).map(i => CARS[i].name));   // only the page on show: the whole fleet is too much for an iPad
  box.innerHTML = list.map(k => { const c = CARS[k]; return `<button class="ct ${k === gSel ? 'on' : ''} ${S.owned[k] ? '' : 'lock'}" data-c="${k}"><canvas width="200" height="96" data-th="${k}"></canvas><b>${c.name}</b><em class="${S.owned[k] ? 'own' : ''}">${S.owned[k] ? (k === S.car ? 'Driving' : 'Owned') : fmt(c.price)}</em></button>` }).join('');
  $('gPg').textContent = (gPage + 1) + '/' + pages; $('gPrev').disabled = gPage === 0; $('gNext').disabled = gPage >= pages - 1; thumbs() }
 addEventListener('resize', () => { if (garOn && gTab === 'cars') setTimeout(carPage, 120) });
@@ -3826,7 +3827,18 @@ function thumbs() { thumbQ = [...$('gBody').querySelectorAll('canvas[data-th]')]
 const THC = new Map(), thKey = (k, o) => k + '|' + JSON.stringify(o);
 function thumbMake(k, o) { const c = document.createElement('canvas'); c.width = 200; c.height = 96; if (!W3.ready(o) || !W3.draw(c.getContext('2d'), 200, 96, o, {yaw: -2.4, fit: 1, bloom: false})) return null; THC.set(thKey(k, o), c); return c }
 // phones and tablets draw one new thumbnail a frame (0.12.4), so the garage never has more than one extra car on the graphics card
-function thumbStep(n = 0) { if (!thumbQ.length || !(garOn || arcOn)) return; const cvs = thumbQ[0], k = +cvs.dataset.th; const o = arcOn ? aObj(k) : gObj(k); let hit = THC.get(thKey(k, o)); if (!hit && (IS_PC || !n) && W3.ready(o)) { n++; hit = thumbMake(k, o) }
+// phones and tablets (0.12.5): flat drawn cards instead of 3D thumbnails, so the garage never puts more than the one car on show
+// on the graphics card. 3D thumbnails crashed the iPad mini in the garage.
+function flatThumb(cvs, k) { const g = cvs.getContext('2d'), W = 200, H = 96, c = CARS[k], col = ((S.cos && S.cos[k]) || cos0(k)).paint || '#c8332a';
+ const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a2d33'); bg.addColorStop(1, '#121316'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+ g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(100, 78, 74, 8, 0, 0, M.PI * 2); g.fill();
+ const L = c.L ? M.min(1.15, M.max(.8, c.L / 2.6)) : 1, x0 = 100 - 70 * L, x1 = 100 + 70 * L, y = 70;
+ const body = g.createLinearGradient(0, 38, 0, y); body.addColorStop(0, col); body.addColorStop(1, '#000'); g.fillStyle = col; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, 52); g.quadraticCurveTo(x0 + 6, 44, x0 + 24 * L, 44); g.lineTo(x0 + 48 * L, 44); g.lineTo(x0 + 66 * L, 30); g.lineTo(x1 - 50 * L, 30); g.lineTo(x1 - 30 * L, 44); g.lineTo(x1 - 6, 46); g.quadraticCurveTo(x1, 50, x1, 58); g.lineTo(x1, y); g.closePath(); g.fill();
+ g.globalAlpha = .45; g.fillStyle = body; g.fill(); g.globalAlpha = 1;
+ g.fillStyle = 'rgba(160,200,230,.55)'; g.beginPath(); g.moveTo(x0 + 54 * L, 44); g.lineTo(x0 + 68 * L, 33); g.lineTo(x1 - 52 * L, 33); g.lineTo(x1 - 36 * L, 44); g.closePath(); g.fill();
+ for (const wx of [x0 + 26 * L, x1 - 26 * L]) { g.fillStyle = '#0b0b0c'; g.beginPath(); g.arc(wx, y, 12, 0, M.PI * 2); g.fill(); g.fillStyle = '#9aa0a8'; g.beginPath(); g.arc(wx, y, 5, 0, M.PI * 2); g.fill() } }
+function thumbStep(n = 0) { if (!IS_PC) { for (const cvs of thumbQ) try { flatThumb(cvs, +cvs.dataset.th) } catch (e) {} thumbQ = []; return }
+ if (!thumbQ.length || !(garOn || arcOn)) return; const cvs = thumbQ[0], k = +cvs.dataset.th; const o = arcOn ? aObj(k) : gObj(k); let hit = THC.get(thKey(k, o)); if (!hit && (IS_PC || !n) && W3.ready(o)) { n++; hit = thumbMake(k, o) }
  if (hit) { const g2 = cvs.getContext('2d'); g2.clearRect(0, 0, 200, 96); g2.drawImage(hit, 0, 0); thumbQ.shift(); if (thumbQ.length) thumbStep(n) } else { thumbQ.push(thumbQ.shift()) } }
 // start-up: everything loads behind the load screen (parts, skies, the cars on the first garage page with their thumbnails,
 // the arena behind the menu), then the menu fades in ready to go. The rest of the cars load quietly afterwards.
@@ -3859,7 +3871,7 @@ function garDraw(dt) {
 
 // ---------- arcade: every car, fully kitted, scores not cash ----------
 let arcOn = 0, aSel = 0, aPage = -1, aYaw = YAW0;
-function arcade() { aSel = S.arcSel ?? S.car; aYaw = YAW0; show('sArc'); arcOn = 1; arcDraw() }
+function arcade() { if (!IS_PC && G && G.demo) { loadTok++; clearMatch() } aSel = S.arcSel ?? S.car; aYaw = YAW0; show('sArc'); arcOn = 1; arcDraw() }
 function arcDraw() { const i = aSel, sp = spOf(i), p = phys(i, AU, S.sv[i]), row = (n, v, mx) => `<div class="st">${n}<i><u style="width:${clamp(v / mx, 0, 1) * 100}%"></u></i></div>`;
  $('aName').innerHTML = `<span class="cls"${CARS[i].prem ? ' style="background:#ffb000;color:#16181b"' : ''}>${CARS[i].prem ? 'Premium' : CLASS(i)}</span>${CARS[i].name}`; $('aBlurb').innerHTML = `<b style="color:${sp[4]}">${sp[1]}</b> · ${sp[2]}`; $('aSv').innerHTML = svHtml(i);
  $('aStats').innerHTML = row('Speed', p.vmax, 42) + row('Pull', p.acc, 26) + row('Armour', p.hp, 880) + row('Grip', p.grip, 1.8) + row('Weight', p.mass, 4200) + row('Recharge', 14 - sp[3] * p.sp, 10);
@@ -3867,7 +3879,7 @@ function arcDraw() { const i = aSel, sp = spOf(i), p = phys(i, AU, S.sv[i]), row
 function arcPage() { const box = $('aCars'), r = box.getBoundingClientRect(), w = ROT ? r.height : r.width, h = ROT ? r.width : r.height, sh = $('app').classList.contains('short');
  const tw = sh ? 104 : 128, th = sh ? 74 : 96, cols = M.max(2, M.floor((w + 6) / (tw + 6))), rows = M.max(1, M.floor((h + 6) / (th + 6))), per = cols * rows, pages = M.ceil(IDS.length / per);
  if (aPage < 0 || aPage >= pages) aPage = M.floor(M.max(0, IDS.indexOf(aSel)) / per); box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
- W3.preload(IDS.slice(aPage * per, aPage * per + per).concat([aSel]).map(i => CARS[i].name));
+ W3.preload((IS_PC ? IDS.slice(aPage * per, aPage * per + per).concat([aSel]) : [aSel]).map(i => CARS[i].name));
  box.innerHTML = IDS.slice(aPage * per, aPage * per + per).map(k => { const rr = S.arc[k] || {}; return `<button class="ct ${k === aSel ? 'on' : ''}" data-a="${k}"><canvas width="200" height="96" data-th="${k}"></canvas><b>${CARS[k].name}</b><em class="own" style="color:${spOf(k)[4]}">${S.ff[k] ? '★ ' : ''}${rr.w ? '🏆 ' + rr.w + ' · ' : ''}${spOf(k)[5]}</em></button>` }).join('');
  $('aPg').textContent = (aPage + 1) + '/' + pages; $('aPrev').disabled = aPage === 0; $('aNext').disabled = aPage >= pages - 1; thumbQ = [...box.querySelectorAll('canvas[data-th]')] }
 $('aCars').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; sfx.click(); aSel = +b.dataset.a; aYaw = YAW0; S.arcSel = aSel; save(); arcDraw() };
