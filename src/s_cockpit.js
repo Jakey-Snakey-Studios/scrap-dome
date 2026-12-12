@@ -2,6 +2,10 @@
 // Jakey asked for an inside view. Three shared interiors from the studio kit (Game Assets/Models/Car Interiors):
 // sedan, sports and truck. Each car picks one by type, and it is stretched to the car's width and roof height.
 // The kit's origin is the driver's eye, the kit faces +Z and the driver sits on the left (see that folder's CREDITS.txt).
+// cabin materials take the sun and sky but only a tenth of point and spot lights: the arena's coloured pickup and neon glows
+// used to flood the dash green or orange whenever you drove past one
+const KP_CHUNK = THREE.ShaderChunk.lights_fragment_begin.replace('getPointLightInfo( pointLight, geometryPosition, directLight );', '$& directLight.color *= .1;').replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', '$& directLight.color *= .1;');
+function kpDim(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', KP_CHUNK) }; m.customProgramCacheKey = () => 'kpdim'; m.needsUpdate = true }
 const KP = {src: {}, pend: {}, fail: {}, inst: null, kind: '', car: null, q0: null, axis: new THREE.Vector3(), on: 0};
 const KP_TRUCK = new Set(['Brick', 'Mule', 'Hook', 'Bulldog', 'Garbage King', 'Warhorse', 'Landlord', 'Goat', 'Nomad', 'Boulder', 'Soccer Mom', 'Carpool']);
 const KP_SPORT = new Set(['Stinger', 'Dune Bug', 'Switchblade', 'Rattler', 'Fang', 'Whiplash', 'Deuce', 'Blackjack', 'Hellfire', 'Voidrunner', 'Comet', 'Rocket Sled', 'Phantom', 'Mullet']);
@@ -14,11 +18,11 @@ function ckLoad(k) {
    o.material = [].concat(o.material).map(m => {
     // the cabin's light and shadow are baked in Blender (sky through the glass, shade under the roof): draw it exactly as baked
     if (/^KIT_Baked/.test(m.name)) { const b = new THREE.MeshBasicMaterial({map: m.map, name: m.name}); if (b.map) b.map.colorSpace = THREE.SRGBColorSpace; return b }
-    if (/^(KIT_Paint|car-body)/.test(m.name)) { m.userData.paint = 1; m.envMapIntensity = .6; return m }
+    if (/^(KIT_Paint|car-body)/.test(m.name)) { m.userData.paint = 1; m.envMapIntensity = .6; kpDim(m); return m }
     // real materials from Blender (leather, dash, headliner, trim) with baked contact shadows (aoMap): lit like the rest of the scene,
     // reflections kept low so arena glows don't paint the cabin, and a little self-light so it reads under the roof
-    if (/^KIT_(Leather|Dash|Headliner|Trim|Screen|T_)/.test(m.name)) { m.envMapIntensity = /Trim/.test(m.name) ? .5 : .18; m.aoMapIntensity = 1; if (!/Trim/.test(m.name)) { m.metalness = 0; m.metalnessMap = null } const scr = /Screen/.test(m.name); if (m.map) { m.emissiveMap = m.map; m.emissive = m.color.clone() } else m.emissive = m.color.clone(); m.color.multiplyScalar(scr ? .5 : .45); m.emissiveIntensity = scr ? .8 : .42; return m }   /* half self-lit: coloured arena glows (pickups, neon) can only nudge the cabin, not flood it */
-    m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.4); if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff) } else m.emissive = m.color.clone(); m.emissiveIntensity = .45; return m });   /* unbaked shell parts (truck cab): mostly self-lit, so arena glows don't tint them */
+    if (/^KIT_(Leather|Dash|Headliner|Trim|Screen|T_)/.test(m.name)) { m.envMapIntensity = /Trim/.test(m.name) ? .5 : .18; m.aoMapIntensity = 1; if (!/Trim/.test(m.name)) { m.metalness = 0; m.metalnessMap = null } const scr = /Screen/.test(m.name); if (m.map) { m.emissiveMap = m.map; m.emissive = m.color.clone() } else m.emissive = m.color.clone(); m.color.multiplyScalar(scr ? .6 : .8); m.emissiveIntensity = scr ? .7 : .2; kpDim(m); return m }   /* half self-lit: coloured arena glows (pickups, neon) can only nudge the cabin, not flood it */
+    m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.7); if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff) } else m.emissive = m.color.clone(); m.emissiveIntensity = .25; kpDim(m); return m });   /* unbaked shell parts (truck cab): mostly self-lit, so arena glows don't tint them */
    if (o.material.length === 1) o.material = o.material[0] });
   const cab = r.getObjectByName(P + '_Cabin'), wh = r.getObjectByName(P + '_Wheel'), b = new THREE.Box3().setFromObject(r);
   KP.src[k] = {root: r, wheel: wh, q0: wh ? wh.quaternion.clone() : null, axis: wh ? new THREE.Vector3(...(wh.userData.spinAxis || [0, 0, -1])).normalize() : null,
@@ -31,7 +35,7 @@ function ckFit(c) {
   const sw = clamp(2 * c.Wd / s.w, .82, 1.22), sh = clamp(c.Hh / (s.eye + s.top), .8, 1.25);
   r.rotation.set(0, M.PI / 2, 0); r.scale.set(sw, sh, sw); r.position.set(-c.L * .04, s.eye * sh, -s.dx * sw);
   const col = new THREE.Color(c.col || '#888'); r.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.paint) m.color.copy(col) }) }
- KP.inst.visible = true; if (c.md && c.md.body) c.md.body.visible = false; KP.on = 1; return true }
+ KP.inst.visible = true; if (c.md && c.md.body) c.md.body.visible = false; KP.on = 1; try { kpGauges(k) } catch (e) { s.disp = null } return true }
 function ckOff() { if (KP.car) { if (KP.car.md && KP.car.md.body) KP.car.md.body.visible = true; if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
 const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckUp = new THREE.Vector3(0, 1, 0);
 function ckCam(c, dt) {
@@ -42,4 +46,63 @@ function ckCam(c, dt) {
  const yaw = -M.PI / 2 + clamp(camAdj.orb, -1.3, 1.3); _ckQ2.setFromEuler(_ckE.set(-.06, yaw, 0, 'YXZ')); _ckQ.multiply(_ckQ2);
  CAM.position.copy(_ckV); CAM.quaternion.copy(_ckQ); cam.x = _ckV.x; cam.y = _ckV.y; cam.z = _ckV.z;
  _ckV.set(0, 0, -20).applyQuaternion(_ckQ); cam.lx = cam.x + _ckV.x; cam.ly = cam.y + _ckV.y; cam.lz = cam.z + _ckV.z;
+ try { kpDraw(c, dt) } catch (e) {}
  const v = M.hypot(c.vx, c.vz); CAM.fov = lerp(CAM.fov, 74 + M.min(8, v * .15) + (c.boost ? 5 : 0), M.min(1, dt * 3)) }
+
+// ================= LIVE GAUGES AND CENTRE SCREEN (Dec 12, 2026) =================
+// Jacob: "work on the working gauges and center console screens since he'll ask for that too".
+// Each cabin's real gauge cluster and dash screen are found by casting rays from the driver's eye at where they sit in that cabin;
+// the flat panel hit is measured and a live display is laid exactly over it. Drawn into small canvases ~15 times a second.
+const KP_DISP = { // direction from the eye (kit space: +Z forward, +X the driver's left), per cabin: [cluster, screen]
+ sports: [[.009, -.368, 1], [-.616, -.358, 1]], sedan: [[0, -.355, 1], [-.42, -.385, 1]], truck: [[0, -.3, 1], [-.68, -.4, 1]]};
+const KP_MAX = [[.34, .15, .82], [.26, .19, 0]];   // [max width, max height, at least this share of the max (the cluster covers the printed gauges)]   // cluster, screen: never bigger than a real one
+function kpPanel(root, dir, cap) {
+ const mesh = []; root.traverse(o => { if (o.isMesh && (/_Cabin(_\d+)?$/.test(o.name) || (o.parent && /_Cabin$/.test(o.parent.name)))) mesh.push(o) }); if (!mesh.length) return null;
+ root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert();
+ const rc = new THREE.Raycaster(), O = new THREE.Vector3(), d = new THREE.Vector3(...dir).normalize();
+ rc.set(O.set(0, 0, 0).applyMatrix4(root.matrixWorld), d.clone().transformDirection(root.matrixWorld));
+ const h = rc.intersectObjects(mesh, false)[0]; if (!h || !h.face) return null;
+ const P = h.point.clone().applyMatrix4(inv), N = h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(inv).normalize();
+ if (N.dot(d) > 0) N.negate();
+ const U = new THREE.Vector3(0, 1, 0).sub(N.clone().multiplyScalar(N.y)).normalize(), R = new THREE.Vector3().crossVectors(U, N).normalize();
+ // grow along the panel's own plane until the surface bends away or ends
+ const on = (q) => { const w = q.clone().applyMatrix4(root.matrixWorld); rc.set(O.set(0, 0, 0).applyMatrix4(root.matrixWorld), w.sub(rc.ray.origin).normalize()); const g = rc.intersectObjects(mesh, false)[0]; if (!g || !g.face) return false;
+  const gp = g.point.clone().applyMatrix4(inv), gn = g.face.normal.clone().transformDirection(g.object.matrixWorld).transformDirection(inv).normalize(); return Math.abs(gn.dot(N)) > .97 && Math.abs(gp.clone().sub(P).dot(N)) < .006 };
+ const reach = (ax) => { let e = 0; for (let s = .01; s < .3; s += .01) { if (!on(P.clone().addScaledVector(ax, s))) break; e = s } return e };
+ const r1 = reach(R), r0 = reach(R.clone().negate()), u1 = reach(U), u0 = reach(U.clone().negate());
+ let w = (r0 + r1) * .94, ht = (u0 + u1) * .94; if (w < .05 || ht < .03) return null; if (cap) { w = M.min(M.max(w, cap[0] * (cap[2] || 0)), cap[0]); ht = M.min(M.max(ht, cap[1] * (cap[2] || 0)), cap[1]) }
+ const C = (cap && (r0 + r1) * .94 > cap[0] ? P.clone() : P.clone().addScaledVector(R, (r1 - r0) / 2)).addScaledVector(U, cap && (u0 + u1) * .94 > cap[1] ? 0 : (u1 - u0) / 2).addScaledVector(N, .003);
+ return {C, N, U, R, w, h: ht} }
+function kpDisplay(root, pn, cw) {
+ const ch = M.max(64, M.round(cw * pn.h / pn.w)), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+ const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+ const m = new THREE.Mesh(new THREE.PlaneGeometry(pn.w, pn.h), new THREE.MeshBasicMaterial({map: t, polygonOffset: true, polygonOffsetFactor: -4, toneMapped: false}));
+ m.matrix.makeBasis(pn.R, pn.U, pn.N).setPosition(pn.C); m.matrixAutoUpdate = false; m.renderOrder = 2; m.frustumCulled = false; root.add(m);
+ return {cv, g: cv.getContext('2d'), t, m} }
+function kpGauges(k) { const s = KP.src[k]; if (!s || s.disp !== undefined) return; s.disp = null; const D = KP_DISP[k]; if (!D) return;
+ const cl = kpPanel(s.root, D[0], KP_MAX[0]), sc = kpPanel(s.root, D[1], KP_MAX[1]); s.disp = {cl: cl && kpDisplay(s.root, cl, 512), sc: sc && kpDisplay(s.root, sc, 384), t: 0} }
+function kpDial(g, x, y, r, f, lab, max, step, red) { // f 0..1 along a 240 degree sweep
+ const a0 = M.PI * .75, a1 = M.PI * 2.25; g.lineWidth = r * .05; g.strokeStyle = '#2b3340'; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
+ if (red) { g.strokeStyle = '#d42a1e'; g.beginPath(); g.arc(x, y, r, a0 + (a1 - a0) * red, a1); g.stroke() }
+ g.strokeStyle = '#7fd8ff'; g.lineWidth = r * .07; g.beginPath(); g.arc(x, y, r, a0, a0 + (a1 - a0) * f); g.stroke();
+ g.fillStyle = '#c8d4e0'; g.font = `600 ${M.round(r * .17)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+ for (let v = 0; v <= max; v += step) { const a = a0 + (a1 - a0) * v / max; g.fillText(v, x + M.cos(a) * r * .74, y + M.sin(a) * r * .74) }
+ const a = a0 + (a1 - a0) * f; g.strokeStyle = '#ff5a3a'; g.lineWidth = r * .045; g.beginPath(); g.moveTo(x - M.cos(a) * r * .12, y - M.sin(a) * r * .12); g.lineTo(x + M.cos(a) * r * .92, y + M.sin(a) * r * .92); g.stroke();
+ g.fillStyle = '#0d1116'; g.beginPath(); g.arc(x, y, r * .1, 0, 7); g.fill(); g.fillStyle = '#7d8a99'; g.font = `600 ${M.round(r * .13)}px system-ui,sans-serif`; g.fillText(lab, x, y + r * .42) }
+function kpDraw(c, dt) {
+ const s = KP.src[KP.kind]; if (!s || !s.disp) return; const d = s.disp; d.t -= dt; if (d.t > 0) return; d.t = 1 / 15;
+ const v = M.hypot(c.vx, c.vz), kmh = v * 3.6, e = engRpm(v, c.thr || 0, c.boost || 0), top = M.max(120, M.ceil((c.spMax || 40) * 3.6 * 1.25 / 40) * 40);
+ if (d.cl) { const {g, cv, t} = d.cl, W = cv.width, H = cv.height, r = M.min(H * .42, W * .2);
+  g.fillStyle = '#05070a'; g.fillRect(0, 0, W, H);
+  kpDial(g, W * .25, H * .52, r, M.min(1, kmh / top), 'km/h', top, top > 200 ? 40 : 20);
+  kpDial(g, W * .75, H * .52, r, M.min(1, e.rpm / 8000), 'x1000 rpm', 8, 1, .8);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = `700 ${M.round(H * .2)}px system-ui,sans-serif`; g.fillText(M.round(kmh), W * .5, H * .4);
+  g.fillStyle = '#ffd23f'; g.font = `800 ${M.round(H * .16)}px system-ui,sans-serif`; g.fillText((c.vx * M.cos(c.h) - c.vz * M.sin(c.h)) < -1 ? 'R' : v < .5 ? 'N' : String(e.gi + 1), W * .5, H * .64);
+  const bar = (y, f, col) => { g.fillStyle = '#1b222c'; g.fillRect(W * .4, y, W * .2, H * .045); g.fillStyle = col; g.fillRect(W * .4, y, W * .2 * clamp(f, 0, 1), H * .045) };
+  bar(H * .8, c.hp / (c.hpMax || 1), c.hp / (c.hpMax || 1) < .3 ? '#ff3a2a' : '#3fd26a'); bar(H * .87, (c.tank ?? 1) / ((c.ph && c.ph.tank) || 1), '#2fb4ff'); t.needsUpdate = true }
+ if (d.sc) { const {g, cv, t} = d.sc, W = cv.width, H = cv.height; g.fillStyle = '#06090d'; g.fillRect(0, 0, W, H);
+  const mini = document.getElementById('mini'); if (mini) { const sz = M.min(W, H) * .9; g.save(); g.beginPath(); g.arc(W / 2, H / 2, sz / 2, 0, 7); g.clip(); try { g.drawImage(mini, (W - sz) / 2, (H - sz) / 2, sz, sz) } catch (e) {} g.restore() }
+  g.strokeStyle = '#2fb4ff55'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, M.min(W, H) * .45, 0, 7); g.stroke();
+  g.fillStyle = '#7d8a99'; g.font = `600 ${M.round(H * .07)}px system-ui,sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('RADAR', W * .04, H * .04);
+  g.textAlign = 'right'; g.fillStyle = '#c8d4e0'; g.fillText(M.round(c.hp / (c.hpMax || 1) * 100) + '%', W * .96, H * .04); t.needsUpdate = true }
+}

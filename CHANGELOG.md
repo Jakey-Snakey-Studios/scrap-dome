@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.13.7 — 2026-12-12 · Working Gauges And Dash Screen
+- The cockpit's gauge cluster is live: a speedometer and rev counter with moving needles, digital speed, the gear (R, N, 1 and up), and armour and boost bars. It sits exactly over each cabin's own cluster (found from the driver's eye when the cabin loads) and covers the printed gauges.
+- The dash screen shows the live radar: the arena or city map with every car on it, plus your armour.
+- Both are small textures redrawn about 15 times a second, only while you are in Cockpit view.
+- Cabins now take the sun and sky but only a tenth of the arena's coloured point lights, so driving past a green pickup or neon no longer turns the dash green.
+
 ## 0.13.6 — 2026-12-12 · Full-Detail Cockpits
 - Jacob: "these interiors are so low resolution". The cockpits are rebuilt in Blender at full detail: the sedan and sports cabins come straight from the original models (no reduction, about 27k and 40k triangles), with real leather seats, a soft-touch dash and a fabric headliner (Poly Haven textures that stay sharp close up), and the truck is now a detailed pickup cab with modelled vents, buttons, stitching and a proper centre stack.
 - Contact shadows are baked in Blender on their own layer, so they add depth without blurring the materials.
