@@ -612,7 +612,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.13.3';
+const VERSION = '0.13.4';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1146,7 +1146,8 @@ function crowdTex(night) {
  return cvTex(512, 256, (g, w, h) => { g.fillStyle = night ? '#0c0d12' : '#2a2c30'; g.fillRect(0, 0, w, h);
   for (let r = 0; r < 16; r++) { g.fillStyle = r % 2 ? '#1b1d22' : '#23262b'; g.fillRect(0, r * 16 + 12, w, 4);
    for (let x = 2; x < w; x += 7 + M.random() * 3) { if (M.random() < .12) continue; const cs = ['#e3261b','#ffd23f','#f2f2f2','#2f7ff0','#3fae4a','#ff7a1a','#8e44d9','#c9a27a','#6a4a30','#e8c4a0'];
-    g.fillStyle = pick(cs); g.fillRect(x, r * 16 + 5, 5, 7); g.fillStyle = pick(['#e8c4a0','#c9946a','#8a5a3a','#5a3a24','#f0d0b0']); g.beginPath(); g.arc(x + 2.5, r * 16 + 3.5, 2.6, 0, 7); g.fill() } } }, [8, 1]) }
+    g.fillStyle = pick(cs); g.fillRect(x, r * 16 + 5, 5, 7); g.fillStyle = pick(['#e8c4a0','#c9946a','#8a5a3a','#5a3a24','#f0d0b0']); g.beginPath(); g.arc(x + 2.5, r * 16 + 3.5, 2.6, 0, 7); g.fill() } }
+  /* soften: thousands of tiny high-contrast fans sparkled as the menu camera orbits (Jacob, Dec 12: "textures flickering on the menu demo") */ const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const g2 = c2.getContext('2d'); g2.filter = 'blur(1.2px)'; g2.drawImage(g.canvas, 0, 0); g.globalAlpha = .8; g.drawImage(c2, 0, 0); g.globalAlpha = 1 }, [8, 1]) }
 function bannerTex(A) {
  return cvTex(1024, 64, (g, w, h) => { g.fillStyle = A.wall2; g.fillRect(0, 0, w, h); g.font = 'italic 900 38px "Teko",Impact,sans-serif'; g.textBaseline = 'middle'; let x = 10;
   for (let i = 0; i < 5; i++) { const t = SPONSORS[(i * 3 + A.id.length) % SPONSORS.length]; g.fillStyle = i % 2 ? A.wall : '#ffffff'; if (A.wall2 === '#ffffff' || A.wall2 === '#e9e2d2') g.fillStyle = i % 2 ? A.wall : '#16181b'; g.fillText(t, x, h / 2 + 2); x += g.measureText(t).width + 40 } }, [1, 1]) }

@@ -8,7 +8,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 ## Done In 0.13.3 (Dec 12, 2026)
 - [x] Dust Devil hood guns and exhaust floating (Jacob, screenshot, Dec 12); all 54 cars checked fully kitted
 - [ ] Cockpit interiors need to render better (Jacob, Dec 12)
-- [ ] Some textures flicker in the menu demo (Jacob, Dec 12)
+- [x] Some textures flicker in the menu demo (Jacob, Dec 12): crowd shimmer softened — 0.13.4; Jacob to confirm on his device
 
 ## Done In 0.13.2 (Dec 12, 2026)
 - [x] Levitator shiny, streaky paint; guns, exhaust and sill bar floating off the hover cars (Jacob, screenshot, Dec 12)

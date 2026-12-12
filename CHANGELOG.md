@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.13.4 — 2026-12-12 · Calmer Crowd
+- Menu demo flicker (Jacob): the crowd in the stands is thousands of tiny bright fans, and as the menu camera orbits they sparkled. The crowd picture is softened slightly; it looks the same from the seats but no longer shimmers. With the camera held still nothing else in the scene flickers (checked frame by frame), apart from smoke and fire, which are meant to move.
+
 ## 0.13.3 — 2026-12-12 · Nothing Floats
 - Dust Devil (Jacob's screenshot): the hood guns floated above its sloped nose and the exhaust tips hung in the air under its open chassis. On every car now, hood guns sit on the body right under them, and exhaust tips come out of the real tail instead of a fixed height.
 - Checked all 54 cars fully kitted (engine, armour and exhaust at level 3, hood, roof and rear weapons) from three sides: nothing hangs off any of them.
