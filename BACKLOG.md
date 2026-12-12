@@ -51,6 +51,10 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - Arena Pickups Rain: every 20 s a crate drop with a big beam lands near the player (weapons, repair, the shield), V8 Second Offense style, so there is always something to drive at. Size: small to medium.
 - Scrap City warm-up split and model measurements baked into the car files (see the stutter item): removes the last 3 s of load-screen freeze on the iPad. Size: medium.
 
+## Done In 0.12.16 (Dec 12, 2026, Jacob's Scrap City Notes)
+- [x] "This car is way too fast, we have to tone it down a bit": the Gears setting (6-10 gears) lifted every car's top speed to about 320 km/h in Scrap City and the arenas (about 450 km/h on boost). Gears now change the shifts and engine sound only; every car keeps its own top speed. Scrap City's speed lift is held to 144 km/h for the fastest cars — 0.12.16
+- [x] "Remove these gauges, that was Jakey": the speedometer and rev counter dials (added Dec 8 at Jakey's request) are gone from the driving HUD, with their Settings (Rev Counter, Rev Needle, Rev Dial Max) and the garage Rev Dial card. Gears stays in Settings and the Paint tab. The kill feed now sits under the map — 0.12.16
+
 ## P2: Jacob Asked For
 - [ ] App icon at full 1024 px (the app uses the 512 px web icon scaled up)
 - [ ] Graphics pass on the arenas and the city

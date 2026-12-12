@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.12.16 — 2026-12-12 · Calmer Top Speed, No More Dials
+- Top speed (Jacob's note from Scrap City: "this car is way too fast"): the Gears setting was lifting every car to the same top speed once it was above 5 gears, about 320 km/h in Scrap City and the arenas alike (about 450 on boost), so even the Rustbucket went faster than the best car. Gears now only change the gear shifts and the engine sound. Every car keeps its own top speed: in Scrap City about 70 km/h for the Rustbucket up to about 160 for the fastest cars stock.
+- Scrap City still makes your car a little quicker than in the arenas (18% more top speed, 22% more pull), but no faster than 144 km/h (158 with Arcade handling) unless the car is already that fast in the arenas. Fully upgraded top cars there drop from about 185–205 to about 160–175 km/h. Slower cars are unchanged.
+- The speedometer and rev counter dials are gone from the driving HUD, with the Rev Counter, Rev Needle and Rev Dial Max settings and the garage Rev Dial card. Gears is still in Settings and the garage Paint tab. The kill feed sits under the map.
+
 ## 0.12.15 — 2026-12-12 · Second Wind And A Smoother Scrap City
 - Second Wind (fun pass): the first time your car would be wrecked in an arena match (Brawl or Derby, Career, Quick Match and Arcade), it blows up outward instead. Every car within 14 m is thrown back and hurt (wrecks it causes count as yours), your dents pop back out and you carry on at 60% armour with a 4 s shield. Once per match. Survival and Scrap City are unchanged (Scrap City already has its tow truck).
 - Scrap City stutter, profiled on the iPad mini profile (4x slower CPU): the biggest cost while driving was every car checking every lamp post, hydrant and tree in the city on every physics step. A quick distance test now skips the far ones. Long frames (over 80 ms) while driving went from 21 (4.6 s in total, worst 642 ms) to 15 (2.0 s, worst 184 ms) in the same 9 s of driving.

@@ -215,9 +215,6 @@ function hud(dt) {
   { const ac = me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0; $('bAoe').style.setProperty('--cd', (ac * 360) + 'deg'); $('bAoe').classList.toggle('rdy', !ac); $('nAoe').textContent = ac ? M.ceil(me.aoeCD) : 'GO'; $('bFire').classList.toggle('auto', true); G.afT = M.max(0, (G.afT || 0) - 1 / 30); $('afire').classList.toggle('on', G.afT > 0) }
   const cd = me.roofW ? (me.roofT > 0 && me.roofW.rate > .5 ? clamp(me.roofT / me.roofW.rate, 0, 1) : 0) : me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0; $('bSp').style.setProperty('--cd', (cd * 360) + 'deg'); $('bSp').classList.toggle('rdy', cd === 0); $('nSp').textContent = me.roofW ? (cd ? '…' : 'GO') : cd ? M.ceil(me.spCD) : 'GO';
   gpHud(me);
-  { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = gearTop(me.ph.vmax, clamp(M.round(S.set.gears || 5), 1, 10)) * 3.6 * 1.08, f = M.min(1, kmh / top), r = M.round(kmh); if (r !== G.spdR) { G.spdR = r; $('spdN').textContent = r; const el = $('spdo'); el.classList.toggle('fast', f > .62 && !me.boost); el.classList.toggle('boost', !!me.boost) } }
-  spdHud(me);
-  rpmHud(me);
   { const t = S.sv[me.i].reduce((a, b) => a + b, 0); $('salvI').style.transform = `scaleX(${t / 400})`; $('salvL').textContent = S.ff[me.i] ? 'FINAL FORM' : 'SALVAGE ' + M.round(t / 4) + '%' } $('bTurbo').classList.toggle('emp', me.tank < .2);
   const alive = G.cars.filter(c => c.alive).length;
   if (G.mode === 'city') cityHud(); else if (G.mode === 'survival') { $('mLeft').textContent = G.wave; $('mLab').textContent = 'Wave'; $('mTime').textContent = G.cars.filter(c => c.alive && !c.me).length + G.spawnQ.length; $('mTL').textContent = 'Enemies' }
@@ -330,28 +327,6 @@ function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o
  cashShow = cashShow < bank ? M.min(bank, cashShow + M.max(1, (bank - cashShow) * .2)) : bank;
  $('cashN').textContent = fmt(cashShow); $('cashE').textContent = run > 0 ? '+' + fmt(run) + (G.mode === 'city' ? ' today' : ' this match') : '' }
 
-// rev counter beside the speedo: needle sweeps 0-7k with a smoothed swing, gear in the middle, redline glows past 6k
-let rpmV = 900, rpmBuilt = '';
-const RPMC = ['#ff5a3c', '#3fd8ff', '#ffd23f', '#ff4ad8', '#5dff8a'];
-function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0; el.classList.toggle('hide', !on); if (!on) return;
- const mx = st.rpmM || 7, col = RPMC[st.rpmC || 0] || RPMC[0], key = mx + col;
- if (rpmBuilt !== key) { rpmBuilt = key; let h = ''; const lab = mx <= 2.5 ? .5 : mx <= 6 ? 1 : mx <= 12 ? 2 : 4, tk = lab / 2; for (let k = 0, n = M.round(mx / tk); k <= n; k++) { const val = k * tk, a = (-135 + val / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = M.abs(val / lab - M.round(val / lab)) < 1e-6; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${String(val).replace(/^0\./, '.')}</text>` : '') }
-  // redline: the top 15% of the dial
-  const a0 = (-135 + M.min(.97, 5 / mx) * 270) * M.PI / 180; $('rpmR').setAttribute('d', `M${(50 + M.sin(a0) * 45).toFixed(1)} ${(50 - M.cos(a0) * 45).toFixed(1)}A45 45 0 0 1 81.8 81.8`);
-  $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
- // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
- const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost, me.gi), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
- rpmV += (e.rpm - rpmV) * .6; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
- const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > 4600) }
-
-// speedo dial to match the rev counter: ticks and numbers for this car's top speed, a smoothed needle over the glowing arc
-let spdV = 0, spdKey = 0;
-function spdHud(me) { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = gearTop(me.ph.vmax, clamp(M.round(S.set.gears || 5), 1, 10)) * 3.6 * 1.08, mx = M.max(60, M.ceil(top / 20) * 20);
- if (spdKey !== mx) { spdKey = mx; const lab = mx <= 120 ? 20 : mx <= 260 ? 40 : mx <= 400 ? 80 : 100, tk = lab / 2; let h = '';
-  for (let v = 0; v <= mx + .1; v += tk) { const a = (-135 + v / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = v % lab === 0; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${v}</text>` : '') }
-  $('spdT').innerHTML = h }
- spdV += (kmh - spdV) * .3; const f = clamp(spdV / mx, 0, 1); $('spdL').setAttribute('transform', `rotate(${(-135 + f * 270).toFixed(1)} 50 50)`);
- $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1) }
 
 // pressing on into a wall: after two seconds say how to get out (once every 20 s at most)
 function stuckHint(c, dt) { if (G.state !== 'run' || !c.alive || c.air) { c.stuckT = 0; return } const pushing = c.inp && c.inp.thr > .3, v = M.hypot(c.vx, c.vz);

@@ -128,7 +128,7 @@ p{margin:3px 0}
 @media (orientation:portrait){#app{width:100vh;height:100vw;transform:translateX(100vw) rotate(90deg)}}
 #app.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;background:#111214}
-.hide{display:none!important}.sgoal{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 12px;min-height:44px;background:#0b0c0eb0;border:0;border-left:3px solid var(--red);color:#e8e8e8;cursor:pointer;pointer-events:auto}.sgoal h5{margin:0 0 2px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--red);text-transform:uppercase}.sgoal b{display:block;font:600 14px 'Chakra Petch',sans-serif}.sgoal span{display:block;font:600 13px 'Chakra Petch',sans-serif;color:#ffd23f}.sgoal .sdone{display:block;font:600 13px 'Chakra Petch',sans-serif;font-style:normal;color:#8fdc6a;margin-bottom:3px}.dly{padding:8px 12px;background:#0b0c0eb0;border-left:3px solid var(--gold);max-width:360px;pointer-events:auto}.dly h5{margin:0 0 4px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.dly div{display:flex;justify-content:space-between;gap:10px;font:600 13px 'Chakra Petch',sans-serif;color:#e8e8e8;padding:2px 0}.dly div i{font-style:normal;color:#ffd23f}.dly .dn{color:#8fdc6a;opacity:.85}.dly .dn i{color:#8fdc6a}.dly small{display:block;margin-top:4px;font:500 13px 'Chakra Petch';color:#ffffff88}#tDaily{position:absolute;right:max(16px,var(--sr,0px));bottom:max(16px,var(--sb,0px));z-index:3;width:min(330px,40vw)}.short #tDaily{bottom:auto;top:56px;width:min(260px,36vw)}.short .dly h5{font-size:13px}.short .dly div{font-size:10px}.short .dly small{display:none}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}#spdo,#rpmo{--big:1}#spdo{width:clamp(78px,8.6vw,104px)}#rpmT text,#spdT text{font-size:10px}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
+.hide{display:none!important}.sgoal{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 12px;min-height:44px;background:#0b0c0eb0;border:0;border-left:3px solid var(--red);color:#e8e8e8;cursor:pointer;pointer-events:auto}.sgoal h5{margin:0 0 2px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--red);text-transform:uppercase}.sgoal b{display:block;font:600 14px 'Chakra Petch',sans-serif}.sgoal span{display:block;font:600 13px 'Chakra Petch',sans-serif;color:#ffd23f}.sgoal .sdone{display:block;font:600 13px 'Chakra Petch',sans-serif;font-style:normal;color:#8fdc6a;margin-bottom:3px}.dly{padding:8px 12px;background:#0b0c0eb0;border-left:3px solid var(--gold);max-width:360px;pointer-events:auto}.dly h5{margin:0 0 4px;font:400 16px Teko,sans-serif;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}.dly div{display:flex;justify-content:space-between;gap:10px;font:600 13px 'Chakra Petch',sans-serif;color:#e8e8e8;padding:2px 0}.dly div i{font-style:normal;color:#ffd23f}.dly .dn{color:#8fdc6a;opacity:.85}.dly .dn i{color:#8fdc6a}.dly small{display:block;margin-top:4px;font:500 13px 'Chakra Petch';color:#ffffff88}#tDaily{position:absolute;right:max(16px,var(--sr,0px));bottom:max(16px,var(--sb,0px));z-index:3;width:min(330px,40vw)}.short #tDaily{bottom:auto;top:56px;width:min(260px,36vw)}.short .dly h5{font-size:13px}.short .dly div{font-size:10px}.short .dly small{display:none}#spl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen}@media (pointer:fine){.cb span{font-size:12.5px!important;letter-spacing:.06em}}#gCv,#aCv{touch-action:none;cursor:grab}#gCv:active,#aCv:active{cursor:grabbing}
 .btn{position:relative;font-size:19px;color:#fff;background:linear-gradient(180deg,#f03a2e,#c41c12);border:0;padding:10px 24px;min-height:52px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);text-transform:uppercase;letter-spacing:.04em;touch-action:manipulation;cursor:pointer;transition:filter .12s,transform .08s}
 .btn:active{transform:translateY(2px);filter:brightness(.85)}
 .btn.alt{background:linear-gradient(180deg,#3a4048,#262a30)}
@@ -142,12 +142,6 @@ p{margin:3px 0}
 
 /* ---------- HUD ---------- */
 #hud{position:absolute;inset:0;z-index:5;pointer-events:none}
-#spdo{position:absolute;right:max(12px,var(--sr));top:calc(max(10px,var(--st)) + clamp(84px,13vw,124px) + 12px);width:clamp(64px,7.4vw,88px);aspect-ratio:1;pointer-events:none;z-index:5;display:grid;place-items:center;background:radial-gradient(circle,#0b0c0ed0 58%,#0b0c0e00 71%);border-radius:50%}
-#rpmo{position:absolute;right:calc(100% + 8px);top:0;width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle,#0b0c0ed0 58%,#0b0c0e00 71%);border-radius:50%}#rpmo path{fill:none;stroke-width:4;stroke-linecap:butt}#rpmo .tr{stroke:#ffffff26}#rpmo .rz{stroke:#ff3b2e;stroke-width:6;filter:drop-shadow(0 0 3px #ff3b2e88)}#rpmo #rpmT line{stroke:#ffffffaa;stroke-width:1.6}#rpmo #rpmT text{fill:#ffffffb0;font:400 9px Teko,sans-serif;text-anchor:middle;dominant-baseline:middle}#rpmL{stroke:var(--nc,#ff5a3c);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--nc,#ff5a3c))}#rpmo circle{fill:var(--nc,#ff5a3c)}#rpmo b{position:absolute;top:57%;font:400 clamp(15px,1.9vw,22px) Teko,sans-serif;color:#fff;line-height:1}#rpmo small{position:absolute;bottom:4%;font:400 7px Teko;letter-spacing:.12em;color:#ffffff77;white-space:nowrap}#rpmo.red b{color:var(--nc,#ff5a3c)}.short #rpmT text{display:none}
-#spdo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#spdo>svg path{fill:none;stroke-width:4;stroke-linecap:round}#spdo .tr{stroke:#ffffff1c}#spdo .ar{stroke:url(#spdGr);stroke:#5fe0ff;stroke-dasharray:212;stroke-dashoffset:212;filter:drop-shadow(0 0 4px #5fe0ff88);transition:stroke .3s}
-#spdo.fast .ar{stroke:#ffb020;filter:drop-shadow(0 0 5px #ffb020aa)}#spdo.boost .ar{stroke:#ff4ad8;filter:drop-shadow(0 0 6px #ff4ad8)}
-#spdo>b{position:absolute;top:56%;font:400 clamp(16px,2vw,23px) 'Teko',sans-serif;color:#fff;line-height:1;font-variant-numeric:tabular-nums}#spdT line{stroke:#ffffffaa;stroke-width:1.6}#spdT text{fill:#ffffffb0;font:400 8.5px Teko,sans-serif;text-anchor:middle;dominant-baseline:middle}#spdo #spdA{display:none}#spdo>svg .tr{stroke:#ffffff26}#spdo>svg .rz{stroke:#ff3b2e;stroke-width:6;filter:drop-shadow(0 0 3px #ff3b2e88)}#spdo>svg path{stroke-linecap:butt}#spdL{stroke:var(--nc,#ff5a3c);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--nc,#ff5a3c));transition:stroke .3s}#spdC{fill:var(--nc,#ff5a3c);transition:fill .3s}#spdo.fast>b{color:var(--nc,#ff5a3c)}#spdo.boost #spdL{stroke:#ff4ad8;filter:drop-shadow(0 0 4px #ff4ad8)}#spdo.boost #spdC{fill:#ff4ad8}.short #spdT text{display:none}#spdo>small{position:absolute;bottom:5%;font:400 8px 'Teko';letter-spacing:.14em;color:#ffffff88}
-.gp #spdo{bottom:calc(max(8px,var(--sb)) + 70px)}.derby.hide #spdo{display:none}
 #hpBox{position:absolute;left:max(12px,var(--sl));top:max(10px,var(--st));width:clamp(180px,26vw,300px);background:linear-gradient(90deg,#0b0c0ee6,#0b0c0e99);padding:7px 12px 20px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 #hpName{font-size:14px;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px}#hpName span{color:var(--mut)}
 .hpb{position:relative;height:14px;margin-top:5px;background:#ffffff14;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
@@ -244,7 +238,7 @@ p{margin:3px 0}
 .tab .cb{font-size:11px}.tab #bFire{font-size:15px}.tab:not(.uis) #stick{width:176px;height:176px}
 .derby #bFire,.derby #bRk,.derby #bSp{display:none}
 #ctl.noc{display:none}
-.short #spdo{width:52px;top:calc(max(8px,var(--st)) + 50px);right:calc(max(12px,var(--sr)) + clamp(84px,13vw,124px) + 62px)}.short #spdo b{font-size:17px}
+
 /* crisp control set (Nova Lanes): one filled main button in the thumb corner, the rest flat glass with a coloured ring */
 #bTurbo,#bRk,#bSp,#bAoe,#bHb,#bMine{background:#0b0d11e0!important}
 #bTurbo{--rc:#6fb4ff}#bRk{--rc:#ffb04a}#bAoe{--rc:#5fe0ff}#bHb{--rc:#ffffff66}#bMine{--rc:#cfe08a}#bSp{--rc:var(--sc)}
@@ -474,7 +468,7 @@ p{margin:3px 0}
 @keyframes hmkk{0%{opacity:1;transform:scale(1.9)}25%{transform:scale(1.25)}100%{opacity:0;transform:scale(1.35)}}
 /* Dec 9 phone pass: everything smaller and tidier so the street stays clear */
 @media (max-height:500px){#hpBox{zoom:.8}#cashB{zoom:.78}#modeBox{zoom:.74}#topR{gap:5px}.hb{width:36px!important;height:36px!important}.hb svg{width:19px;height:19px}
- #mini{width:78px!important;height:78px!important}#spdo{width:50px!important;right:calc(max(12px,var(--sr)) + 78px + 50px)!important}#feed{zoom:.82;top:calc(max(10px,var(--st)) + 150px)}#cmb,#msg,#sub{zoom:.85}#afire{display:none}}
+ #mini{width:78px!important;height:78px!important}#feed{zoom:.82;top:calc(max(10px,var(--st)) + 150px)}#cmb,#msg,#sub{zoom:.85}#afire{display:none}}
 /* Title Case menus (Jacob prefers it): buttons, tabs, choices and panel titles show their words as written instead of all capitals */
 .btn,.tabs button,.seg button,.op button,.ar button,.panel h2,.gh h2,.ev h3,.hcap h3,.rh,.sl h4,.up h4,.lohd h4{text-transform:none!important}
 /* long panels (Settings): the list scrolls inside and Done stays on screen */
@@ -493,7 +487,7 @@ html.jssc-scrap #stick{border:0!important;background:radial-gradient(circle at 5
 html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 35% 40%,#0000 41%),repeating-conic-gradient(#9aa2ac 0 10deg,#4c535b 10deg 20deg)!important;box-shadow:0 4px 12px #0009,inset 0 0 0 2px #2a2e33!important}
 
 /* iPad and phones: CSS glow filters on the touch buttons and dials are redrawn every frame the cooldowns, needles and counters change, on top of the 3D view. Off on touchscreens; the plates and icons stay. */
-@media (pointer:coarse){.jssc-fr,.jssc-ic,.jssc-sk,.jssc-b,#spdo,#spdo *,#rpmo,#rpmo *{filter:none!important}}
+@media (pointer:coarse){.jssc-fr,.jssc-ic,.jssc-sk,.jssc-b{filter:none!important}}
 .svg>span{width:auto;min-width:56px}.svg b{white-space:nowrap}
 </style>
 <script src="jss-dev.js"></script>
@@ -507,7 +501,6 @@ html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 3
 <div id="pops"></div>
 
 <div id="hud" class="hide">
-  <div id="spdo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path id="spdA" class="ar" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path class="rz" id="spdR" d="M94.9 53.5A45 45 0 0 1 81.8 81.8"/><g id="spdT"></g><line id="spdL" x1="50" y1="50" x2="50" y2="14"/><circle id="spdC" cx="50" cy="50" r="4"/></svg><b id="spdN">0</b><small>KM/H</small><i id="spdG"></i><div id="rpmo"><svg viewBox="0 0 100 100"><path class="tr" d="M18.2 81.8A45 45 0 1 1 81.8 81.8"/><path class="rz" id="rpmR" d="M94.7 55A45 45 0 0 1 81.8 81.8"/><g id="rpmT"></g><line id="rpmL" x1="50" y1="50" x2="50" y2="13"/><circle cx="50" cy="50" r="4"/></svg><b id="rpmG">N</b></div></div>
   <div id="hpBox"><div id="hpName" class="rz"><b id="hpN">RUSTBUCKET</b><span id="hpP">100%</span></div><div class="hpb" id="hpBar"><s id="hpS"></s><i id="hpI"></i></div><div id="boostB"><i id="boostI"></i></div><div id="salvB"><i id="salvI"></i><b id="salvL"></b></div></div>
   <div id="cashB"><b id="cashN">$0</b><em id="cashE"></em></div>
   <div id="intro"><i class="lb t"></i><i class="lb b"></i><div class="ic"><span id="inTop"></span><b id="inName"></b><em id="inSub"></em></div></div>
@@ -619,7 +612,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.15';
+const VERSION = '0.12.16';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -923,8 +916,8 @@ function engLoad() { fetch('eng.wav').then(r => r.ok ? r.arrayBuffer() : Promise
 const GEARB = {};
 let GTOP = 56;   // your car's top speed in m/s, set while driving; the gear spread stretches to it
 function gearPts(n, T) { const key = n + '|' + M.round(T); return GEARB[key] || (GEARB[key] = [0, ...Array.from({length: n - 1}, (_, k) => T * M.pow((k + 1) / n, .8)), T]) }
-// top speed by gearbox: 1-5 gears trim or keep the car's own; 6-10 climb to 312 km/h at 10 gears
-function gearTop(base, n) { return n <= 5 ? base * (1 + (n - 5) * .012) : base + (294 / 3.6 - base) * M.max(0, (n - 5) / 5) * (base < 294 / 3.6 ? 1 : 0) }
+// top speed no longer depends on the gearbox (0.12.16): every car keeps its own top speed whatever the gear count
+function gearTop(base, n) { return base }
 function engRpm(v, thr, boost, gHold) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; if (gHold != null && gHold < n) gi = gHold; else while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + r * 4100} }
 function engSet(v, thr, on, boost, gH) {
  if (!ac || !ENGB) return;
@@ -1368,8 +1361,8 @@ function carStep(c, dt) {
   const mu = ph.grip * (c.tread > 0 ? M.max(1.05, AR.grip * 1.7) : AR.grip) * (c.alive ? 1 : .6) * (c.hover > 0 ? .4 : 1) * (c.slick > 0 ? .12 : 1) * (flip ? .5 : 1) * (1 - .15 * c.lost) * (c.frz > 0 ? .55 : 1) * (1 - .18 * (G.wet || 0));
   if (c.slick > 0) c.w += M.sign(c.w || 1) * 3 * dt;
   const thr2 = flip ? 0 : thr, burn = c.burnT > 0;
-  // your gearbox (Settings > Gears): more gears keep the engine in its power, so a little more pull and top end; fewer gears cost some
-  const gN = c.me ? clamp(M.round(S.set.gears || 5), 1, 10) - 5 : 0, gA = 1 + gN * .035, gTop = c.me ? gearTop(ph.vmax, gN + 5) : ph.vmax; c.gDrag = (ph.vmax / gTop) ** 2; if (c.me) GTOP = gTop * 1.04;
+  // your gearbox (Settings > Gears) sets the shifts and engine sound only (0.12.16): 6-10 gears used to lift every car to about 320 km/h
+  const gA = 1, gTop = ph.vmax; c.gDrag = 1; if (c.me) GTOP = gTop * 1.04;
   let a = 0; const vmax = gTop * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (ARC ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * gA * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (ARC ? 1.45 : 1);
   if (ARC) {   // arcade: linear pull, strong brakes, steering that works at any speed, a handbrake that drifts and charges boost
    if (thr2 > .05) a = vf < -1 ? 24 * thr2 : acc * thr2 * M.max(0, 1 - M.max(0, vf) / vmax);
@@ -2740,7 +2733,8 @@ async function cityRespawn() {
  if (G !== g0) return; old.me = false; old.name = 'Your Old Car'; const T = CT, n = T.nodeAt(old.x, old.z), nb = T.nbrs(n[0], n[1]), Q = nb.length ? pick(nb) : n, ln = cityLane(n, Q);
  const me = mkCar(S.car, {me: 1, name: 'You', model: md, up: S.up[S.car], sv: S.sv[S.car].slice(), guns: 1, gunK: 'mini', lo: loOf(S.car), col: S.cos[S.car].paint, x: ln.ax + ln.dx * 12, z: ln.az + ln.dz * 12, h: M.atan2(-ln.dz, ln.dx)});
  G.me = me; G.cars.unshift(me); cityTune(me); G.camYaw = me.h; me.shield = 5; G.heat = 0; G.heatT = 0; G.gh = {}; G.ghSaid = {}; for (const c of G.cars) c.mad = 0; G.respawn = 0; say('BACK ON THE ROAD', 1.8, 'good'); sub('The tow truck dropped you off. Everyone calmed down') }
-function cityTune(me) { me.ph = Object.assign({}, me.ph, {vmax: me.ph.vmax * 1.18, acc: me.ph.acc * 1.22}) }
+// Scrap City lifts your car's top speed 18%, but never past 40 m/s (144 km/h, 158 with Arcade handling) unless the car is already faster (0.12.16: the fastest cars were too quick to steer between the traffic)
+function cityTune(me) { const v = me.ph.vmax; me.ph = Object.assign({}, me.ph, {vmax: M.max(v, M.min(v * 1.18, 40)), acc: me.ph.acc * 1.22}) }
 function citySignals(dt) { const T = CT, sg = T && T.sig, me = G.me; if (sg) { const t = G.t % 16, ph = t < 6.5 ? 0 : t < 8 ? 1 : t < 14.5 ? 2 : 3; if (ph !== sg.ph) { sg.ph = ph; const c = new THREE.Color(), on = ['#ff2a1a', '#ffb020', '#3aff6a'], off = ['#3a0c08', '#3a2a08', '#0c3a14'];
    // phase 0: north-south green, east-west red; 1: north-south amber; 2: east-west green; 3: east-west amber
    const lit = ax => ax === 0 ? (ph === 0 ? 2 : ph === 1 ? 1 : 0) : (ph === 2 ? 2 : ph === 3 ? 1 : 0);
@@ -3672,9 +3666,6 @@ function hud(dt) {
   { const ac = me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0; $('bAoe').style.setProperty('--cd', (ac * 360) + 'deg'); $('bAoe').classList.toggle('rdy', !ac); $('nAoe').textContent = ac ? M.ceil(me.aoeCD) : 'GO'; $('bFire').classList.toggle('auto', true); G.afT = M.max(0, (G.afT || 0) - 1 / 30); $('afire').classList.toggle('on', G.afT > 0) }
   const cd = me.roofW ? (me.roofT > 0 && me.roofW.rate > .5 ? clamp(me.roofT / me.roofW.rate, 0, 1) : 0) : me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0; $('bSp').style.setProperty('--cd', (cd * 360) + 'deg'); $('bSp').classList.toggle('rdy', cd === 0); $('nSp').textContent = me.roofW ? (cd ? '…' : 'GO') : cd ? M.ceil(me.spCD) : 'GO';
   gpHud(me);
-  { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = gearTop(me.ph.vmax, clamp(M.round(S.set.gears || 5), 1, 10)) * 3.6 * 1.08, f = M.min(1, kmh / top), r = M.round(kmh); if (r !== G.spdR) { G.spdR = r; $('spdN').textContent = r; const el = $('spdo'); el.classList.toggle('fast', f > .62 && !me.boost); el.classList.toggle('boost', !!me.boost) } }
-  spdHud(me);
-  rpmHud(me);
   { const t = S.sv[me.i].reduce((a, b) => a + b, 0); $('salvI').style.transform = `scaleX(${t / 400})`; $('salvL').textContent = S.ff[me.i] ? 'FINAL FORM' : 'SALVAGE ' + M.round(t / 4) + '%' } $('bTurbo').classList.toggle('emp', me.tank < .2);
   const alive = G.cars.filter(c => c.alive).length;
   if (G.mode === 'city') cityHud(); else if (G.mode === 'survival') { $('mLeft').textContent = G.wave; $('mLab').textContent = 'Wave'; $('mTime').textContent = G.cars.filter(c => c.alive && !c.me).length + G.spawnQ.length; $('mTL').textContent = 'Enemies' }
@@ -3787,28 +3778,6 @@ function cashHud(me) { const box = $('cashB'); if (!box) return; const arc = G.o
  cashShow = cashShow < bank ? M.min(bank, cashShow + M.max(1, (bank - cashShow) * .2)) : bank;
  $('cashN').textContent = fmt(cashShow); $('cashE').textContent = run > 0 ? '+' + fmt(run) + (G.mode === 'city' ? ' today' : ' this match') : '' }
 
-// rev counter beside the speedo: needle sweeps 0-7k with a smoothed swing, gear in the middle, redline glows past 6k
-let rpmV = 900, rpmBuilt = '';
-const RPMC = ['#ff5a3c', '#3fd8ff', '#ffd23f', '#ff4ad8', '#5dff8a'];
-function rpmHud(me) { const st = S.set, el = $('rpmo'), on = (st.rpm ?? 1) !== 0; el.classList.toggle('hide', !on); if (!on) return;
- const mx = st.rpmM || 7, col = RPMC[st.rpmC || 0] || RPMC[0], key = mx + col;
- if (rpmBuilt !== key) { rpmBuilt = key; let h = ''; const lab = mx <= 2.5 ? .5 : mx <= 6 ? 1 : mx <= 12 ? 2 : 4, tk = lab / 2; for (let k = 0, n = M.round(mx / tk); k <= n; k++) { const val = k * tk, a = (-135 + val / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = M.abs(val / lab - M.round(val / lab)) < 1e-6; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${String(val).replace(/^0\./, '.')}</text>` : '') }
-  // redline: the top 15% of the dial
-  const a0 = (-135 + M.min(.97, 5 / mx) * 270) * M.PI / 180; $('rpmR').setAttribute('d', `M${(50 + M.sin(a0) * 45).toFixed(1)} ${(50 - M.cos(a0) * 45).toFixed(1)}A45 45 0 0 1 81.8 81.8`);
-  $('rpmT').innerHTML = h; $('spdo').style.setProperty('--nc', col) }
- // the engine tops out near 6.5k; a bigger dial scales the revs up so the needle still reaches the redline
- const v = M.hypot(me.vx, me.vz), e = engRpm(v, me.inp && me.inp.thr > 0 || me.boost, me.boost, me.gi), sc = mx / 7, rev = me.inp && me.inp.thr < 0 && v < 9 && (me.vx * M.sin(me.h) + me.vz * M.cos(me.h)) < -.5;
- rpmV += (e.rpm - rpmV) * .6; const f = clamp(rpmV / (mx * 1000), 0, 1), deg = -135 + f * 270; $('rpmL').setAttribute('transform', `rotate(${deg.toFixed(1)} 50 50)`);
- const g = v < .6 ? 'N' : rev ? 'R' : String(e.gi + 1); if ($('rpmG').textContent !== g) $('rpmG').textContent = g; el.classList.toggle('red', rpmV > 4600) }
-
-// speedo dial to match the rev counter: ticks and numbers for this car's top speed, a smoothed needle over the glowing arc
-let spdV = 0, spdKey = 0;
-function spdHud(me) { const kmh = M.hypot(me.vx, me.vz) * 3.6, top = gearTop(me.ph.vmax, clamp(M.round(S.set.gears || 5), 1, 10)) * 3.6 * 1.08, mx = M.max(60, M.ceil(top / 20) * 20);
- if (spdKey !== mx) { spdKey = mx; const lab = mx <= 120 ? 20 : mx <= 260 ? 40 : mx <= 400 ? 80 : 100, tk = lab / 2; let h = '';
-  for (let v = 0; v <= mx + .1; v += tk) { const a = (-135 + v / mx * 270) * M.PI / 180, sn = M.sin(a), c = -M.cos(a), big = v % lab === 0; h += `<line x1="${(50 + sn * (big ? 39 : 42)).toFixed(1)}" y1="${(50 + c * (big ? 39 : 42)).toFixed(1)}" x2="${(50 + sn * 45).toFixed(1)}" y2="${(50 + c * 45).toFixed(1)}"/>` + (big ? `<text x="${(50 + sn * 31).toFixed(1)}" y="${(50 + c * 31).toFixed(1)}">${v}</text>` : '') }
-  $('spdT').innerHTML = h }
- spdV += (kmh - spdV) * .3; const f = clamp(spdV / mx, 0, 1); $('spdL').setAttribute('transform', `rotate(${(-135 + f * 270).toFixed(1)} 50 50)`);
- $('spdA').style.strokeDashoffset = (212 * (1 - f)).toFixed(1) }
 
 // pressing on into a wall: after two seconds say how to get out (once every 20 s at most)
 function stuckHint(c, dt) { if (G.state !== 'run' || !c.alive || c.air) { c.stuckT = 0; return } const pushing = c.inp && c.inp.thr > .3, v = M.hypot(c.vx, c.vz);
@@ -3916,7 +3885,6 @@ function garage(back) { gBack = back || (G && !G.demo ? 'res' : 'title'); if (!I
 $('gBack').onclick = () => { sfx.click(); garOn = 0; if (gBack === 'res' && (G || RESO)) { show('sRes') } else toTitle() };
 $('gBody').addEventListener('input', e => { if (e.target.classList.contains('gearsR')) { S.set.gears = +e.target.value; const v = e.target.parentNode.querySelector('.gearV') || e.target.previousElementSibling.querySelector('.gearV'); if (v) v.textContent = e.target.value; return } if (e.target.id !== 'gRpm') return; S.set.rpmM = +e.target.value / 1000; $('gRpmV').textContent = (+e.target.value).toLocaleString('en-CA') + ($('gRpmV').closest('.rdial') ? ' RPM' : '') });
 $('gBody').addEventListener('change', e => { if (e.target.id === 'gRpm' || e.target.classList.contains('gearsR')) save() });
-$('gBody').addEventListener('click', e => { const b = e.target.closest('button[data-nc]'); if (!b) return; sfx.click(); S.set.rpmC = +b.dataset.nc; save(); for (const x of b.parentNode.children) x.classList.toggle('on', x === b) });
 $('gTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; sfx.click(); gTab = b.dataset.t; for (const x of $('gTabs').children) x.classList.toggle('on', x === b); gTabDraw() };
 function statsDraw() {
  const i = gSel, p = phys(i, S.up[i], S.sv[i]), b = phys(i, up0()), row = (n, v, v0, mx) => `<div class="st">${n}<i><s style="left:${v0 / mx * 100}%;width:${M.max(0, (v - v0) / mx * 100)}%"></s><u style="width:${v0 / mx * 100}%"></u></i></div>`;
@@ -3941,15 +3909,13 @@ function gTabDraw() {
   const list = UPG.filter(u => u.k !== 'rockets'), u = S.up[i];
   const tiles = list.map(q => { const lv = u[q.k], mx = lv >= q.max, pr = price(q, lv, i); return `<div class="up"><div><h4>${q.n}</h4><p>${q.d}</p><div class="pips">${Array.from({length: q.max}, (_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('')}</div>${LOOKK.includes(q.k) && lv > 0 ? (() => { const cur = S.uLook && S.uLook[i] && S.uLook[i][q.k] != null ? M.min(S.uLook[i][q.k], lv) : lv; return `<button class="ulk ${cur < lv ? 'old' : ''}" data-lk="${q.k}" data-v="${(cur + 1) % (lv + 1)}">Look: ${cur ? 'Level ' + cur : 'Stock'} ⟳</button>` })() : ''}</div><button class="btn ${mx ? 'alt' : ''}" data-u="${q.k}" ${mx || S.money < pr ? 'disabled' : ''}>${mx ? 'Maxed' : fmt(pr)}</button></div>` }).join('');
   const sp = spOf(i), guns = 0 ? `<div class="guns" style="grid-template-columns:1fr 1fr"><div class="gn on" style="cursor:default"><b>Twin Gatlings <i>✓</i></b><span>Every car runs two spinning Gatlings. Never overheats.</span></div><div class="gn" style="cursor:default;border-color:${sp[4]}"><b style="color:${sp[4]}">${sp[1]}</b><span>${sp[2]} Recharges in ${M.round(sp[3] * phys(i, u).sp)}s.</span></div></div>` : '';
-  const rv = (S.set.rpmM || 6) * 1000, rd = `<div class="up rdial"><div><h4>Rev Dial <b class="rpmv" id="gRpmV">${rv.toLocaleString('en-CA')} RPM</b></h4><input type="range" class="rng" id="gRpm" min="1000" max="20000" step="500" value="${rv}" aria-label="Rev dial maximum RPM"><h4 style="margin-top:4px">Gears <b class="rpmv gearV">${S.set.gears ?? 5}</b></h4><input type="range" class="rng gearsR" min="1" max="10" step="1" value="${S.set.gears ?? 5}" aria-label="Number of gears"><div class="ncs">${['#ff5a3c', '#3fd8ff', '#ffd23f', '#ff4ad8', '#5dff8a'].map((c, k) => `<button data-nc="${k}" class="${(S.set.rpmC || 0) === k ? 'on' : ''}" style="background:${c}" aria-label="Needle colour ${['red', 'cyan', 'gold', 'pink', 'green'][k]}"></button>`).join('')}</div></div></div>`;
-  B.innerHTML = guns + `<div class="ups" style="grid-template-rows:repeat(${M.ceil((list.length + 1) / 2)},minmax(0,1fr))">${tiles}${rd}</div>` }
+  B.innerHTML = guns + `<div class="ups" style="grid-template-rows:repeat(${M.ceil(list.length / 2)},minmax(0,1fr))">${tiles}</div>` }
  else if (gTab === 'paint') {
   const cs = S.cos[i], sw = (k, arr) => `<div class="sw">${arr.map(c => `<button data-p="${k}" data-v="${c}" class="${cs[k] === c ? 'on' : ''}" style="background:${c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fb0,#3f6,#39f,#c4f)' : c || '#2a2d33'}">${c ? '' : '✕'}</button>`).join('')}</div>`;
   const op = (k, arr) => `<div class="op">${arr.map(([v, n]) => `<button data-p="${k}" data-v="${v}" class="${String(cs[k]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   B.innerHTML = `<div class="pnt"><div class="prow"><span>Paint</span>${sw('paint', PAINT)}</div><div class="prow"><span>Finish</span>${op('fin', FINS)}</div><div class="prow"><span>Stripe</span>${op('stripe', STRIPES.map((n, k) => [k, n]))}</div>
    <div class="prow"><span>Rims</span>${op('rim', RIM)}</div><div class="prow"><span>Roof</span>${op('roof', ROOF)}</div><div class="prow"><span>Front</span>${op('front', FRONT)}</div><div class="prow"><span>Decal</span>${op('decal', DECAL)}</div>
-   <div class="prow"><span>Rev Dial</span><input type="range" class="rng" id="gRpm" min="1000" max="20000" step="500" value="${(S.set.rpmM || 6) * 1000}" aria-label="Rev dial maximum RPM"><b class="rpmv" id="gRpmV">${((S.set.rpmM || 6) * 1000).toLocaleString('en-CA')}</b></div>
-   <div class="prow"><span>Gears</span><input type="range" class="rng gearsR" min="1" max="10" step="1" value="${S.set.gears ?? 5}" aria-label="Number of gears"><b class="rpmv gearV">${S.set.gears ?? 5}</b></div><div class="prow"><span>Needle</span><div class="op">${['Red', 'Cyan', 'Gold', 'Pink', 'Green'].map((n, k) => `<button data-nc="${k}" class="${(S.set.rpmC || 0) === k ? 'on' : ''}">${n}</button>`).join('')}</div></div></div>
+   <div class="prow"><span>Gears</span><input type="range" class="rng gearsR" min="1" max="10" step="1" value="${S.set.gears ?? 5}" aria-label="Number of gears"><b class="rpmv gearV">${S.set.gears ?? 5}</b></div></div>
    <div class="gfoot"><p>Paint and parts are free. They show up on the car in the arena, dents and all.</p><button class="btn alt sm" id="gRst">Factory Paint</button></div>` }
 }
 $('gBody').onclick = e => {
@@ -4097,7 +4063,7 @@ function settings() {
  <p class="mut khint" style="font-size:13px;grid-column:1/-1">Keyboard: arrows or WASD drive, F fires the hood guns, Space or E fires the turret (or the special without one), Q rear weapon, Shift boost, X handbrake, B look back, C camera, P pause. Controllers work too.</p>`,
   camera: `${W}<h4>Camera</h4>${seg('cam', [[0, 'Close'], [1, 'Normal'], [2, 'Far'], [3, 'Very Far'], [4, 'Hood']])}</div>${W}<h4>Camera Height</h4>${seg('camH', [[-1, 'Low'], [0, 'Normal'], [1.5, 'High'], [3.5, 'Overhead']])}</div>${W}<h4>Camera Zoom</h4>${seg('camZ', [[.7, 'Closer'], [1, 'Normal'], [1.35, 'Wider'], [1.8, 'Widest']])}<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">${IS_PC ? 'In game: mouse wheel to zoom, drag to swing round and tilt. Double-click resets.' : 'In game: pinch to zoom, drag with two fingers to swing round and tilt. Pick Normal above to reset.'}</p></div><div class="sl"><h4>Screen Shake</h4>${seg('shake', [[1, 'Full'], [0, 'Soft']])}</div><div class="sl"><h4>Reduce Motion</h4>${seg('rmo', [[2, 'Auto'], [1, 'On'], [0, 'Off']])}</div>`,
   sound: `${W}<h4>Volume <b class="rpmv" id="volV">${M.round(s.vol * 100)}%</b></h4><input type="range" class="rng" id="volR" min="0" max="100" step="5" value="${M.round(s.vol * 100)}" aria-label="Volume"></div>${W}<h4>Music Volume <b class="rpmv" id="mvV">${M.round(s.mv * 100)}%</b></h4><input type="range" class="rng" id="mvR" min="0" max="100" step="5" value="${M.round(s.mv * 100)}" aria-label="Music volume"></div><div class="sl"><h4>Announcer</h4>${seg('voice', [[1, 'On'], [0, 'Off']])}</div>`,
-  display: `<div class="sl"><h4>Graphics</h4>${seg('q', [[0, 'Auto'], [1, 'Fast'], [2, 'Pretty'], [3, 'Ultra']])}</div><div class="sl"><h4>Weather</h4>${seg('wx', [[0, 'Auto'], [1, 'Clear'], [2, 'Rain']])}</div><div class="sl"><h4>Rev Counter</h4>${seg('rpm', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Rev Needle</h4>${seg('rpmC', [[0, 'Red'], [1, 'Cyan'], [2, 'Gold'], [3, 'Pink'], [4, 'Green']])}</div><div class="sl"><h4>Rev Dial Max <b class="rpmv" id="rpmMv">${(s.rpmM * 1000).toLocaleString('en-CA')} RPM</b></h4><input type="range" class="rng" id="rpmMr" min="1000" max="20000" step="500" value="${s.rpmM * 1000}" aria-label="Rev dial maximum RPM"></div><div class="sl"><h4>Frame Counter</h4>${seg('fps', [[1, 'On'], [0, 'Off']])}</div>${dev}`,
+  display: `<div class="sl"><h4>Graphics</h4>${seg('q', [[0, 'Auto'], [1, 'Fast'], [2, 'Pretty'], [3, 'Ultra']])}</div><div class="sl"><h4>Weather</h4>${seg('wx', [[0, 'Auto'], [1, 'Clear'], [2, 'Rain']])}</div><div class="sl"><h4>Frame Counter</h4>${seg('fps', [[1, 'On'], [0, 'Off']])}</div>${dev}`,
  };
  modal(`<h2>Settings</h2><div class="stabs" role="tablist">${tabs.map(([k, n]) => `<button data-stab="${k}" role="tab" aria-selected="${setTab === k}" class="${setTab === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="setg">${body[setTab] || body.controls}</div>`) }
 // the sound sliders: master volume on the mix bus (and the announcer), music volume on the music player
@@ -4231,8 +4197,8 @@ for (const id in BTN) { const b = $(id); let over = null, down = 0;
 const STK = {id: null, cx: 0, cy: 0, rest: [0, 0], R: 70};
 function appPt(e) { const q = $('app').getBoundingClientRect(); return ROT ? {x: (e.clientY - q.top) / UIS, y: (q.right - e.clientX) / UIS} : {x: (e.clientX - q.left) / UIS, y: (e.clientY - q.top) / UIS} }
 function stkPlace(x, y) { const k = $('stick'); STK.cx = x; STK.cy = y; k.style.left = (x - STK.R) + 'px'; k.style.top = (y - STK.R) + 'px' }
-// the kill feed sits just under the speed dials (it was tucked behind them on tablets and in Scrap City)
-function feedLayout() { try { const f = $('feed'), sp = $('spdo'); f.style.top = ''; const r = sp.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (!r.height) return; const z = parseFloat(getComputedStyle(f).zoom) || 1, ar = $('app').getBoundingClientRect();
+// the kill feed sits just under the map (0.12.16: the speed and rev dials are gone)
+function feedLayout() { try { const f = $('feed'), sp = $('mini'); f.style.top = ''; const r = sp.getBoundingClientRect(), fr = f.getBoundingClientRect(); if (!r.height) return; const z = parseFloat(getComputedStyle(f).zoom) || 1, ar = $('app').getBoundingClientRect();
  if (fr.top < r.bottom + 6 && r.right > ar.right - r.width * 3) f.style.top = ((r.bottom - ar.top) / UIS + 8) / z + 'px' } catch (e) {} }
 addEventListener('resize', () => setTimeout(feedLayout, 120));
 // the kill feed never runs down behind the touch buttons (laptop iPad check, 0.12.10: its second line sat behind the Turret button):
@@ -4462,7 +4428,7 @@ if (/showcase/.test(location.hash)) { document.documentElement.classList.add('sh
   const pu = PU.find(p => p.pop > 0); if (pu) once('pu' + pu.k, 'Power-Up: ' + PUK[pu.k][1], 'Repair, shields, overdrive, nitro and more');
   const now = performance.now() / 1000; if (pend.length && now - last > 3.2) { last = now; cap(...pend.shift()) }
  }, 250) }
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {city: t => startCity(t), g: () => G, startRepair, tearWheel, dent, special, fireRocket, dropMine, fireball, explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
+if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {city: t => startCity(t), match: o => startMatch(o), g: () => G, startRepair, tearWheel, dent, special, fireRocket, dropMine, fireball, explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
 
 </script>
 <script>
