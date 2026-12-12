@@ -612,7 +612,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.13.9';
+const VERSION = '0.13.10';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1686,7 +1686,9 @@ const KTX = (() => { const mk = (s, draw) => { const t = cvTex(s, s, (g) => draw
   ring: mk(128, (g, r) => { g.strokeStyle = '#ffffff'; g.lineWidth = r * .16; g.beginPath(); g.arc(r, r, r * .8, 0, TAU); g.stroke() })} })();
 const KAT = {regular: FXT('kx_regular'), sonic: FXT('kx_sonic'), fire: FXT('kx_fire'), flash: FXT('kx_flash'), smoke: FXT('kx_smoke'), puff: FXT('kx_puff')}, KFB = {regular: 1, sonic: 1};
 const KN = IS_PHONE ? 90 : 160, KF = [];
-for (let i = 0; i < KN; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({transparent: true, depthWrite: false, toneMapped: false, fog: false})); s.visible = false; s.renderOrder = 6; SC.add(s); const tx = {}; for (const k in KAT) { tx[k] = KAT[k].clone(); tx[k].repeat.set(1 / 3, 1 / 3) } KF.push({s, t: 0, tx}) }
+// 0.13.10: each sprite is made with a picture already on it. Made without one, the warm-up built its shader with no picture
+// slot, and every puff, smoke cloud and flash drew as a flat see-through square (Jacob, Dec 12: "the smoke is broken, it's squares")
+for (let i = 0; i < KN; i++) { const tx = {}; for (const k in KAT) { tx[k] = KAT[k].clone(); tx[k].repeat.set(1 / 3, 1 / 3) } const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tx.puff, transparent: true, depthWrite: false, toneMapped: false, fog: false})); s.visible = false; s.renderOrder = 6; SC.add(s); KF.push({s, t: 0, tx}) }
 let kfI = 0;
 function kfx(tx, x, y, z, s0, s1, life, col, o = {}) { const k = KF[kfI]; kfI = (kfI + 1) % KN; const m = k.s.material; k.at = KAT[tx] ? tx : null; k.cell = o.cell ?? (M.random() * 9 | 0); m.map = k.at ? k.tx[tx] : KTX[tx]; if (k.at) k.tx[tx].offset.set((k.cell % 3) / 3, 1 - ((k.cell / 3 | 0) + 1) / 3); m.color.set(col); m.blending = o.add ? THREE.AdditiveBlending : THREE.NormalBlending; m.depthTest = o.over ? false : true; m.rotation = o.rot ?? rnd(TAU);
  Object.assign(k, {x, y, z, s0, s1, t: life, T: life, vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0, rv: o.rv || 0, drag: o.drag ?? 2, pop: o.pop ?? .3, hold: o.hold ?? .55, fps: o.fps || 30, a0: o.a ?? 1, dl: o.delay || 0, col2: o.col2 ? new THREE.Color(o.col2) : null, c0: o.col2 ? new THREE.Color(col) : null}); k.s.visible = false }
@@ -1842,7 +1844,7 @@ const PROPS = [], PK = {
  crate: {r: .7, m: 55, hp: 6, h: 1.2, geo: new THREE.BoxGeometry(1.2, 1.2, 1.2).translate(0, .6, 0), mat: null},
  cone: {r: .28, m: 4, hp: 99, h: .7, geo: new THREE.ConeGeometry(.26, .7, 12).translate(0, .35, 0), mat: new THREE.MeshStandardMaterial({color: '#ff6a10', roughness: .6})}};
 PK.crate.mat = new THREE.MeshStandardMaterial({map: cvTex(128, 128, (g, w, h) => { g.fillStyle = '#9a6a3a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#8a5a2e' : '#a8784a'; g.fillRect(0, i * 22, w, 20) } g.strokeStyle = '#5a3a1e'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.beginPath(); g.moveTo(5, 5); g.lineTo(w - 5, h - 5); g.stroke() }), roughness: .85});
-{ const bt = cvTex(128, 64, (g, w, h) => { g.fillStyle = '#c41c12'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd23f'; g.fillRect(0, 26, w, 12); g.fillStyle = '#111'; g.font = '900 12px Arial'; g.fillText('DANGER', 40, 36); g.fillStyle = '#0003'; g.fillRect(0, 0, w, 4); g.fillRect(0, 60, w, 4) }); PK.barrel.mat.map = bt; PK.barrel.mat.color.set('#ffffff') }
+{ const bt = cvTex(128, 64, (g, w, h) => { g.fillStyle = '#c41c12'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd23f'; g.fillRect(0, 26, w, 12); g.fillStyle = '#111'; g.font = '900 12px Arial'; g.fillText('DANGER', 40, 36); g.fillStyle = '#0003'; g.fillRect(0, 0, w, 4); g.fillRect(0, 60, w, 4) }); PK.barrel.mat.map = bt; PK.barrel.mat.color.set('#ffffff'); PK.barrel.mat.needsUpdate = true }
 const PIM = {};
 function buildProps(A) {
  for (const k in PIM) { SC.remove(PIM[k]); } PROPS.length = 0;

@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.13.10 — 2026-12-12 · Smoke Fixed
+- Explosion smoke, fireballs, puffs and flashes drew as flat see-through squares. The loading warm-up built their shaders before they had a picture, so the picture was never used. Every effect sprite now starts with its picture, and explosions show rolling fire and smoke clouds again (Jacob, Dec 12: "the smoke is broken, it's squares").
+- The striped hazard barrels get the same fix for their painted label.
+
 ## 0.13.9 — 2026-12-12 · Smoother Scrap City Load
 - The last stretch of the loading screen no longer freezes: textures go up to the graphics chip in small slices with a frame between each, so the bar keeps moving.
 - Each car's body measurements (where its hood guns, roof gear and exhausts sit) are kept on the device after the first visit, so later trips into Scrap City skip about 1.5 s of measuring. A changed car model measures itself again.
