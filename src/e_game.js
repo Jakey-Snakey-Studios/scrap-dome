@@ -146,16 +146,22 @@ const cam = {x: 0, y: 30, z: 60, sh: 0, mode: 1, lx: 0, ly: 0, lz: 0, kx: 0, ky:
 // so small bumps barely move it and big hits really rock it. dx,dz (optional) also kick it away from the hit.
 function shake(k, dx, dz) { const s = RM() ? 0 : S.set.shake ? 1 : .25; cam.sh = M.min(1.25, M.max(cam.sh, k * s) + k * s * .2); if (dx !== undefined) { const d = M.hypot(dx, dz) || 1; cam.kx += dx / d * k * s * .55; cam.kz += dz / d * k * s * .55; cam.ky -= k * s * .18 } }
 // adjustable camera: mouse wheel or pinch zooms, drag (mouse, or two fingers) swings round the car and tilts up and down; it all sticks except the swing, which eases back behind the car
-const camAdj = {orb: 0, idle: 9};
+const camAdj = {orb: 0, pit: 0, idle: 9};
+// 0.13.15 cockpit look-around (Jacob, Dec 12: "not completely free look, I just wanted it off the horizontal rail so you could look around
+// the interior more"): a drag (mouse, one finger on the open screen, or two fingers) turns the head left and right as before and now also
+// up and down, within limits; it glides back to the road shortly after you stop
+const ckLook = (dx, dy, k) => { camAdj.orb = clamp(camAdj.orb - dx * k, -1.3, 1.3); camAdj.pit = clamp(camAdj.pit - dy * k, -.6, .3); camAdj.idle = 0 };
 { const zc = v => clamp(v, .55, 2.4), hc = v => clamp(v, -1.2, 4);
  const z = (k) => { S.set.camZ = zc((S.set.camZ || 1) * k); camAdj.save = 1 }, h = (d) => { S.set.camH = hc((S.set.camH || 0) + d); camAdj.save = 1 };
  cv.addEventListener('wheel', e => { if (!G || G.demo) return; e.preventDefault(); if (e.shiftKey || e.ctrlKey) h(-M.sign(e.deltaY) * .3); else z(e.deltaY > 0 ? 1.1 : 1 / 1.1) }, {passive: false});
- let md = null; cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && G && !G.demo) { md = {x: e.clientX, y: e.clientY}; try { cv.setPointerCapture(e.pointerId) } catch (_) {} } });
- cv.addEventListener('pointermove', e => { if (!md || e.pointerType !== 'mouse') return; const dx = e.clientX - md.x, dy = e.clientY - md.y; md = {x: e.clientX, y: e.clientY}; camAdj.orb = angN(camAdj.orb - dx * .008); camAdj.idle = 0; h(dy * .015) });
- cv.addEventListener('pointerup', () => { md = null }); cv.addEventListener('dblclick', () => { S.set.camZ = 1; S.set.camH = 0; camAdj.orb = 0; camAdj.save = 1 });
+ let md = null; cv.addEventListener('pointerdown', e => { if ((md && e.pointerType !== 'mouse') || !G || G.demo || (e.pointerType !== 'mouse' && !KP.on)) return; /* a new mouse press always takes over: a lost release can never leave the look stuck */ md = {x: e.clientX, y: e.clientY, id: e.pointerId}; try { cv.setPointerCapture(e.pointerId) } catch (_) {} });
+ cv.addEventListener('pointermove', e => { if (!md || e.pointerId !== md.id) return; const dx = e.clientX - md.x, dy = e.clientY - md.y; md.x = e.clientX; md.y = e.clientY;
+  if (KP.on) ckLook(dx, dy, e.pointerType === 'mouse' ? .006 : .009); else if (e.pointerType === 'mouse') { camAdj.orb = angN(camAdj.orb - dx * .008); camAdj.idle = 0; h(dy * .015) } });
+ const mu = e => { if (md && e.pointerId === md.id) md = null }; addEventListener('pointerup', mu); addEventListener('pointercancel', mu); cv.addEventListener('lostpointercapture', mu);
+ cv.addEventListener('dblclick', () => { if (!KP.on) { S.set.camZ = 1; S.set.camH = 0; camAdj.save = 1 } camAdj.orb = 0; camAdj.pit = 0 });
  let tp = null; const t2 = e => { const a = e.touches[0], b = e.touches[1]; return {d: M.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2} };
  cv.addEventListener('touchstart', e => { if (e.touches.length === 2 && e.target === cv) tp = t2(e) }, {passive: true});
- cv.addEventListener('touchmove', e => { if (!tp || e.touches.length !== 2) return; const n = t2(e); if (n.d > 20 && tp.d > 20) z(tp.d / n.d); camAdj.orb = angN(camAdj.orb - (n.x - tp.x) * .01); camAdj.idle = 0; h((n.y - tp.y) * .02); tp = n }, {passive: true});
+ cv.addEventListener('touchmove', e => { if (!tp || e.touches.length !== 2) return; const n = t2(e); if (KP.on) { ckLook(n.x - tp.x, n.y - tp.y, .009); tp = n; return } if (n.d > 20 && tp.d > 20) z(tp.d / n.d); camAdj.orb = angN(camAdj.orb - (n.x - tp.x) * .01); camAdj.idle = 0; h((n.y - tp.y) * .02); tp = n }, {passive: true});
  cv.addEventListener('touchend', e => { if (e.touches.length < 2) tp = null }, {passive: true}) }
 function camDist2(x, z) { return (x - CAM.position.x) ** 2 + (z - CAM.position.z) ** 2 }
 // Showcase mode (#showcase): the demo brawl gets a chase camera that cuts between the cars every 14 seconds
@@ -175,7 +181,7 @@ function camFollow(dt) {
  const sz = clamp(c.L / 2.6, .9, 1.35), v = M.hypot(c.vx, c.vz), f = fwd(c, _f), vf = c.vx * f.x + c.vz * f.z;
  let ty = c.h; if (vf < -4 && !c.air) ty = c.h; if (inp.back || kb.b) ty += M.PI;
  G.camYaw += angN(ty - G.camYaw) * M.min(1, dt * (c.air ? 1.8 : 3.6));
- camAdj.idle += dt; if (camAdj.idle > 1.2) camAdj.orb *= M.pow(.15, dt); if (camAdj.save && camAdj.idle > .5) { camAdj.save = 0; save() }
+ camAdj.idle += dt; if (camAdj.idle > (KP.on ? 1.6 : 1.2)) { const f = M.pow(.15, dt); camAdj.orb *= f; camAdj.pit *= f } if (camAdj.save && camAdj.idle > .5) { camAdj.save = 0; save() }
  const fx = M.cos(G.camYaw + camAdj.orb), fz = -M.sin(G.camYaw + camAdj.orb), mode = S.set.cam;
  const ckw = mode === 5 && c.alive && ckFit(c); if (!ckw && KP.on) ckOff();
  if (ckw) ckCam(c, dt);

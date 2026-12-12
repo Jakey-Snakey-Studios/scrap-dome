@@ -82,7 +82,7 @@ function cityData() {
  T.loff = h => h > 6 ? (h + 1.2) / 2 : h * .5;
  return T }
 const KERB = .05;
-function cityH(x, z) { const T = CT; if (!T || !T.pg) return 0; const L = T.pg[M.floor((z - T.bz0) / 24) * T.pgw + M.floor((x - T.bx0) / 24)]; if (L) for (let k = 0; k < L.length; k++) { const q = L[k]; if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return KERB + .014 } return 0 }   // 0.13.12: cars and props stand on the raised sidewalk slab (top 5.2 cm; grass and dirt lots 6.2 cm) instead of sinking their tyres into it (Jacob, Dec 12: "the tires are clipping into the road")
+function cityH(x, z) { const T = CT; if (!T || !T.pg) return 0; const L = T.pg[M.floor((z - T.bz0) / 24) * T.pgw + M.floor((x - T.bx0) / 24)]; if (L) for (let k = 0; k < L.length; k++) { const q = L[k]; if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return (KERB + .014) * M.min(1, M.min(x - q.x0, q.x1 - x, z - q.z0, q.z1 - z) / 1.2) } return 0 }   /* 0.13.15: eased over the first 1.2 m, a sudden 6 cm step read as a ramp and launched cars over every kerb (Jacob: "why do i keep jumping") */   // 0.13.12: cars and props stand on the raised sidewalk slab (top 5.2 cm; grass and dirt lots 6.2 cm) instead of sinking their tyres into it (Jacob, Dec 12: "the tires are clipping into the road")
 function citySdf(x, z) {
  const T = CT; let d = M.min(x - T.bx0, T.bx1 - x, z - T.bz0, T.bz1 - z, 10); if (d < 0) return d;
  const L = T.grid[(((z - T.bz0) / 16) | 0) * T.gw + (((x - T.bx0) / 16) | 0)];

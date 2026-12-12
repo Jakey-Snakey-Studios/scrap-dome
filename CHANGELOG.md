@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.13.15 — 2026-12-12 · Steady Stick, No Kerb Hops
+- Cars no longer jump over every kerb in Scrap City (Jacob: "why do i keep jumping"). The 0.13.12 sidewalk height went up in one 6 cm step, which the physics read as a ramp at speed. It now rises over the first 1.2 m.
+- The touch stick is locked in place (Jacob: "lock the stick to position don't let it move"). It no longer jumps to where your thumb lands or follows it; a touch steers from the stick's own centre.
+- Cockpit look-around: drag (mouse, one finger on the open screen, or two fingers) to look left and right as before and now also up and down, within limits. It glides back to the road 1.6 s after you stop (Jacob: "off the horizontal rail so you could look around the interior more").
+- Fixed the cockpit view getting stuck looking out the side window: a mouse release that never arrived used to turn every later mouse movement into a head turn.
+
 ## 0.13.14 — 2026-12-12 · No More White Cars
 - Fixed Scrap City cars turning plain white up close (Jacob, Dec 12: "cars lose textures", "i see a missing texture"). Traffic cars are reused when they respawn, and the simple far-distance copy from a car's last life stayed on it. The next copy then included it, and up close it showed as a white shell over the car. A reused car now comes back clean, and any leftover copy is removed before a new one is made.
 

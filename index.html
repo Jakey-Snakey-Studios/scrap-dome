@@ -613,7 +613,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.13.14';
+const VERSION = '0.13.15';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1955,7 +1955,7 @@ function ckCam(c, dt) {
  if (s.wheel) { _ckQ.setFromAxisAngle(s.axis, (c.steer || 0) * 2.1); s.wheel.quaternion.copy(s.q0).premultiply(_ckQ) }
  c.mesh.updateMatrixWorld(true); KP.inst.getWorldPosition(_ckV); c.mesh.getWorldQuaternion(_ckQ);
  // look out of the front (+X in car space), a touch down; a swipe turns the driver's head
- const yaw = -M.PI / 2 + clamp(camAdj.orb, -1.3, 1.3); _ckQ2.setFromEuler(_ckE.set(-.06, yaw, 0, 'YXZ')); _ckQ.multiply(_ckQ2);
+ const yaw = -M.PI / 2 + clamp(camAdj.orb, -1.3, 1.3); _ckQ2.setFromEuler(_ckE.set(-.06 + camAdj.pit, yaw, 0, 'YXZ'));   // look-around (0.13.15): left and right as before, plus up and down _ckQ.multiply(_ckQ2);
  CAM.position.copy(_ckV); CAM.quaternion.copy(_ckQ); cam.x = _ckV.x; cam.y = _ckV.y; cam.z = _ckV.z;
  _ckV.set(0, 0, -20).applyQuaternion(_ckQ); cam.lx = cam.x + _ckV.x; cam.ly = cam.y + _ckV.y; cam.lz = cam.z + _ckV.z;
  try { kpDraw(c, dt) } catch (e) {}
@@ -2645,7 +2645,7 @@ function cityData() {
  T.loff = h => h > 6 ? (h + 1.2) / 2 : h * .5;
  return T }
 const KERB = .05;
-function cityH(x, z) { const T = CT; if (!T || !T.pg) return 0; const L = T.pg[M.floor((z - T.bz0) / 24) * T.pgw + M.floor((x - T.bx0) / 24)]; if (L) for (let k = 0; k < L.length; k++) { const q = L[k]; if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return KERB + .014 } return 0 }   // 0.13.12: cars and props stand on the raised sidewalk slab (top 5.2 cm; grass and dirt lots 6.2 cm) instead of sinking their tyres into it (Jacob, Dec 12: "the tires are clipping into the road")
+function cityH(x, z) { const T = CT; if (!T || !T.pg) return 0; const L = T.pg[M.floor((z - T.bz0) / 24) * T.pgw + M.floor((x - T.bx0) / 24)]; if (L) for (let k = 0; k < L.length; k++) { const q = L[k]; if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return (KERB + .014) * M.min(1, M.min(x - q.x0, q.x1 - x, z - q.z0, q.z1 - z) / 1.2) } return 0 }   /* 0.13.15: eased over the first 1.2 m, a sudden 6 cm step read as a ramp and launched cars over every kerb (Jacob: "why do i keep jumping") */   // 0.13.12: cars and props stand on the raised sidewalk slab (top 5.2 cm; grass and dirt lots 6.2 cm) instead of sinking their tyres into it (Jacob, Dec 12: "the tires are clipping into the road")
 function citySdf(x, z) {
  const T = CT; let d = M.min(x - T.bx0, T.bx1 - x, z - T.bz0, T.bz1 - z, 10); if (d < 0) return d;
  const L = T.grid[(((z - T.bz0) / 16) | 0) * T.gw + (((x - T.bx0) / 16) | 0)];
@@ -3728,16 +3728,22 @@ const cam = {x: 0, y: 30, z: 60, sh: 0, mode: 1, lx: 0, ly: 0, lz: 0, kx: 0, ky:
 // so small bumps barely move it and big hits really rock it. dx,dz (optional) also kick it away from the hit.
 function shake(k, dx, dz) { const s = RM() ? 0 : S.set.shake ? 1 : .25; cam.sh = M.min(1.25, M.max(cam.sh, k * s) + k * s * .2); if (dx !== undefined) { const d = M.hypot(dx, dz) || 1; cam.kx += dx / d * k * s * .55; cam.kz += dz / d * k * s * .55; cam.ky -= k * s * .18 } }
 // adjustable camera: mouse wheel or pinch zooms, drag (mouse, or two fingers) swings round the car and tilts up and down; it all sticks except the swing, which eases back behind the car
-const camAdj = {orb: 0, idle: 9};
+const camAdj = {orb: 0, pit: 0, idle: 9};
+// 0.13.15 cockpit look-around (Jacob, Dec 12: "not completely free look, I just wanted it off the horizontal rail so you could look around
+// the interior more"): a drag (mouse, one finger on the open screen, or two fingers) turns the head left and right as before and now also
+// up and down, within limits; it glides back to the road shortly after you stop
+const ckLook = (dx, dy, k) => { camAdj.orb = clamp(camAdj.orb - dx * k, -1.3, 1.3); camAdj.pit = clamp(camAdj.pit - dy * k, -.6, .3); camAdj.idle = 0 };
 { const zc = v => clamp(v, .55, 2.4), hc = v => clamp(v, -1.2, 4);
  const z = (k) => { S.set.camZ = zc((S.set.camZ || 1) * k); camAdj.save = 1 }, h = (d) => { S.set.camH = hc((S.set.camH || 0) + d); camAdj.save = 1 };
  cv.addEventListener('wheel', e => { if (!G || G.demo) return; e.preventDefault(); if (e.shiftKey || e.ctrlKey) h(-M.sign(e.deltaY) * .3); else z(e.deltaY > 0 ? 1.1 : 1 / 1.1) }, {passive: false});
- let md = null; cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && G && !G.demo) { md = {x: e.clientX, y: e.clientY}; try { cv.setPointerCapture(e.pointerId) } catch (_) {} } });
- cv.addEventListener('pointermove', e => { if (!md || e.pointerType !== 'mouse') return; const dx = e.clientX - md.x, dy = e.clientY - md.y; md = {x: e.clientX, y: e.clientY}; camAdj.orb = angN(camAdj.orb - dx * .008); camAdj.idle = 0; h(dy * .015) });
- cv.addEventListener('pointerup', () => { md = null }); cv.addEventListener('dblclick', () => { S.set.camZ = 1; S.set.camH = 0; camAdj.orb = 0; camAdj.save = 1 });
+ let md = null; cv.addEventListener('pointerdown', e => { if ((md && e.pointerType !== 'mouse') || !G || G.demo || (e.pointerType !== 'mouse' && !KP.on)) return; /* a new mouse press always takes over: a lost release can never leave the look stuck */ md = {x: e.clientX, y: e.clientY, id: e.pointerId}; try { cv.setPointerCapture(e.pointerId) } catch (_) {} });
+ cv.addEventListener('pointermove', e => { if (!md || e.pointerId !== md.id) return; const dx = e.clientX - md.x, dy = e.clientY - md.y; md.x = e.clientX; md.y = e.clientY;
+  if (KP.on) ckLook(dx, dy, e.pointerType === 'mouse' ? .006 : .009); else if (e.pointerType === 'mouse') { camAdj.orb = angN(camAdj.orb - dx * .008); camAdj.idle = 0; h(dy * .015) } });
+ const mu = e => { if (md && e.pointerId === md.id) md = null }; addEventListener('pointerup', mu); addEventListener('pointercancel', mu); cv.addEventListener('lostpointercapture', mu);
+ cv.addEventListener('dblclick', () => { if (!KP.on) { S.set.camZ = 1; S.set.camH = 0; camAdj.save = 1 } camAdj.orb = 0; camAdj.pit = 0 });
  let tp = null; const t2 = e => { const a = e.touches[0], b = e.touches[1]; return {d: M.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2} };
  cv.addEventListener('touchstart', e => { if (e.touches.length === 2 && e.target === cv) tp = t2(e) }, {passive: true});
- cv.addEventListener('touchmove', e => { if (!tp || e.touches.length !== 2) return; const n = t2(e); if (n.d > 20 && tp.d > 20) z(tp.d / n.d); camAdj.orb = angN(camAdj.orb - (n.x - tp.x) * .01); camAdj.idle = 0; h((n.y - tp.y) * .02); tp = n }, {passive: true});
+ cv.addEventListener('touchmove', e => { if (!tp || e.touches.length !== 2) return; const n = t2(e); if (KP.on) { ckLook(n.x - tp.x, n.y - tp.y, .009); tp = n; return } if (n.d > 20 && tp.d > 20) z(tp.d / n.d); camAdj.orb = angN(camAdj.orb - (n.x - tp.x) * .01); camAdj.idle = 0; h((n.y - tp.y) * .02); tp = n }, {passive: true});
  cv.addEventListener('touchend', e => { if (e.touches.length < 2) tp = null }, {passive: true}) }
 function camDist2(x, z) { return (x - CAM.position.x) ** 2 + (z - CAM.position.z) ** 2 }
 // Showcase mode (#showcase): the demo brawl gets a chase camera that cuts between the cars every 14 seconds
@@ -3757,7 +3763,7 @@ function camFollow(dt) {
  const sz = clamp(c.L / 2.6, .9, 1.35), v = M.hypot(c.vx, c.vz), f = fwd(c, _f), vf = c.vx * f.x + c.vz * f.z;
  let ty = c.h; if (vf < -4 && !c.air) ty = c.h; if (inp.back || kb.b) ty += M.PI;
  G.camYaw += angN(ty - G.camYaw) * M.min(1, dt * (c.air ? 1.8 : 3.6));
- camAdj.idle += dt; if (camAdj.idle > 1.2) camAdj.orb *= M.pow(.15, dt); if (camAdj.save && camAdj.idle > .5) { camAdj.save = 0; save() }
+ camAdj.idle += dt; if (camAdj.idle > (KP.on ? 1.6 : 1.2)) { const f = M.pow(.15, dt); camAdj.orb *= f; camAdj.pit *= f } if (camAdj.save && camAdj.idle > .5) { camAdj.save = 0; save() }
  const fx = M.cos(G.camYaw + camAdj.orb), fz = -M.sin(G.camYaw + camAdj.orb), mode = S.set.cam;
  const ckw = mode === 5 && c.alive && ckFit(c); if (!ckw && KP.on) ckOff();
  if (ckw) ckCam(c, dt);
@@ -4394,9 +4400,9 @@ function stickLayout() { requestAnimationFrame(feedLayout); $('feed').style.righ
    $('act').style.width = ex + 'px'; $('act').style.height = ey + 'px';
    $('act').style.bottom = `calc(max(14px, var(--sb)) + ${ph2 + 8}px)`; $('act').style.right = `max(16px, var(--sr))`; { const fz = parseFloat(getComputedStyle($('feed')).zoom) || 1; $('feed').style.right = `calc((max(16px, var(--sr)) + ${ex + 12}px) / ${fz})` } requestAnimationFrame(feedLayout) } } else { $('act').style.bottom = ''; $('act').style.right = '' } }
 { const z = $('stickZ'), k = $('stick'), kn = k.querySelector('i');
- const put = e => { const p = appPt(e), R0 = STK.R; let dx = p.x - STK.cx, dy = p.y - STK.cy, d = M.hypot(dx, dy); if (d > R0 * 1.15) { const f = (d - R0 * 1.15) / d; stkPlace(STK.cx + dx * f, STK.cy + dy * f); dx = p.x - STK.cx; dy = p.y - STK.cy; d = M.hypot(dx, dy) }
+ const put = e => { const p = appPt(e), R0 = STK.R; let dx = p.x - STK.cx, dy = p.y - STK.cy, d = M.hypot(dx, dy);   // 0.13.15: the stick stays put (Jacob, Dec 12: "lock the stick to position don't let it move"); it no longer follows the thumb
   inp.sm = M.min(1, d / R0); inp.sx = d ? dx / d : 0; inp.sy = d ? dy / d : 0; const kd = M.min(d, R0 * .62); kn.style.transform = `translate(${inp.sx * kd}px,${inp.sy * kd}px)` };
- z.addEventListener('pointerdown', e => { if (STK.id != null) return; e.preventDefault(); try { z.setPointerCapture(e.pointerId) } catch (_) {} STK.id = e.pointerId; const p = appPt(e); stkPlace(clamp(p.x, STK.R + 6, W * .5), clamp(p.y, STK.R + 6, H - STK.R - 6)); inp.sm = 0; kn.style.transform = ''; k.classList.add('act'); audio() });
+ z.addEventListener('pointerdown', e => { if (STK.id != null) return; e.preventDefault(); try { z.setPointerCapture(e.pointerId) } catch (_) {} STK.id = e.pointerId; stkPlace(STK.rest[0], STK.rest[1]); put(e); k.classList.add('act'); audio() });   // fixed stick: a touch steers from its own centre instead of moving it there
  z.addEventListener('pointermove', e => { if (e.pointerId === STK.id) put(e) });
  const up = e => { if (e.pointerId !== STK.id) return; STK.id = null; inp.sm = 0; kn.style.transform = ''; k.classList.remove('act'); stkPlace(STK.rest[0], STK.rest[1]) };
  for (const v of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(v, up) }

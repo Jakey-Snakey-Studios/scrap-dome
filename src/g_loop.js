@@ -56,9 +56,9 @@ function stickLayout() { requestAnimationFrame(feedLayout); $('feed').style.righ
    $('act').style.width = ex + 'px'; $('act').style.height = ey + 'px';
    $('act').style.bottom = `calc(max(14px, var(--sb)) + ${ph2 + 8}px)`; $('act').style.right = `max(16px, var(--sr))`; { const fz = parseFloat(getComputedStyle($('feed')).zoom) || 1; $('feed').style.right = `calc((max(16px, var(--sr)) + ${ex + 12}px) / ${fz})` } requestAnimationFrame(feedLayout) } } else { $('act').style.bottom = ''; $('act').style.right = '' } }
 { const z = $('stickZ'), k = $('stick'), kn = k.querySelector('i');
- const put = e => { const p = appPt(e), R0 = STK.R; let dx = p.x - STK.cx, dy = p.y - STK.cy, d = M.hypot(dx, dy); if (d > R0 * 1.15) { const f = (d - R0 * 1.15) / d; stkPlace(STK.cx + dx * f, STK.cy + dy * f); dx = p.x - STK.cx; dy = p.y - STK.cy; d = M.hypot(dx, dy) }
+ const put = e => { const p = appPt(e), R0 = STK.R; let dx = p.x - STK.cx, dy = p.y - STK.cy, d = M.hypot(dx, dy);   // 0.13.15: the stick stays put (Jacob, Dec 12: "lock the stick to position don't let it move"); it no longer follows the thumb
   inp.sm = M.min(1, d / R0); inp.sx = d ? dx / d : 0; inp.sy = d ? dy / d : 0; const kd = M.min(d, R0 * .62); kn.style.transform = `translate(${inp.sx * kd}px,${inp.sy * kd}px)` };
- z.addEventListener('pointerdown', e => { if (STK.id != null) return; e.preventDefault(); try { z.setPointerCapture(e.pointerId) } catch (_) {} STK.id = e.pointerId; const p = appPt(e); stkPlace(clamp(p.x, STK.R + 6, W * .5), clamp(p.y, STK.R + 6, H - STK.R - 6)); inp.sm = 0; kn.style.transform = ''; k.classList.add('act'); audio() });
+ z.addEventListener('pointerdown', e => { if (STK.id != null) return; e.preventDefault(); try { z.setPointerCapture(e.pointerId) } catch (_) {} STK.id = e.pointerId; stkPlace(STK.rest[0], STK.rest[1]); put(e); k.classList.add('act'); audio() });   // fixed stick: a touch steers from its own centre instead of moving it there
  z.addEventListener('pointermove', e => { if (e.pointerId === STK.id) put(e) });
  const up = e => { if (e.pointerId !== STK.id) return; STK.id = null; inp.sm = 0; kn.style.transform = ''; k.classList.remove('act'); stkPlace(STK.rest[0], STK.rest[1]) };
  for (const v of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(v, up) }
