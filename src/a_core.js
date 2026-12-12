@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {EXRLoader} from 'three/addons/loaders/EXRLoader.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -18,7 +20,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.13';
+const VERSION = '0.12.14';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================

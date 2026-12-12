@@ -41,6 +41,10 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 - [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed
 
+## Meshy Assets (Dec 12, 2026)
+- [x] Oil drum and tyre stack props, scrap steel ramps in the Junk Bowl — 0.12.14
+- [ ] Wreck pile (fixed so the top car sits on the others) not used: anything behind the barrier is hidden by the bowl wall, and Jacob doesn't want solid static props in arenas. Possible home: a Scrap City scrapyard lot
+
 ## P2: Jacob Asked For
 - [ ] App icon at full 1024 px (the app uses the 512 px web icon scaled up)
 - [ ] Graphics pass on the arenas and the city

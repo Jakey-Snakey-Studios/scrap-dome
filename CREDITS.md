@@ -20,6 +20,9 @@ Recorded gunfire, bullet impacts, metal crashes, glass and explosions: CC0 publi
 
 Weapon models: Quaternius (quaternius.com), CC0 public domain: Sci-Fi Modular Gun Pack and Cyberpunk Game Kit turrets, reskinned in-game with procedural brushed-metal finishes.
 
+## Props (Meshy)
+- Oil drum, tyre stack and scrap ramp: made for Jakey Snakey Studios with Meshy (meshy.ai, studio subscription), Dec 2026. `models/meshy/`
+
 ## Premium Cars (Sketchfab)
 - Vector: "FREE Ai based ConceptCar 050" by Unity Fan (@unityfan777), CC0 - https://sketchfab.com/3d-models/3f7a98a53efe48068adddf0c0f3ddbae
 - Silverline: "FREE ConceptCar 051" by Unity Fan (@unityfan777), CC0 - https://sketchfab.com/3d-models/b1dd9c762c5a4d1c8441525d808125eb

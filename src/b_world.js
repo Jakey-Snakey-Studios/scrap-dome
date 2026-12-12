@@ -76,7 +76,7 @@ function hBase(x, z) { if (!AR.bank) return 0; const d = sdf(x, z); if (d >= AR.
 function hRamp(x, z) {
  let h = 0;
  for (const r of AR.ramps) { const dx = x - r[0], dz = z - r[1], ca = M.cos(r[2]), sa = M.sin(r[2]), u = dx * ca - dz * sa, v = dx * sa + dz * ca, w = r[3] / 2, l = r[4] / 2;
-  if (u < -l || u > l || M.abs(v) > w) continue; const up = l * .5, t = u < up ? (u + l) / (up + l) : 1 - (u - up) / (l - up); const e = clamp((w - M.abs(v)) / .5, 0, 1); h = M.max(h, r[5] * t * e) }
+  if (u < -l || u > l || M.abs(v) > w) continue; const up = l * .5; let t = u < up ? (u + l) / (up + l) : 1 - (u - up) / (l - up); if (r[6] && u < up) t = .08 + .92 * t ** 1.5;   /* scrap steel ramp face (Junk Bowl) */ const e = clamp((w - M.abs(v)) / .5, 0, 1); h = M.max(h, r[5] * t * e) }
  return h }
 const hgt = (x, z) => (AR.shape === 'city' ? cityH(x, z) : hBase(x, z)) + hRamp(x, z);
 function inLava(x, z) { for (const l of AR.lava) if ((x - l[0]) ** 2 + (z - l[1]) ** 2 < l[2] * l[2]) return 1; return 0 }
@@ -156,14 +156,14 @@ function buildArena(A) {
    const rim = new THREE.Mesh(new THREE.RingGeometry(l[2], l[2] + 1.3, 40).rotateX(-M.PI / 2), new THREE.MeshBasicMaterial({map: glowTex, color: '#ff6a1a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false})); rim.position.set(l[0], .06, l[1]); ARG.add(rim) } }
  // ramps: concrete kickers with hazard stripes, shaped exactly like the height function
  const rampM = new THREE.MeshStandardMaterial({side: THREE.DoubleSide, map: hazTex(), color: A.grid ? '#5a6a8a' : '#ffffff', roughness: .8, emissive: A.grid ? '#2fd0ff' : '#000', emissiveIntensity: A.grid ? .15 : 0});
- for (const r of A.ramps) {
+ for (const r of A.ramps) { r[6] = A.id === 'junk' && MESHY.ramp ? 1 : 0;
   const w = r[3] / 2, l = r[4] / 2, up = l * .5, hh = r[5], pts = [[-l, 0], [up, hh], [l, 0]], pos = [], uv = [], idx = [];
   const v0 = (u, y, v, uu, vv) => { pos.push(u, y, v); uv.push(uu, vv); return pos.length / 3 - 1 };
-  const a = v0(-l, .01, -w, 0, 0), b = v0(up, hh, -w, 1, 0), c = v0(-l, .01, w, 0, 2), d = v0(up, hh, w, 1, 2); idx.push(a, c, b, b, c, d);
+  if (!r[6]) { const a = v0(-l, .01, -w, 0, 0), b = v0(up, hh, -w, 1, 0), c = v0(-l, .01, w, 0, 2), d = v0(up, hh, w, 1, 2); idx.push(a, c, b, b, c, d) }
   const e = v0(up, hh, -w, 0, 0), f = v0(l, .01, -w, .5, 0), g2 = v0(up, hh, w, 0, 2), h2 = v0(l, .01, w, .5, 2); idx.push(e, g2, f, f, g2, h2);
-  for (const s of [-1, 1]) { const p0 = v0(-l, 0, s * w, 0, 0), p1 = v0(up, hh, s * w, .5, .3), p2 = v0(l, 0, s * w, 1, 0); if (s < 0) idx.push(p0, p1, p2); else idx.push(p0, p2, p1) }
+  for (const s of [-1, 1]) { const p0 = v0(r[6] ? up : -l, 0, s * w, 0, 0), p1 = v0(up, hh, s * w, .5, .3), p2 = v0(l, 0, s * w, 1, 0); if (s < 0) idx.push(p0, p1, p2); else idx.push(p0, p2, p1) }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, rampM); m.position.set(r[0], hBase(r[0], r[1]), r[1]); m.rotation.y = r[2]; m.castShadow = m.receiveShadow = true; ARG.add(m) }
+  const m = new THREE.Mesh(geo, rampM); m.position.set(r[0], hBase(r[0], r[1]), r[1]); m.rotation.y = r[2]; m.castShadow = m.receiveShadow = true; ARG.add(m); if (r[6]) { const sr = scrapRamp(r, w, l, up, hh); if (sr) m.add(sr) } }
  // walls: concrete barriers all the way round, painted with the arena colours, a sponsor band and a catch fence above
  const per = perimeter(2.4, .55), bar = new THREE.InstancedMesh(new THREE.BoxGeometry(2.5, 1.5, 1.1), new THREE.MeshStandardMaterial({map: barrierTex(A), roughness: .85, emissive: A.grid ? A.wall : '#000', emissiveIntensity: A.grid ? .25 : 0}), per.length);
  const dm = new THREE.Object3D();

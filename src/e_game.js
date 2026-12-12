@@ -15,6 +15,7 @@ async function aiCar(tier, k, name, col, arc) {
 async function startMatch(o) {
  if (!o.demo && needPick()) return ctlPick(() => startMatch(o));
  const tok = ++loadTok; audio(); if (!o.demo) { if (W3.autoSleep) W3.sleep(); /* phones and tablets: put the garage's 3D view to sleep now, behind the load screen. Its 6 s idle timer used to fire a few seconds into the match and stall it while the GPU let go (0.12.12) */ await loadScreen({art: ARENAS[o.arena].id, name: ARENAS[o.arena].name, mode: MODES[o.mode].n + (o.ev ? ' · ' + o.ev[2] : o.arcade !== undefined ? ' · Arcade' : ''), t: 'Building the arena'}); if (tok !== loadTok) return }
+ try { await meshyLoad() } catch (e) {} if (tok !== loadTok) return;   /* Meshy props, once per visit (0.12.14) */
  clearMatch(); if (!o.demo) hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
  const A = ARENAS[o.arena], guns = MODES[o.mode].guns; buildArena(A);
  const drivers = shuffle(DRV.slice()), tier = o.tier ?? 0, n = o.mode === 'survival' ? 3 : o.n;

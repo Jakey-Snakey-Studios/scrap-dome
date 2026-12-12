@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.12.14 — 2026-12-12 · Real Drums, Tyres And A Scrap Ramp
+- The explosive barrels are now a modelled red oil drum (dents, rust, hazard stripes) and the tyre stacks are four real worn tyres, made with Meshy. They are used in every arena and in Scrap City. Each is still one draw for all of them, as before.
+- Junk Bowl: both ramps have a scrap steel face on a steel frame, with the concrete back kept behind it. The ride follows the steel face, which curves up and is steepest at the lip, so jumps launch a little higher.
+- Phones and tablets load 256 px pictures for these (about 35–80 KB a file); the PC gets 512 px.
+- Measured on the iPad mini profile: draw calls unchanged (Junk Bowl about 100, Fire Pit about 130–145), about 20k more triangles in the Junk Bowl, about 1 MB more graphics memory, no slower frames.
+
 ## 0.12.13 — 2026-12-12 · Fewer Draw Calls On The iPad
 Measured on the iPad mini profile (draw calls per frame, budget 150): a match went from about 300–330 to about 110–155, Scrap City from 250 to about 130, the title from about 380 to about 200.
 - Rival cars more than about 25 m from the camera draw as one merged stand-in of themselves (1 draw instead of 45–60), coloured from their own paint. The parts you can't see from there (underbody, interior, badges, plates) are left out. A car you're hitting or that is being repaired always shows the full model, and the stand-in is rebuilt only when the car changes: a dent, a lost wheel or panel, a repair or a wreck.
