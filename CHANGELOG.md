@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.13.3 — 2026-12-12 · Nothing Floats
+- Dust Devil (Jacob's screenshot): the hood guns floated above its sloped nose and the exhaust tips hung in the air under its open chassis. On every car now, hood guns sit on the body right under them, and exhaust tips come out of the real tail instead of a fixed height.
+- Checked all 54 cars fully kitted (engine, armour and exhaust at level 3, hood, roof and rear weapons) from three sides: nothing hangs off any of them.
+
 ## 0.13.2 — 2026-12-12 · Levitator Clean-Up
 - The Levitator's paint was shiny and streaky (Jacob: "that shiny texture is terrible"). It now has a flat satin finish like the Specter: no clear coat, no mirror, and the glow texture that streaked white across the body is turned right down. The panel detail from the original model shows under the paint.
 - Parts no longer float off the hover cars (Levitator and Specter): the hood guns sit on the hood (the pointed nose left them hanging in the air), the exhaust tips are tucked under the real tail, rear weapons mount on the actual back of the body, and the armour sill blades (which run between wheels) are left off cars with no wheels.

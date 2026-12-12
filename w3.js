@@ -328,7 +328,8 @@ function dress(src, o) {
     const base = hoodOK ? A.A_hood : A.A_front, hx = hoodOK ? base.x - .05 : base.x - .3, hy = hoodOK ? base.y - .04 : base.y + .12;
     for (const sd of [-1, 1]) {
       const at = new THREE.Vector3(hx, hy, sd * W * (hoodOK ? .52 : .62));
-      if (HOV && A.A_hood) { at.x = A.A_hood.x - .1; at.z = sd * W * .34; at.y = topY(at.x, at.z, A.A_hood.y) + .02 }   /* the hover cars' noses taper to a point: side mounts hung in the air */
+      if (HOV && A.A_hood) { at.x = A.A_hood.x - .1; at.z = sd * W * .34; at.y = topY(at.x, at.z, A.A_hood.y) + .02 }
+      else { const t = topAt(at.x, at.z); if (!t || t.glass) at.z = sd * W * .36; const t2 = topAt(at.x, at.z); if (t2 && !t2.glass && Math.abs(t2.y - at.y) > .08) at.y = t2.y + .02 }   /* every car: sit on the body under the gun, never above or inside it (Jacob, Dec 12, Dust Devil) */   /* the hover cars' noses taper to a point: side mounts hung in the air */
       const n0 = g.children.length; let qg = null;
       if (LO && QH[hk]) { const raw = qBuild(QH[hk], LO.fin || 'gun', WCOL[hk]); if (!raw) ok = 0; else { qg = qFit(raw, QHL[hk] * (W > .95 ? 1.12 : 1)); qg.position.set(at.x + .02, at.y - .04, at.z); qHoodExtra(qg, hk, glowM, LO.fin || 'gun'); g.add(qg) } }
       else if (proc) g.add(procGun(hk, at, upMat, glowM, kp)); else ok &= add(gk, at, 0, 0, 0, .62);
@@ -374,7 +375,7 @@ function dress(src, o) {
   // exhaust: 1 chrome tail tips, 2 side pipes, 3 afterburner tips with glowing rings and heat shields
   if (xl >= 1) for (const sz of [-1, 1]) {
     const r = xl >= 3 ? .085 : .06, ez = sz * W * (HOV ? .3 : .45); let ex = R0.x, ey = yb + .12;
-    if (HOV) { const b0 = botY(R0.x + .45, ez); ey = (b0 ?? yb) + r + .03; const bx = backX(ey, ez); if (bx !== null) ex = bx + .06 }
+    { const b0 = botY(R0.x + .45, ez); if (HOV || (b0 !== null && b0 > ey + .1)) ey = (b0 ?? yb) + r + .03; const bx = backX(ey, ez); if (bx !== null && (HOV || Math.abs(bx - ex) > .12)) ex = bx + .06; else if (bx === null && !HOV) { const by = backX(ey + .15, ez); if (by !== null) { ey += .15; ex = by + .06 } } }   /* every car: pipes come out of the body, not the air under an open chassis */
     cylX(r, .2, CH, ex + .02, ey, ez, r * .9);
     if (xl >= 3) { mesh(new THREE.TorusGeometry(r * .8, .018, 8, 20), CH, ex - .085, ey, ez, 0, Math.PI / 2) }
   }
