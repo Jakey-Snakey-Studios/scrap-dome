@@ -612,7 +612,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.13.4';
+const VERSION = '0.13.5';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1899,12 +1899,15 @@ const KP_SPORT = new Set(['Stinger', 'Dune Bug', 'Switchblade', 'Rattler', 'Fang
 function ckKind(c) { const d = CARS[c.i] || {}, n = d.name || ''; if (KP_TRUCK.has(n)) return 'truck'; if (KP_SPORT.has(n)) return 'sports'; return c.Hh > 1.75 ? 'truck' : (d.spd || 0) >= 420 ? 'sports' : 'sedan' }
 function ckLoad(k) {
  if (KP.src[k] || KP.pend[k] || (KP.fail[k] || 0) > performance.now()) return; KP.pend[k] = 1;
- new GLTFLoader().load('models/cockpit_' + k + '.glb?v=1', gl => {
-  const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 512);
+ new GLTFLoader().load('models/cockpit_' + k + '.glb?v=2', gl => {
+  const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad */
   r.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 1;
-   for (const m of [].concat(o.material)) { // a cabin is mostly in shadow: a little self-light so the dash reads on a small screen
-    if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .22 } else { m.emissive = m.color.clone(); m.emissiveIntensity = .22 }
-    if (m.name === 'KIT_Paint') { m.userData.paint = 1; m.envMapIntensity = .6 } else { m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.35); m.emissiveIntensity = .5 }   /* under the roof: mostly its own light, so coloured glows outside don't paint the dash */ m.needsUpdate = true } });
+   o.material = [].concat(o.material).map(m => {
+    // the cabin's light and shadow are baked in Blender (sky through the glass, shade under the roof): draw it exactly as baked
+    if (/^KIT_Baked/.test(m.name)) { const b = new THREE.MeshBasicMaterial({map: m.map, name: m.name}); if (b.map) b.map.colorSpace = THREE.SRGBColorSpace; return b }
+    if (/^KIT_Paint/.test(m.name)) { m.userData.paint = 1; m.envMapIntensity = .6; return m }
+    m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.4); if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff) } else m.emissive = m.color.clone(); m.emissiveIntensity = .45; return m });   /* unbaked shell parts (truck cab): mostly self-lit, so arena glows don't tint them */
+   if (o.material.length === 1) o.material = o.material[0] });
   const cab = r.getObjectByName(P + '_Cabin'), wh = r.getObjectByName(P + '_Wheel'), b = new THREE.Box3().setFromObject(r);
   KP.src[k] = {root: r, wheel: wh, q0: wh ? wh.quaternion.clone() : null, axis: wh ? new THREE.Vector3(...(wh.userData.spinAxis || [0, 0, -1])).normalize() : null,
    eye: cab.userData.eyeHeight || 1.2, w: (cab.userData.cabinWidth || 2) * .88, dx: cab.userData.driverX || .4, top: b.max.y };
@@ -1915,7 +1918,7 @@ function ckFit(c) {
  if (KP.car !== c || KP.kind !== k) { ckOff(); const r = s.root; c.mesh.add(r); KP.inst = r; KP.car = c; KP.kind = k;
   const sw = clamp(2 * c.Wd / s.w, .82, 1.22), sh = clamp(c.Hh / (s.eye + s.top), .8, 1.25);
   r.rotation.set(0, M.PI / 2, 0); r.scale.set(sw, sh, sw); r.position.set(-c.L * .04, s.eye * sh, -s.dx * sw);
-  const col = new THREE.Color(c.col || '#888'); r.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.paint) { m.color.copy(col); m.emissive.copy(col) } }) }
+  const col = new THREE.Color(c.col || '#888'); r.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.paint) m.color.copy(col) }) }
  KP.inst.visible = true; if (c.md && c.md.body) c.md.body.visible = false; KP.on = 1; return true }
 function ckOff() { if (KP.car) { if (KP.car.md && KP.car.md.body) KP.car.md.body.visible = true; if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
 const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckUp = new THREE.Vector3(0, 1, 0);

@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.13.5 — 2026-12-12 · Baked Cockpits
+- The three cockpits (Sedan, Sports, Truck) now have real lighting baked in Blender: sky through the windshield, soft shade under the roof and dash, a shaded steering wheel. They are drawn exactly as baked, so arena glows no longer tint the dash, and they cost less to draw than before (one piece per cabin).
+- Sharper cabin pictures (1024 px on the iPad, 2048 on the PC) so the sports gauges are readable.
+
 ## 0.13.4 — 2026-12-12 · Calmer Crowd
 - Menu demo flicker (Jacob): the crowd in the stands is thousands of tiny bright fans, and as the menu camera orbits they sparkled. The crowd picture is softened slightly; it looks the same from the seats but no longer shimmers. With the camera held still nothing else in the scene flickers (checked frame by frame), apart from smoke and fire, which are meant to move.
 
