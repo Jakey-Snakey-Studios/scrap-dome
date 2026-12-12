@@ -320,7 +320,7 @@ $('tXfer').onclick = () => { audio(); let code = ''; try { code = btoa(unescape(
 $('tCred').onclick = () => { audio(); modal(`<h2>Credits</h2><div class="cred"><p><b>Scrap Dome</b> was built from the Wreck Rally and Crumple Zone garages.</p>
  <p>Car models: low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0), "Fictional supercar - V12 Goblin" by ollitei (CC BY 4.0), Quaternius LowPoly Cars and Free Low Poly Vehicles Pack by Rgsdev (CC0), Scitizia Rally Fleet 64 by kayquer (CC0). Re-centred, repainted and fitted with the Wreck Rally weapon and upgrade kit.</p>
  <p>Music: Neon Riot, Scrap Reactor, Pursuit 160, Wreckage and Nitro Surge, original tracks made for Scrap Dome.</p>
- <p>Cockpit view: "Generic Sedan Car" and "Generic Sport Coupé Car" by mmcworks, "Rusty Abandoned Truck with Interior - Game Ready" by rashad-brahimli (Sketchfab, CC BY 4.0). Cut down to the cabin, phone-app screens replaced.</p>
+ <p>Cockpit view: "Generic Sedan Car" and "Generic Sport Coupé Car" by mmcworks, "American pickup truck" by local.yany (Sketchfab, CC BY 4.0); leather and fabric textures from Poly Haven (CC0). Cut down to the cabin, phone-app screens replaced.</p>
  <p>Premium cars: "Sci - Fi Buggy" by tiyamakes and "Hover car" by Ihor SDK (Sketchfab, CC BY 4.0); FREE ConceptCar 050, 051 and Sci-Fi Vehicle 022 by Unity Fan (CC0). Wheels split out and repainted.</p>
  <p>Engine sound made from "Chevrolet Corvette Z06 - engine and exhaust sound" by Odonnell Chevy Buick, via Wikimedia Commons, CC BY 3.0 (changed: cut into loops, held to a steady pitch, levelled and filtered).</p>
  <p>Button icons: game-icons.net by Lorc, Delapouite, Felbrigg, John Colburn, Skoll and Guard13007, CC BY 3.0.</p>

@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.13.6 — 2026-12-12 · Full-Detail Cockpits
+- Jacob: "these interiors are so low resolution". The cockpits are rebuilt in Blender at full detail: the sedan and sports cabins come straight from the original models (no reduction, about 27k and 40k triangles), with real leather seats, a soft-touch dash and a fabric headliner (Poly Haven textures that stay sharp close up), and the truck is now a detailed pickup cab with modelled vents, buttons, stitching and a proper centre stack.
+- Contact shadows are baked in Blender on their own layer, so they add depth without blurring the materials.
+- The cabins light half from the arena and half from their own colour, so coloured glows (pickups, neon) no longer tint them green or orange.
+- Textures are capped at 2048 px on the PC and 1024 px on the iPad.
+
 ## 0.13.5 — 2026-12-12 · Baked Cockpits
 - The three cockpits (Sedan, Sports, Truck) now have real lighting baked in Blender: sky through the windshield, soft shade under the roof and dash, a shaded steering wheel. They are drawn exactly as baked, so arena glows no longer tint the dash, and they cost less to draw than before (one piece per cabin).
 - Sharper cabin pictures (1024 px on the iPad, 2048 on the PC) so the sports gauges are readable.

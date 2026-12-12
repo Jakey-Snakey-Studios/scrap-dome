@@ -8,13 +8,16 @@ const KP_SPORT = new Set(['Stinger', 'Dune Bug', 'Switchblade', 'Rattler', 'Fang
 function ckKind(c) { const d = CARS[c.i] || {}, n = d.name || ''; if (KP_TRUCK.has(n)) return 'truck'; if (KP_SPORT.has(n)) return 'sports'; return c.Hh > 1.75 ? 'truck' : (d.spd || 0) >= 420 ? 'sports' : 'sedan' }
 function ckLoad(k) {
  if (KP.src[k] || KP.pend[k] || (KP.fail[k] || 0) > performance.now()) return; KP.pend[k] = 1;
- new GLTFLoader().load('models/cockpit_' + k + '.glb?v=2', gl => {
+ new GLTFLoader().load('models/cockpit_' + k + '.glb?v=3', gl => {
   const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad */
   r.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 1;
    o.material = [].concat(o.material).map(m => {
     // the cabin's light and shadow are baked in Blender (sky through the glass, shade under the roof): draw it exactly as baked
     if (/^KIT_Baked/.test(m.name)) { const b = new THREE.MeshBasicMaterial({map: m.map, name: m.name}); if (b.map) b.map.colorSpace = THREE.SRGBColorSpace; return b }
-    if (/^KIT_Paint/.test(m.name)) { m.userData.paint = 1; m.envMapIntensity = .6; return m }
+    if (/^(KIT_Paint|car-body)/.test(m.name)) { m.userData.paint = 1; m.envMapIntensity = .6; return m }
+    // real materials from Blender (leather, dash, headliner, trim) with baked contact shadows (aoMap): lit like the rest of the scene,
+    // reflections kept low so arena glows don't paint the cabin, and a little self-light so it reads under the roof
+    if (/^KIT_(Leather|Dash|Headliner|Trim|Screen|T_)/.test(m.name)) { m.envMapIntensity = /Trim/.test(m.name) ? .5 : .18; m.aoMapIntensity = 1; if (!/Trim/.test(m.name)) { m.metalness = 0; m.metalnessMap = null } const scr = /Screen/.test(m.name); if (m.map) { m.emissiveMap = m.map; m.emissive = m.color.clone() } else m.emissive = m.color.clone(); m.color.multiplyScalar(scr ? .5 : .45); m.emissiveIntensity = scr ? .8 : .42; return m }   /* half self-lit: coloured arena glows (pickups, neon) can only nudge the cabin, not flood it */
     m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.4); if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff) } else m.emissive = m.color.clone(); m.emissiveIntensity = .45; return m });   /* unbaked shell parts (truck cab): mostly self-lit, so arena glows don't tint them */
    if (o.material.length === 1) o.material = o.material[0] });
   const cab = r.getObjectByName(P + '_Cabin'), wh = r.getObjectByName(P + '_Wheel'), b = new THREE.Box3().setFromObject(r);
