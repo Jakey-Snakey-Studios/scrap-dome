@@ -38,8 +38,8 @@ function stickLayout() { requestAnimationFrame(feedLayout); $('feed').style.righ
  const cx = P / 2 + (tab ? 26 : 14), cy = M.max(P / 2 + (tab ? M.max(30, H * .06) : 14), R * .74 + s2 / 2 + 4);   // high enough that the lower-left of the ring stays on screen   // wheel centre from the corner of #act
  let ext = 0; const put = (id, size, ang, r) => { const b = $(id), a = ang * M.PI / 180, x = r * M.cos(a), y = r * M.sin(a); b.style.width = b.style.height = size + 'px'; b.style.right = (cx - x - size / 2) + 'px'; b.style.bottom = (cy + y - size / 2) + 'px'; ext = M.max(ext, cx - x + size / 2, cy + y + size / 2) };
  if (derby) { put('bTurbo', P, 0, 0); put('bAoe', s1, 120, R); put('bHb', s1, 185, R) }
- else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 90, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
- else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, ph ? 95 : 90, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
+ else if (af) { put('bTurbo', P, 0, 0); put('bRk', s1, ph ? 92 : 95, R); put('bAoe', s1, ph ? 142 : 145, R); put('bHb', s1, ph ? 194 : 195, R) }   // 0.13.11: no Turret button (Jacob, Dec 12): the turret and specials fire themselves with Auto Fire; Drift is full size   // guns fire themselves: Boost is the thumb's home, the special the big one above it
+ else { put('bFire', P, 0, 0); put('bRk', s1, 95, R); put('bTurbo', s1, 140, R); put('bHb', s1, 185, R); put('bAoe', s2, 118, R + s1 * .95) }
  $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px';
  const cm = CTLM(), cl = $('ctl'); cl.classList.toggle('c1', cm === 1); cl.classList.toggle('c2', cm === 2);
  // pedals sit in the bottom-right corner; the action wheel moves up to sit on top of them
@@ -50,7 +50,7 @@ function stickLayout() { requestAnimationFrame(feedLayout); $('feed').style.righ
   else { // 0.13.8 short phone screens: two tidy rows right above the pedals (Asphalt, Mario Kart Tour) instead of the wheel drifting into the road
    const ar = ap.getBoundingClientRect(), mr = $('mini').getBoundingClientRect(), top = mr.height ? (mr.bottom - ar.top) / UIS + 8 : 72, bot = 14 + ph2 + 8;
    const av = H - bot - top, L = clamp(av * .55, 44, 64), U = clamp(av - L - 6, 36, 54), m = L * .84, g = 8;
-   const lo = derby ? [['bTurbo', L], ['bHb', m]] : af ? [['bTurbo', L], ['bHb', m]] : [['bFire', L], ['bTurbo', m], ['bHb', m]], up = derby ? ['bAoe'] : ['bSp', 'bRk', 'bAoe'];
+   const lo = derby ? [['bTurbo', L], ['bHb', m]] : af ? [['bTurbo', L], ['bHb', m]] : [['bFire', L], ['bTurbo', m], ['bHb', m]], up = derby ? ['bAoe'] : ['bRk', 'bAoe'];
    let ex = 0, ey = 0; const row = (list, b0) => { let r = 0; for (const [id, sz] of list) { const e = $(id); e.style.width = e.style.height = sz + 'px'; e.style.right = r + 'px'; e.style.bottom = b0 + 'px'; r += sz + g; ex = M.max(ex, r - g); ey = M.max(ey, b0 + sz) } };
    row(lo, 0); row(up.map(id => [id, U]), L + 6);
    $('act').style.width = ex + 'px'; $('act').style.height = ey + 'px';

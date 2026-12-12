@@ -215,6 +215,7 @@ p{margin:3px 0}
 #bRk{background:radial-gradient(circle at 50% 30%,#d9851a,#6a3a06);border-color:#ffd08aaa}
 #bRk span{color:#ffd08a}
 #bRk{overflow:visible}#bRk::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000b var(--cd,0deg),transparent 0);pointer-events:none}#bRk.rdy{box-shadow:0 0 16px #ffb04a,0 5px 14px #0008}#bRk u{z-index:2}
+#act #bSp{display:none!important}   /* 0.13.11: no Turret/Special button on touch (Jacob, Dec 12); it fires itself */
 #bSp{--sc:#c04bff;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--sc) 70%,#000),color-mix(in srgb,var(--sc) 25%,#000));border-color:var(--sc);overflow:visible}
 #bSp::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000b var(--cd,0deg),transparent 0);pointer-events:none}
 #bSp.rdy{box-shadow:0 0 18px var(--sc),0 5px 14px #0008;animation:rdy 1.2s ease-in-out infinite}@keyframes rdy{50%{box-shadow:0 0 30px var(--sc),0 5px 14px #0008}}
@@ -612,7 +613,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.13.10';
+const VERSION = '0.13.11';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1372,11 +1373,17 @@ function carStep(c, dt) {
    if ((c.boost || burn) && thr2 <= .05) a = acc * M.max(0, 1 - vf / vmax);
    const drift = hb && M.abs(vf) > 6; if (hb && !drift) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 6);
    { const a2 = gearPush(c, a, thr2, vf, acc, vmax, dt); if (!hb) a = a2 }
+   if (drift && c.me) a = M.max(a, -1.2);   // a drift holds its speed instead of scrubbing it off
    vf += a * dt;
-   const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : c.me ? 4.1 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
-   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = (c.me ? lerp(2.75, 1.9, clamp(sp / 34, 0, 1)) : lerp(2.5, 1.65, clamp(sp / 34, 0, 1))) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
+   // 0.13.11 drift (Jacob, Dec 12: "the drift button is underwhelming"): the tail kicks out when you pull it, the car slides
+   // further and turns tighter, holds its speed, and letting go after a good slide fires a short boost (Mario Kart's mini-turbo)
+   if (drift && !c.driftWas && c.me && M.abs(c.steer) > .1) { vs += M.sign(c.steer) * M.min(M.abs(vf) * .22, 6) }
+   const lat = mu * GRAV * (drift ? (c.me ? .3 : .5) : c.slick > 0 ? .3 : c.me ? 4.1 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
+   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = (c.me ? lerp(2.75, 1.9, clamp(sp / 34, 0, 1)) : lerp(2.5, 1.65, clamp(sp / 34, 0, 1))) * sf * (vf < -.5 ? -1 : 1) * (drift ? (c.me ? 1.9 : 1.5) : 1);
+   if (c.me && !drift && c.driftWas && (c.driftT || 0) > .8 && c.alive) { const kick = M.min(c.driftT, 2.5) * 3.2; vf = M.min(vf + kick, vmax * 1.25); popTxt(c, c.driftT > 2 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '#2fd0ff'); try { sfx.turbo() } catch (e) {} }
+   c.driftWas = drift;
    let wT = c.steer * turn + c.pull * clamp(vf / 15, -1, 1); c.w += (wT - c.w) * M.min(1, (c.slick > 0 ? 2 : flip ? 1 : c.me ? 20 : 13) * dt);
-   if (drift && M.abs(vs) > 3 && c.alive) { c.tank = M.min(ph.tank, c.tank + dt * .55); c.driftT = (c.driftT || 0) + dt; if (c.me && c.driftT > 1.2 && !c.driftS) { c.driftS = 1; popTxt(c, 'DRIFT · BOOST CHARGING', '#2fd0ff') } } else { c.driftT = 0; c.driftS = 0 }
+   if (drift && M.abs(vs) > 3 && c.alive) { c.tank = M.min(ph.tank, c.tank + dt * (c.me ? .9 : .55)); c.driftT = (c.driftT || 0) + dt; if (c.me && c.driftT > 1.2 && !c.driftS) { c.driftS = 1; popTxt(c, 'DRIFT · BOOST CHARGING', '#2fd0ff') } } else { c.driftT = 0; c.driftS = 0 }
   } else {
    if (thr2 > .05) { if (vf < -1) a = 15 * thr2; else a = acc * thr2 * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 2.2)) }
    else if (thr2 < -.05) { if (vf > 1) a = -15 * -thr2; else a = acc * .7 * thr2 * M.max(0, 1 - M.pow(M.max(0, -vf) / (vmax * .42), 2)) }
@@ -3697,6 +3704,9 @@ function playerInput(c) {
  if ((inp.rk || kb.q) && G.guns) { if (!rearFire(c) && inp.rk) sfx.click(); inp.rk = 0; inp.rkC = 0; kb.q = 0 }
  if (inp.aoe || kb.g) { if (!shockwave(c) && inp.aoe) sfx.click(); inp.aoe = 0; kb.g = 0 }
  if (!c.roofW && sec && !c.secWas && G.guns) { if (!special(c) && c.spCD > 0 && inp.sp) { sfx.click() } } c.secWas = sec;
+ // 0.13.11: the touch Turret/Special button is gone (Jacob, Dec 12), so a car without a turret fires its special by itself
+ // when it is ready and a rival is lined up in front (the same lock the auto guns use); the keys and controller still work
+ if (!c.roofW && G.guns && !sec && S.set.afR !== 0 && c.spCD <= 0 && performance.now() > (c.spAT || 0)) { c.spAT = performance.now() + 500; if (lockOn(c, AIM_ARC * .7, GUN_RANGE * .7)) special(c) }
  if (c.boost && !c.wasB) sfx.turbo(); c.wasB = c.boost;
 }
 
@@ -3844,7 +3854,8 @@ function tick(dt) {
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
   repairStep(c, dt); fixNormals(c, dt); standInStep(c);
-  if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) } } else skid(c, 0);
+  if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) }
+   if (c.me && c.hb && M.abs(vs) > 3 && !c.air) for (const sd of [-1, 1]) if (M.random() < .7) { const [sx, sz] = toWorld(c, -c.L * .8, sd * c.Wd * .85); smoke(sx, c.y + .2, sz, 0, .7 + M.min(c.driftT || 0, 2) * .25) } }   // 0.13.11: white tyre smoke off both rear wheels while you drift, thicker the longer it lasts else skid(c, 0);
   // engine smoke, then fire, then a burning wreck
   const hf = c.hp / c.hpMax, [ex, ez] = toWorld(c, c.L * .55, 0);
   c.fx -= dt; if (c.fx <= 0) { c.fx = .07;
@@ -4160,7 +4171,25 @@ function resume() { paused = false; $('sPause').classList.add('hide'); $('sModal
 $('pauseB').onclick = () => { audio(); pause() }; $('pRes').onclick = () => { sfx.click(); resume() };
 $('pRe').onclick = () => { sfx.click(); const o = G.o; paused = false; startMatch(o) };
 $('pSet').onclick = () => { sfx.click(); settings() };
-$('pQuit').onclick = () => { sfx.click(); veil(() => { paused = false; $('sPause').classList.add('hide'); clearMatch(); toTitle() }) };
+$('pQuit').onclick = () => { sfx.click(); if (G && !G.demo && G.mode === 'city' && (G.cityCash || 0) > 0) return cityHaul(); veil(() => { paused = false; $('sPause').classList.add('hide'); clearMatch(); toTitle() }) };
+// 0.13.11 (Jacob, Dec 12: "count the money when you quit Scrap City to go to the garage"): leaving the city with money made shows
+// the day's haul counting up, the bank landing with the cash sound, then Garage or Main Menu (Burnout's end-of-run tally)
+function cityHaul() { const earned = G.cityCash || 0, wr = G.wrecks || 0, bank = S.money, from = bank - earned; save(); $('sPause').classList.add('hide');
+ let d = $('haul'); if (!d) { d = document.createElement('div'); d.id = 'haul'; d.className = 'scr'; d.style.cssText = 'position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#05070bd9';
+  d.innerHTML = `<div style="min-width:min(420px,86vw);padding:26px 28px;border-radius:14px;background:#0e1117;border:1px solid #ffffff1f;text-align:center;font-variant-numeric:tabular-nums">
+   <div style="font-size:15px;letter-spacing:.04em;opacity:.75">Scrap City</div><h2 style="margin:4px 0 16px;font-size:30px">Today's Haul</h2>
+   <div style="display:flex;justify-content:space-between;font-size:17px;margin:8px 0"><span>Earned Today</span><b id="hlE" style="color:#3ee07a">$0</b></div>
+   <div style="display:flex;justify-content:space-between;font-size:17px;margin:8px 0"><span>Cars Wrecked</span><b id="hlW">0</b></div>
+   <div style="display:flex;justify-content:space-between;font-size:22px;margin:16px 0 20px;padding-top:12px;border-top:1px solid #ffffff1f"><span>Bank</span><b id="hlB" style="color:#ffd23f">$0</b></div>
+   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="hlG" style="min-height:48px;min-width:150px">Go To Garage</button><button class="btn alt" id="hlM" style="min-height:48px;min-width:150px">Main Menu</button></div></div>`;
+  $('app').appendChild(d) }
+ d.classList.remove('hide'); d.style.display = 'flex'; const T = M.min(2.2, .9 + earned / 20000), t0 = performance.now(); let tk = 0;
+ const step = () => { if (!d.isConnected || d.style.display === 'none') return; const u = M.min(1, (performance.now() - t0) / (T * 1000)), e = 1 - (1 - u) ** 3;
+  $('hlE').textContent = fmt(M.round(earned * e)); $('hlW').textContent = M.round(wr * M.min(1, u * 1.6)); $('hlB').textContent = fmt(M.round(from + earned * e));
+  if (u < 1) { if (++tk % 5 === 0) try { sfx.click() } catch (e2) {} requestAnimationFrame(step) } else { try { sfx.cash() } catch (e2) {} $('hlB').animate([{transform: 'scale(1.25)'}, {transform: 'scale(1)'}], {duration: 320, easing: 'cubic-bezier(.2,1.6,.4,1)'}) } };
+ requestAnimationFrame(step);
+ const go = gar => { d.style.display = 'none'; sfx.click(); veil(() => { paused = false; clearMatch(); toTitle(); if (gar) garage('title') }) };
+ $('hlG').onclick = () => go(1); $('hlM').onclick = () => go(0) }
 
 // ---------- settings ----------
 // Settings in four tabs (Controls, Camera, Sound, Display). The tab stays put while you change things.
@@ -4335,8 +4364,8 @@ function stickLayout() { requestAnimationFrame(feedLayout); $('feed').style.righ
  const cx = P / 2 + (tab ? 26 : 14), cy = M.max(P / 2 + (tab ? M.max(30, H * .06) : 14), R * .74 + s2 / 2 + 4);   // high enough that the lower-left of the ring stays on screen   // wheel centre from the corner of #act
  let ext = 0; const put = (id, size, ang, r) => { const b = $(id), a = ang * M.PI / 180, x = r * M.cos(a), y = r * M.sin(a); b.style.width = b.style.height = size + 'px'; b.style.right = (cx - x - size / 2) + 'px'; b.style.bottom = (cy + y - size / 2) + 'px'; ext = M.max(ext, cx - x + size / 2, cy + y + size / 2) };
  if (derby) { put('bTurbo', P, 0, 0); put('bAoe', s1, 120, R); put('bHb', s1, 185, R) }
- else if (af) { put('bTurbo', P, 0, 0); put('bSp', s1 * (ph ? 1.04 : 1.12), ph ? 86 : 90, R + s1 * .06); put('bRk', s1, ph ? 134 : 140, R); put('bAoe', s1, ph ? 182 : 185, R); put('bHb', s2, ph ? 232 : 228, R - 2) }   // guns fire themselves: Boost is the thumb's home, the special the big one above it
- else { put('bFire', P, 0, 0); put('bSp', s1 * 1.12, ph ? 95 : 90, R + s1 * .06); put('bRk', s1, 140, R); put('bTurbo', s1, 185, R); put('bHb', s2, 228, R - 2); put('bAoe', s2, 118, R + s1 * .95) }
+ else if (af) { put('bTurbo', P, 0, 0); put('bRk', s1, ph ? 92 : 95, R); put('bAoe', s1, ph ? 142 : 145, R); put('bHb', s1, ph ? 194 : 195, R) }   // 0.13.11: no Turret button (Jacob, Dec 12): the turret and specials fire themselves with Auto Fire; Drift is full size   // guns fire themselves: Boost is the thumb's home, the special the big one above it
+ else { put('bFire', P, 0, 0); put('bRk', s1, 95, R); put('bTurbo', s1, 140, R); put('bHb', s1, 185, R); put('bAoe', s2, 118, R + s1 * .95) }
  $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px';
  const cm = CTLM(), cl = $('ctl'); cl.classList.toggle('c1', cm === 1); cl.classList.toggle('c2', cm === 2);
  // pedals sit in the bottom-right corner; the action wheel moves up to sit on top of them
@@ -4347,7 +4376,7 @@ function stickLayout() { requestAnimationFrame(feedLayout); $('feed').style.righ
   else { // 0.13.8 short phone screens: two tidy rows right above the pedals (Asphalt, Mario Kart Tour) instead of the wheel drifting into the road
    const ar = ap.getBoundingClientRect(), mr = $('mini').getBoundingClientRect(), top = mr.height ? (mr.bottom - ar.top) / UIS + 8 : 72, bot = 14 + ph2 + 8;
    const av = H - bot - top, L = clamp(av * .55, 44, 64), U = clamp(av - L - 6, 36, 54), m = L * .84, g = 8;
-   const lo = derby ? [['bTurbo', L], ['bHb', m]] : af ? [['bTurbo', L], ['bHb', m]] : [['bFire', L], ['bTurbo', m], ['bHb', m]], up = derby ? ['bAoe'] : ['bSp', 'bRk', 'bAoe'];
+   const lo = derby ? [['bTurbo', L], ['bHb', m]] : af ? [['bTurbo', L], ['bHb', m]] : [['bFire', L], ['bTurbo', m], ['bHb', m]], up = derby ? ['bAoe'] : ['bRk', 'bAoe'];
    let ex = 0, ey = 0; const row = (list, b0) => { let r = 0; for (const [id, sz] of list) { const e = $(id); e.style.width = e.style.height = sz + 'px'; e.style.right = r + 'px'; e.style.bottom = b0 + 'px'; r += sz + g; ex = M.max(ex, r - g); ey = M.max(ey, b0 + sz) } };
    row(lo, 0); row(up.map(id => [id, U]), L + 6);
    $('act').style.width = ex + 'px'; $('act').style.height = ey + 'px';

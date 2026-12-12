@@ -260,7 +260,25 @@ function resume() { paused = false; $('sPause').classList.add('hide'); $('sModal
 $('pauseB').onclick = () => { audio(); pause() }; $('pRes').onclick = () => { sfx.click(); resume() };
 $('pRe').onclick = () => { sfx.click(); const o = G.o; paused = false; startMatch(o) };
 $('pSet').onclick = () => { sfx.click(); settings() };
-$('pQuit').onclick = () => { sfx.click(); veil(() => { paused = false; $('sPause').classList.add('hide'); clearMatch(); toTitle() }) };
+$('pQuit').onclick = () => { sfx.click(); if (G && !G.demo && G.mode === 'city' && (G.cityCash || 0) > 0) return cityHaul(); veil(() => { paused = false; $('sPause').classList.add('hide'); clearMatch(); toTitle() }) };
+// 0.13.11 (Jacob, Dec 12: "count the money when you quit Scrap City to go to the garage"): leaving the city with money made shows
+// the day's haul counting up, the bank landing with the cash sound, then Garage or Main Menu (Burnout's end-of-run tally)
+function cityHaul() { const earned = G.cityCash || 0, wr = G.wrecks || 0, bank = S.money, from = bank - earned; save(); $('sPause').classList.add('hide');
+ let d = $('haul'); if (!d) { d = document.createElement('div'); d.id = 'haul'; d.className = 'scr'; d.style.cssText = 'position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#05070bd9';
+  d.innerHTML = `<div style="min-width:min(420px,86vw);padding:26px 28px;border-radius:14px;background:#0e1117;border:1px solid #ffffff1f;text-align:center;font-variant-numeric:tabular-nums">
+   <div style="font-size:15px;letter-spacing:.04em;opacity:.75">Scrap City</div><h2 style="margin:4px 0 16px;font-size:30px">Today's Haul</h2>
+   <div style="display:flex;justify-content:space-between;font-size:17px;margin:8px 0"><span>Earned Today</span><b id="hlE" style="color:#3ee07a">$0</b></div>
+   <div style="display:flex;justify-content:space-between;font-size:17px;margin:8px 0"><span>Cars Wrecked</span><b id="hlW">0</b></div>
+   <div style="display:flex;justify-content:space-between;font-size:22px;margin:16px 0 20px;padding-top:12px;border-top:1px solid #ffffff1f"><span>Bank</span><b id="hlB" style="color:#ffd23f">$0</b></div>
+   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="hlG" style="min-height:48px;min-width:150px">Go To Garage</button><button class="btn alt" id="hlM" style="min-height:48px;min-width:150px">Main Menu</button></div></div>`;
+  $('app').appendChild(d) }
+ d.classList.remove('hide'); d.style.display = 'flex'; const T = M.min(2.2, .9 + earned / 20000), t0 = performance.now(); let tk = 0;
+ const step = () => { if (!d.isConnected || d.style.display === 'none') return; const u = M.min(1, (performance.now() - t0) / (T * 1000)), e = 1 - (1 - u) ** 3;
+  $('hlE').textContent = fmt(M.round(earned * e)); $('hlW').textContent = M.round(wr * M.min(1, u * 1.6)); $('hlB').textContent = fmt(M.round(from + earned * e));
+  if (u < 1) { if (++tk % 5 === 0) try { sfx.click() } catch (e2) {} requestAnimationFrame(step) } else { try { sfx.cash() } catch (e2) {} $('hlB').animate([{transform: 'scale(1.25)'}, {transform: 'scale(1)'}], {duration: 320, easing: 'cubic-bezier(.2,1.6,.4,1)'}) } };
+ requestAnimationFrame(step);
+ const go = gar => { d.style.display = 'none'; sfx.click(); veil(() => { paused = false; clearMatch(); toTitle(); if (gar) garage('title') }) };
+ $('hlG').onclick = () => go(1); $('hlM').onclick = () => go(0) }
 
 // ---------- settings ----------
 // Settings in four tabs (Controls, Camera, Sound, Display). The tab stays put while you change things.

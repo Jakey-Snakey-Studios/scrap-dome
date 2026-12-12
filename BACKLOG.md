@@ -74,6 +74,8 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## P2: Jacob Asked For
 - [x] Smoke drew as squares (Jacob, Dec 12) — 0.13.10
+- [x] Remove the Turret button; Drift button underwhelming; count the money when leaving Scrap City (Jacob, Dec 12) — 0.13.11 (Jacob to feel-check the new drift)
+- [ ] Cars lose textures (Jacob, Dec 12): not caught yet; on the laptop every car texture was still loaded when checked. Need when it happens (after crashes, at a distance, or after a while)
 - [ ] "A lot is broken here" (Jacob, Dec 12, playing Scrap City on the laptop): needs his list or screenshots of what else looks wrong
 - [ ] Announcer voice and lines need an upgrade (Jacob, Dec 12): re-record Big Lou with a better voice (Chatterbox, as Storm Talon's radio) and write more, punchier lines; also settle the voice's source for Credits
 - [ ] App icon at full 1024 px (the app uses the 512 px web icon scaled up)

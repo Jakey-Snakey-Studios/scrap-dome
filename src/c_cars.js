@@ -120,11 +120,17 @@ function carStep(c, dt) {
    if ((c.boost || burn) && thr2 <= .05) a = acc * M.max(0, 1 - vf / vmax);
    const drift = hb && M.abs(vf) > 6; if (hb && !drift) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 6);
    { const a2 = gearPush(c, a, thr2, vf, acc, vmax, dt); if (!hb) a = a2 }
+   if (drift && c.me) a = M.max(a, -1.2);   // a drift holds its speed instead of scrubbing it off
    vf += a * dt;
-   const lat = mu * GRAV * (drift ? .5 : c.slick > 0 ? .3 : c.me ? 4.1 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
-   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = (c.me ? lerp(2.75, 1.9, clamp(sp / 34, 0, 1)) : lerp(2.5, 1.65, clamp(sp / 34, 0, 1))) * sf * (vf < -.5 ? -1 : 1) * (drift ? 1.5 : 1);
+   // 0.13.11 drift (Jacob, Dec 12: "the drift button is underwhelming"): the tail kicks out when you pull it, the car slides
+   // further and turns tighter, holds its speed, and letting go after a good slide fires a short boost (Mario Kart's mini-turbo)
+   if (drift && !c.driftWas && c.me && M.abs(c.steer) > .1) { vs += M.sign(c.steer) * M.min(M.abs(vf) * .22, 6) }
+   const lat = mu * GRAV * (drift ? (c.me ? .3 : .5) : c.slick > 0 ? .3 : c.me ? 4.1 : 3.4) * dt; vs -= clamp(vs, -lat, lat);
+   const sp = M.abs(vf), sf = clamp(sp / 4, 0, 1), turn = (c.me ? lerp(2.75, 1.9, clamp(sp / 34, 0, 1)) : lerp(2.5, 1.65, clamp(sp / 34, 0, 1))) * sf * (vf < -.5 ? -1 : 1) * (drift ? (c.me ? 1.9 : 1.5) : 1);
+   if (c.me && !drift && c.driftWas && (c.driftT || 0) > .8 && c.alive) { const kick = M.min(c.driftT, 2.5) * 3.2; vf = M.min(vf + kick, vmax * 1.25); popTxt(c, c.driftT > 2 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '#2fd0ff'); try { sfx.turbo() } catch (e) {} }
+   c.driftWas = drift;
    let wT = c.steer * turn + c.pull * clamp(vf / 15, -1, 1); c.w += (wT - c.w) * M.min(1, (c.slick > 0 ? 2 : flip ? 1 : c.me ? 20 : 13) * dt);
-   if (drift && M.abs(vs) > 3 && c.alive) { c.tank = M.min(ph.tank, c.tank + dt * .55); c.driftT = (c.driftT || 0) + dt; if (c.me && c.driftT > 1.2 && !c.driftS) { c.driftS = 1; popTxt(c, 'DRIFT · BOOST CHARGING', '#2fd0ff') } } else { c.driftT = 0; c.driftS = 0 }
+   if (drift && M.abs(vs) > 3 && c.alive) { c.tank = M.min(ph.tank, c.tank + dt * (c.me ? .9 : .55)); c.driftT = (c.driftT || 0) + dt; if (c.me && c.driftT > 1.2 && !c.driftS) { c.driftS = 1; popTxt(c, 'DRIFT · BOOST CHARGING', '#2fd0ff') } } else { c.driftT = 0; c.driftS = 0 }
   } else {
    if (thr2 > .05) { if (vf < -1) a = 15 * thr2; else a = acc * thr2 * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 2.2)) }
    else if (thr2 < -.05) { if (vf > 1) a = -15 * -thr2; else a = acc * .7 * thr2 * M.max(0, 1 - M.pow(M.max(0, -vf) / (vmax * .42), 2)) }

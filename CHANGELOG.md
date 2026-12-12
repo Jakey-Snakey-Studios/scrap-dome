@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.13.11 — 2026-12-12 · Today's Haul, Bigger Drifts
+- Quitting Scrap City with money made shows Today's Haul: what you earned and the cars you wrecked count up into your bank with the cash sound, then Go To Garage or Main Menu (Jacob, Dec 12).
+- The Turret/Special button is gone from the touch controls (Jacob, Dec 12). The turret already fires itself with Auto Fire; cars without a turret now fire their special on their own when it is ready and a rival is lined up in front. Space, E and the controller still fire it by hand.
+- Drift has more to it (Jacob, Dec 12: "underwhelming"): the tail kicks out when you pull it, the car slides further and turns tighter without scrubbing off speed, white tyre smoke pours off both rear wheels, boost charges faster, and letting go after a slide of about a second fires a Drift Boost (Super Drift Boost after two seconds). The Drift button is full size now.
+
 ## 0.13.10 — 2026-12-12 · Smoke Fixed
 - Explosion smoke, fireballs, puffs and flashes drew as flat see-through squares. The loading warm-up built their shaders before they had a picture, so the picture was never used. Every effect sprite now starts with its picture, and explosions show rolling fire and smoke clouds again (Jacob, Dec 12: "the smoke is broken, it's squares").
 - The striped hazard barrels get the same fix for their painted label.

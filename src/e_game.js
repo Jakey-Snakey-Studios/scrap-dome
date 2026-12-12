@@ -134,6 +134,9 @@ function playerInput(c) {
  if ((inp.rk || kb.q) && G.guns) { if (!rearFire(c) && inp.rk) sfx.click(); inp.rk = 0; inp.rkC = 0; kb.q = 0 }
  if (inp.aoe || kb.g) { if (!shockwave(c) && inp.aoe) sfx.click(); inp.aoe = 0; kb.g = 0 }
  if (!c.roofW && sec && !c.secWas && G.guns) { if (!special(c) && c.spCD > 0 && inp.sp) { sfx.click() } } c.secWas = sec;
+ // 0.13.11: the touch Turret/Special button is gone (Jacob, Dec 12), so a car without a turret fires its special by itself
+ // when it is ready and a rival is lined up in front (the same lock the auto guns use); the keys and controller still work
+ if (!c.roofW && G.guns && !sec && S.set.afR !== 0 && c.spCD <= 0 && performance.now() > (c.spAT || 0)) { c.spAT = performance.now() + 500; if (lockOn(c, AIM_ARC * .7, GUN_RANGE * .7)) special(c) }
  if (c.boost && !c.wasB) sfx.turbo(); c.wasB = c.boost;
 }
 
@@ -281,7 +284,8 @@ function tick(dt) {
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
   repairStep(c, dt); fixNormals(c, dt); standInStep(c);
-  if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) } } else skid(c, 0);
+  if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) }
+   if (c.me && c.hb && M.abs(vs) > 3 && !c.air) for (const sd of [-1, 1]) if (M.random() < .7) { const [sx, sz] = toWorld(c, -c.L * .8, sd * c.Wd * .85); smoke(sx, c.y + .2, sz, 0, .7 + M.min(c.driftT || 0, 2) * .25) } }   // 0.13.11: white tyre smoke off both rear wheels while you drift, thicker the longer it lasts else skid(c, 0);
   // engine smoke, then fire, then a burning wreck
   const hf = c.hp / c.hpMax, [ex, ez] = toWorld(c, c.L * .55, 0);
   c.fx -= dt; if (c.fx <= 0) { c.fx = .07;
