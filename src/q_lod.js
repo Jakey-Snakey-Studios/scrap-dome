@@ -39,8 +39,13 @@ function lqCached(c, o, inv) {
  const C = c.lqC || (c.lqC = new Map()), P = o.geometry.attributes.position, e = C.get(o); _lqk.multiplyMatrices(inv, o.matrixWorld);
  if (e && e.v === P.version && e.geo === o.geometry && e.mat === o.material && e.k.every((x, i) => M.abs(x - _lqk.elements[i]) < 1e-4)) return e.g;
  const g = lqFlatGeo(o, inv, matCol); if (e && e.g) e.g.dispose(); if (g) C.set(o, {v: P.version, geo: o.geometry, mat: o.material, k: _lqk.elements.slice(), g}); else C.delete(o); return g }
+// 0.13.14: Scrap City reuses a car's model when traffic respawns, and the stand-in from its last life stayed on it. The next bake
+// copied that leftover as part of the car, so up close the car wore a plain white shell (Jacob, Dec 12: "cars lose textures",
+// "i see a missing texture"). Any stand-in on the model that is not this car's own is taken off first.
+function lqSweep(c) { const root = c.mesh, old = []; root.traverse(o => { if (o.isMesh && o.material === LODM && o !== c.lod) old.push(o) });
+ for (const o of old) { o.removeFromParent(); o.geometry.dispose() } if (c.lodHid) c.lodHid = c.lodHid.filter(o => !old.includes(o)); c.lqSw = root }
 function bakeStandIn(c) {
- const root = c.mesh; root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), geos = [], hid = [];
+ const root = c.mesh; lqSweep(c); root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), geos = [], hid = [];
  if (c.lqA !== !!c.alive) { if (c.lqC) for (const e of c.lqC.values()) e.g && e.g.dispose(); c.lqC = null; c.lqA = !!c.alive }   // a wreck repaints the car: start the copies again
  root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === c.lod || !o.geometry || !shownIn(o, root)) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (ms.every(m => m.blending === THREE.AdditiveBlending || (m.transparent && m.opacity < .08))) return; if (ms.every(m => LOD_SKIP.test(m.name || ''))) { hid.push(o); return }
   const g = lqCached(c, o, inv); if (g) { geos.push(g); hid.push(o) } });
@@ -48,7 +53,7 @@ function bakeStandIn(c) {
  if (!geos.length) return; let mg = null; try { mg = mergeGeometries(geos) } catch (e) {} if (!mg) return;
  c.lod = new THREE.Mesh(mg, LODM); c.lod.matrixAutoUpdate = false; c.lod.visible = false; root.add(c.lod); c.lodHid = hid; c.lodV0 = c.lodV || 0 }
 function standInStep(c) {
- if (!c.mesh || !c.mesh.parent) return; const d2 = camDist2(c.x, c.z);
+ if (!c.mesh || !c.mesh.parent) return; if (c.lqSw !== c.mesh) lqSweep(c); const d2 = camDist2(c.x, c.z);
  const dm = G && G.demo && !IS_PC;   // 0.12.15: the menu backdrop on phones and tablets swaps to stand-ins from 14 m (it sits behind the menus), keeping the title near 150 draws
  let far = !c.me && (c.lodOn ? d2 > (dm ? 144 : LOD_NEAR2) : d2 > (dm ? 196 : LOD_FAR2)) && !(c.hitF > 0) && !c.rep && !(c.flipped > 0) && !(c.spinT > 0);
  if (far && (!c.lod || c.lodV0 !== (c.lodV || 0))) { const gt = G ? G.t : 0; if (LODG !== G) { LODG = G; LODT = -1 } if (LODB > 0 || gt < LODT) far = c.lodOn && !!c.lod && c.lodV0 === (c.lodV || 0); else { if (c.lodOn) lodShow(c, false); LODB++; LODT = gt + .15; bakeStandIn(c); if (!c.lod) far = false } }

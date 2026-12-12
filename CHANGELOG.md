@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.13.14 — 2026-12-12 · No More White Cars
+- Fixed Scrap City cars turning plain white up close (Jacob, Dec 12: "cars lose textures", "i see a missing texture"). Traffic cars are reused when they respawn, and the simple far-distance copy from a car's last life stayed on it. The next copy then included it, and up close it showed as a white shell over the car. A reused car now comes back clean, and any leftover copy is removed before a new one is made.
+
 ## 0.13.13 — 2026-12-12 · Guns In The Cockpit
 - Cockpit view now shows your hood guns and roof turret through the windscreen (Jacob, Dec 12: "can we add the guns to the hoods while in interior view"). Only the car's own shell and wheels are hidden inside; a wheel knocked off while you are in the cockpit stays gone when you switch back.
 

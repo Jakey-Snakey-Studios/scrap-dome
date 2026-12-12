@@ -256,7 +256,7 @@ async function citySpawn(kind, o = {}) {
  c.cs = cs; G.cars.push(c); if (kind !== 'civ') tagOne(c); return c }
 // traffic that drives off undamaged goes back in the pool for the next spawn, instead of being thrown away and rebuilt (each rebuild
 // was a hitch and new graphics memory while driving round the city)
-function cityGone(c) { SC.remove(c.mesh); const pl = c.civ && c.alive && !c.lost && c.cs && !c.dirty.size && c.hp >= c.hpMax * .999 && CPOOL[c.i] && CPOOL[c.i].length < 2; if (pl) CPOOL[c.i].push({md: c.md, cs: c.cs}); else carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
+function cityGone(c) { SC.remove(c.mesh); const pl = c.civ && c.alive && !c.lost && c.cs && !c.dirty.size && c.hp >= c.hpMax * .999 && CPOOL[c.i] && CPOOL[c.i].length < 2; if (pl) { lodShow(c, false); standInFree(c); CPOOL[c.i].push({md: c.md, cs: c.cs}) /* 0.13.14: back to the pool as the full car, no stand-in left on it */ } else carFree(c.mesh); if (c.tagEl) c.tagEl.remove(); const k = G.cars.indexOf(c); if (k >= 0) G.cars.splice(k, 1); if (G.lock === c) G.lock = null }
 function cityThink(c, dt) {
  const a = c.ai, ip = c.inp, T = CT, me = G.me; ip.fire = 0; ip.boost = 0; ip.hb = 0; if (!c.alive) return;
  if (G.state !== 'run') { ip.thr = 0; ip.steer = 0; return }
