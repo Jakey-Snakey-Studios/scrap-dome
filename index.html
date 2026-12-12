@@ -615,7 +615,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.13.18';
+const VERSION = '0.13.19';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1118,7 +1118,8 @@ function sdfN(x, z, o) { const e = .05, a = sdf(x + e, z) - sdf(x - e, z), b = s
 function hBase(x, z) { if (!AR.bank) return 0; const d = sdf(x, z); if (d >= AR.bank) return 0; const t = 1 - M.max(0, d) / AR.bank; return AR.bh * M.pow(t, 1.75) }   // a ramp edge: flat in the bowl, rising steadily to a steep lip at the wall
 function hRamp(x, z) {
  let h = 0;
- for (const r of AR.ramps) { const dx = x - r[0], dz = z - r[1], ca = M.cos(r[2]), sa = M.sin(r[2]), u = dx * ca - dz * sa, v = dx * sa + dz * ca, w = r[3] / 2, l = r[4] / 2;
+ /* 0.13.19: each ramp keeps its own sine, cosine and reach, and far ramps are skipped (this ran for every wheel and prop, every step) */
+ for (const r of AR.ramps) { if (r.rr === undefined) { r.ca = M.cos(r[2]); r.sa = M.sin(r[2]); r.rr = (r[3] * r[3] + r[4] * r[4]) / 4 + 1 } const dx = x - r[0], dz = z - r[1]; if (dx * dx + dz * dz > r.rr) continue; const ca = r.ca, sa = r.sa, u = dx * ca - dz * sa, v = dx * sa + dz * ca, w = r[3] / 2, l = r[4] / 2;
   if (u < -l || u > l || M.abs(v) > w) continue; const up = l * .5; let t = u < up ? (u + l) / (up + l) : 1 - (u - up) / (l - up); if (r[6] && u < up) t = .08 + .92 * t ** 1.5;   /* scrap steel ramp face (Junk Bowl) */ const e = clamp((w - M.abs(v)) / .5, 0, 1); h = M.max(h, r[5] * t * e) }
  return h }
 const hgt = (x, z) => (AR.shape === 'city' ? cityH(x, z) : hBase(x, z)) + hRamp(x, z);
@@ -1880,14 +1881,15 @@ function propStep(dt) {
  for (const p of PROPS) if (p.sm === 'parked' && p.on) { if (p.burnt) { if (p.fireT > 0) { p.fireT -= dt; if (M.random() < .35 && camDist2(p.x, p.z) < 2500) { fire(p.x + rnd(-1, 1), p.y + 1, p.z + rnd(-1, 1), 1.1); if (M.random() < .3) smoke(p.x, p.y + 1.8, p.z, 1, 1.2) } } }
    else if (p.hp <= 0) { if (p.fuse === undefined) p.fuse = rnd(.08, .28); if ((p.fuse -= dt) <= 0) parkedBoom(p) } }
  // cars against props: the car barely notices, the prop goes flying
- for (const c of G.cars) for (const p of PROPS) for (let sg = -(p.seg ? 1 : 0); sg <= (p.seg ? 1 : 0); sg++) { if (!p.on) continue; const ox = p.x + M.cos(p.a) * (p.seg || 0) * sg, oz = p.z - M.sin(p.a) * (p.seg || 0) * sg, rr = c.L + p.r + .3; if ((c.x - ox) ** 2 + (c.z - oz) ** 2 > rr * rr || p.y > c.y + c.Hh) continue;
+ for (const c of G.cars) for (const p of PROPS) { if (!p.on) continue; const br = c.L + p.r + (p.seg || 0) + .3; if ((c.x - p.x) ** 2 + (c.z - p.z) ** 2 > br * br) continue;   /* 0.13.19: one cheap distance check skips the far props */
+  for (let sg = -(p.seg ? 1 : 0); sg <= (p.seg ? 1 : 0); sg++) { if (!p.on) continue; const ox = p.x + M.cos(p.a) * (p.seg || 0) * sg, oz = p.z - M.sin(p.a) * (p.seg || 0) * sg, rr = c.L + p.r + .3; if ((c.x - ox) ** 2 + (c.z - oz) ** 2 > rr * rr || p.y > c.y + c.Hh) continue;
   const [u, v] = toLocal(c, ox, oz), cu = clamp(u, -c.L, c.L), cvv = clamp(v, -c.Wd, c.Wd), du = u - cu, dv = v - cvv, dd = M.hypot(du, dv); if (dd >= p.r) continue;
   const ca = M.cos(c.h), sa = M.sin(c.h); let nu = dd > 1e-4 ? du / dd : M.sign(u) || 1, nv = dd > 1e-4 ? dv / dd : 0; const nx = nu * ca + nv * sa, nz = -nu * sa + nv * ca, pen = p.r - dd;
   p.x += nx * pen; p.z += nz * pen; const [px, pz] = toWorld(c, cu, cvv), rx = px - c.x, rz = pz - c.z, cvx = c.vx + c.w * rz, cvz = c.vz - c.w * rx, vn = (p.vx - cvx) * nx + (p.vz - cvz) * nz;
   if (vn < 0) { const j = -(1.3) * vn / (1 / p.m + 1 / c.m); p.vx += j * nx / p.m; p.vz += j * nz / p.m; if (sg) p.w += sg * (nx * -M.sin(p.a) - nz * M.cos(p.a)) * j / p.m * .35; c.vx -= j * nx / c.m; c.vz -= j * nz / c.m; const hit = j / p.m;
    if (hit > (p.seg ? 14 : 4)) { p.vy = M.min(p.seg ? 5 : 9, hit * (p.k === 'cone' ? .6 : p.seg ? .2 : .35)); p.air = 1; p.w = p.seg ? p.w + rnd(-2, 2) : rnd(-8, 8); p.moved = 1; G.props++; if (c.me && G.props % 12 === 0) announce('smashing') }
    if (p.sm === 'parked' && !p.burnt && hit > 2.5) { p.hp -= hit * 3.2; p.by = c } if (c.me && hit > 2.5 && G.mode === 'city') citySmash(p, hit);
-   if (p.k === 'tires' && hit > 3) sfx.thud(M.min(1, hit / 12)); if (p.k === 'barrel' && hit > 9 && !p.lit) { p.lit = .25; p.by = c } if (p.k === 'crate' && hit > 5) { p.on = 0; p.moved = 1; debris(null, p.x, p.y + .6, p.z, 8, '#9a6a3a'); sfx.thud(.8); if (c.me) G.cashProp = (G.cashProp || 0) + 20 } if (p.k === 'barrel' && hit > 3) sfx.thud(.5) } }
+   if (p.k === 'tires' && hit > 3) sfx.thud(M.min(1, hit / 12)); if (p.k === 'barrel' && hit > 9 && !p.lit) { p.lit = .25; p.by = c } if (p.k === 'crate' && hit > 5) { p.on = 0; p.moved = 1; debris(null, p.x, p.y + .6, p.z, 8, '#9a6a3a'); sfx.thud(.8); if (c.me) G.cashProp = (G.cashProp || 0) + 20 } if (p.k === 'barrel' && hit > 3) sfx.thud(.5) } } }
  propDraw(0) }
 function propNear(p, x, z, r) { if (!p.seg) return (x - p.x) ** 2 + (z - p.z) ** 2 < r * r; const ca = M.cos(p.a), sa = M.sin(p.a), u = clamp((x - p.x) * ca - (z - p.z) * sa, -p.seg, p.seg); return (x - p.x - ca * u) ** 2 + (z - p.z + sa * u) ** 2 < r * r }
 // a parked car that has taken enough blows: a fuel-tank blast, the shell flips, burns and turns black, and the blast can set off the next one
@@ -4520,8 +4522,13 @@ window.JSS_VRAM = vram;
 () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 // Visual Editor hook (studio playtest captures): window.__mi.tick(dt) steps and draws one frame by hand while __mi.manual is on
 window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get IN() { return inp }, tick(dt) { stepFrame(dt, dt) }};
-function frame(now) { LODB = 0;
+/* 0.13.19 60 fps lock (Jacob, Dec 12: "ensure that this game is locked to 60 fps at all times"): on 90, 120 and 144 Hz screens the extra
+   refreshes are skipped, so the game steps and draws 60 times a second everywhere. nextF is when the next frame is due */
+let nextF = 0;
+function frame(now) {
  requestAnimationFrame(frame);
+ if (now < nextF - 4) return; nextF += 1000 / 60; if (nextF < now - 1000 / 60) nextF = now;   /* fixed 60 a second grid; after a stall it starts again from now */
+ LODB = 0;
  const raw = (now - last) / 1000, dt = M.min(1 / 20, raw); last = now; if (!RD) return;
  if (window.__mi.manual) return;
  stepFrame(raw, dt);
@@ -4558,8 +4565,22 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- fpsTick(raw, RD.info.render)
+ fpsTick(raw, RD.info.render); stallStep(raw)
 }
+/* 0.13.19 stall guard (Jacob, Dec 12: "any time it can't be there there's a loading screen"): when live play stutters (several frames
+   under about 22 fps close together, or one long freeze), the match freezes behind the Loading screen, the drawing resolution steps down
+   one notch, and the screen lifts once 8 smooth frames in a row come in. At most once every 20 s and 3 times a session, so a slow
+   device is never stuck in a loop of loading screens */
+const STL = {n: 0, last: -1e9, k: 0, on: 0};
+function stallStep(raw) {
+ if (!G || G.demo || G.ended || paused || HOLD || BOOT || STL.on || raw > 5) { STL.n = 0; return }   /* raw > 5: the tab was in the background */
+ STL.n = M.max(0, STL.n - raw * 2.5); if (raw > .045) STL.n += 1; if (raw > .2) STL.n += 3;
+ if (STL.n >= 4 && STL.k < 3 && performance.now() - STL.last > 20000) catchUp() }
+async function catchUp() { STL.on = 1; STL.k++; STL.n = 0; const tok = loadTok; try { await loadScreen({t: 'Loading'}); if (tok !== loadTok || !G) return;
+  if (!(window.JSS_DEV && JSS_DEV.lock) && S.set.q === 0 && RS > .72) { RS = M.max(.72, RS - .08); applyQ() }   /* one notch softer, so it does not happen again straight away */
+  const t1 = () => new Promise(r => requestAnimationFrame(r)); let good = 0, t = performance.now(), t0 = t; await t1();
+  while (good < 8 && performance.now() - t0 < 3000) { await t1(); const n = performance.now(); good = n - t < 24 ? good + 1 : 0; t = n; if (tok !== loadTok) return }
+  if (tok === loadTok) { last = performance.now(); hideLoad() } } finally { STL.on = 0; STL.last = performance.now() } }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;
 bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad(); if (lastLd) modal(`<h2>The Game Closed Last Time</h2><p>It stopped while loading: <b>${lastLd.replace(/[<>&]/g, '')}</b></p><p class="mut">Tell Claude this step and it can fix that part.</p><button class="btn" onclick="document.getElementById('sModal').classList.add('hide')">OK</button>`) });

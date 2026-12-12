@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.13.19 — 2026-12-12 · Locked To 60
+- The game now runs at exactly 60 fps on every screen (Jacob: "ensure that this game is locked to 60 fps at all times, and that any time it can't be there there's a loading screen"). 90, 120 and 144 Hz displays no longer run it faster, which also saves battery and heat.
+- Stall guard: if live play stutters (several slow frames close together, or one long freeze), the match freezes behind the Loading screen, the resolution steps down one notch, and play resumes once frames are smooth again. It triggers at most once every 20 seconds and three times a session.
+- Lighter physics: street props skip far-away cars with one distance check, and ramp heights skip far ramps. At simulated iPad speed, Scrap City went from about 55 fps with frequent stutters to about 59 fps.
+
 ## 0.13.18 — 2026-12-12 · Goals Take You There
 - Every open goal now has a button that goes straight to the mode for it (Jacob: "when I click on a goal on the menu i should have a button that takes me right to the game mode to get it").
   - Daily Challenges on the title menu: tap a challenge to go to Scrap City, or to Quick Match for "Win An Arena Match".

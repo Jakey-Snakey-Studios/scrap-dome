@@ -165,8 +165,13 @@ window.JSS_VRAM = vram;
 () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 // Visual Editor hook (studio playtest captures): window.__mi.tick(dt) steps and draws one frame by hand while __mi.manual is on
 window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get IN() { return inp }, tick(dt) { stepFrame(dt, dt) }};
-function frame(now) { LODB = 0;
+/* 0.13.19 60 fps lock (Jacob, Dec 12: "ensure that this game is locked to 60 fps at all times"): on 90, 120 and 144 Hz screens the extra
+   refreshes are skipped, so the game steps and draws 60 times a second everywhere. nextF is when the next frame is due */
+let nextF = 0;
+function frame(now) {
  requestAnimationFrame(frame);
+ if (now < nextF - 4) return; nextF += 1000 / 60; if (nextF < now - 1000 / 60) nextF = now;   /* fixed 60 a second grid; after a stall it starts again from now */
+ LODB = 0;
  const raw = (now - last) / 1000, dt = M.min(1 / 20, raw); last = now; if (!RD) return;
  if (window.__mi.manual) return;
  stepFrame(raw, dt);
@@ -203,8 +208,22 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- fpsTick(raw, RD.info.render)
+ fpsTick(raw, RD.info.render); stallStep(raw)
 }
+/* 0.13.19 stall guard (Jacob, Dec 12: "any time it can't be there there's a loading screen"): when live play stutters (several frames
+   under about 22 fps close together, or one long freeze), the match freezes behind the Loading screen, the drawing resolution steps down
+   one notch, and the screen lifts once 8 smooth frames in a row come in. At most once every 20 s and 3 times a session, so a slow
+   device is never stuck in a loop of loading screens */
+const STL = {n: 0, last: -1e9, k: 0, on: 0};
+function stallStep(raw) {
+ if (!G || G.demo || G.ended || paused || HOLD || BOOT || STL.on || raw > 5) { STL.n = 0; return }   /* raw > 5: the tab was in the background */
+ STL.n = M.max(0, STL.n - raw * 2.5); if (raw > .045) STL.n += 1; if (raw > .2) STL.n += 3;
+ if (STL.n >= 4 && STL.k < 3 && performance.now() - STL.last > 20000) catchUp() }
+async function catchUp() { STL.on = 1; STL.k++; STL.n = 0; const tok = loadTok; try { await loadScreen({t: 'Loading'}); if (tok !== loadTok || !G) return;
+  if (!(window.JSS_DEV && JSS_DEV.lock) && S.set.q === 0 && RS > .72) { RS = M.max(.72, RS - .08); applyQ() }   /* one notch softer, so it does not happen again straight away */
+  const t1 = () => new Promise(r => requestAnimationFrame(r)); let good = 0, t = performance.now(), t0 = t; await t1();
+  while (good < 8 && performance.now() - t0 < 3000) { await t1(); const n = performance.now(); good = n - t < 24 ? good + 1 : 0; t = n; if (tok !== loadTok) return }
+  if (tok === loadTok) { last = performance.now(); hideLoad() } } finally { STL.on = 0; STL.last = performance.now() } }
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;
 bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad(); if (lastLd) modal(`<h2>The Game Closed Last Time</h2><p>It stopped while loading: <b>${lastLd.replace(/[<>&]/g, '')}</b></p><p class="mut">Tell Claude this step and it can fix that part.</p><button class="btn" onclick="document.getElementById('sModal').classList.add('hide')">OK</button>`) });

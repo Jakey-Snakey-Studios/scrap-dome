@@ -75,7 +75,8 @@ function sdfN(x, z, o) { const e = .05, a = sdf(x + e, z) - sdf(x - e, z), b = s
 function hBase(x, z) { if (!AR.bank) return 0; const d = sdf(x, z); if (d >= AR.bank) return 0; const t = 1 - M.max(0, d) / AR.bank; return AR.bh * M.pow(t, 1.75) }   // a ramp edge: flat in the bowl, rising steadily to a steep lip at the wall
 function hRamp(x, z) {
  let h = 0;
- for (const r of AR.ramps) { const dx = x - r[0], dz = z - r[1], ca = M.cos(r[2]), sa = M.sin(r[2]), u = dx * ca - dz * sa, v = dx * sa + dz * ca, w = r[3] / 2, l = r[4] / 2;
+ /* 0.13.19: each ramp keeps its own sine, cosine and reach, and far ramps are skipped (this ran for every wheel and prop, every step) */
+ for (const r of AR.ramps) { if (r.rr === undefined) { r.ca = M.cos(r[2]); r.sa = M.sin(r[2]); r.rr = (r[3] * r[3] + r[4] * r[4]) / 4 + 1 } const dx = x - r[0], dz = z - r[1]; if (dx * dx + dz * dz > r.rr) continue; const ca = r.ca, sa = r.sa, u = dx * ca - dz * sa, v = dx * sa + dz * ca, w = r[3] / 2, l = r[4] / 2;
   if (u < -l || u > l || M.abs(v) > w) continue; const up = l * .5; let t = u < up ? (u + l) / (up + l) : 1 - (u - up) / (l - up); if (r[6] && u < up) t = .08 + .92 * t ** 1.5;   /* scrap steel ramp face (Junk Bowl) */ const e = clamp((w - M.abs(v)) / .5, 0, 1); h = M.max(h, r[5] * t * e) }
  return h }
 const hgt = (x, z) => (AR.shape === 'city' ? cityH(x, z) : hBase(x, z)) + hRamp(x, z);
