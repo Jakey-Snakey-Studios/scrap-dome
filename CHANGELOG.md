@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.13.13 — 2026-12-12 · Guns In The Cockpit
+- Cockpit view now shows your hood guns and roof turret through the windscreen (Jacob, Dec 12: "can we add the guns to the hoods while in interior view"). Only the car's own shell and wheels are hidden inside; a wheel knocked off while you are in the cockpit stays gone when you switch back.
+
 ## 0.13.12 — 2026-12-12 · Tyres On Top
 - Scrap City treated every sidewalk, lot and park as road height, so a car that drove up the kerb sank its tyres about 6 cm into the slab (Jacob, Dec 12: "the tires are clipping into the road"). Cars and props now stand on top of the raised blocks.
 

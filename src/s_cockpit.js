@@ -35,8 +35,15 @@ function ckFit(c) {
   const sw = clamp(2 * c.Wd / s.w, .82, 1.22), sh = clamp(c.Hh / (s.eye + s.top), .8, 1.25);
   r.rotation.set(0, M.PI / 2, 0); r.scale.set(sw, sh, sw); r.position.set(-c.L * .04, s.eye * sh, -s.dx * sw);
   const col = new THREE.Color(c.col || '#888'); r.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.paint) m.color.copy(col) }) }
- KP.inst.visible = true; if (c.md && c.md.body) c.md.body.visible = false; KP.on = 1; try { kpGauges(k) } catch (e) { s.disp = null } return true }
-function ckOff() { if (KP.car) { if (KP.car.md && KP.car.md.body) KP.car.md.body.visible = true; if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
+ KP.inst.visible = true; ckShell(c, false); KP.on = 1; try { kpGauges(k) } catch (e) { s.disp = null } return true }
+// 0.13.13: the cockpit hides the car's own shell and wheels but keeps its weapons, so the hood guns and the roof turret's barrels
+// show out of the windscreen (Jacob, Dec 12: "can we add the guns to the hoods while in interior view")
+// only what the cockpit hid comes back: a wheel knocked off meanwhile stays gone
+function ckShell(c, show) { const md = c && c.md; if (!md || !md.body) return; md.body.visible = true; const hid = md.ckHid || (md.ckHid = new Set());
+ if (show) { const gone = new Set((md.wheels || []).filter(w => w.gone).map(w => w.piv)); for (const o of hid) if (!gone.has(o)) o.visible = true; hid.clear(); return }
+ const keep = new Set((md.guns || []).map(g => g.piv)); if (md.turret) keep.add(md.turret.piv);
+ for (const o of md.body.children) if (!keep.has(o) && o.visible) { o.visible = false; hid.add(o) } }
+function ckOff() { if (KP.car) { ckShell(KP.car, true); if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
 const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckUp = new THREE.Vector3(0, 1, 0);
 function ckCam(c, dt) {
  const s = KP.src[KP.kind];
