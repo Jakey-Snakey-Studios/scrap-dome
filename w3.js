@@ -179,6 +179,13 @@ function paintMat(col, fin) {
 }
 // ---------- per-car accessory profiles: each car wears its own style of intake, armour, rims and spikes ----------
 const HOODC = {}, TOPC = {};
+// 0.13.9: the body rays (about 1.5 s of the Scrap City load on the iPad) are kept on the device between visits. Each car shape's
+// key carries a checksum of its geometry, so a changed model measures itself again instead of reusing old numbers
+const TOPK = 'sd-topc-1'; let topSave = 0;
+try { const s = JSON.parse(localStorage.getItem(TOPK) || '{}'); for (const k in s) TOPC[k] = new Map(s[k]) } catch (e) {}
+function topPersist() { if (topSave) return; topSave = 1; const run = () => { topSave = 0; try { const o = {}; let n = 0; for (const k in TOPC) { o[k] = [...TOPC[k]]; n += o[k].length } if (n < 12000) localStorage.setItem(TOPK, JSON.stringify(o)) } catch (e) {} };
+  setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(run, {timeout: 8000}) : run()), 5000) }
+const geoSum = gm => { const a = gm.attributes.position.array, s = Math.max(1, Math.floor(a.length / 48)); let h = 0; for (let i = 0; i < a.length; i += s) h = (h * 31 + Math.round(a[i] * 1000)) | 0; return h.toString(36) };
 const KIND = {armored: {eng: 'stack', arm: 'heavy', whl: 'bead'}, pickup: {eng: 'stack', arm: 'heavy', whl: 'bead'}, bus: {eng: 'stack', arm: 'heavy', whl: 'bead'}, van: {eng: 'stack', arm: 'scrap', whl: 'lip'},
   sedan: {eng: 'scoop', arm: 'plate', whl: 'lip'}, hatch: {eng: 'scoop', arm: 'plate', whl: 'lip'}, coupe: {eng: 'scoop', arm: 'skirt', whl: 'lip'}, muscle: {eng: 'blower', arm: 'plate', whl: 'lip'},
   super: {eng: 'vent', arm: 'skirt', whl: 'neon'}, hyper: {eng: 'vent', arm: 'skirt', whl: 'neon'}};
@@ -301,13 +308,13 @@ function dress(src, o) {
   const RC = new THREE.Raycaster(), DN = new THREE.Vector3(0, -1, 0), RO = new THREE.Vector3();
   // Scrap Dome 0.12.15: every downward ray through the whole body is remembered per car shape, so the next car of the same
   // model (Scrap City traffic is built while you drive) skips the rays (they were the biggest stall in the city profile)
-  const tSig = o.name + '|' + g.position.y.toFixed(3) + '|' + bodyMs.map(n => (n.geometry.index ? n.geometry.index.count : n.geometry.attributes.position.count) + '@' + n.matrixWorld.elements[13].toFixed(3)).join(','), TC = TOPC[tSig] || (TOPC[tSig] = new Map());
-  const topAt = (x, z = 0) => { const k = x.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(x, 12, z), DN); const h = RC.intersectObjects(bodyMs, false)[0]; let r = null; if (h) { const m = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex] : h.object.material; r = {y: h.point.y, glass: /glass/i.test((m && m.name) || '')} } TC.set(k, r); return r };
+  const tSig = o.name + '|' + g.position.y.toFixed(3) + '|' + bodyMs.map(n => (n.geometry.index ? n.geometry.index.count : n.geometry.attributes.position.count) + '@' + n.matrixWorld.elements[13].toFixed(3) + '#' + geoSum(n.geometry)).join(','), TC = TOPC[tSig] || (TOPC[tSig] = new Map());
+  const topAt = (x, z = 0) => { const k = x.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(x, 12, z), DN); const h = RC.intersectObjects(bodyMs, false)[0]; let r = null; if (h) { const m = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex] : h.object.material; r = {y: h.point.y, glass: /glass/i.test((m && m.name) || '')} } TC.set(k, r); topPersist(); return r };
   const topY = (x, z = 0, d = yb + .3) => { const t = topAt(x, z); return t ? t.y : d };
   // hover cars (no wheels, a raised and tapered body): find the real underside and tail so nothing hangs in the air (Jacob, Dec 12)
   const UP = new THREE.Vector3(0, 1, 0), FW = new THREE.Vector3(1, 0, 0);
-  const botY = (x, z = 0) => { const k = 'b' + x.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(x, -5, z), UP); const h = RC.intersectObjects(bodyMs, false)[0]; const r = h ? h.point.y : null; TC.set(k, r); return r };
-  const backX = (y, z = 0) => { const k = 'x' + y.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(-30, y, z), FW); const h = RC.intersectObjects(bodyMs, false)[0]; const r = h ? h.point.x : null; TC.set(k, r); return r };
+  const botY = (x, z = 0) => { const k = 'b' + x.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(x, -5, z), UP); const h = RC.intersectObjects(bodyMs, false)[0]; const r = h ? h.point.y : null; TC.set(k, r); topPersist(); return r };
+  const backX = (y, z = 0) => { const k = 'x' + y.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(-30, y, z), FW); const h = RC.intersectObjects(bodyMs, false)[0]; const r = h ? h.point.x : null; TC.set(k, r); topPersist(); return r };
   const HOV = !!meta.hover;
   let HS = HOODC[o.name];
   if (HS === undefined) { HS = null;

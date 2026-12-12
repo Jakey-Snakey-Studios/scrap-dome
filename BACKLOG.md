@@ -18,7 +18,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Done In 0.13.0 (Cockpit View, Dec 12, 2026)
 - [x] Cockpit camera with shared Sedan, Sports and Truck cabins, turning wheel and car paint (Jakey, via Jacob, Dec 12)
-- [ ] Jacob checks the Cockpit view on the iPad mini (seat height, how much of the road you can see, frame rate)
+- [x] Jacob checks the Cockpit view on the iPad mini (Dec 12: iPad testing all good)
 - [x] Live gauges in the cockpit and the radar on the dash screen — 0.13.7
 - [x] Phone sideways with pedals: action buttons sprawled into the road (Jacob's iPhone screenshot) — 0.13.8
 
@@ -48,13 +48,13 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [ ] Jacob: create the app in App Store Connect, put its Apple ID in codemagic.yaml, run the first TestFlight build, pick the price tier
 - [x] Credits: list every CC BY asset (Sketchfab premium cars, Corvette engine recording, game-icons.net) — 0.8.1
 - [x] Version shown on the title and in Credits — 0.8.1
-- [ ] Real-device pass on the iPad mini: 30 minutes for heat, memory and frame drops
+- [x] Real-device pass on the iPad mini (Jacob, Dec 12: "The ipad testing is all good")
 - [x] Laptop iPad check fixes: car picture cards, garage frees the arena, Frame Counter on menus, salvage bar values, Auto Gas with keys, name tags, kill feed — 0.12.8
 - [x] Scrap City at iPad mini speed: traffic built behind the load screen, undamaged traffic reused, one sharpness step if still slow — 0.12.9 (needs the laptop recheck)
 - [ ] Scrap City: long green and magenta bars seen on screen (needs a screenshot to find)
 - [x] Laptop check of 0.12.10: kill feed behind the Turret button, Auto Fire label over the feed, Frame Counter's garage memory, salvage hint on touch — 0.12.11
 - [x] Stutters still to chase: profiled 0.12.14 at 4x CPU. While driving: collision checks against every city post (fixed), stand-in rebuilds after dents (fixed) — 0.12.15
-- [ ] Scrap City entry, still open: the last 1.8 s of the load screen is one block of texture uploads (warmUp → texSubImage2D) and about 1.5 s of loading is car roof/hood raycasts (w3.js topAt, first build of each model). Split the warm-up over several frames; precompute the hood/roof measurements per model
+- [x] Scrap City entry: texture warm-up split into ~12 ms slices; car body rays kept on the device between visits (checksummed per model) — 0.13.9. The very first visit still measures every model once; baking the numbers into the car files would remove that too
 - [ ] A flat dark-red square on one road in Scrap City (laptop screenshot, worth a look)
 
 - [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed

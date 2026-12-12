@@ -28,10 +28,12 @@ async function warmUp() {
  // the cartoon effect sprites only get a picture when an effect fires: give each kind one now, out of sight, so the first explosion
  // or blast doesn't stop to build its shader and upload its pictures (the small stutters before some actions)
  try { for (const k of Object.keys(KAT).concat(Object.keys(KTX))) kfx(k, 0, -400, 0, 1, 1, .05, '#ffffff', {}); for (const k of KF) for (const q in k.tx) RD.initTexture(k.tx[q]); for (const q in KTX) RD.initTexture(KTX[q]); zoo.add(new THREE.Sprite(rkFl)); zoo.add(ringM.clone()); zoo.add(scM.clone()); zoo.add(new THREE.Mesh(zoneGeo, oilMat)); zoo.add(new THREE.Mesh(zoneGeo, new THREE.MeshBasicMaterial({map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false}))) } catch (e) { console.warn('warm fx', e) }
- try { const hid = []; SC.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true } });   // pooled effects, beams and pick-ups too
-  const tx = new Set(); SC.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) { const v = m[k]; if (v && v.isTexture) tx.add(v) } });
+ // 0.13.9: the texture uploads go up in slices of about 12 ms with a frame between them, so the loading screen keeps moving
+ // instead of freezing for the last 1.8 s on the iPad (Scrap City entry profile: one block of texSubImage2D calls)
+ try { const tx = new Set(); SC.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) { const v = m[k]; if (v && v.isTexture) tx.add(v) } });
   if (SC.background && SC.background.isTexture) tx.add(SC.background); if (SC.environment) tx.add(SC.environment);
-  for (const t of tx) { try { RD.initTexture(t) } catch (e) {} }
+  let tb = performance.now(); for (const t of tx) { try { RD.initTexture(t) } catch (e) {} if (performance.now() - tb > 12) { await tick1(); if (tok !== loadTok) { SC.remove(zoo); return } tb = performance.now() } } } catch (e) { console.warn('warm tex', e) }
+ try { const hid = []; SC.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true } });   // pooled effects, beams and pick-ups too
   const pc0 = RD.info.programs.length; RD.compile(SC, CAM); console.log('warm programs', pc0, RD.info.programs.length);
   // draw one frame with culling off, so every mesh and shadow caster has its buffers on the GPU before play (turning the camera
   // toward a part of the arena for the first time no longer stops to upload it: the stutters in the first minute)

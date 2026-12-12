@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.13.9 — 2026-12-12 · Smoother Scrap City Load
+- The last stretch of the loading screen no longer freezes: textures go up to the graphics chip in small slices with a frame between each, so the bar keeps moving.
+- Each car's body measurements (where its hood guns, roof gear and exhausts sit) are kept on the device after the first visit, so later trips into Scrap City skip about 1.5 s of measuring. A changed car model measures itself again.
+
 ## 0.13.8 — 2026-12-12 · Tidy Phone Buttons
 - On phones held sideways with Pedals or Auto Gas, the action buttons were pushed left of the pedals into the middle of the road. They now sit in two neat rows right above the pedals along the right edge: Boost and Drift on the lower row, Turret, Rear and Blast above.
 - Gas and Brake are a little slimmer on short phone screens so both rows fit under the map.
