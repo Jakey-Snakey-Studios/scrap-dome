@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.13.0 — 2026-12-12 · Cockpit View
+- New Cockpit camera (Jakey's request): sit inside your car. It is the sixth Camera choice in Settings and on the camera button, after Hood.
+- Three real cabins shared across the cars: Sedan, Sports and Truck. Each car picks the one that suits it (vans and trucks sit high in the truck cab, the fast cars get the sports cockpit) and it is stretched to fit the car's width and roof.
+- The steering wheel turns as you steer, the bodywork you can see from inside is your car's paint, and a swipe turns your head. Screen shake and hit kicks are softer inside so the camera never goes through the dash.
+- Each cabin is about 7k–13k triangles and 0.4–0.6 MB, loaded only the first time you pick Cockpit; phones and tablets get 512 px pictures.
+
 ## 0.12.16 — 2026-12-12 · Calmer Top Speed, No More Dials
 - Top speed (Jacob's note from Scrap City: "this car is way too fast"): the Gears setting was lifting every car to the same top speed once it was above 5 gears, about 320 km/h in Scrap City and the arenas alike (about 450 on boost), so even the Rustbucket went faster than the best car. Gears now only change the gear shifts and the engine sound. Every car keeps its own top speed: in Scrap City about 70 km/h for the Rustbucket up to about 160 for the fastest cars stock.
 - Scrap City still makes your car a little quicker than in the arenas (18% more top speed, 22% more pull), but no faster than 144 km/h (158 with Arcade handling) unless the car is already that fast in the arenas. Fully upgraded top cars there drop from about 185–205 to about 160–175 km/h. Slower cars are unchanged.

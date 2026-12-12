@@ -612,7 +612,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.16';
+const VERSION = '0.13.0';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1887,6 +1887,46 @@ function blobStep() { if (!G) { blobM.count = 0; return } let n = 0; const put =
  blobM.count = n; blobM.instanceMatrix.needsUpdate = true }
 function propDraw(all) { const dirty = {}; for (const p of PROPS) { if ((!p.moved && !all) || p.ix < 0) continue; p.moved = 0; dirty[p.k] = 1; const im = PIM[p.k]; if (!p.on) { _o3.scale.set(0, 0, 0) } else { _o3.position.set(p.x, p.y, p.z); _o3.rotation.set(p.tx, p.a, 0); _o3.scale.set(1, 1, 1) } _o3.updateMatrix(); im.setMatrixAt(p.ix, _o3.matrix) } for (const k in dirty) PIM[k].instanceMatrix.needsUpdate = true }
 
+
+// ================= COCKPIT CAMERA (Dec 12, 2026) =================
+// Jakey asked for an inside view. Three shared interiors from the studio kit (Game Assets/Models/Car Interiors):
+// sedan, sports and truck. Each car picks one by type, and it is stretched to the car's width and roof height.
+// The kit's origin is the driver's eye, the kit faces +Z and the driver sits on the left (see that folder's CREDITS.txt).
+const KP = {src: {}, pend: {}, fail: {}, inst: null, kind: '', car: null, q0: null, axis: new THREE.Vector3(), on: 0};
+const KP_TRUCK = new Set(['Brick', 'Mule', 'Hook', 'Bulldog', 'Garbage King', 'Warhorse', 'Landlord', 'Goat', 'Nomad', 'Boulder', 'Soccer Mom', 'Carpool']);
+const KP_SPORT = new Set(['Stinger', 'Dune Bug', 'Switchblade', 'Rattler', 'Fang', 'Whiplash', 'Deuce', 'Blackjack', 'Hellfire', 'Voidrunner', 'Comet', 'Rocket Sled', 'Phantom', 'Mullet']);
+function ckKind(c) { const d = CARS[c.i] || {}, n = d.name || ''; if (KP_TRUCK.has(n)) return 'truck'; if (KP_SPORT.has(n)) return 'sports'; return c.Hh > 1.75 ? 'truck' : (d.spd || 0) >= 420 ? 'sports' : 'sedan' }
+function ckLoad(k) {
+ if (KP.src[k] || KP.pend[k] || (KP.fail[k] || 0) > performance.now()) return; KP.pend[k] = 1;
+ new GLTFLoader().load('models/cockpit_' + k + '.glb?v=1', gl => {
+  const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 512);
+  r.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 1;
+   for (const m of [].concat(o.material)) { // a cabin is mostly in shadow: a little self-light so the dash reads on a small screen
+    if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .22 } else { m.emissive = m.color.clone(); m.emissiveIntensity = .22 }
+    if (m.name === 'KIT_Paint') { m.userData.paint = 1; m.envMapIntensity = .6 } else { m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.35); m.emissiveIntensity = .5 }   /* under the roof: mostly its own light, so coloured glows outside don't paint the dash */ m.needsUpdate = true } });
+  const cab = r.getObjectByName(P + '_Cabin'), wh = r.getObjectByName(P + '_Wheel'), b = new THREE.Box3().setFromObject(r);
+  KP.src[k] = {root: r, wheel: wh, q0: wh ? wh.quaternion.clone() : null, axis: wh ? new THREE.Vector3(...(wh.userData.spinAxis || [0, 0, -1])).normalize() : null,
+   eye: cab.userData.eyeHeight || 1.2, w: (cab.userData.cabinWidth || 2) * .88, dx: cab.userData.driverX || .4, top: b.max.y };
+  KP.pend[k] = 0 }, undefined, () => { KP.pend[k] = 0; KP.fail[k] = performance.now() + 10000 }) }
+// show or hide the cockpit in this car; returns true once it is ready to use
+function ckFit(c) {
+ const k = ckKind(c); ckLoad(k); const s = KP.src[k]; if (!s) return false;
+ if (KP.car !== c || KP.kind !== k) { ckOff(); const r = s.root; c.mesh.add(r); KP.inst = r; KP.car = c; KP.kind = k;
+  const sw = clamp(2 * c.Wd / s.w, .82, 1.22), sh = clamp(c.Hh / (s.eye + s.top), .8, 1.25);
+  r.rotation.set(0, M.PI / 2, 0); r.scale.set(sw, sh, sw); r.position.set(-c.L * .04, s.eye * sh, -s.dx * sw);
+  const col = new THREE.Color(c.col || '#888'); r.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.paint) { m.color.copy(col); m.emissive.copy(col) } }) }
+ KP.inst.visible = true; if (c.md && c.md.body) c.md.body.visible = false; KP.on = 1; return true }
+function ckOff() { if (KP.car) { if (KP.car.md && KP.car.md.body) KP.car.md.body.visible = true; if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
+const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckUp = new THREE.Vector3(0, 1, 0);
+function ckCam(c, dt) {
+ const s = KP.src[KP.kind];
+ if (s.wheel) { _ckQ.setFromAxisAngle(s.axis, (c.steer || 0) * 2.1); s.wheel.quaternion.copy(s.q0).premultiply(_ckQ) }
+ c.mesh.updateMatrixWorld(true); KP.inst.getWorldPosition(_ckV); c.mesh.getWorldQuaternion(_ckQ);
+ // look out of the front (+X in car space), a touch down; a swipe turns the driver's head
+ const yaw = -M.PI / 2 + clamp(camAdj.orb, -1.3, 1.3); _ckQ2.setFromEuler(_ckE.set(-.06, yaw, 0, 'YXZ')); _ckQ.multiply(_ckQ2);
+ CAM.position.copy(_ckV); CAM.quaternion.copy(_ckQ); cam.x = _ckV.x; cam.y = _ckV.y; cam.z = _ckV.z;
+ _ckV.set(0, 0, -20).applyQuaternion(_ckQ); cam.lx = cam.x + _ckV.x; cam.ly = cam.y + _ckV.y; cam.lz = cam.z + _ckV.z;
+ const v = M.hypot(c.vx, c.vz); CAM.fov = lerp(CAM.fov, 74 + M.min(8, v * .15) + (c.boost ? 5 : 0), M.min(1, dt * 3)) }
 
 // ================= MESHY PROPS (Dec 12): modelled oil drums, tyre stacks and the scrap ramp =================
 // Loaded once and shared by every arena and the city. Phones and tablets get 256 px pictures, the PC 512 px.
@@ -3616,6 +3656,7 @@ function camFollow(dt) {
   const a0 = M.atan2(me.z, me.x) + M.PI * .55 - u * 1.3, r0 = e * .62, P = new THREE.Vector3(M.cos(a0) * r0, AR.bh * .5 + 7.5 - u * 2, M.sin(a0) * r0), L0 = new THREE.Vector3(foc.x, foc.y + 1.2, foc.z);
   const P1 = new THREE.Vector3(me.x - f.x * 9.5, me.y + 3.8, me.z - f.z * 9.5), L1 = new THREE.Vector3(me.x + f.x * 3.5, me.y + 1.3, me.z + f.z * 3.5), k = u < .45 ? 0 : (u - .45) / .55, s = k * k * (3 - 2 * k);
   CAM.position.copy(P.lerp(P1, s)); CAM.lookAt(L0.lerp(L1, s)); CAM.fov = 52 + 8 * s; CAM.updateProjectionMatrix(); cam.x = CAM.position.x; cam.y = CAM.position.y; cam.z = CAM.position.z; G.camYaw = me.h; return }
+ if (KP.on && (!G || G.state === 'intro' || G.demo && !SHOWCASE)) ckOff();
  if (!G || G.state === 'intro' || G.demo && !SHOWCASE) { const t = (G ? G.t : performance.now() / 1000) * (G && G.demo ? .07 : .3) + (G && !G.demo ? -.8 : 0), r = e * (G && G.demo ? .95 : 1.05);
   CAM.position.set(M.cos(t) * r, AR.bh + (G && G.demo ? 11 : 16), M.sin(t) * r); CAM.lookAt(0, 1, 0); CAM.fov = 58; CAM.updateProjectionMatrix(); return }
  let c = G.me || showcaseCar(); if (!c) return; if (!c.alive && G.t - c.deathT > 2) { const k = G.cars.filter(o => o.alive); if (k.length) { if (!G.spec || !G.spec.alive) G.spec = (c.lastHit && c.lastHit.by.alive) ? c.lastHit.by : k[0]; c = G.spec } }
@@ -3624,7 +3665,9 @@ function camFollow(dt) {
  G.camYaw += angN(ty - G.camYaw) * M.min(1, dt * (c.air ? 1.8 : 3.6));
  camAdj.idle += dt; if (camAdj.idle > 1.2) camAdj.orb *= M.pow(.15, dt); if (camAdj.save && camAdj.idle > .5) { camAdj.save = 0; save() }
  const fx = M.cos(G.camYaw + camAdj.orb), fz = -M.sin(G.camYaw + camAdj.orb), mode = S.set.cam;
- if (mode === 4) { const [hx, hz] = toWorld(c, c.L * .15, 0); CAM.position.set(hx, c.y + c.Hh + .35, hz); cam.lx = hx + f.x * 20; cam.ly = c.y + 1; cam.lz = hz + f.z * 20; CAM.lookAt(cam.lx, cam.ly, cam.lz); CAM.fov = 70; }
+ const ckw = mode === 5 && c.alive && ckFit(c); if (!ckw && KP.on) ckOff();
+ if (ckw) ckCam(c, dt);
+ else if (mode === 4 || mode === 5) { const [hx, hz] = toWorld(c, c.L * .15, 0); CAM.position.set(hx, c.y + c.Hh + .35, hz); cam.lx = hx + f.x * 20; cam.ly = c.y + 1; cam.lz = hz + f.z * 20; CAM.lookAt(cam.lx, cam.ly, cam.lz); CAM.fov = 70; }
  else {
   const cd = ([.74, 1, 1.32, 1.7][mode] || 1) * (S.set.camZ || 1), dist = 8.2 * cd * sz + v * .06, hh = (2.4 + 1.1 * cd) * sz + (S.set.camH || 0) * cd;
   let dist2 = dist; for (const o of G.cars) { if (o === c || !o.mesh) continue; const ox = o.x - c.x, oz = o.z - c.z, al = -(ox * fx + oz * fz), r = (o.L || 4.5) * .45; if (al < 0 || al > dist2 + r) continue; if (M.abs(-ox * fz + oz * fx) < r + .5 && o.y < c.y + 2.5) dist2 = M.max(dist * .55, al - r - .6) } /* never park the camera inside another car */
@@ -3635,10 +3678,10 @@ function camFollow(dt) {
   CAM.position.set(cam.x, cam.y, cam.z); cam.lx = c.x + fx * 3.5; cam.ly = c.y + 1.3 * sz - (S.set.camH || 0) * .18; cam.lz = c.z + fz * 3.5; CAM.lookAt(cam.lx, cam.ly, cam.lz);
   CAM.fov = lerp(CAM.fov, 60 + M.min(14, v * .28) + (c.boost ? 7 : 0), M.min(1, dt * 3)) }
  cam.nt += dt;
- if (cam.sh > .01) { const tr = M.min(1, cam.sh) ** 2, t = cam.nt * 26, n = o => M.sin(t + o) * .55 + M.sin(t * 2.17 + o * 1.7) * .3 + M.sin(t * 4.3 + o * .6) * .15, s = tr * .7;
+ if (cam.sh > .01) { const tr = M.min(1, cam.sh) ** 2, t = cam.nt * 26, n = o => M.sin(t + o) * .55 + M.sin(t * 2.17 + o * 1.7) * .3 + M.sin(t * 4.3 + o * .6) * .15, s = tr * .7 * (KP.on ? .12 : 1);
   CAM.position.x += n(0) * s; CAM.position.y += n(3.1) * s * .6; CAM.position.z += n(7.4) * s; CAM.rotateZ(n(11.2) * tr * .045); cam.sh *= M.pow(.05, dt) }
  // impact kick: a spring that snaps the camera away from a hit and settles back
- const kd = M.pow(.0015, dt); cam.kx *= kd; cam.ky *= kd; cam.kz *= kd; CAM.position.x += cam.kx; CAM.position.y += cam.ky; CAM.position.z += cam.kz;
+ const kd = M.pow(.0015, dt); cam.kx *= kd; cam.ky *= kd; cam.kz *= kd; const kk = KP.on ? .15 : 1; CAM.position.x += cam.kx * kk; CAM.position.y += cam.ky * kk; CAM.position.z += cam.kz * kk; { const nr = KP.on ? .04 : .3; if (CAM.near !== nr) CAM.near = nr }
  // takedown: the lens pulls in while time slows
  if (G && G.slowT > 0) { const f0 = CAM.fov; CAM.fov -= 7 * M.min(1, G.slowT / (G.slowD || 1) * 1.6); CAM.updateProjectionMatrix(); CAM.fov = f0 }
  else CAM.updateProjectionMatrix();
@@ -4061,7 +4104,7 @@ function settings() {
  const body = {
   controls: `${W}<h4>Touch Controls</h4>${seg('ctl', [[0, 'Stick'], [1, 'Pedals'], [2, 'Auto Gas']])}</div><div class="sl"><h4>Touch Steering</h4>${seg('steer', [[0, 'Gentle'], [1, 'Normal'], [2, 'Sharp']])}</div><div class="sl"><h4>Button Size</h4>${seg('bsz', [[0, 'Small'], [1, 'Medium'], [2, 'Large']])}</div><div class="sl"><h4>Handling</h4>${seg('phys', [[0, 'Arcade'], [1, 'Sim']])}</div><div class="sl"><h4>Aim Assist</h4>${seg('aim', [[1, 'Strong'], [0, 'Light']])}</div><div class="sl"><h4>Auto Fire: Hood</h4>${seg('afH', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Turret</h4>${seg('afR', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Rear</h4>${seg('afB', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Gears <b class="rpmv" id="gearMv">${s.gears ?? 5}</b></h4><input type="range" class="rng gearsR" min="1" max="10" step="1" value="${s.gears ?? 5}" aria-label="Number of gears"></div>
  <p class="mut khint" style="font-size:13px;grid-column:1/-1">Keyboard: arrows or WASD drive, F fires the hood guns, Space or E fires the turret (or the special without one), Q rear weapon, Shift boost, X handbrake, B look back, C camera, P pause. Controllers work too.</p>`,
-  camera: `${W}<h4>Camera</h4>${seg('cam', [[0, 'Close'], [1, 'Normal'], [2, 'Far'], [3, 'Very Far'], [4, 'Hood']])}</div>${W}<h4>Camera Height</h4>${seg('camH', [[-1, 'Low'], [0, 'Normal'], [1.5, 'High'], [3.5, 'Overhead']])}</div>${W}<h4>Camera Zoom</h4>${seg('camZ', [[.7, 'Closer'], [1, 'Normal'], [1.35, 'Wider'], [1.8, 'Widest']])}<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">${IS_PC ? 'In game: mouse wheel to zoom, drag to swing round and tilt. Double-click resets.' : 'In game: pinch to zoom, drag with two fingers to swing round and tilt. Pick Normal above to reset.'}</p></div><div class="sl"><h4>Screen Shake</h4>${seg('shake', [[1, 'Full'], [0, 'Soft']])}</div><div class="sl"><h4>Reduce Motion</h4>${seg('rmo', [[2, 'Auto'], [1, 'On'], [0, 'Off']])}</div>`,
+  camera: `${W}<h4>Camera</h4>${seg('cam', [[0, 'Close'], [1, 'Normal'], [2, 'Far'], [3, 'Very Far'], [4, 'Hood'], [5, 'Cockpit']])}</div>${W}<h4>Camera Height</h4>${seg('camH', [[-1, 'Low'], [0, 'Normal'], [1.5, 'High'], [3.5, 'Overhead']])}</div>${W}<h4>Camera Zoom</h4>${seg('camZ', [[.7, 'Closer'], [1, 'Normal'], [1.35, 'Wider'], [1.8, 'Widest']])}<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">${IS_PC ? 'In game: mouse wheel to zoom, drag to swing round and tilt. Double-click resets.' : 'In game: pinch to zoom, drag with two fingers to swing round and tilt. Pick Normal above to reset.'}</p></div><div class="sl"><h4>Screen Shake</h4>${seg('shake', [[1, 'Full'], [0, 'Soft']])}</div><div class="sl"><h4>Reduce Motion</h4>${seg('rmo', [[2, 'Auto'], [1, 'On'], [0, 'Off']])}</div>`,
   sound: `${W}<h4>Volume <b class="rpmv" id="volV">${M.round(s.vol * 100)}%</b></h4><input type="range" class="rng" id="volR" min="0" max="100" step="5" value="${M.round(s.vol * 100)}" aria-label="Volume"></div>${W}<h4>Music Volume <b class="rpmv" id="mvV">${M.round(s.mv * 100)}%</b></h4><input type="range" class="rng" id="mvR" min="0" max="100" step="5" value="${M.round(s.mv * 100)}" aria-label="Music volume"></div><div class="sl"><h4>Announcer</h4>${seg('voice', [[1, 'On'], [0, 'Off']])}</div>`,
   display: `<div class="sl"><h4>Graphics</h4>${seg('q', [[0, 'Auto'], [1, 'Fast'], [2, 'Pretty'], [3, 'Ultra']])}</div><div class="sl"><h4>Weather</h4>${seg('wx', [[0, 'Auto'], [1, 'Clear'], [2, 'Rain']])}</div><div class="sl"><h4>Frame Counter</h4>${seg('fps', [[1, 'On'], [0, 'Off']])}</div>${dev}`,
  };
@@ -4094,8 +4137,8 @@ $('mBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
 $('mBody').addEventListener('input', e => { if (e.target.classList.contains('gearsR')) { S.set.gears = +e.target.value; $('gearMv').textContent = e.target.value; return } if (e.target.id !== 'rpmMr') return; S.set.rpmM = +e.target.value / 1000; $('rpmMv').textContent = (+e.target.value).toLocaleString('en-CA') + ' RPM' });
 $('mBody').addEventListener('change', e => { if (e.target.id === 'rpmMr' || e.target.classList.contains('gearsR')) save() });
 $('mBody').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; S.set[k] = +b.dataset.v; save(); if (k === 'afH' || k === 'bsz' || k === 'ctl') { S.set.ctlSeen = 1; save(); stickLayout() } audio(); sfx.click(); if (k === 'music' || k === 'sound') { if (!S.set.music || !S.set.sound) { if (musEl) musEl.pause() } else { musK = ''; music(G && !G.demo ? 'race' : 'menu') } } if (k === 'q') { QL = 0; RS = 1; applyQ() } settings() });
-const CAMN = ['Close', 'Normal', 'Far', 'Very Far', 'Hood'];
-function camNext() { S.set.cam = (S.set.cam + 1) % 5; save(); sfx.click(); sub('Camera: ' + CAMN[S.set.cam], 1) }
+const CAMN = ['Close', 'Normal', 'Far', 'Very Far', 'Hood', 'Cockpit'];
+function camNext() { S.set.cam = (S.set.cam + 1) % 6; save(); sfx.click(); sub('Camera: ' + CAMN[S.set.cam], 1) }
 $('bCam').onclick = () => { audio(); camNext() };
 // progress lives on each device. A save code carries it from one to another
 $('tXfer').onclick = () => { audio(); let code = ''; try { code = btoa(unescape(encodeURIComponent(JSON.stringify(S)))) } catch (e) {}
@@ -4105,6 +4148,7 @@ $('tXfer').onclick = () => { audio(); let code = ''; try { code = btoa(unescape(
 $('tCred').onclick = () => { audio(); modal(`<h2>Credits</h2><div class="cred"><p><b>Scrap Dome</b> was built from the Wreck Rally and Crumple Zone garages.</p>
  <p>Car models: low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0), "Fictional supercar - V12 Goblin" by ollitei (CC BY 4.0), Quaternius LowPoly Cars and Free Low Poly Vehicles Pack by Rgsdev (CC0), Scitizia Rally Fleet 64 by kayquer (CC0). Re-centred, repainted and fitted with the Wreck Rally weapon and upgrade kit.</p>
  <p>Music: Neon Riot, Scrap Reactor, Pursuit 160, Wreckage and Nitro Surge, original tracks made for Scrap Dome.</p>
+ <p>Cockpit view: "Generic Sedan Car" and "Generic Sport Coupé Car" by mmcworks, "Rusty Abandoned Truck with Interior - Game Ready" by rashad-brahimli (Sketchfab, CC BY 4.0). Cut down to the cabin, phone-app screens replaced.</p>
  <p>Premium cars: "Sci - Fi Buggy" by tiyamakes and "Hover car" by Ihor SDK (Sketchfab, CC BY 4.0); FREE ConceptCar 050, 051 and Sci-Fi Vehicle 022 by Unity Fan (CC0). Wheels split out and repainted.</p>
  <p>Engine sound made from "Chevrolet Corvette Z06 - engine and exhaust sound" by Odonnell Chevy Buick, via Wikimedia Commons, CC BY 3.0 (changed: cut into loops, held to a steady pitch, levelled and filtered).</p>
  <p>Button icons: game-icons.net by Lorc, Delapouite, Felbrigg, John Colburn, Skoll and Guard13007, CC BY 3.0.</p>

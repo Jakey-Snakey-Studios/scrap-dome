@@ -31,6 +31,12 @@ Weapon models: Quaternius (quaternius.com), CC0 public domain: Sci-Fi Modular Gu
 - Levitator: "Hover car" by Ihor SDK (@Igor.Friedman), CC BY 4.0 - https://sketchfab.com/3d-models/703eba5d2b60405dbeaf53552331ec24
 Wheels split out, body paint mapped to the game's paint, sized and reduced for phones and tablets.
 
+## Cockpit View (0.13.0)
+Shared cabins from the studio's Car Interiors kit, cut down to the dash, wheel, seats, pillars, roof and hood, with the phone-app centre screens replaced by a plain screen:
+- Sedan: "Generic Sedan Car" by mmcworks, CC BY 4.0 - https://sketchfab.com/3d-models/58c33766470d46e7b2aed542650494e5
+- Sports: "Generic Sport Coupé Car" by mmcworks, CC BY 4.0 - https://sketchfab.com/3d-models/820a13c4831c41959ce75e6c2014e882
+- Truck: "Rusty Abandoned Truck with Interior - Game Ready" by rashad-brahimli, CC BY 4.0 - https://sketchfab.com/3d-models/68f715c39c07464db59e099bb8dc2d4e
+
 ## World Sounds
 Crowd applause, car horn, thunder, rain, wind, glass, iron bar, hammer on concrete and fire: Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0, via free-sfx-download (github.com/mydevspace2/free-sfx-download).
 
