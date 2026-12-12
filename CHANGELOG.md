@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.13.2 — 2026-12-12 · Levitator Clean-Up
+- The Levitator's paint was shiny and streaky (Jacob: "that shiny texture is terrible"). It now has a flat satin finish like the Specter: no clear coat, no mirror, and the glow texture that streaked white across the body is turned right down. The panel detail from the original model shows under the paint.
+- Parts no longer float off the hover cars (Levitator and Specter): the hood guns sit on the hood (the pointed nose left them hanging in the air), the exhaust tips are tucked under the real tail, rear weapons mount on the actual back of the body, and the armour sill blades (which run between wheels) are left off cars with no wheels.
+
 ## 0.13.1 — 2026-12-12 · Solid Levitator
 - The Levitator looked see-through in the garage (Jacob's screenshot). Its body texture is dark red, which multiplied by the paint came out almost black, under a mirror clear coat and a mirror-metal finish, so all you saw was the room reflected. The body now shows its paint colour, and the metal parts have a satin finish instead of a mirror.
 

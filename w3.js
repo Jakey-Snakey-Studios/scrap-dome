@@ -195,6 +195,12 @@ const CARP = {'Rustbucket': {eng: 'blower', arm: 'scrap'}, 'Gnat': {eng: 'trumpe
   'Scalpel': {acc: '#ffd23f'}, 'Guillotine': {acc: '#e3261b'}, 'Stopwatch': {acc: '#ffd23f'}, 'Vault': {acc: '#ffd23f'}};
 function profOf(name, meta) { return Object.assign({}, KIND[meta.kind] || KIND.sedan, CARP[name] || {}) }
 const DECHROME = {Levitator: .2}, DCH = new WeakMap();
+// the panel detail of a dark texture, as light grey, so the car's paint colour shows through it (Levitator)
+const LIFT = new WeakMap();
+function liftTex(t) { if (!t || !t.image) return null; if (LIFT.has(t)) return LIFT.get(t); const im = t.image, w = im.width || im.naturalWidth, h = im.height || im.naturalHeight; if (!w || !h) return null;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); try { g.drawImage(im, 0, 0) } catch (e) { return null } const d = g.getImageData(0, 0, w, h), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const l = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255, v = 150 + 105 * Math.min(1, l * 2.2); a[i] = a[i + 1] = a[i + 2] = v } g.putImageData(d, 0, 0);
+  const n = new THREE.CanvasTexture(c); n.colorSpace = t.colorSpace; n.flipY = t.flipY; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.channel = t.channel; LIFT.set(t, n); return n }
 function dress(src, o) {
   const g = src.clone(true), lk = o.look, cs = lk.cos || {}, u0 = o.up || {}, vis = o.vis || {};
   const up = {engine: u0.engine ?? u0.e ?? 0, tires: u0.tires ?? u0.t ?? 0, armor: u0.armor ?? u0.a ?? 0, exhaust: u0.exhaust ?? u0.x ?? 0, guns: u0.guns ?? u0.g ?? 0, susp: u0.susp ?? u0.s ?? 0};
@@ -219,9 +225,9 @@ function dress(src, o) {
     const swap = mt => {
       if (!mt) return mt; const n = mt.name;
       // bodies that came as a full mirror (metal 1 over the whole texture) reflected the garage so clearly they looked see-through (Jacob, Dec 12)
-      if (DECHROME[o.name] !== undefined && mt.metalnessMap && mt.metalness > DECHROME[o.name]) { let d = DCH.get(mt); if (!d) { d = mt.clone(); d.metalness = DECHROME[o.name]; d.roughnessMap = null; d.roughness = .42; d.envMapIntensity = .6; DCH.set(mt, d) } mt = d }
+      if (DECHROME[o.name] !== undefined && mt.metalnessMap && mt.metalness > DECHROME[o.name]) { let d = DCH.get(mt); if (!d) { d = mt.clone(); d.metalness = DECHROME[o.name]; d.roughnessMap = null; d.roughness = .6; d.envMapIntensity = .3; d.emissiveIntensity = .15; DCH.set(mt, d) } mt = d }
       const nb = n.split('.')[0];
-      if (nb === 'paintT') { const m2 = pm.clone(); m2.map = DECHROME[o.name] !== undefined ? null : mt.map || null;   /* the Levitator's texture is dark red: times the paint it came out near black under a mirror clear coat, which read as see-through */ if (mt.normalMap) m2.normalMap = mt.normalMap; return m2 }
+      if (nb === 'paintT') { const m2 = pm.clone(); m2.map = DECHROME[o.name] !== undefined ? liftTex(mt.map) : mt.map || null; if (DECHROME[o.name] !== undefined) { m2.clearcoat = 0; m2.metalness = .05; m2.roughness = .62; m2.envMapIntensity = .25 }   /* satin like the Specter: Jacob found the shiny version ugly */   /* the Levitator's texture is dark red: times the paint it came out near black under a mirror clear coat, which read as see-through */ if (mt.normalMap) m2.normalMap = mt.normalMap; return m2 }
       if (nb === 'glassX') return glassFor(meta.glass);
       if (nb === 'primer' || nb === 'tape') return pm;   // stock bodies come clean: no white primer patches or tape strips
       if (replace[n]) return replace[n];
@@ -298,6 +304,11 @@ function dress(src, o) {
   const tSig = o.name + '|' + g.position.y.toFixed(3) + '|' + bodyMs.map(n => (n.geometry.index ? n.geometry.index.count : n.geometry.attributes.position.count) + '@' + n.matrixWorld.elements[13].toFixed(3)).join(','), TC = TOPC[tSig] || (TOPC[tSig] = new Map());
   const topAt = (x, z = 0) => { const k = x.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(x, 12, z), DN); const h = RC.intersectObjects(bodyMs, false)[0]; let r = null; if (h) { const m = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex] : h.object.material; r = {y: h.point.y, glass: /glass/i.test((m && m.name) || '')} } TC.set(k, r); return r };
   const topY = (x, z = 0, d = yb + .3) => { const t = topAt(x, z); return t ? t.y : d };
+  // hover cars (no wheels, a raised and tapered body): find the real underside and tail so nothing hangs in the air (Jacob, Dec 12)
+  const UP = new THREE.Vector3(0, 1, 0), FW = new THREE.Vector3(1, 0, 0);
+  const botY = (x, z = 0) => { const k = 'b' + x.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(x, -5, z), UP); const h = RC.intersectObjects(bodyMs, false)[0]; const r = h ? h.point.y : null; TC.set(k, r); return r };
+  const backX = (y, z = 0) => { const k = 'x' + y.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(-30, y, z), FW); const h = RC.intersectObjects(bodyMs, false)[0]; const r = h ? h.point.x : null; TC.set(k, r); return r };
+  const HOV = !!meta.hover;
   let HS = HOODC[o.name];
   if (HS === undefined) { HS = null;
     if (hoodOK) { const h0 = topAt(A.A_hood.x) || topAt(A.A_hood.x, .15);
@@ -317,6 +328,7 @@ function dress(src, o) {
     const base = hoodOK ? A.A_hood : A.A_front, hx = hoodOK ? base.x - .05 : base.x - .3, hy = hoodOK ? base.y - .04 : base.y + .12;
     for (const sd of [-1, 1]) {
       const at = new THREE.Vector3(hx, hy, sd * W * (hoodOK ? .52 : .62));
+      if (HOV && A.A_hood) { at.x = A.A_hood.x - .1; at.z = sd * W * .34; at.y = topY(at.x, at.z, A.A_hood.y) + .02 }   /* the hover cars' noses taper to a point: side mounts hung in the air */
       const n0 = g.children.length; let qg = null;
       if (LO && QH[hk]) { const raw = qBuild(QH[hk], LO.fin || 'gun', WCOL[hk]); if (!raw) ok = 0; else { qg = qFit(raw, QHL[hk] * (W > .95 ? 1.12 : 1)); qg.position.set(at.x + .02, at.y - .04, at.z); qHoodExtra(qg, hk, glowM, LO.fin || 'gun'); g.add(qg) } }
       else if (proc) g.add(procGun(hk, at, upMat, glowM, kp)); else ok &= add(gk, at, 0, 0, 0, .62);
@@ -361,8 +373,10 @@ function dress(src, o) {
     if (e >= 3) for (const sz of [-1, 1]) { cylX(.07, .24, CH, vx - w / 2 - .16, vy + .09, sz * .2, .05); mesh(new THREE.CircleGeometry(.045, 14), upMat('gun'), vx - w / 2 - .281, vy + .09, sz * .2, 0, -Math.PI / 2) } } }
   // exhaust: 1 chrome tail tips, 2 side pipes, 3 afterburner tips with glowing rings and heat shields
   if (xl >= 1) for (const sz of [-1, 1]) {
-    const r = xl >= 3 ? .085 : .06; cylX(r, .2, CH, R0.x + .02, yb + .12, sz * W * .45, r * .9);
-    if (xl >= 3) { mesh(new THREE.TorusGeometry(r * .8, .018, 8, 20), CH, R0.x - .085, yb + .12, sz * W * .45, 0, Math.PI / 2) }
+    const r = xl >= 3 ? .085 : .06, ez = sz * W * (HOV ? .3 : .45); let ex = R0.x, ey = yb + .12;
+    if (HOV) { const b0 = botY(R0.x + .45, ez); ey = (b0 ?? yb) + r + .03; const bx = backX(ey, ez); if (bx !== null) ex = bx + .06 }
+    cylX(r, .2, CH, ex + .02, ey, ez, r * .9);
+    if (xl >= 3) { mesh(new THREE.TorusGeometry(r * .8, .018, 8, 20), CH, ex - .085, ey, ez, 0, Math.PI / 2) }
   }
   // armour extras by style
   if (a && PF.arm === 'heavy') {
@@ -379,7 +393,7 @@ function dress(src, o) {
     // mismatched junkyard panels: an off-colour patch plate and a welded strap on each side
     for (const nm of ['opt_armorL', 'opt_armorR']) g.traverse(n => { if (n.name !== nm) return; n.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(n), c = b.getCenter(new THREE.Vector3()), sd = c.z < 0 ? -1 : 1, hh = b.max.y - b.min.y, ll = b.max.x - b.min.x;
       const p = boxM(ll * .34, hh * .8, .03, lmat('patch'), c.x + ll * .22 * sd, c.y + hh * .1, sd * (Math.abs(c.z) + .05)); p.rotation.z = .07 * sd; if (a >= 2) { const q = boxM(ll * .2, hh * .5, .03, lmat('patch2'), c.x - ll * .3 * sd, c.y - hh * .1, sd * (Math.abs(c.z) + .055)); q.rotation.z = -.1 } if (a >= 3) boxM(ll * 1.02, .05, .02, lmat('patch2'), c.x, c.y - hh * .35, sd * (Math.abs(c.z) + .07)) }) }
-  if (a && PF.arm === 'skirt') {
+  if (a && PF.arm === 'skirt' && !HOV) {   /* sill blades run between the wheels: a hover car has none, and they hung under the body */
     // low carbon sill blades with an accent line; splitter and canards instead of bull bars
     // sill blades run only between the wheel arches, so nothing passes through a tyre; no splitter or canards
     const col = glowM(PF.acc || '#19c7d4', .9), wx = []; g.traverse(n => { if (n.name.startsWith('wheel_')) wx.push(n.position.x) });
@@ -425,10 +439,10 @@ function dress(src, o) {
         else if (k === 'swarm') { for (const z of [-.15, -.05, .05, .15]) tube(.42, -.02, hb - .02 + (Math.abs(z) < .1 ? .1 : 0), z, .3) }
         else if (k === 'fworks') { pm2(t, new THREE.BoxGeometry(.44, .2, .4), dk, 0, hb + .08, 0); pm2(t, new THREE.BoxGeometry(.46, .03, .42), lt, 0, hb + .19, 0); const cs = ['#ff3a6a', '#3aff8a', '#3a9aff', '#ffd23f', '#ff6aff', '#ffffff']; for (let i = 0; i < 6; i++) { const x = (i % 3 - 1) * .13, z = (i < 3 ? -1 : 1) * .1; pm2(t, new THREE.CylinderGeometry(.045, .045, .24, 10), lt, x + .04, hb + .3, z, 0, 0, -.35); pm2(t, new THREE.SphereGeometry(.043, 10, 8), glowM(cs[i], 1.2), x + .08, hb + .41, z) } }
         else if (k === 'tcoil') { pm2(t, new THREE.CylinderGeometry(.05, .08, .55, 10), lt, 0, hb + .27, 0); for (let i = 0; i < 4; i++) pm2(t, new THREE.TorusGeometry(.13 - i * .016, .024, 8, 20), new THREE.MeshStandardMaterial({color: '#b87333', metalness: .9, roughness: .28}), 0, hb + .14 + i * .09, 0, Math.PI / 2); pm2(t, new THREE.SphereGeometry(.1, 14, 10), glowM('#9fe8ff', 1.8), 0, hb + .6, 0) } }  if (LO.vl && LO.vl.roof) { const tb = lbox(t), L2 = tb.max.x - tb.min.x, H2 = tb.max.y - tb.min.y, cz2 = (tb.min.z + tb.max.z) / 2, hz = (tb.max.z - tb.min.z) * .26; tb.min.y += H2 * .5; tb.min.x += L2 * .2; tb.max.x -= L2 * .02; tb.min.z = cz2 - hz; tb.max.z = cz2 + hz; mkDeco(t, tb, LO.vl.roof, acc, fin, glowM) } }
-    if (LO.rear) { const k = LO.rear, rx = R0.x - .02, ry = Math.max(yb + .16, R0.y - .08);
+    if (LO.rear) { const k = LO.rear, ry = Math.max(yb + .16, R0.y - .08), rx = HOV ? (backX(ry, 0) ?? R0.x) - .02 : R0.x - .02;
       if (k === 'mines') ok &= add('mines', R0, -.02, -.12, 0, .62, Math.PI / 2, 0);
       else if (k === 'rgun') { const q2 = qBuild(['Body_SMG_1', 'Barrel_Single'], F0, WCOL.rgun); if (!q2) ok = 0; else { const w2 = qFit(q2, .6); w2.rotation.y = Math.PI; w2.position.set(rx + .12, ry + .02, 0); g.add(w2); if (LO.vl && LO.vl.rear) mkDeco(w2, lbox(w2), LO.vl.rear, WCOL.rgun, F0, glowM) } }
-      else if (k === 'rmsl') { for (const z of [-W * .3, W * .3]) { const q2 = qBuild(['Body_Grenade_1', 'Barrel_Grenade_1'], F0, WCOL.rmsl); if (!q2) { ok = 0; break } const w2 = qFit(q2, .5); w2.rotation.y = Math.PI; w2.position.set(rx + .15, ry, z); if (LO.vl && LO.vl.rear) mkDeco(w2, lbox(w2), LO.vl.rear, WCOL.rmsl, F0, glowM); g.add(w2) } }
+      else if (k === 'rmsl') { for (const z of [-W * .3, W * .3]) { const q2 = qBuild(['Body_Grenade_1', 'Barrel_Grenade_1'], F0, WCOL.rmsl); if (!q2) { ok = 0; break } const w2 = qFit(q2, .5); w2.rotation.y = Math.PI; w2.position.set((HOV ? (backX(ry, z) ?? rx) - .02 : rx) + .15, ry, z); if (LO.vl && LO.vl.rear) mkDeco(w2, lbox(w2), LO.vl.rear, WCOL.rmsl, F0, glowM); g.add(w2) } }
       else if (k === 'oil') { mesh(new THREE.CylinderGeometry(.16, .16, .62, 16), dkF, rx - .05, ry + .08, 0, Math.PI / 2); mesh(new THREE.CylinderGeometry(.04, .05, .14, 10), ltF, rx - .18, ry, 0, 0, 0, Math.PI / 2); boxM(.03, .3, .66, HZ, rx + .04, ry + .08, 0) }
       else if (k === 'smoke') { for (const z of [-.22, 0, .22]) { mesh(new THREE.CylinderGeometry(.08, .08, .34, 12), ltF, rx - .02, ry + .14, z); mesh(new THREE.CylinderGeometry(.06, .06, .04, 12), dkF, rx - .02, ry + .33, z) } }
       else if (k === 'napalm') { mesh(new THREE.CylinderGeometry(.15, .15, .5, 16), accM('#b81e12'), rx - .02, ry + .1, 0, Math.PI / 2); for (const z of [-.12, .12]) mesh(new THREE.CylinderGeometry(.035, .05, .16, 10), ltF, rx - .16, ry - .02, z, 0, 0, Math.PI / 2); boxM(.02, .04, .52, HZ, rx + .14, ry + .26, 0) }

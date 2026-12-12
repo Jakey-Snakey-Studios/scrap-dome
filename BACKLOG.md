@@ -5,6 +5,9 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.13.2 (Dec 12, 2026)
+- [x] Levitator shiny, streaky paint; guns, exhaust and sill bar floating off the hover cars (Jacob, screenshot, Dec 12)
+
 ## Done In 0.13.1 (Dec 12, 2026)
 - [x] Levitator looked translucent in the garage (Jacob, screenshot, Dec 12)
 
