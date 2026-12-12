@@ -20,6 +20,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Cockpit camera with shared Sedan, Sports and Truck cabins, turning wheel and car paint (Jakey, via Jacob, Dec 12)
 - [ ] Jacob checks the Cockpit view on the iPad mini (seat height, how much of the road you can see, frame rate)
 - [x] Live gauges in the cockpit and the radar on the dash screen — 0.13.7
+- [x] Phone sideways with pedals: action buttons sprawled into the road (Jacob's iPhone screenshot) — 0.13.8
 
 ## Done In 0.12.1 (Dec 11, 2026)
 - [x] iPad mini crash at the title screen (Jacob, Dec 11): cars that left the scene were never freed; phones and tablets no longer load the whole fleet on the title screen; the menu backdrop keeps one arena at a lower resolution.

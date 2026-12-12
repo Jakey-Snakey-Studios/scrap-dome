@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.13.8 — 2026-12-12 · Tidy Phone Buttons
+- On phones held sideways with Pedals or Auto Gas, the action buttons were pushed left of the pedals into the middle of the road. They now sit in two neat rows right above the pedals along the right edge: Boost and Drift on the lower row, Turret, Rear and Blast above.
+- Gas and Brake are a little slimmer on short phone screens so both rows fit under the map.
+- The kill feed moves left of the buttons on those screens so lines never run behind them.
+- iPad and Stick layouts are unchanged.
+
 ## 0.13.7 — 2026-12-12 · Working Gauges And Dash Screen
 - The cockpit's gauge cluster is live: a speedometer and rev counter with moving needles, digital speed, the gear (R, N, 1 and up), and armour and boost bars. It sits exactly over each cabin's own cluster (found from the driver's eye when the cabin loads) and covers the printed gauges.
 - The dash screen shows the live radar: the arena or city map with every car on it, plus your armour.

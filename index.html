@@ -612,7 +612,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.13.7';
+const VERSION = '0.13.8';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -4318,8 +4318,8 @@ addEventListener('resize', () => setTimeout(feedLayout, 120));
 // the kill feed never runs down behind the touch buttons (laptop iPad check, 0.12.10: its second line sat behind the Turret button):
 // the oldest lines go first when the newest would reach the top of the button wheel
 function appYs(el) { const q = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(); return ROT ? [(q.right - r.right) / UIS, (q.right - r.left) / UIS] : [(r.top - q.top) / UIS, (r.bottom - q.top) / UIS] }
-function feedRoom() { try { const f = $('feed'); if (f.children.length < 2) return; let top = 1e9; for (const b of $('act').children) { if (b.id === 'afire' || !b.offsetWidth) continue; top = M.min(top, appYs(b)[0]) } if (top > 1e8) return; while (f.children.length > 1 && appYs(f)[1] > top - 4) f.firstChild.remove() } catch (e) {} }
-function stickLayout() { requestAnimationFrame(feedLayout);
+function feedRoom() { try { const f = $('feed'); if (f.children.length < 2) return; let top = 1e9; const fr = f.getBoundingClientRect(); for (const b of $('act').children) { if (b.id === 'afire' || !b.offsetWidth) continue; const br = b.getBoundingClientRect(); if (!ROT && (br.left > fr.right || br.right < fr.left)) continue; top = M.min(top, appYs(b)[0]) } if (top > 1e8) return; while (f.children.length > 1 && appYs(f)[1] > top - 4) f.firstChild.remove() } catch (e) {} }
+function stickLayout() { requestAnimationFrame(feedLayout); $('feed').style.right = '';
  // Dec 9 phone pass: a smaller stick that stays clear of the Dynamic Island (safe area), and a roomier, tidier button wheel
  const ap = $('app'), tab = ap.classList.contains('tab') && UIS === 1, ph = !tab && H < 520, k = $('stick'), sz = tab ? 176 : ph ? clamp(H * .3, 100, 128) : clamp(H * .34, 116, 150); STK.R = sz / 2; k.style.width = k.style.height = sz + 'px';
  const sl = parseFloat(getComputedStyle(ap).paddingLeft) || 0, slv = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:env(safe-area-inset-left);top:0;width:0;height:0'; ap.appendChild(d); const v = d.offsetLeft; d.remove(); return v })();
@@ -4336,10 +4336,18 @@ function stickLayout() { requestAnimationFrame(feedLayout);
  $('act').classList.toggle('af', af); $('act').style.width = $('act').style.height = ext + 'px';
  const cm = CTLM(), cl = $('ctl'); cl.classList.toggle('c1', cm === 1); cl.classList.toggle('c2', cm === 2);
  // pedals sit in the bottom-right corner; the action wheel moves up to sit on top of them
- if (cm) { const pd = $('pedals'), ph2 = (cm === 1 ? $('bGas') : $('bBrk')).offsetHeight || (tab ? 156 : 132), pw = pd.offsetWidth || (cm === 1 ? 184 : 80);
+ if (cm) { const shp = !tab && H < 430; $('bGas').style.width = shp ? '76px' : ''; $('bGas').style.height = shp ? '104px' : ''; $('bBrk').style.width = shp ? '66px' : ''; $('bBrk').style.height = shp ? '78px' : '';
+  const pd = $('pedals'), ph2 = (cm === 1 ? $('bGas') : $('bBrk')).offsetHeight || (tab ? 156 : 132), pw = pd.offsetWidth || (cm === 1 ? 184 : 80);
   // tall screens: the wheel sits on top of the pedals; short phone screens: it moves left of them so it never reaches the gauges and map
   if (H - ph2 - ext > (tab ? 150 : 120)) { $('act').style.bottom = `calc(max(14px, var(--sb)) + ${ph2 + (tab ? 14 : 8)}px)`; $('act').style.right = `calc(max(16px, var(--sr)) + ${tab ? 6 : 0}px)` }
-  else { $('act').style.bottom = ''; $('act').style.right = `calc(max(16px, var(--sr)) + ${pw + 10}px)` } } else { $('act').style.bottom = ''; $('act').style.right = '' } }
+  else { // 0.13.8 short phone screens: two tidy rows right above the pedals (Asphalt, Mario Kart Tour) instead of the wheel drifting into the road
+   const ar = ap.getBoundingClientRect(), mr = $('mini').getBoundingClientRect(), top = mr.height ? (mr.bottom - ar.top) / UIS + 8 : 72, bot = 14 + ph2 + 8;
+   const av = H - bot - top, L = clamp(av * .55, 44, 64), U = clamp(av - L - 6, 36, 54), m = L * .84, g = 8;
+   const lo = derby ? [['bTurbo', L], ['bHb', m]] : af ? [['bTurbo', L], ['bHb', m]] : [['bFire', L], ['bTurbo', m], ['bHb', m]], up = derby ? ['bAoe'] : ['bSp', 'bRk', 'bAoe'];
+   let ex = 0, ey = 0; const row = (list, b0) => { let r = 0; for (const [id, sz] of list) { const e = $(id); e.style.width = e.style.height = sz + 'px'; e.style.right = r + 'px'; e.style.bottom = b0 + 'px'; r += sz + g; ex = M.max(ex, r - g); ey = M.max(ey, b0 + sz) } };
+   row(lo, 0); row(up.map(id => [id, U]), L + 6);
+   $('act').style.width = ex + 'px'; $('act').style.height = ey + 'px';
+   $('act').style.bottom = `calc(max(14px, var(--sb)) + ${ph2 + 8}px)`; $('act').style.right = `max(16px, var(--sr))`; { const fz = parseFloat(getComputedStyle($('feed')).zoom) || 1; $('feed').style.right = `calc((max(16px, var(--sr)) + ${ex + 12}px) / ${fz})` } requestAnimationFrame(feedLayout) } } else { $('act').style.bottom = ''; $('act').style.right = '' } }
 { const z = $('stickZ'), k = $('stick'), kn = k.querySelector('i');
  const put = e => { const p = appPt(e), R0 = STK.R; let dx = p.x - STK.cx, dy = p.y - STK.cy, d = M.hypot(dx, dy); if (d > R0 * 1.15) { const f = (d - R0 * 1.15) / d; stkPlace(STK.cx + dx * f, STK.cy + dy * f); dx = p.x - STK.cx; dy = p.y - STK.cy; d = M.hypot(dx, dy) }
   inp.sm = M.min(1, d / R0); inp.sx = d ? dx / d : 0; inp.sy = d ? dy / d : 0; const kd = M.min(d, R0 * .62); kn.style.transform = `translate(${inp.sx * kd}px,${inp.sy * kd}px)` };
