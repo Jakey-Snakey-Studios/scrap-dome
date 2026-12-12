@@ -50,7 +50,7 @@ function ckCam(c, dt) {
  if (s.wheel) { _ckQ.setFromAxisAngle(s.axis, (c.steer || 0) * 2.1); s.wheel.quaternion.copy(s.q0).premultiply(_ckQ) }
  c.mesh.updateMatrixWorld(true); KP.inst.getWorldPosition(_ckV); c.mesh.getWorldQuaternion(_ckQ);
  // look out of the front (+X in car space), a touch down; a swipe turns the driver's head
- const yaw = -M.PI / 2 + clamp(camAdj.orb, -1.3, 1.3); _ckQ2.setFromEuler(_ckE.set(-.06 + camAdj.pit, yaw, 0, 'YXZ'));   // look-around (0.13.15): left and right as before, plus up and down _ckQ.multiply(_ckQ2);
+ const yaw = -M.PI / 2 + clamp(camAdj.orb, -1.3, 1.3); _ckQ2.setFromEuler(_ckE.set(-.06 + camAdj.pit, yaw, 0, 'YXZ')); _ckQ.multiply(_ckQ2);   // look-around (0.13.15): left and right as before, plus up and down
  CAM.position.copy(_ckV); CAM.quaternion.copy(_ckQ); cam.x = _ckV.x; cam.y = _ckV.y; cam.z = _ckV.z;
  _ckV.set(0, 0, -20).applyQuaternion(_ckQ); cam.lx = cam.x + _ckV.x; cam.ly = cam.y + _ckV.y; cam.lz = cam.z + _ckV.z;
  try { kpDraw(c, dt) } catch (e) {}
