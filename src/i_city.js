@@ -82,7 +82,7 @@ function cityData() {
  T.loff = h => h > 6 ? (h + 1.2) / 2 : h * .5;
  return T }
 const KERB = .05;
-function cityH(x, z) { const T = CT; if (!T || !T.pg) return 0; const L = T.pg[M.floor((z - T.bz0) / 24) * T.pgw + M.floor((x - T.bx0) / 24)]; if (L) for (let k = 0; k < L.length; k++) { const q = L[k]; if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return 0 } return 0 }
+function cityH(x, z) { const T = CT; if (!T || !T.pg) return 0; const L = T.pg[M.floor((z - T.bz0) / 24) * T.pgw + M.floor((x - T.bx0) / 24)]; if (L) for (let k = 0; k < L.length; k++) { const q = L[k]; if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1) return KERB + .014 } return 0 }   // 0.13.12: cars and props stand on the raised sidewalk slab (top 5.2 cm; grass and dirt lots 6.2 cm) instead of sinking their tyres into it (Jacob, Dec 12: "the tires are clipping into the road")
 function citySdf(x, z) {
  const T = CT; let d = M.min(x - T.bx0, T.bx1 - x, z - T.bz0, T.bz1 - z, 10); if (d < 0) return d;
  const L = T.grid[(((z - T.bz0) / 16) | 0) * T.gw + (((x - T.bx0) / 16) | 0)];

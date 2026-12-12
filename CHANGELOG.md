@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.13.12 — 2026-12-12 · Tyres On Top
+- Scrap City treated every sidewalk, lot and park as road height, so a car that drove up the kerb sank its tyres about 6 cm into the slab (Jacob, Dec 12: "the tires are clipping into the road"). Cars and props now stand on top of the raised blocks.
+
 ## 0.13.11 — 2026-12-12 · Today's Haul, Bigger Drifts
 - Quitting Scrap City with money made shows Today's Haul: what you earned and the cars you wrecked count up into your bank with the cash sound, then Go To Garage or Main Menu (Jacob, Dec 12).
 - The Turret/Special button is gone from the touch controls (Jacob, Dec 12). The turret already fires itself with Auto Fire; cars without a turret now fire their special on their own when it is ready and a rival is lined up in front. Space, E and the controller still fire it by hand.
