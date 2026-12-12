@@ -6,7 +6,7 @@ const LOD_FAR2 = 27 * 27, LOD_NEAR2 = 23 * 23;
 const LOD_SKIP = /bottom|interior|badge|numberplate|plate|logo|emblem|underbody/i;   // parts nobody sees from 25 m: left out of the stand-in (about a third of a car's triangles)
 const LODM = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .5, metalness: .3});
 const _lqavg = new Map(), _lqm = new THREE.Matrix4(), _lqc = new THREE.Color(), _lqc2 = new THREE.Color();
-let LODB = 0;   // stand-ins baked this frame
+let LODB = 0, LODT = -1, LODG = null;   // stand-ins baked this frame; game time when the next one may be baked (0.12.15: one every 0.15 s, not one every frame)
 function texAvg(t) {
  if (!t || !t.image) return null; if (_lqavg.has(t.uuid)) return _lqavg.get(t.uuid);
  let r = null; try { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 4, 4); const d = g.getImageData(0, 0, 4, 4).data; let R = 0, G2 = 0, B = 0, A = 0;
@@ -24,28 +24,37 @@ function lqFlatGeo(o, inv, colOf) {
  const src = o.geometry, P = src.attributes.position; if (!P || !P.count) return null;
  const g = new THREE.BufferGeometry(); g.setAttribute('position', P.clone());
  g.setAttribute('normal', src.attributes.normal ? src.attributes.normal.clone() : (src.computeVertexNormals(), src.attributes.normal.clone()));
- let idx = src.index ? Array.from(src.index.array) : null;
+ let idx = src.index ? src.index.array.slice() : null;
  const col = new Float32Array(P.count * 3), mats = Array.isArray(o.material) ? o.material : [o.material];
  const paint = (from, n, m) => { colOf(m, _lqc); for (let k = from; k < from + n; k++) { const v = idx ? idx[k] : k; col[v * 3] = _lqc.r; col[v * 3 + 1] = _lqc.g; col[v * 3 + 2] = _lqc.b } };
  const total = idx ? idx.length : P.count;
  if (src.groups.length && mats.length > 1) for (const gr of src.groups) paint(gr.start, M.min(gr.count, total - gr.start), mats[gr.materialIndex] || mats[0]); else paint(0, total, mats[0]);
  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
- if (!idx) { idx = new Array(P.count); for (let k = 0; k < P.count; k++) idx[k] = k }
- g.setIndex(idx); _lqm.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(_lqm); return g }
+ if (!idx) { idx = new Uint32Array(P.count); for (let k = 0; k < P.count; k++) idx[k] = k }
+ g.setIndex(new THREE.BufferAttribute(idx, 1)); _lqm.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(_lqm); return g }
+// 0.12.15 Scrap City stutter: each part's flattened copy is kept and reused while its shape and place on the car are unchanged,
+// so a rebake only redoes the dented or moved parts (a full bake was 25-100 ms on the iPad mini profile)
+const _lqk = new THREE.Matrix4();
+function lqCached(c, o, inv) {
+ const C = c.lqC || (c.lqC = new Map()), P = o.geometry.attributes.position, e = C.get(o); _lqk.multiplyMatrices(inv, o.matrixWorld);
+ if (e && e.v === P.version && e.geo === o.geometry && e.mat === o.material && e.k.every((x, i) => M.abs(x - _lqk.elements[i]) < 1e-4)) return e.g;
+ const g = lqFlatGeo(o, inv, matCol); if (e && e.g) e.g.dispose(); if (g) C.set(o, {v: P.version, geo: o.geometry, mat: o.material, k: _lqk.elements.slice(), g}); else C.delete(o); return g }
 function bakeStandIn(c) {
  const root = c.mesh; root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), geos = [], hid = [];
+ if (c.lqA !== !!c.alive) { if (c.lqC) for (const e of c.lqC.values()) e.g && e.g.dispose(); c.lqC = null; c.lqA = !!c.alive }   // a wreck repaints the car: start the copies again
  root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === c.lod || !o.geometry || !shownIn(o, root)) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (ms.every(m => m.blending === THREE.AdditiveBlending || (m.transparent && m.opacity < .08))) return; if (ms.every(m => LOD_SKIP.test(m.name || ''))) { hid.push(o); return }
-  const g = lqFlatGeo(o, inv, matCol); if (g) { geos.push(g); hid.push(o) } });
+  const g = lqCached(c, o, inv); if (g) { geos.push(g); hid.push(o) } });
  if (c.lod) { root.remove(c.lod); c.lod.geometry.dispose(); c.lod = null }
- if (!geos.length) return; let mg = null; try { mg = mergeGeometries(geos) } catch (e) {} geos.forEach(g => g.dispose()); if (!mg) return;
+ if (!geos.length) return; let mg = null; try { mg = mergeGeometries(geos) } catch (e) {} if (!mg) return;
  c.lod = new THREE.Mesh(mg, LODM); c.lod.matrixAutoUpdate = false; c.lod.visible = false; root.add(c.lod); c.lodHid = hid; c.lodV0 = c.lodV || 0 }
 function standInStep(c) {
  if (!c.mesh || !c.mesh.parent) return; const d2 = camDist2(c.x, c.z);
- let far = !c.me && (c.lodOn ? d2 > LOD_NEAR2 : d2 > LOD_FAR2) && !(c.hitF > 0) && !c.rep && !(c.flipped > 0) && !(c.spinT > 0);
- if (far && (!c.lod || c.lodV0 !== (c.lodV || 0))) { if (LODB > 0) far = c.lodOn && !!c.lod && c.lodV0 === (c.lodV || 0); else { if (c.lodOn) lodShow(c, false); LODB++; bakeStandIn(c); if (!c.lod) far = false } }
+ const dm = G && G.demo && !IS_PC;   // 0.12.15: the menu backdrop on phones and tablets swaps to stand-ins from 14 m (it sits behind the menus), keeping the title near 150 draws
+ let far = !c.me && (c.lodOn ? d2 > (dm ? 144 : LOD_NEAR2) : d2 > (dm ? 196 : LOD_FAR2)) && !(c.hitF > 0) && !c.rep && !(c.flipped > 0) && !(c.spinT > 0);
+ if (far && (!c.lod || c.lodV0 !== (c.lodV || 0))) { const gt = G ? G.t : 0; if (LODG !== G) { LODG = G; LODT = -1 } if (LODB > 0 || gt < LODT) far = c.lodOn && !!c.lod && c.lodV0 === (c.lodV || 0); else { if (c.lodOn) lodShow(c, false); LODB++; LODT = gt + .15; bakeStandIn(c); if (!c.lod) far = false } }
  if (far !== !!c.lodOn) lodShow(c, far) }
 function lodShow(c, on) { c.lodOn = on; if (c.lod) c.lod.visible = on; if (c.lodHid) for (const o of c.lodHid) o.visible = !on }
-function standInFree(c) { if (c.lod) { c.lod.parent && c.lod.parent.remove(c.lod); c.lod.geometry.dispose(); c.lod = null } c.lodHid = null; c.lodOn = false }
+function standInFree(c) { if (c.lod) { c.lod.parent && c.lod.parent.remove(c.lod); c.lod.geometry.dispose(); c.lod = null } if (c.lqC) for (const e of c.lqC.values()) e.g && e.g.dispose(); c.lqC = null; c.lodHid = null; c.lodOn = false }
 // merge every static mesh of a group into one mesh per material (and per shadow flags), in the group's own space
 function bakeStatic(G0, keep) {
  G0.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(G0.matrixWorld).invert(), bins = new Map(), dead = [];

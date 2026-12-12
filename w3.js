@@ -178,7 +178,7 @@ function paintMat(col, fin) {
   return m;
 }
 // ---------- per-car accessory profiles: each car wears its own style of intake, armour, rims and spikes ----------
-const HOODC = {};
+const HOODC = {}, TOPC = {};
 const KIND = {armored: {eng: 'stack', arm: 'heavy', whl: 'bead'}, pickup: {eng: 'stack', arm: 'heavy', whl: 'bead'}, bus: {eng: 'stack', arm: 'heavy', whl: 'bead'}, van: {eng: 'stack', arm: 'scrap', whl: 'lip'},
   sedan: {eng: 'scoop', arm: 'plate', whl: 'lip'}, hatch: {eng: 'scoop', arm: 'plate', whl: 'lip'}, coupe: {eng: 'scoop', arm: 'skirt', whl: 'lip'}, muscle: {eng: 'blower', arm: 'plate', whl: 'lip'},
   super: {eng: 'vent', arm: 'skirt', whl: 'neon'}, hyper: {eng: 'vent', arm: 'skirt', whl: 'neon'}};
@@ -290,7 +290,10 @@ function dress(src, o) {
   const bodyMs = []; g.updateMatrixWorld(true);
   g.traverse(n => { if (!n.isMesh || !n.visible) return; for (let p = n; p; p = p.parent) if (p.name.startsWith('opt_') || p.name.startsWith('wheel_')) return; bodyMs.push(n) });
   const RC = new THREE.Raycaster(), DN = new THREE.Vector3(0, -1, 0), RO = new THREE.Vector3();
-  const topAt = (x, z = 0) => { RC.set(RO.set(x, 12, z), DN); const h = RC.intersectObjects(bodyMs, false)[0]; if (!h) return null; const m = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex] : h.object.material; return {y: h.point.y, glass: /glass/i.test((m && m.name) || '')} };
+  // Scrap Dome 0.12.15: every downward ray through the whole body is remembered per car shape, so the next car of the same
+  // model (Scrap City traffic is built while you drive) skips the rays (they were the biggest stall in the city profile)
+  const tSig = o.name + '|' + g.position.y.toFixed(3) + '|' + bodyMs.map(n => (n.geometry.index ? n.geometry.index.count : n.geometry.attributes.position.count) + '@' + n.matrixWorld.elements[13].toFixed(3)).join(','), TC = TOPC[tSig] || (TOPC[tSig] = new Map());
+  const topAt = (x, z = 0) => { const k = x.toFixed(4) + ',' + z.toFixed(4); if (TC.has(k)) return TC.get(k); RC.set(RO.set(x, 12, z), DN); const h = RC.intersectObjects(bodyMs, false)[0]; let r = null; if (h) { const m = Array.isArray(h.object.material) ? h.object.material[h.face.materialIndex] : h.object.material; r = {y: h.point.y, glass: /glass/i.test((m && m.name) || '')} } TC.set(k, r); return r };
   const topY = (x, z = 0, d = yb + .3) => { const t = topAt(x, z); return t ? t.y : d };
   let HS = HOODC[o.name];
   if (HS === undefined) { HS = null;

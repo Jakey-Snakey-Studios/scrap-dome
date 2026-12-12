@@ -178,7 +178,10 @@ function wallHits(c) {
  let best = 0, bp = null;
  for (const [px, pz] of corners(c)) { const d = sdf(px, pz) - .12; if (d >= 0) continue; sdfN(px, pz, _n); c.x += _n.x * -d; c.z += _n.z * -d; c.wallC = 4;
   const j = impulse(c, null, px, pz, -_n.x, -_n.z, E_WALL); if (j > best) { best = j; bp = [px, pz, -_n.x, -_n.z] } }
- for (const o of STAT) { const [u, v] = toLocal(c, o.x, o.z), cu = clamp(u, -c.L, c.L), cvv = clamp(v, -c.Wd, c.Wd), du = u - cu, dv = v - cvv, d = M.hypot(du, dv);
+ // 0.12.15 Scrap City stutter: Scrap City has hundreds of posts, hydrants and trees in STAT, and every car checked every one of them
+ // each physics step (the biggest cost in the city profile). A cheap distance test now skips the ones that can't be touching
+ const cR = M.hypot(c.L, c.Wd);
+ for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, rr = cR + o.r; if (ox * ox + oz * oz > rr * rr) continue; const [u, v] = toLocal(c, o.x, o.z), cu = clamp(u, -c.L, c.L), cvv = clamp(v, -c.Wd, c.Wd), du = u - cu, dv = v - cvv, d = M.hypot(du, dv);
   if (d >= o.r && !(du === 0 && dv === 0)) continue; let nu, nv, pen; if (d > 1e-4) { nu = du / d; nv = dv / d; pen = o.r - d } else { const ex = c.L - M.abs(u), ey = c.Wd - M.abs(v); if (ex < ey) { nu = M.sign(u); nv = 0; pen = ex + o.r } else { nu = 0; nv = M.sign(v); pen = ey + o.r } }
   const ca = M.cos(c.h), sa = M.sin(c.h), nx = nu * ca + nv * sa, nz = -nu * sa + nv * ca, [px, pz] = toWorld(c, cu, cvv);
   c.x -= nx * pen; c.z -= nz * pen; c.wallC = 4; const j = impulse(c, null, px, pz, nx, nz, E_WALL); if (j > best) { best = j; bp = [px, pz, nx, nz] } }
@@ -233,8 +236,22 @@ function hurt(c, d, by, how) {
  if (c.shield > 0) d *= .25; if (how === 'gun') d *= c.ph.dodge || 1; if (c.me) d *= [.6, .8, 1][G.diff] * (G.t < 4 ? .5 : 1) * (G.o && G.o.arcade ? .65 : 1) * (G.mode === 'city' ? .7 : 1) * .75;
  c.hp -= d; if (by && by !== c) { c.lastHit = {by, t: G.t, how}; by.dealt += d; if (by.me) { G.dealt += d; if (d > 3 && how !== 'gun') c.hitF = M.min(.16, .07 + d * .004) } }
  if (c.me) { flashHit(d); if (d > 25) announce('ouch') }
+ if (c.hp <= 0 && c.me && secondWind(c)) return;
  if (c.hp <= 0) wreck(c, how);
 }
+// 0.12.15 fun pass, Second Wind: the first time your car would be wrecked in an arena match it blows up OUTWARD instead.
+// A huge blast throws every car near you away (and can wreck them for you), the dents pop back out and you carry on
+// with 60% armour and a 4 s shield. Once per match; Survival and Scrap City (which has its own tow truck) are left alone.
+function secondWind(c) {
+ if (!G || G.demo || G.sw || G.mode === 'city' || G.mode === 'survival' || G.state !== 'run') return false;
+ G.sw = 1; c.hp = c.hpMax * .6; c.shield = M.max(c.shield || 0, 4); c.hitF = 0;
+ explode(c.x, c.y + .8, c.z, 1.1, c, 0, c); ringFx(c.x, c.y - .3, c.z, '#7fe8ff', 18, .6); ringFx(c.x, c.y - .2, c.z, '#ffb060', 11, .45);
+ // the push and the damage reach 14 m (a normal blast this size would fill the screen with smoke, so the look stays smaller than the reach)
+ for (const o of G.cars) { if (o === c || !o.alive) continue; const dx = o.x - c.x, dz = o.z - c.z, d = M.hypot(dx, dz); if (d > 14) continue; const k = 1 - d / 14;
+  hurt(o, 18 + 40 * k, c, 'boom'); const p = 26 * k + 8; o.vx += dx / (d || 1) * p; o.vz += dz / (d || 1) * p; if (!o.air) { o.air = 1; o.airT = 0; o.vy = M.max(o.vy, 5 + 4 * k) } o.rv = (o.rv || 0) + rnd(-6, 6) * k }
+ lightAt(c.x, c.y + 2.5, c.z, 0x7fe8ff, 260, .7); startRepair(c, 1);
+ G.hitStop = M.max(G.hitStop || 0, .22); shake(1); say('SECOND WIND!', 2.2, 'good'); sub('Your car blew everyone back. One more go!', 2.6); announce('smashing'); fx('shield', .9);
+ return true }
 // dents: push the body's vertices in around the hit, deeper near the centre, with some crumple noise
 const _v3 = new THREE.Vector3();
 function dent(c, px, pz, py, nx, nz, k) {
@@ -272,7 +289,8 @@ function repairStep(c, dt) {
  if ((R.sp -= dt) <= 0 && u < .9 && camDist2(c.x, c.z) < 2500) { R.sp = .09; const [sx, sz] = toWorld(c, rnd(-.45, .45) * c.L, rnd(-.5, .5) * c.Wd); sparks(sx, c.y + rnd(.3, 1.1), sz, 3, rnd(-.5, .5), rnd(-.5, .5)) }
  if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0; c.lodV = (c.lodV || 0) + 1 }
 }
-function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.lodV = (c.lodV || 0) + 1; c.dentT = .3 }
+// 0.12.15: a car showing its far stand-in keeps its dents but skips the normals (and the stand-in rebake) until it is close again
+function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size || c.lodOn) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.lodV = (c.lodV || 0) + 1; c.dentT = .3 }
 function wreck(c, how) {
  c.hitF = 0; if (c.hitW) { for (const m of c.mats) if (m.emissive && m.userData.e0 !== undefined) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } c.hitW = false }
  c.alive = 0; c.hp = 0; c.deathT = G.t; c.lodV = (c.lodV || 0) + 1; c.place = G.cars.filter(o => o.alive).length + 1;

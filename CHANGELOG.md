@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.12.15 — 2026-12-12 · Second Wind And A Smoother Scrap City
+- Second Wind (fun pass): the first time your car would be wrecked in an arena match (Brawl or Derby, Career, Quick Match and Arcade), it blows up outward instead. Every car within 14 m is thrown back and hurt (wrecks it causes count as yours), your dents pop back out and you carry on at 60% armour with a 4 s shield. Once per match. Survival and Scrap City are unchanged (Scrap City already has its tow truck).
+- Scrap City stutter, profiled on the iPad mini profile (4x slower CPU): the biggest cost while driving was every car checking every lamp post, hydrant and tree in the city on every physics step. A quick distance test now skips the far ones. Long frames (over 80 ms) while driving went from 21 (4.6 s in total, worst 642 ms) to 15 (2.0 s, worst 184 ms) in the same 9 s of driving.
+- Far stand-ins: a far car no longer rebuilds its stand-in every time it takes a dent (the dents show again once it is close), rebuilds reuse every unchanged part, and at most one is rebuilt every 0.15 s. In the menu backdrop the stand-in work went from about 800 ms to almost nothing over 14 s.
+- Title screen on phones and tablets: the backdrop match now really keeps its far cars as stand-ins (dents kept knocking them back to full detail) and uses them from 14 m. Measured across all four arenas: about 95–175 draw calls, mostly 115–160 (was 100–270).
+- Cars build faster the second time: the roof and hood measurements for each car model are remembered, so traffic built while you drive skips them.
+
 ## 0.12.14 — 2026-12-12 · Real Drums, Tyres And A Scrap Ramp
 - The explosive barrels are now a modelled red oil drum (dents, rust, hazard stripes) and the tyre stacks are four real worn tyres, made with Meshy. They are used in every arena and in Scrap City. Each is still one draw for all of them, as before.
 - Junk Bowl: both ramps have a scrap steel face on a steel frame, with the concrete back kept behind it. The ride follows the steel face, which curves up and is steepest at the lip, so jumps launch a little higher.

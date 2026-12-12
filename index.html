@@ -607,7 +607,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import './w3.js?v=536c7520';
+import './w3.js?v=41e82a2a';
 const W3 = window.W3; window.__sdOK = 1;
 // if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
 const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
@@ -619,7 +619,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.14';
+const VERSION = '0.12.15';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -976,7 +976,7 @@ const LOD_FAR2 = 27 * 27, LOD_NEAR2 = 23 * 23;
 const LOD_SKIP = /bottom|interior|badge|numberplate|plate|logo|emblem|underbody/i;   // parts nobody sees from 25 m: left out of the stand-in (about a third of a car's triangles)
 const LODM = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .5, metalness: .3});
 const _lqavg = new Map(), _lqm = new THREE.Matrix4(), _lqc = new THREE.Color(), _lqc2 = new THREE.Color();
-let LODB = 0;   // stand-ins baked this frame
+let LODB = 0, LODT = -1, LODG = null;   // stand-ins baked this frame; game time when the next one may be baked (0.12.15: one every 0.15 s, not one every frame)
 function texAvg(t) {
  if (!t || !t.image) return null; if (_lqavg.has(t.uuid)) return _lqavg.get(t.uuid);
  let r = null; try { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 4, 4); const d = g.getImageData(0, 0, 4, 4).data; let R = 0, G2 = 0, B = 0, A = 0;
@@ -994,28 +994,37 @@ function lqFlatGeo(o, inv, colOf) {
  const src = o.geometry, P = src.attributes.position; if (!P || !P.count) return null;
  const g = new THREE.BufferGeometry(); g.setAttribute('position', P.clone());
  g.setAttribute('normal', src.attributes.normal ? src.attributes.normal.clone() : (src.computeVertexNormals(), src.attributes.normal.clone()));
- let idx = src.index ? Array.from(src.index.array) : null;
+ let idx = src.index ? src.index.array.slice() : null;
  const col = new Float32Array(P.count * 3), mats = Array.isArray(o.material) ? o.material : [o.material];
  const paint = (from, n, m) => { colOf(m, _lqc); for (let k = from; k < from + n; k++) { const v = idx ? idx[k] : k; col[v * 3] = _lqc.r; col[v * 3 + 1] = _lqc.g; col[v * 3 + 2] = _lqc.b } };
  const total = idx ? idx.length : P.count;
  if (src.groups.length && mats.length > 1) for (const gr of src.groups) paint(gr.start, M.min(gr.count, total - gr.start), mats[gr.materialIndex] || mats[0]); else paint(0, total, mats[0]);
  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
- if (!idx) { idx = new Array(P.count); for (let k = 0; k < P.count; k++) idx[k] = k }
- g.setIndex(idx); _lqm.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(_lqm); return g }
+ if (!idx) { idx = new Uint32Array(P.count); for (let k = 0; k < P.count; k++) idx[k] = k }
+ g.setIndex(new THREE.BufferAttribute(idx, 1)); _lqm.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(_lqm); return g }
+// 0.12.15 Scrap City stutter: each part's flattened copy is kept and reused while its shape and place on the car are unchanged,
+// so a rebake only redoes the dented or moved parts (a full bake was 25-100 ms on the iPad mini profile)
+const _lqk = new THREE.Matrix4();
+function lqCached(c, o, inv) {
+ const C = c.lqC || (c.lqC = new Map()), P = o.geometry.attributes.position, e = C.get(o); _lqk.multiplyMatrices(inv, o.matrixWorld);
+ if (e && e.v === P.version && e.geo === o.geometry && e.mat === o.material && e.k.every((x, i) => M.abs(x - _lqk.elements[i]) < 1e-4)) return e.g;
+ const g = lqFlatGeo(o, inv, matCol); if (e && e.g) e.g.dispose(); if (g) C.set(o, {v: P.version, geo: o.geometry, mat: o.material, k: _lqk.elements.slice(), g}); else C.delete(o); return g }
 function bakeStandIn(c) {
  const root = c.mesh; root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), geos = [], hid = [];
+ if (c.lqA !== !!c.alive) { if (c.lqC) for (const e of c.lqC.values()) e.g && e.g.dispose(); c.lqC = null; c.lqA = !!c.alive }   // a wreck repaints the car: start the copies again
  root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === c.lod || !o.geometry || !shownIn(o, root)) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (ms.every(m => m.blending === THREE.AdditiveBlending || (m.transparent && m.opacity < .08))) return; if (ms.every(m => LOD_SKIP.test(m.name || ''))) { hid.push(o); return }
-  const g = lqFlatGeo(o, inv, matCol); if (g) { geos.push(g); hid.push(o) } });
+  const g = lqCached(c, o, inv); if (g) { geos.push(g); hid.push(o) } });
  if (c.lod) { root.remove(c.lod); c.lod.geometry.dispose(); c.lod = null }
- if (!geos.length) return; let mg = null; try { mg = mergeGeometries(geos) } catch (e) {} geos.forEach(g => g.dispose()); if (!mg) return;
+ if (!geos.length) return; let mg = null; try { mg = mergeGeometries(geos) } catch (e) {} if (!mg) return;
  c.lod = new THREE.Mesh(mg, LODM); c.lod.matrixAutoUpdate = false; c.lod.visible = false; root.add(c.lod); c.lodHid = hid; c.lodV0 = c.lodV || 0 }
 function standInStep(c) {
  if (!c.mesh || !c.mesh.parent) return; const d2 = camDist2(c.x, c.z);
- let far = !c.me && (c.lodOn ? d2 > LOD_NEAR2 : d2 > LOD_FAR2) && !(c.hitF > 0) && !c.rep && !(c.flipped > 0) && !(c.spinT > 0);
- if (far && (!c.lod || c.lodV0 !== (c.lodV || 0))) { if (LODB > 0) far = c.lodOn && !!c.lod && c.lodV0 === (c.lodV || 0); else { if (c.lodOn) lodShow(c, false); LODB++; bakeStandIn(c); if (!c.lod) far = false } }
+ const dm = G && G.demo && !IS_PC;   // 0.12.15: the menu backdrop on phones and tablets swaps to stand-ins from 14 m (it sits behind the menus), keeping the title near 150 draws
+ let far = !c.me && (c.lodOn ? d2 > (dm ? 144 : LOD_NEAR2) : d2 > (dm ? 196 : LOD_FAR2)) && !(c.hitF > 0) && !c.rep && !(c.flipped > 0) && !(c.spinT > 0);
+ if (far && (!c.lod || c.lodV0 !== (c.lodV || 0))) { const gt = G ? G.t : 0; if (LODG !== G) { LODG = G; LODT = -1 } if (LODB > 0 || gt < LODT) far = c.lodOn && !!c.lod && c.lodV0 === (c.lodV || 0); else { if (c.lodOn) lodShow(c, false); LODB++; LODT = gt + .15; bakeStandIn(c); if (!c.lod) far = false } }
  if (far !== !!c.lodOn) lodShow(c, far) }
 function lodShow(c, on) { c.lodOn = on; if (c.lod) c.lod.visible = on; if (c.lodHid) for (const o of c.lodHid) o.visible = !on }
-function standInFree(c) { if (c.lod) { c.lod.parent && c.lod.parent.remove(c.lod); c.lod.geometry.dispose(); c.lod = null } c.lodHid = null; c.lodOn = false }
+function standInFree(c) { if (c.lod) { c.lod.parent && c.lod.parent.remove(c.lod); c.lod.geometry.dispose(); c.lod = null } if (c.lqC) for (const e of c.lqC.values()) e.g && e.g.dispose(); c.lqC = null; c.lodHid = null; c.lodOn = false }
 // merge every static mesh of a group into one mesh per material (and per shadow flags), in the group's own space
 function bakeStatic(G0, keep) {
  G0.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(G0.matrixWorld).invert(), bins = new Map(), dead = [];
@@ -1427,7 +1436,10 @@ function wallHits(c) {
  let best = 0, bp = null;
  for (const [px, pz] of corners(c)) { const d = sdf(px, pz) - .12; if (d >= 0) continue; sdfN(px, pz, _n); c.x += _n.x * -d; c.z += _n.z * -d; c.wallC = 4;
   const j = impulse(c, null, px, pz, -_n.x, -_n.z, E_WALL); if (j > best) { best = j; bp = [px, pz, -_n.x, -_n.z] } }
- for (const o of STAT) { const [u, v] = toLocal(c, o.x, o.z), cu = clamp(u, -c.L, c.L), cvv = clamp(v, -c.Wd, c.Wd), du = u - cu, dv = v - cvv, d = M.hypot(du, dv);
+ // 0.12.15 Scrap City stutter: Scrap City has hundreds of posts, hydrants and trees in STAT, and every car checked every one of them
+ // each physics step (the biggest cost in the city profile). A cheap distance test now skips the ones that can't be touching
+ const cR = M.hypot(c.L, c.Wd);
+ for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, rr = cR + o.r; if (ox * ox + oz * oz > rr * rr) continue; const [u, v] = toLocal(c, o.x, o.z), cu = clamp(u, -c.L, c.L), cvv = clamp(v, -c.Wd, c.Wd), du = u - cu, dv = v - cvv, d = M.hypot(du, dv);
   if (d >= o.r && !(du === 0 && dv === 0)) continue; let nu, nv, pen; if (d > 1e-4) { nu = du / d; nv = dv / d; pen = o.r - d } else { const ex = c.L - M.abs(u), ey = c.Wd - M.abs(v); if (ex < ey) { nu = M.sign(u); nv = 0; pen = ex + o.r } else { nu = 0; nv = M.sign(v); pen = ey + o.r } }
   const ca = M.cos(c.h), sa = M.sin(c.h), nx = nu * ca + nv * sa, nz = -nu * sa + nv * ca, [px, pz] = toWorld(c, cu, cvv);
   c.x -= nx * pen; c.z -= nz * pen; c.wallC = 4; const j = impulse(c, null, px, pz, nx, nz, E_WALL); if (j > best) { best = j; bp = [px, pz, nx, nz] } }
@@ -1482,8 +1494,22 @@ function hurt(c, d, by, how) {
  if (c.shield > 0) d *= .25; if (how === 'gun') d *= c.ph.dodge || 1; if (c.me) d *= [.6, .8, 1][G.diff] * (G.t < 4 ? .5 : 1) * (G.o && G.o.arcade ? .65 : 1) * (G.mode === 'city' ? .7 : 1) * .75;
  c.hp -= d; if (by && by !== c) { c.lastHit = {by, t: G.t, how}; by.dealt += d; if (by.me) { G.dealt += d; if (d > 3 && how !== 'gun') c.hitF = M.min(.16, .07 + d * .004) } }
  if (c.me) { flashHit(d); if (d > 25) announce('ouch') }
+ if (c.hp <= 0 && c.me && secondWind(c)) return;
  if (c.hp <= 0) wreck(c, how);
 }
+// 0.12.15 fun pass, Second Wind: the first time your car would be wrecked in an arena match it blows up OUTWARD instead.
+// A huge blast throws every car near you away (and can wreck them for you), the dents pop back out and you carry on
+// with 60% armour and a 4 s shield. Once per match; Survival and Scrap City (which has its own tow truck) are left alone.
+function secondWind(c) {
+ if (!G || G.demo || G.sw || G.mode === 'city' || G.mode === 'survival' || G.state !== 'run') return false;
+ G.sw = 1; c.hp = c.hpMax * .6; c.shield = M.max(c.shield || 0, 4); c.hitF = 0;
+ explode(c.x, c.y + .8, c.z, 1.1, c, 0, c); ringFx(c.x, c.y - .3, c.z, '#7fe8ff', 18, .6); ringFx(c.x, c.y - .2, c.z, '#ffb060', 11, .45);
+ // the push and the damage reach 14 m (a normal blast this size would fill the screen with smoke, so the look stays smaller than the reach)
+ for (const o of G.cars) { if (o === c || !o.alive) continue; const dx = o.x - c.x, dz = o.z - c.z, d = M.hypot(dx, dz); if (d > 14) continue; const k = 1 - d / 14;
+  hurt(o, 18 + 40 * k, c, 'boom'); const p = 26 * k + 8; o.vx += dx / (d || 1) * p; o.vz += dz / (d || 1) * p; if (!o.air) { o.air = 1; o.airT = 0; o.vy = M.max(o.vy, 5 + 4 * k) } o.rv = (o.rv || 0) + rnd(-6, 6) * k }
+ lightAt(c.x, c.y + 2.5, c.z, 0x7fe8ff, 260, .7); startRepair(c, 1);
+ G.hitStop = M.max(G.hitStop || 0, .22); shake(1); say('SECOND WIND!', 2.2, 'good'); sub('Your car blew everyone back. One more go!', 2.6); announce('smashing'); fx('shield', .9);
+ return true }
 // dents: push the body's vertices in around the hit, deeper near the centre, with some crumple noise
 const _v3 = new THREE.Vector3();
 function dent(c, px, pz, py, nx, nz, k) {
@@ -1521,7 +1547,8 @@ function repairStep(c, dt) {
  if ((R.sp -= dt) <= 0 && u < .9 && camDist2(c.x, c.z) < 2500) { R.sp = .09; const [sx, sz] = toWorld(c, rnd(-.45, .45) * c.L, rnd(-.5, .5) * c.Wd); sparks(sx, c.y + rnd(.3, 1.1), sz, 3, rnd(-.5, .5), rnd(-.5, .5)) }
  if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0; c.lodV = (c.lodV || 0) + 1 }
 }
-function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.lodV = (c.lodV || 0) + 1; c.dentT = .3 }
+// 0.12.15: a car showing its far stand-in keeps its dents but skips the normals (and the stand-in rebake) until it is close again
+function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size || c.lodOn) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.lodV = (c.lodV || 0) + 1; c.dentT = .3 }
 function wreck(c, how) {
  c.hitF = 0; if (c.hitW) { for (const m of c.mats) if (m.emissive && m.userData.e0 !== undefined) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } c.hitW = false }
  c.alive = 0; c.hp = 0; c.deathT = G.t; c.lodV = (c.lodV || 0) + 1; c.place = G.cars.filter(o => o.alive).length + 1;

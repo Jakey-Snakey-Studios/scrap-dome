@@ -11,7 +11,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 ## iPad Mini 6 Budget (Jacob, Dec 11: "these games all need to run on the ipad flawlessly", iPad mini 6)
 - [ ] Throttled test profile on the laptop: 1133x744 landscape at 2x, CPU slowed 4x, muted; read JSS_DIAG() (textures, geometries, draw calls) at the title after 10 minutes and after 3 city visits. Geometry and texture counts must stay flat.
 - [x] Draw calls (Jacob, Dec 12 performance pass, XCOM tricks): far rivals as merged stand-ins, arenas baked per material, flashes only while lit, pickup distance tiers, barricades instanced with pre-broken rubble — 0.12.13 (match ~110-155, city ~130, title ~200 on the iPad mini profile)
-- [ ] Title screen still about 200 draw calls (budget 150): the menu backdrop match keeps one near rival at full detail
+- [x] Title screen still about 200 draw calls (budget 150): far rivals were stuck at full detail after every dent; stand-ins now hold and start at 14 m on the menu — 0.12.15 (about 115–160, peaks near 175 during big explosions)
 - [ ] Budget: graphics memory under 250 MB (shown on the Frame Counter since 0.12.2), model textures 256 px (512 px for your own car), at most ~150 draw calls and 300k triangles on the title. Estimate for 0.12.2 at the title: about 150 MB (screen 76, arena 20, cars 8, effects 15, skies 10, shapes 10-30).
 - [x] If the iPad mini still runs short: turn off antialiasing on tablets (saves about 50 MB at the screen) and check the look — 0.12.6 (look not yet checked on the device)
 - [x] Laptop graphics check (Dec 11): Settings tabs and scrollbar, Touch Controls default, Frame Counter order, camera help, Trophies badge wording, Story intro, button labels, kill feed, first-minute stutter — 0.12.6
@@ -36,7 +36,8 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Scrap City at iPad mini speed: traffic built behind the load screen, undamaged traffic reused, one sharpness step if still slow — 0.12.9 (needs the laptop recheck)
 - [ ] Scrap City: long green and magenta bars seen on screen (needs a screenshot to find)
 - [x] Laptop check of 0.12.10: kill feed behind the Turret button, Auto Fire label over the feed, Frame Counter's garage memory, salvage hint on touch — 0.12.11
-- [ ] Stutters still to chase (laptop, 0.12.10, 2x CPU): Scrap City entry 2.2 s then 0.4-1 s frames for 5 s; match start 1.5 s then 0.6-1 s; Scrap City 22-29 fps on the laptop's Intel chip (Garage now opens in 0.5 s). Needs a performance profile naming the long tasks
+- [x] Stutters still to chase: profiled 0.12.14 at 4x CPU. While driving: collision checks against every city post (fixed), stand-in rebuilds after dents (fixed) — 0.12.15
+- [ ] Scrap City entry, still open: the last 1.8 s of the load screen is one block of texture uploads (warmUp → texSubImage2D) and about 1.5 s of loading is car roof/hood raycasts (w3.js topAt, first build of each model). Split the warm-up over several frames; precompute the hood/roof measurements per model
 - [ ] A flat dark-red square on one road in Scrap City (laptop screenshot, worth a look)
 
 - [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed
@@ -45,9 +46,14 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Oil drum and tyre stack props, scrap steel ramps in the Junk Bowl — 0.12.14
 - [ ] Wreck pile (fixed so the top car sits on the others) not used: anything behind the barrier is hidden by the bowl wall, and Jacob doesn't want solid static props in arenas. Possible home: a Scrap City scrapyard lot
 
+## Proposals (Jacob To Decide)
+- Upgrade Tokens instead of money: every win, wreck milestone and daily challenge pays a token; any upgrade step costs 1–3 tokens; cash stays for cars and paint only. A 6-year-old can count tokens but not $4,500. Size: medium (save migration turns current cash spent on upgrades into tokens; Garage Upgrade tab and results screen). Cheap experiment first: show the upgrade price as tokens in the Garage (1 token = $1,000) without changing the economy, and see if Jakey picks upgrades on his own.
+- Arena Pickups Rain: every 20 s a crate drop with a big beam lands near the player (weapons, repair, the shield), V8 Second Offense style, so there is always something to drive at. Size: small to medium.
+- Scrap City warm-up split and model measurements baked into the car files (see the stutter item): removes the last 3 s of load-screen freeze on the iPad. Size: medium.
+
 ## P2: Jacob Asked For
 - [ ] App icon at full 1024 px (the app uses the 512 px web icon scaled up)
 - [ ] Graphics pass on the arenas and the city
-- [ ] Gameplay pass for fun (not difficulty)
+- [ ] Gameplay pass for fun (not difficulty) — first step: Second Wind, 0.12.15 (Jacob to try with Jakey)
 - [ ] Upgrade tokens instead of money for upgrades (he leaned this way)
 - [ ] No solid static props that don't move in arenas; no turbo tanks on the cars
