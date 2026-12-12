@@ -50,7 +50,8 @@ async function startMatch(o) {
 }
 // a boss: the truck grows by half, weighs four times as much, carries six to ten times the armour and hits much harder
 function bossify(c, tier) { const K = 1.5; c.boss = 1; c.mesh.scale.setScalar(K); c.L *= K; c.Wd *= K; c.Hh *= K; c.m *= 3; c.I *= 3 * K * K; c.hp = c.hpMax = c.hpMax * (2.3 + tier * 1.1); c.ph = Object.assign({}, c.ph, {gun: c.ph.gun * (1 + tier * .15), ram: (c.ph.ram || 1) * (1.4 + tier * .25), vmax: c.ph.vmax * .92}); c.bossName = c.name; G.boss = c;
- c.mesh.traverse(n => { if (n.isMesh && n.material && !Array.isArray(n.material) && n.material.emissive && n.material.emissiveIntensity > .3) { n.material = n.material.clone(); n.material.emissive.set('#ff2a1a') } }) }
+ /* 0.13.17: only parts that really glow turn boss red. Nearly every material has the default glow strength of 1 with a black glow colour, so the old test painted the whole car red (Jacob, Dec 12: "the boss was red for some reason") */
+ c.mesh.traverse(n => { const m = n.isMesh && n.material; if (m && !Array.isArray(m) && m.emissive && m.emissiveIntensity > .3 && m.emissive.getHex() !== 0) { const k = c.mats.indexOf(m); n.material = m.clone(); n.material.emissive.set('#ff2a1a'); if (k >= 0) c.mats[k] = n.material } }) }
 // the title card that plays over the intro sweep: letterbox bars, the round, the event and the arena
 function introCard(on, o, A) { const el = $('intro'); $('app').classList.toggle('intro', !!on); if (!on) { el.classList.remove('on'); return } const ev = o.ev, boss = o.boss;
  const top = boss ? '☠ Boss Fight' : ev ? (TIERS[ev[0]].n + ' · Round ' + (ev[1] + 1)) : o.arcade !== undefined ? 'Arcade' : 'Quick Match';

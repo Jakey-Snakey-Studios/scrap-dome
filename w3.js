@@ -370,10 +370,11 @@ function dress(src, o) {
     for (let k = 0; k < n; k++) for (const sz of [-1, 1]) { const x = bx0 + k * sp, y = topY(x) + .03; cylY(.03, hh, CH, x, y + hh / 2, sz * .1, .05); if (e >= 4) cylY(.036, .012, glowM('#ff8a2a', 1.6), x, y + hh - .02, sz * .1) } }
   if (e && PF.eng === 'stack') { const two = e >= 2, r = .05 + e * .008, top = (meta.gz || 1.6) + .1 + e * .09, by = yb + .15, sx = PF.stx != null ? PF.stx : cabR - .12, zz = PF.stz != null ? PF.stz : W + r + .01;
     for (const sz of two ? [-1, 1] : [1]) { cylY(r, top - by, CH, sx, (top + by) / 2, sz * zz); mesh(new THREE.CylinderGeometry(r * 1.25, r * 1.25, (top - by) * .34, 14, 1, true), upMat('gun'), sx, by + (top - by) * .52, sz * zz);
-      const tip = mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, .16, 14), CH, sx - .04, top + .03, sz * zz, 0, 0, -.5); tip.castShadow = false;
+      // the angled tip's base sits on the pipe's end and it leans back (0.13.17: it used to sit 8 cm off the pipe and read as floating; Jacob, Dec 12: "i see a floating accessory on this car")
+      const tip = mesh(new THREE.CylinderGeometry(r * 1.02, r * 1.02, .16, 14), CH, sx - .08 * Math.sin(.5), top - .015 + .08 * Math.cos(.5), sz * zz, 0, 0, .5); tip.castShadow = false;
       boxM(.05, .03, .1, upMat('gun'), sx, by + (top - by) * .3, sz * (zz - r - .02)); boxM(.05, .03, .1, upMat('gun'), sx, by + (top - by) * .72, sz * (zz - r - .02));
       if (e >= 3) for (let k = 0; k < 3; k++) mesh(new THREE.TorusGeometry(r * 1.3, .012, 6, 16), CH, sx, by + (top - by) * (.4 + k * .12), sz * zz, Math.PI / 2);
-      if (e >= 4) cylY(r * .8, .02, glowM('#ff8a2a', 1.8), sx - .07, top + .1, sz * zz) } }
+      if (e >= 4) cylY(r * .8, .02, glowM('#ff8a2a', 1.8), sx - .075, top + .12, sz * zz) } }
   if (e && PF.eng === 'vent') { const w = .34 + e * .05, vx = Math.max(PF.vx != null ? PF.vx : cabR - .45, -L * .5 + w / 2 + .3), n = 2 + e, col = PF.acc || '#19c7d4', dk = topAt(vx, 0);
     // no rear deck under it (wing, open bed or a gap in the model): leave the vent off rather than float it
     if (dk && dk.y > yb + .25) { const vy = dk.y; boxM(w + .1, .04, .62, upMat('gun'), vx, vy + .012, 0);

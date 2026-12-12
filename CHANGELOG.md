@@ -1,5 +1,13 @@
 # Scrap Dome Changelog
 
+## 0.13.17 — 2026-12-12 · Seated Stacks, Boss Colours
+- The chrome caps on the diesel exhaust stacks floated about 8 cm off the pipes (Jacob: "i see a floating accessory on this car"). They now sit on the pipe ends and bend back.
+- Bosses no longer turn red all over (Jacob: "the boss was red for some reason"). Only their real glow strips and lights turn boss red.
+- The car builder file now carries a version tag, so phones load the new one instead of a cached copy.
+
+## 0.13.16 — 2026-12-12 · Cockpit Look Works
+- The cockpit view looked out the side window and ignored drags (Jacob: "You didn't fix the interior camera"). A line of the 0.13.15 look-around code was cut off by a comment, so the view never turned to face forward. It now faces the road and looks left, right, up and down with a drag, then glides back.
+
 ## 0.13.15 — 2026-12-12 · Steady Stick, No Kerb Hops
 - Cars no longer jump over every kerb in Scrap City (Jacob: "why do i keep jumping"). The 0.13.12 sidewalk height went up in one 6 cm step, which the physics read as a ramp at speed. It now rises over the first 1.2 m.
 - The touch stick is locked in place (Jacob: "lock the stick to position don't let it move"). It no longer jumps to where your thumb lands or follows it; a touch steers from the stick's own centre.
