@@ -617,7 +617,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.12.12';
+const VERSION = '0.12.13';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -966,6 +966,69 @@ function music(k) {
   musEl.src = 'assets/music/' + tr + '.mp3'; musEl.volume = .4 * mVol(); musEl.play().catch(() => {}) } catch (e) {}
 }
 
+// ================= STAND-INS AND BAKING (the XCOM tricks, Dec 12) =================
+// 1. A rival car far from the camera draws as ONE merged mesh coloured from its own materials (1 draw instead of ~50).
+//    The stand-in is rebuilt only at key moments (a dent, a lost wheel or panel, a wreck), at most one car per frame.
+// 2. bakeStatic(): after an arena is built, every static mesh in it is merged into one mesh per material.
+const LOD_FAR2 = 27 * 27, LOD_NEAR2 = 23 * 23;
+const LOD_SKIP = /bottom|interior|badge|numberplate|plate|logo|emblem|underbody/i;   // parts nobody sees from 25 m: left out of the stand-in (about a third of a car's triangles)
+const LODM = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .5, metalness: .3});
+const _lqavg = new Map(), _lqm = new THREE.Matrix4(), _lqc = new THREE.Color(), _lqc2 = new THREE.Color();
+let LODB = 0;   // stand-ins baked this frame
+function texAvg(t) {
+ if (!t || !t.image) return null; if (_lqavg.has(t.uuid)) return _lqavg.get(t.uuid);
+ let r = null; try { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.drawImage(t.image, 0, 0, 4, 4); const d = g.getImageData(0, 0, 4, 4).data; let R = 0, G2 = 0, B = 0, A = 0;
+  for (let i = 0; i < 64; i += 4) { const a = d[i + 3] / 255; R += d[i] * a; G2 += d[i + 1] * a; B += d[i + 2] * a; A += a }
+  if (A > .01) r = new THREE.Color().setRGB(R / A / 255, G2 / A / 255, B / A / 255, THREE.SRGBColorSpace) } catch (e) {}
+ _lqavg.set(t.uuid, r); return r }
+function matCol(m, out) {
+ out.set(m.color || 0xffffff); const a = texAvg(m.map); if (a) out.multiply(a);
+ if (m.emissive && m.emissiveIntensity > 0) { _lqc2.copy(m.emissive).multiplyScalar(m.emissiveIntensity * .6); const e = texAvg(m.emissiveMap); if (e) _lqc2.multiply(e); out.add(_lqc2) }
+ if (m.transparent && m.opacity < .6) out.multiplyScalar(.35 + m.opacity * .4);   // glass reads dark from a distance
+ out.r = M.min(out.r, 1.2); out.g = M.min(out.g, 1.2); out.b = M.min(out.b, 1.2); return out }
+function shownIn(o, root) { for (let p = o; p && p !== root; p = p.parent) if (!p.visible) return false; return true }
+// copy a mesh's triangles into root space with one colour per material group
+function lqFlatGeo(o, inv, colOf) {
+ const src = o.geometry, P = src.attributes.position; if (!P || !P.count) return null;
+ const g = new THREE.BufferGeometry(); g.setAttribute('position', P.clone());
+ g.setAttribute('normal', src.attributes.normal ? src.attributes.normal.clone() : (src.computeVertexNormals(), src.attributes.normal.clone()));
+ let idx = src.index ? Array.from(src.index.array) : null;
+ const col = new Float32Array(P.count * 3), mats = Array.isArray(o.material) ? o.material : [o.material];
+ const paint = (from, n, m) => { colOf(m, _lqc); for (let k = from; k < from + n; k++) { const v = idx ? idx[k] : k; col[v * 3] = _lqc.r; col[v * 3 + 1] = _lqc.g; col[v * 3 + 2] = _lqc.b } };
+ const total = idx ? idx.length : P.count;
+ if (src.groups.length && mats.length > 1) for (const gr of src.groups) paint(gr.start, M.min(gr.count, total - gr.start), mats[gr.materialIndex] || mats[0]); else paint(0, total, mats[0]);
+ g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+ if (!idx) { idx = new Array(P.count); for (let k = 0; k < P.count; k++) idx[k] = k }
+ g.setIndex(idx); _lqm.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(_lqm); return g }
+function bakeStandIn(c) {
+ const root = c.mesh; root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), geos = [], hid = [];
+ root.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === c.lod || !o.geometry || !shownIn(o, root)) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (ms.every(m => m.blending === THREE.AdditiveBlending || (m.transparent && m.opacity < .08))) return; if (ms.every(m => LOD_SKIP.test(m.name || ''))) { hid.push(o); return }
+  const g = lqFlatGeo(o, inv, matCol); if (g) { geos.push(g); hid.push(o) } });
+ if (c.lod) { root.remove(c.lod); c.lod.geometry.dispose(); c.lod = null }
+ if (!geos.length) return; let mg = null; try { mg = mergeGeometries(geos) } catch (e) {} geos.forEach(g => g.dispose()); if (!mg) return;
+ c.lod = new THREE.Mesh(mg, LODM); c.lod.matrixAutoUpdate = false; c.lod.visible = false; root.add(c.lod); c.lodHid = hid; c.lodV0 = c.lodV || 0 }
+function standInStep(c) {
+ if (!c.mesh || !c.mesh.parent) return; const d2 = camDist2(c.x, c.z);
+ let far = !c.me && (c.lodOn ? d2 > LOD_NEAR2 : d2 > LOD_FAR2) && !(c.hitF > 0) && !c.rep && !(c.flipped > 0) && !(c.spinT > 0);
+ if (far && (!c.lod || c.lodV0 !== (c.lodV || 0))) { if (LODB > 0) far = c.lodOn && !!c.lod && c.lodV0 === (c.lodV || 0); else { if (c.lodOn) lodShow(c, false); LODB++; bakeStandIn(c); if (!c.lod) far = false } }
+ if (far !== !!c.lodOn) lodShow(c, far) }
+function lodShow(c, on) { c.lodOn = on; if (c.lod) c.lod.visible = on; if (c.lodHid) for (const o of c.lodHid) o.visible = !on }
+function standInFree(c) { if (c.lod) { c.lod.parent && c.lod.parent.remove(c.lod); c.lod.geometry.dispose(); c.lod = null } c.lodHid = null; c.lodOn = false }
+// merge every static mesh of a group into one mesh per material (and per shadow flags), in the group's own space
+function bakeStatic(G0, keep) {
+ G0.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(G0.matrixWorld).invert(), bins = new Map(), dead = [];
+ G0.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || Array.isArray(o.material) || !o.geometry || (keep && keep.has(o)) || !shownIn(o, G0)) return; for (let p = o; p && p !== G0; p = p.parent) if (keep && keep.has(p)) return;
+  const g = o.geometry, sig = o.material.uuid + '|' + o.castShadow + o.receiveShadow + o.renderOrder + '|' + Object.keys(g.attributes).sort().join(',') + (g.index ? 'i' : 'n') + (g.morphAttributes && Object.keys(g.morphAttributes).length ? 'm' : '');
+  if (sig.endsWith('m')) return; (bins.get(sig) || bins.set(sig, []).get(sig)).push(o) });
+ let saved = 0;
+ for (const [, L] of bins) { if (L.length < 2) continue; const gs = L.map(o => { const g = o.geometry.clone(); _lqm.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(_lqm); return g }); let mg = null; try { mg = mergeGeometries(gs) } catch (e) {} gs.forEach(g => g.dispose()); if (!mg) continue;
+  const m = new THREE.Mesh(mg, L[0].material); m.castShadow = L[0].castShadow; m.receiveShadow = L[0].receiveShadow; m.renderOrder = L[0].renderOrder; m.matrixAutoUpdate = false; G0.add(m); for (const o of L) dead.push(o); saved += L.length - 1 }
+ const geoUse = new Map(); G0.traverse(o => { if (o.geometry) geoUse.set(o.geometry, (geoUse.get(o.geometry) || 0) + 1) });
+ for (const o of dead) { o.parent.remove(o); const n = geoUse.get(o.geometry) - 1; geoUse.set(o.geometry, n); if (n <= 0) o.geometry.dispose() }
+ // groups left with no children can go too
+ const empty = []; G0.traverse(o => { if (o !== G0 && o.isGroup && !o.children.length) empty.push(o) }); for (const o of empty) o.parent && o.parent.remove(o);
+ return saved }
+
 
 // ================= RENDERER & SCENE =================
 const cv = $('cv');
@@ -1169,6 +1232,7 @@ function buildArena(A) {
   const g = new THREE.Group(); g.add(m); g.position.set(x, y, z); g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true } }); ARG.add(g); STAT.push({x, z, r, h: 6}) }
  // sky glow for night and lava arenas
  if (A.night) { const amb = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: A.wall, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, fog: false})); amb.scale.set(400, 120, 1); amb.position.set(0, 30, 0); ARG.add(amb) }
+ { const n = bakeStatic(ARG); if (DEV) console.log('arena baked: ' + n + ' fewer meshes') }   /* Dec 12: one mesh per material (XCOM trick) */
  drawMiniBase();
 }
 // minimap base drawing (arena outline, lava, obstacles)
@@ -1453,12 +1517,12 @@ function repairStep(c, dt) {
  for (const w of c.md.wheels) if (w.grow !== undefined) { w.grow = M.min(1, w.grow + dt * 5); const g = w.grow, s = 1 + 2.7 * (g - 1) ** 3 + 1.7 * (g - 1) ** 2; w.piv.scale.setScalar(M.max(.01, s)); if (g >= 1) { w.piv.scale.setScalar(1); delete w.grow } }
  // welding sparks while it works
  if ((R.sp -= dt) <= 0 && u < .9 && camDist2(c.x, c.z) < 2500) { R.sp = .09; const [sx, sz] = toWorld(c, rnd(-.45, .45) * c.L, rnd(-.5, .5) * c.Wd); sparks(sx, c.y + rnd(.3, 1.1), sz, 3, rnd(-.5, .5), rnd(-.5, .5)) }
- if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0 }
+ if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0; c.lodV = (c.lodV || 0) + 1 }
 }
-function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.dentT = .3 }
+function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.lodV = (c.lodV || 0) + 1; c.dentT = .3 }
 function wreck(c, how) {
  c.hitF = 0; if (c.hitW) { for (const m of c.mats) if (m.emissive && m.userData.e0 !== undefined) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } c.hitW = false }
- c.alive = 0; c.hp = 0; c.deathT = G.t; c.place = G.cars.filter(o => o.alive).length + 1;
+ c.alive = 0; c.hp = 0; c.deathT = G.t; c.lodV = (c.lodV || 0) + 1; c.place = G.cars.filter(o => o.alive).length + 1;
  const lh = c.lastHit && G.t - c.lastHit.t < 6 ? c.lastHit : null, killer = lh ? lh.by : null;
  explode(c.x, c.y + .8, c.z, 2.1, killer && killer !== c ? killer : null, 28, c); c.vy = 10 + rnd(4); c.air = 1; c.airT = 0; c.w += rnd(-5, 5); c.rollV += rnd(-1, 1) < 0 ? -rnd(3, 6) : rnd(3, 6); shake(camDist2(c.x, c.z) < 1600 ? .8 : .3);
  G.hitStop = M.max(G.hitStop || 0, c.me || (killer && killer.me) ? .16 : 0); fireball(c);
@@ -1995,7 +2059,7 @@ function salvGet(c, ty) { c.salv = (c.salv || 0) + 8; if (!c.me) { c.hp = M.min(
 // ================= LOOSE PARTS: wheels and panels torn off in the crash =================
 const PARTS = [];
 function tearWheel(c, w) {
- if (w.gone) return; w.gone = 1; w.piv.updateMatrixWorld(true); const p = new THREE.Vector3(); w.piv.getWorldPosition(p); const q = new THREE.Quaternion(); w.spin.getWorldQuaternion(q);
+ if (w.gone) return; w.gone = 1; c.lodV = (c.lodV || 0) + 1; w.piv.updateMatrixWorld(true); const p = new THREE.Vector3(); w.piv.getWorldPosition(p); const q = new THREE.Quaternion(); w.spin.getWorldQuaternion(q);
  const m = w.spin.children[0].clone(true); m.position.copy(p); m.quaternion.copy(q); SC.add(m); w.piv.visible = false;
  const [u, v] = [w.x, w.z], s = M.sign(v) || 1, sd = side(c, _s);
  PARTS.push({m, x: p.x, y: p.y, z: p.z, vx: c.vx * .6 + sd.x * s * rnd(5, 9), vy: rnd(5, 9), vz: c.vz * .6 + sd.z * s * rnd(5, 9), wx: rnd(-14, 14), wy: rnd(-6, 6), t: 12, r: .4, wheel: 1});
@@ -2004,7 +2068,7 @@ function tearWheel(c, w) {
  if (c.me && c.alive) { say('LOST A WHEEL', 1.2, 'bad'); sub('It pulls to one side now') } else if (G.me && camDist2(c.x, c.z) < 900) popTxt(c, 'WHEEL OFF!', '#ffd23f') }
 const panelGeo = new THREE.BoxGeometry(1.5, .07, 1.5);
 function tearPanel(c, front) {
- const k = front ? 'hood' : 'trunk'; if (c[k]) return; c[k] = 1; const [x, z] = toWorld(c, (front ? .62 : -.7) * c.L, 0), col = c.me ? S.cos[c.i].paint : c.col;
+ const k = front ? 'hood' : 'trunk'; if (c[k]) return; c[k] = 1; c.lodV = (c.lodV || 0) + 1; const [x, z] = toWorld(c, (front ? .62 : -.7) * c.L, 0), col = c.me ? S.cos[c.i].paint : c.col;
  const m = new THREE.Mesh(panelGeo, new THREE.MeshStandardMaterial({color: col, metalness: .5, roughness: .4})); m.scale.set(c.L * .45, 1, c.Wd * 1.6); m.castShadow = true; m.position.set(x, c.y + c.Hh * .65, z); m.rotation.y = c.h; SC.add(m);
  PARTS.push({m, x, y: c.y + c.Hh * .65, z, vx: c.vx * .5 + rnd(-4, 4), vy: rnd(8, 13), vz: c.vz * .5 + rnd(-4, 4), wx: rnd(-10, 10), wy: rnd(-8, 8), t: 12, r: .1});
  if (G.me && camDist2(c.x, c.z) < 900) popTxt(c, (front ? 'HOOD' : 'TRUNK') + ' GONE', '#fff') }
@@ -2089,8 +2153,11 @@ function puMake(k, x, z) {
   const col2 = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.1, 7, 20, 1, true), new THREE.MeshBasicMaterial({map: beamTex, color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false})); col2.position.y = 3.6; g.add(col2);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55, toneMapped: false})); halo.scale.set(5.2, 5.2, 1); halo.position.y = 1.9; g.add(halo);
   g.position.set(x, hgt(x, z), z); SC.add(g); PU.push({k, x, z, g, obj, beam: col2, halo, t: 0}) }
+// pickups far from the camera draw only their beam and glow (2 draws), mid-range adds the hologram and pad, up close everything (Dec 12)
+function puTier(p) { const d2 = camDist2(p.mag ? p.mx : p.x, p.mag ? p.mz : p.z), t = p.mag ? 0 : d2 > 3025 ? 2 : d2 > 784 ? 1 : 0; if (t === p.tier) return; p.tier = t; const ch = p.g.children, oc = p.obj.children;
+ p.obj.visible = t < 2; if (ch[1]) ch[1].visible = t < 2; if (ch[2]) ch[2].visible = t < 1; if (ch[3]) ch[3].visible = t < 1; if (oc[1]) oc[1].visible = t < 1; if (oc[2]) oc[2].visible = t < 1 }
 function puAnim(dt) { scanTex.offset.y -= dt * .35; for (const p of PU) { if (p.t > 0) { if (p.pop > 0) { p.pop -= dt; p.g.visible = true; p.obj.scale.setScalar(M.max(.01, p.pop * 3)); p.halo.material.opacity = p.pop * 2 } else p.g.visible = false; continue }
-  p.g.visible = true; const s = p.grow !== undefined ? (p.grow = M.min(1, p.grow + dt * 2.5)) : 1; if (!p.mag) p.obj.scale.setScalar(M.max(.01, s) * 1.5);
+  p.g.visible = true; puTier(p); const s = p.grow !== undefined ? (p.grow = M.min(1, p.grow + dt * 2.5)) : 1; if (!p.mag) p.obj.scale.setScalar(M.max(.01, s) * 1.5);
   if (camDist2(p.x, p.z) < 55 * 55 && (p.lt = (p.lt || rnd(.3)) - dt) <= 0) { p.lt = .3; lightAt(p.mag ? p.mx : p.x, 2.2, p.mag ? p.mz : p.z, PUK[p.k][0], 26 + 10 * M.sin(G.t * 6 + p.x), .34, 'pu' + PU.indexOf(p)) } p.obj.position.y = 2.25 + M.sin(G.t * 2.6 + p.x) * .28; if (!p.mag) { const cd = M.hypot(cam.x - p.x, cam.z - p.z); if (cd < 7) p.obj.scale.multiplyScalar(M.max(.04, (cd - 1.5) / 5.5)) } p.obj.rotation.y += dt * (p.k === 'cash' ? 3.8 : 1.8); if (p.obj.userData.hx) p.obj.userData.hx.rotation.z -= dt * 3.4;
   p.beam.material.opacity = .32 + .14 * M.sin(G.t * 4 + p.z); p.halo.material.opacity = .45 + .15 * M.sin(G.t * 5 + p.x) } }
 // SHOCKWAVE: every car has one. A ring of force that throws everything near you away, hurts it, and lifts it off the ground
@@ -2161,7 +2228,7 @@ function shockwave(c) { if (!c.alive || (c.aoeCD || 0) > 0 || G.state !== 'run')
  lightAt(x, y + 2, z, 0x7fe8ff, 140, .3); shake(c.me ? .9 : .4); if (G.hitStop !== undefined) G.hitStop = M.max(G.hitStop || 0, .08); fx('pound', dv(x, z)); setTimeout(() => fx('boom3', .6 * dv(x, z)), 40);
  if (c.me) { popTxt(c, 'SHOCKWAVE', '#7fe8ff'); if (G.mode === 'city') cityCombo(60, '') } return true }
 function puWant(c, k) { return k === 'fix' ? c.hp < c.hpMax * .98 : k === 'sp' ? c.spCD > 0 : true }
-function puHome(p) { p.mag = 0; p.g.position.set(p.x, hgt(p.x, p.z), p.z); p.obj.scale.setScalar(1.5); for (const ch of p.g.children) ch.visible = true }
+function puHome(p) { p.mag = 0; p.tier = -1; p.g.position.set(p.x, hgt(p.x, p.z), p.z); p.obj.scale.setScalar(1.5); for (const ch of p.g.children) ch.visible = true }
 function puStep(dt) {
  for (const p of PU) { if (p.t > 0) { p.t -= dt; if (p.t <= 0) { p.grow = 0; ringFx(p.x, hgt(p.x, p.z), p.z, PUK[p.k][0], 3, .5) } continue }
   // pick-ups home in on the player once you are close, like XP orbs
@@ -3079,14 +3146,20 @@ const HZ = {list: [], stat: []};
 const hzM = {grate: new THREE.MeshStandardMaterial({color: '#2a2d31', metalness: .8, roughness: .4}), steel: new THREE.MeshStandardMaterial({color: '#8d939b', metalness: .9, roughness: .3}),
  mud: new THREE.MeshStandardMaterial({color: '#4a3622', roughness: 1, transparent: true, opacity: .92})};
 const hzSawGeo = (() => { const s = new THREE.Shape(), n = 16, R = 1.9, r = 1.55; for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * TAU, rr = i % 2 ? r : R; i ? s.lineTo(M.cos(a) * rr, M.sin(a) * rr) : s.moveTo(rr, 0) } const h = new THREE.Path(); h.absarc(0, 0, .35, 0, TAU, true); s.holes.push(h); return new THREE.ExtrudeGeometry(s, {depth: .12, bevelEnabled: false}).rotateX(M.PI / 2) })();
-function hzClear() { for (const h of HZ.list) ARG && ARG.remove(h.g); HZ.list.length = 0; for (const o of HZ.stat) { const i = STAT.indexOf(o); if (i >= 0) STAT.splice(i, 1) } HZ.stat.length = 0 }
+function hzClear() { for (const h of HZ.list) if (h.g) ARG && ARG.remove(h.g); HZ.list.length = 0; if (HZ.wim) { for (const m of HZ.wim) { ARG && ARG.remove(m); m.dispose() } HZ.wim = null } for (const o of HZ.stat) { const i = STAT.indexOf(o); if (i >= 0) STAT.splice(i, 1) } HZ.stat.length = 0 }
 function hzSpot(minR, maxR) { for (let t = 0; t < 60; t++) { const a = rnd(TAU), r = rnd(minR, maxR) * (ext() - (AR.bank || 0)), x = M.cos(a) * r, z = M.sin(a) * r;
   if (inLava(x, z) || (AR.ramps && hRamp(x, z) > 0) || STAT.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 5) ** 2) || HZ.list.some(h => (h.x - x) ** 2 + (h.z - z) ** 2 < 100) || PU.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 25)) continue; return {x, z} } return null }
+const HZBARS = mergeGeometries([0, 1, 2, 3].map(k => new THREE.BoxGeometry(3.6, .06, .14).rotateY(k * M.PI / 4)));
+const HZRUB = (() => { const parts = [[-.65, .2, .1, .9, .4, .8, .3], [.45, .16, -.15, .8, .32, .7, -.5], [.05, .45, .25, .7, .35, .55, .9], [.85, .12, .3, .45, .24, .4, .2], [-.2, .1, -.38, .5, .2, .35, 1.4]];
+ return mergeGeometries(parts.map(([x, y, z, w, h, d, r]) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateZ(r * .35); g.rotateY(r); g.translate(x, y, z); return g })) })();
+function hzWallBreak(h, c) { if (!HZ.wim) return; const [blk, str, rub] = HZ.wim, o = new THREE.Object3D(), y = hgt(h.x, h.z); o.scale.set(0, 0, 0); o.updateMatrix(); blk.setMatrixAt(h.ix, o.matrix); str.setMatrixAt(h.ix, o.matrix);
+ o.scale.set(1, 1, 1); o.position.set(h.x + c.vx * .03, y, h.z + c.vz * .03); o.rotation.set(0, -h.a + rnd(-.4, .4), 0); o.updateMatrix(); rub.setMatrixAt(h.ix, o.matrix); for (const m of HZ.wim) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere() }
+ debris(c, h.x, .8, h.z, 6, '#b9b4aa', .28) }
 function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
  const tier = (G && G.tier) || 0, nJ = 2 + (tier >= 1 ? 1 : 0), nS = 1 + (tier >= 2 ? 1 : 0), nM = AR.ice ? 0 : 2;
  for (let i = 0; i < nJ; i++) { const s = hzSpot(.2, .62); if (!s) continue; const g = new THREE.Group(), base = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, .14, 24), hzM.grate); base.position.y = .07; g.add(base);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, .09, 6, 32).rotateX(M.PI / 2), em('#ff7a1a', 1)); ring.position.y = .16; g.add(ring);
-  for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(3.6, .06, .14), hzM.steel); b.position.y = .16; b.rotation.y = k * M.PI / 4; g.add(b) }
+  { const b = new THREE.Mesh(HZBARS, hzM.steel); b.position.y = .16; g.add(b) }   /* the four grate bars are one shape (Dec 12) */
   g.position.set(s.x, hgt(s.x, s.z), s.z); ARG.add(g); HZ.list.push({k: 'jet', x: s.x, z: s.z, g, ring, ph: i * 2.3, on: 0}) }
  for (let i = 0; i < nS; i++) { const s = hzSpot(.25, .55); if (!s) continue; const g = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(.55, .7, 2.6, 16), hzM.steel); post.position.y = 1.3; g.add(post);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .25, 16), em('#ff3b2e', 1.6)); cap.position.y = 2.7; g.add(cap);
@@ -3094,9 +3167,15 @@ function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
   g.position.set(s.x, hgt(s.x, s.z), s.z); g.traverse(n => { if (n.isMesh) n.castShadow = true }); ARG.add(g); const st = {x: s.x, z: s.z, r: .8, h: 2.8}; STAT.push(st); HZ.stat.push(st); HZ.list.push({k: 'saw', x: s.x, z: s.z, g, saw}) }
  // breakable barricades: rows of concrete blocks that open new lines when you ram through them
  const bm = new THREE.MeshStandardMaterial({color: '#b9b4aa', roughness: .9}), bs = new THREE.MeshStandardMaterial({color: '#e0a020', roughness: .7}), bg = new THREE.BoxGeometry(2.3, 1.1, 1), sg = new THREE.BoxGeometry(2.32, .18, 1.02);
+ // (Dec 12) all barricade blocks draw as one instanced mesh, the stripes as another; a smash swaps the block for pre-broken rubble (a third instanced mesh) plus pooled dust, no physics bodies
+ const walls = [];
  for (let w = 0; w < 2; w++) { const s = hzSpot(.2, .5); if (!s) continue; const a = rnd(TAU), ca = M.cos(a), sa = M.sin(a);
-  for (let b = -2; b <= 2; b++) { const x = s.x + ca * b * 2.4, z = s.z + sa * b * 2.4; if (inLava(x, z)) continue; const g = new THREE.Group(), m = new THREE.Mesh(bg, bm), st = new THREE.Mesh(sg, bs); m.position.y = .55; st.position.y = .8; g.add(m, st); g.rotation.y = -a; g.position.set(x, hgt(x, z), z); g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true } }); ARG.add(g);
-   const so = {x, z, r: 1.05, h: 1.1}; STAT.push(so); HZ.stat.push(so); HZ.list.push({k: 'wall', x, z, g, so}) } }
+  for (let b = -2; b <= 2; b++) { const x = s.x + ca * b * 2.4, z = s.z + sa * b * 2.4; if (inLava(x, z)) continue;
+   const so = {x, z, r: 1.05, h: 1.1}; STAT.push(so); HZ.stat.push(so); const h = {k: 'wall', x, z, g: null, so, a, ix: walls.length}; HZ.list.push(h); walls.push(h) } }
+ if (walls.length) { const n = walls.length, blk = new THREE.InstancedMesh(bg, bm, n), str = new THREE.InstancedMesh(sg, bs, n), rub = new THREE.InstancedMesh(HZRUB, bm, n), o = new THREE.Object3D();
+  for (const im of [blk, str, rub]) { im.castShadow = true; im.receiveShadow = true; ARG.add(im) }
+  walls.forEach((h, i) => { const y = hgt(h.x, h.z); o.rotation.set(0, -h.a, 0); o.scale.set(1, 1, 1); o.position.set(h.x, y + .55, h.z); o.updateMatrix(); blk.setMatrixAt(i, o.matrix); o.position.y = y + .8; o.updateMatrix(); str.setMatrixAt(i, o.matrix); o.scale.set(0, 0, 0); o.updateMatrix(); rub.setMatrixAt(i, o.matrix) });
+  HZ.wim = [blk, str, rub] }
  for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r, 28).rotateX(-M.PI / 2), hzM.mud); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
 
 function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
@@ -3108,7 +3187,7 @@ function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
   else if (h.k === 'saw') { h.saw.rotation.y += dt * 14;
    for (const c of G.cars) { if (!c.alive) continue; const dx = c.x - h.x, dz = c.z - h.z, d = M.hypot(dx, dz); if (d < 2.6 + c.Wd * .5) { hurt(c, 26 * dt, null, 'saw'); c.vx += dx / (d || 1) * 9 * dt * 6; c.vz += dz / (d || 1) * 9 * dt * 6; if (M.random() < .6) sparks(h.x + dx / (d || 1) * 1.9, 1, h.z + dz / (d || 1) * 1.9, 3, -dx / (d || 1), -dz / (d || 1)); if (c.me && G.t - (h.said || -9) > 1.5) { h.said = G.t; fx('wheel', .6); cam.sh = M.max(cam.sh, .4) } } } }
   else if (h.k === 'wall') { if (h.broken) continue; for (const c of G.cars) { if (!c.alive) continue; const v = M.hypot(c.vx, c.vz); if (v < 11 || (c.x - h.x) ** 2 + (c.z - h.z) ** 2 > 2.4 * 2.4) continue;
-    h.broken = 1; ARG.remove(h.g); const i = STAT.indexOf(h.so); if (i >= 0) STAT.splice(i, 1); c.vx *= .72; c.vz *= .72; for (let n = 0; n < 4; n++) smoke(h.x + rnd(-1, 1), .8, h.z + rnd(-1, 1), 0, 1.2); sparks(h.x, .8, h.z, 10, 0, 0);
+    h.broken = 1; hzWallBreak(h, c); const i = STAT.indexOf(h.so); if (i >= 0) STAT.splice(i, 1); c.vx *= .72; c.vz *= .72; for (let n = 0; n < 4; n++) smoke(h.x + rnd(-1, 1), .8, h.z + rnd(-1, 1), 0, 1.2); sparks(h.x, .8, h.z, 10, 0, 0);
     for (let n = 0; n < 18; n++) PADD.add(h.x + rnd(-1, 1), rnd(.4, 1.2), h.z + rnd(-1, 1), c.vx * .4 + rnd(-4, 4), rnd(3, 8), c.vz * .4 + rnd(-4, 4), rnd(.8, 1.4), rnd(.18, .32), 0, .72, .7, .66, 1, 16, .4);
     if (camDist2(h.x, h.z) < 60 * 60) { fx('thud', .8); recPlay('concrete', recVol(h.x, h.z, .9), rnd(.85, 1.05)) } if (c.me) { popTxt(c, 'SMASHED THROUGH', '#e0a020'); cam.sh = M.max(cam.sh, .5) } break } }
   else if (h.k === 'mud') { for (const c of G.cars) { if (!c.alive || c.air || (c.hover > 0)) continue; if ((c.x - h.x) ** 2 + (c.z - h.z) ** 2 < h.r * h.r) { const k = 1 - M.min(.9, 2.2 * dt); c.vx *= k; c.vz *= k; const v = M.hypot(c.vx, c.vz); if (v > 3 && M.random() < .5) PSMK.add(c.x + rnd(-1, 1), .4, c.z + rnd(-1, 1), rnd(-2, 2), rnd(2, 4), rnd(-2, 2), .9, .5, 0, .29, .21, .13, .5, 1.2, 1); if (c.me && G.t - (h.said || -9) > 4) { h.said = G.t; popTxt(c, 'MUD', '#a07a4a') } } } } } }
@@ -3117,14 +3196,14 @@ function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
 const CROWD = {fl: [], n: 0, alive: new Set()};
 const flashMat = new THREE.SpriteMaterial({map: glowTex, color: '#ffffff', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false});
 function crowdBuild() { for (const s of CROWD.fl) ARG && ARG.remove(s.s); CROWD.fl.length = 0; CROWD.alive = new Set(); if (!ARG || AR.shape === 'city') return;
- const n = IS_PHONE ? 24 : 48, R = ext() + 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.05, .05), s = new THREE.Sprite(flashMat.clone()); s.scale.set(2.4, 2.4, 1); s.material.opacity = 0;
+ const n = IS_PHONE ? 24 : 48, R = ext() + 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.05, .05), s = new THREE.Sprite(flashMat.clone()); s.scale.set(2.4, 2.4, 1); s.material.opacity = 0; s.visible = false;
   s.position.set(M.cos(a) * R * (AR.shape === 'circle' ? 1 : 1), (AR.bh || 6) + rnd(3, 9), M.sin(a) * R); ARG.add(s); CROWD.fl.push({s, t: 0}) } }
 function cheer(big) { recPlay('cheer', big ? .75 : .5, rnd(.95, 1.05)); CROWD.n = big ? 26 : 14 }
 function crowdStep(dt) { if (!G || AR.shape === 'city') return;
  // a car that was alive last frame and isn't now: the crowd goes wild
  for (const c of G.cars) { if (c.alive) CROWD.alive.add(c); else if (CROWD.alive.has(c)) { CROWD.alive.delete(c); if (G.state === 'run') { cheer(c.boss || c.me); if (c.lastHit && c.lastHit.by === G.me && !c.me && M.random() < .7) feed(`<b style="color:#ffd23f">📢 ${pick(CALLS)}</b>`) } } }
  if (CROWD.n > 0 && CROWD.fl.length) { if (M.random() < .5) { CROWD.n--; const f = pick(CROWD.fl); f.t = .12 } }
- for (const f of CROWD.fl) { if (f.t > 0) { f.t -= dt; f.s.material.opacity = f.t > 0 ? 1 : 0 } } }
+ for (const f of CROWD.fl) { if (f.t > 0) { f.t -= dt; f.s.material.opacity = f.t > 0 ? 1 : 0; f.s.visible = f.t > 0 } } }
 
 // ===== weather: rain, lightning, wet roads =====
 const WX = {on: 0, amt: 0, lines: null, n: 0, pos: null, vel: null, next: 0, flash: 0, bolt: 0, ok: false};
@@ -3613,7 +3692,7 @@ function tick(dt) {
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
-  repairStep(c, dt); fixNormals(c, dt);
+  repairStep(c, dt); fixNormals(c, dt); standInStep(c);
   if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) } } else skid(c, 0);
   // engine smoke, then fire, then a burning wreck
   const hf = c.hp / c.hpMax, [ex, ez] = toWorld(c, c.L * .55, 0);
@@ -4246,7 +4325,7 @@ window.JSS_VRAM = vram;
 () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 // Visual Editor hook (studio playtest captures): window.__mi.tick(dt) steps and draws one frame by hand while __mi.manual is on
 window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get IN() { return inp }, tick(dt) { stepFrame(dt, dt) }};
-function frame(now) {
+function frame(now) { LODB = 0;
  requestAnimationFrame(frame);
  const raw = (now - last) / 1000, dt = M.min(1 / 20, raw); last = now; if (!RD) return;
  if (window.__mi.manual) return;

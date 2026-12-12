@@ -270,12 +270,12 @@ function repairStep(c, dt) {
  for (const w of c.md.wheels) if (w.grow !== undefined) { w.grow = M.min(1, w.grow + dt * 5); const g = w.grow, s = 1 + 2.7 * (g - 1) ** 3 + 1.7 * (g - 1) ** 2; w.piv.scale.setScalar(M.max(.01, s)); if (g >= 1) { w.piv.scale.setScalar(1); delete w.grow } }
  // welding sparks while it works
  if ((R.sp -= dt) <= 0 && u < .9 && camDist2(c.x, c.z) < 2500) { R.sp = .09; const [sx, sz] = toWorld(c, rnd(-.45, .45) * c.L, rnd(-.5, .5) * c.Wd); sparks(sx, c.y + rnd(.3, 1.1), sz, 3, rnd(-.5, .5), rnd(-.5, .5)) }
- if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0 }
+ if (u >= 1) { c.hood = c.trunk = 0; c.rep = null; c.dentT = 0; c.lodV = (c.lodV || 0) + 1 }
 }
-function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.dentT = .3 }
+function fixNormals(c, dt) { c.dentT -= dt; if (c.dentT > 0 || !c.dirty.size) return; for (const m of c.dirty) m.geometry.computeVertexNormals(); c.dirty.clear(); c.lodV = (c.lodV || 0) + 1; c.dentT = .3 }
 function wreck(c, how) {
  c.hitF = 0; if (c.hitW) { for (const m of c.mats) if (m.emissive && m.userData.e0 !== undefined) { m.emissive.setHex(m.userData.e0); m.emissiveIntensity = m.userData.ei0 } c.hitW = false }
- c.alive = 0; c.hp = 0; c.deathT = G.t; c.place = G.cars.filter(o => o.alive).length + 1;
+ c.alive = 0; c.hp = 0; c.deathT = G.t; c.lodV = (c.lodV || 0) + 1; c.place = G.cars.filter(o => o.alive).length + 1;
  const lh = c.lastHit && G.t - c.lastHit.t < 6 ? c.lastHit : null, killer = lh ? lh.by : null;
  explode(c.x, c.y + .8, c.z, 2.1, killer && killer !== c ? killer : null, 28, c); c.vy = 10 + rnd(4); c.air = 1; c.airT = 0; c.w += rnd(-5, 5); c.rollV += rnd(-1, 1) < 0 ? -rnd(3, 6) : rnd(3, 6); shake(camDist2(c.x, c.z) < 1600 ? .8 : .3);
  G.hitStop = M.max(G.hitStop || 0, c.me || (killer && killer.me) ? .16 : 0); fireball(c);

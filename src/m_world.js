@@ -18,14 +18,20 @@ const HZ = {list: [], stat: []};
 const hzM = {grate: new THREE.MeshStandardMaterial({color: '#2a2d31', metalness: .8, roughness: .4}), steel: new THREE.MeshStandardMaterial({color: '#8d939b', metalness: .9, roughness: .3}),
  mud: new THREE.MeshStandardMaterial({color: '#4a3622', roughness: 1, transparent: true, opacity: .92})};
 const hzSawGeo = (() => { const s = new THREE.Shape(), n = 16, R = 1.9, r = 1.55; for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * TAU, rr = i % 2 ? r : R; i ? s.lineTo(M.cos(a) * rr, M.sin(a) * rr) : s.moveTo(rr, 0) } const h = new THREE.Path(); h.absarc(0, 0, .35, 0, TAU, true); s.holes.push(h); return new THREE.ExtrudeGeometry(s, {depth: .12, bevelEnabled: false}).rotateX(M.PI / 2) })();
-function hzClear() { for (const h of HZ.list) ARG && ARG.remove(h.g); HZ.list.length = 0; for (const o of HZ.stat) { const i = STAT.indexOf(o); if (i >= 0) STAT.splice(i, 1) } HZ.stat.length = 0 }
+function hzClear() { for (const h of HZ.list) if (h.g) ARG && ARG.remove(h.g); HZ.list.length = 0; if (HZ.wim) { for (const m of HZ.wim) { ARG && ARG.remove(m); m.dispose() } HZ.wim = null } for (const o of HZ.stat) { const i = STAT.indexOf(o); if (i >= 0) STAT.splice(i, 1) } HZ.stat.length = 0 }
 function hzSpot(minR, maxR) { for (let t = 0; t < 60; t++) { const a = rnd(TAU), r = rnd(minR, maxR) * (ext() - (AR.bank || 0)), x = M.cos(a) * r, z = M.sin(a) * r;
   if (inLava(x, z) || (AR.ramps && hRamp(x, z) > 0) || STAT.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + 5) ** 2) || HZ.list.some(h => (h.x - x) ** 2 + (h.z - z) ** 2 < 100) || PU.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < 25)) continue; return {x, z} } return null }
+const HZBARS = mergeGeometries([0, 1, 2, 3].map(k => new THREE.BoxGeometry(3.6, .06, .14).rotateY(k * M.PI / 4)));
+const HZRUB = (() => { const parts = [[-.65, .2, .1, .9, .4, .8, .3], [.45, .16, -.15, .8, .32, .7, -.5], [.05, .45, .25, .7, .35, .55, .9], [.85, .12, .3, .45, .24, .4, .2], [-.2, .1, -.38, .5, .2, .35, 1.4]];
+ return mergeGeometries(parts.map(([x, y, z, w, h, d, r]) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateZ(r * .35); g.rotateY(r); g.translate(x, y, z); return g })) })();
+function hzWallBreak(h, c) { if (!HZ.wim) return; const [blk, str, rub] = HZ.wim, o = new THREE.Object3D(), y = hgt(h.x, h.z); o.scale.set(0, 0, 0); o.updateMatrix(); blk.setMatrixAt(h.ix, o.matrix); str.setMatrixAt(h.ix, o.matrix);
+ o.scale.set(1, 1, 1); o.position.set(h.x + c.vx * .03, y, h.z + c.vz * .03); o.rotation.set(0, -h.a + rnd(-.4, .4), 0); o.updateMatrix(); rub.setMatrixAt(h.ix, o.matrix); for (const m of HZ.wim) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere() }
+ debris(c, h.x, .8, h.z, 6, '#b9b4aa', .28) }
 function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
  const tier = (G && G.tier) || 0, nJ = 2 + (tier >= 1 ? 1 : 0), nS = 1 + (tier >= 2 ? 1 : 0), nM = AR.ice ? 0 : 2;
  for (let i = 0; i < nJ; i++) { const s = hzSpot(.2, .62); if (!s) continue; const g = new THREE.Group(), base = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, .14, 24), hzM.grate); base.position.y = .07; g.add(base);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, .09, 6, 32).rotateX(M.PI / 2), em('#ff7a1a', 1)); ring.position.y = .16; g.add(ring);
-  for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(3.6, .06, .14), hzM.steel); b.position.y = .16; b.rotation.y = k * M.PI / 4; g.add(b) }
+  { const b = new THREE.Mesh(HZBARS, hzM.steel); b.position.y = .16; g.add(b) }   /* the four grate bars are one shape (Dec 12) */
   g.position.set(s.x, hgt(s.x, s.z), s.z); ARG.add(g); HZ.list.push({k: 'jet', x: s.x, z: s.z, g, ring, ph: i * 2.3, on: 0}) }
  for (let i = 0; i < nS; i++) { const s = hzSpot(.25, .55); if (!s) continue; const g = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(.55, .7, 2.6, 16), hzM.steel); post.position.y = 1.3; g.add(post);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .25, 16), em('#ff3b2e', 1.6)); cap.position.y = 2.7; g.add(cap);
@@ -33,9 +39,15 @@ function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
   g.position.set(s.x, hgt(s.x, s.z), s.z); g.traverse(n => { if (n.isMesh) n.castShadow = true }); ARG.add(g); const st = {x: s.x, z: s.z, r: .8, h: 2.8}; STAT.push(st); HZ.stat.push(st); HZ.list.push({k: 'saw', x: s.x, z: s.z, g, saw}) }
  // breakable barricades: rows of concrete blocks that open new lines when you ram through them
  const bm = new THREE.MeshStandardMaterial({color: '#b9b4aa', roughness: .9}), bs = new THREE.MeshStandardMaterial({color: '#e0a020', roughness: .7}), bg = new THREE.BoxGeometry(2.3, 1.1, 1), sg = new THREE.BoxGeometry(2.32, .18, 1.02);
+ // (Dec 12) all barricade blocks draw as one instanced mesh, the stripes as another; a smash swaps the block for pre-broken rubble (a third instanced mesh) plus pooled dust, no physics bodies
+ const walls = [];
  for (let w = 0; w < 2; w++) { const s = hzSpot(.2, .5); if (!s) continue; const a = rnd(TAU), ca = M.cos(a), sa = M.sin(a);
-  for (let b = -2; b <= 2; b++) { const x = s.x + ca * b * 2.4, z = s.z + sa * b * 2.4; if (inLava(x, z)) continue; const g = new THREE.Group(), m = new THREE.Mesh(bg, bm), st = new THREE.Mesh(sg, bs); m.position.y = .55; st.position.y = .8; g.add(m, st); g.rotation.y = -a; g.position.set(x, hgt(x, z), z); g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true } }); ARG.add(g);
-   const so = {x, z, r: 1.05, h: 1.1}; STAT.push(so); HZ.stat.push(so); HZ.list.push({k: 'wall', x, z, g, so}) } }
+  for (let b = -2; b <= 2; b++) { const x = s.x + ca * b * 2.4, z = s.z + sa * b * 2.4; if (inLava(x, z)) continue;
+   const so = {x, z, r: 1.05, h: 1.1}; STAT.push(so); HZ.stat.push(so); const h = {k: 'wall', x, z, g: null, so, a, ix: walls.length}; HZ.list.push(h); walls.push(h) } }
+ if (walls.length) { const n = walls.length, blk = new THREE.InstancedMesh(bg, bm, n), str = new THREE.InstancedMesh(sg, bs, n), rub = new THREE.InstancedMesh(HZRUB, bm, n), o = new THREE.Object3D();
+  for (const im of [blk, str, rub]) { im.castShadow = true; im.receiveShadow = true; ARG.add(im) }
+  walls.forEach((h, i) => { const y = hgt(h.x, h.z); o.rotation.set(0, -h.a, 0); o.scale.set(1, 1, 1); o.position.set(h.x, y + .55, h.z); o.updateMatrix(); blk.setMatrixAt(i, o.matrix); o.position.y = y + .8; o.updateMatrix(); str.setMatrixAt(i, o.matrix); o.scale.set(0, 0, 0); o.updateMatrix(); rub.setMatrixAt(i, o.matrix) });
+  HZ.wim = [blk, str, rub] }
  for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r, 28).rotateX(-M.PI / 2), hzM.mud); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
 
 function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
@@ -47,7 +59,7 @@ function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
   else if (h.k === 'saw') { h.saw.rotation.y += dt * 14;
    for (const c of G.cars) { if (!c.alive) continue; const dx = c.x - h.x, dz = c.z - h.z, d = M.hypot(dx, dz); if (d < 2.6 + c.Wd * .5) { hurt(c, 26 * dt, null, 'saw'); c.vx += dx / (d || 1) * 9 * dt * 6; c.vz += dz / (d || 1) * 9 * dt * 6; if (M.random() < .6) sparks(h.x + dx / (d || 1) * 1.9, 1, h.z + dz / (d || 1) * 1.9, 3, -dx / (d || 1), -dz / (d || 1)); if (c.me && G.t - (h.said || -9) > 1.5) { h.said = G.t; fx('wheel', .6); cam.sh = M.max(cam.sh, .4) } } } }
   else if (h.k === 'wall') { if (h.broken) continue; for (const c of G.cars) { if (!c.alive) continue; const v = M.hypot(c.vx, c.vz); if (v < 11 || (c.x - h.x) ** 2 + (c.z - h.z) ** 2 > 2.4 * 2.4) continue;
-    h.broken = 1; ARG.remove(h.g); const i = STAT.indexOf(h.so); if (i >= 0) STAT.splice(i, 1); c.vx *= .72; c.vz *= .72; for (let n = 0; n < 4; n++) smoke(h.x + rnd(-1, 1), .8, h.z + rnd(-1, 1), 0, 1.2); sparks(h.x, .8, h.z, 10, 0, 0);
+    h.broken = 1; hzWallBreak(h, c); const i = STAT.indexOf(h.so); if (i >= 0) STAT.splice(i, 1); c.vx *= .72; c.vz *= .72; for (let n = 0; n < 4; n++) smoke(h.x + rnd(-1, 1), .8, h.z + rnd(-1, 1), 0, 1.2); sparks(h.x, .8, h.z, 10, 0, 0);
     for (let n = 0; n < 18; n++) PADD.add(h.x + rnd(-1, 1), rnd(.4, 1.2), h.z + rnd(-1, 1), c.vx * .4 + rnd(-4, 4), rnd(3, 8), c.vz * .4 + rnd(-4, 4), rnd(.8, 1.4), rnd(.18, .32), 0, .72, .7, .66, 1, 16, .4);
     if (camDist2(h.x, h.z) < 60 * 60) { fx('thud', .8); recPlay('concrete', recVol(h.x, h.z, .9), rnd(.85, 1.05)) } if (c.me) { popTxt(c, 'SMASHED THROUGH', '#e0a020'); cam.sh = M.max(cam.sh, .5) } break } }
   else if (h.k === 'mud') { for (const c of G.cars) { if (!c.alive || c.air || (c.hover > 0)) continue; if ((c.x - h.x) ** 2 + (c.z - h.z) ** 2 < h.r * h.r) { const k = 1 - M.min(.9, 2.2 * dt); c.vx *= k; c.vz *= k; const v = M.hypot(c.vx, c.vz); if (v > 3 && M.random() < .5) PSMK.add(c.x + rnd(-1, 1), .4, c.z + rnd(-1, 1), rnd(-2, 2), rnd(2, 4), rnd(-2, 2), .9, .5, 0, .29, .21, .13, .5, 1.2, 1); if (c.me && G.t - (h.said || -9) > 4) { h.said = G.t; popTxt(c, 'MUD', '#a07a4a') } } } } } }
@@ -56,14 +68,14 @@ function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
 const CROWD = {fl: [], n: 0, alive: new Set()};
 const flashMat = new THREE.SpriteMaterial({map: glowTex, color: '#ffffff', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false});
 function crowdBuild() { for (const s of CROWD.fl) ARG && ARG.remove(s.s); CROWD.fl.length = 0; CROWD.alive = new Set(); if (!ARG || AR.shape === 'city') return;
- const n = IS_PHONE ? 24 : 48, R = ext() + 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.05, .05), s = new THREE.Sprite(flashMat.clone()); s.scale.set(2.4, 2.4, 1); s.material.opacity = 0;
+ const n = IS_PHONE ? 24 : 48, R = ext() + 9; for (let i = 0; i < n; i++) { const a = i / n * TAU + rnd(-.05, .05), s = new THREE.Sprite(flashMat.clone()); s.scale.set(2.4, 2.4, 1); s.material.opacity = 0; s.visible = false;
   s.position.set(M.cos(a) * R * (AR.shape === 'circle' ? 1 : 1), (AR.bh || 6) + rnd(3, 9), M.sin(a) * R); ARG.add(s); CROWD.fl.push({s, t: 0}) } }
 function cheer(big) { recPlay('cheer', big ? .75 : .5, rnd(.95, 1.05)); CROWD.n = big ? 26 : 14 }
 function crowdStep(dt) { if (!G || AR.shape === 'city') return;
  // a car that was alive last frame and isn't now: the crowd goes wild
  for (const c of G.cars) { if (c.alive) CROWD.alive.add(c); else if (CROWD.alive.has(c)) { CROWD.alive.delete(c); if (G.state === 'run') { cheer(c.boss || c.me); if (c.lastHit && c.lastHit.by === G.me && !c.me && M.random() < .7) feed(`<b style="color:#ffd23f">📢 ${pick(CALLS)}</b>`) } } }
  if (CROWD.n > 0 && CROWD.fl.length) { if (M.random() < .5) { CROWD.n--; const f = pick(CROWD.fl); f.t = .12 } }
- for (const f of CROWD.fl) { if (f.t > 0) { f.t -= dt; f.s.material.opacity = f.t > 0 ? 1 : 0 } } }
+ for (const f of CROWD.fl) { if (f.t > 0) { f.t -= dt; f.s.material.opacity = f.t > 0 ? 1 : 0; f.s.visible = f.t > 0 } } }
 
 // ===== weather: rain, lightning, wet roads =====
 const WX = {on: 0, amt: 0, lines: null, n: 0, pos: null, vel: null, next: 0, flash: 0, bolt: 0, ok: false};

@@ -157,7 +157,7 @@ window.JSS_VRAM = vram;
 () => RD ? {tex: RD.info.memory.textures, geo: RD.info.memory.geometries, draws: RD.info.render.calls, tris: RD.info.render.triangles, dpr: DPR, glow: QL < 2 && !!COMP, cars: G && G.cars ? G.cars.length : 0, demo: !!(G && G.demo)} : null;
 // Visual Editor hook (studio playtest captures): window.__mi.tick(dt) steps and draws one frame by hand while __mi.manual is on
 window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get IN() { return inp }, tick(dt) { stepFrame(dt, dt) }};
-function frame(now) {
+function frame(now) { LODB = 0;
  requestAnimationFrame(frame);
  const raw = (now - last) / 1000, dt = M.min(1 / 20, raw); last = now; if (!RD) return;
  if (window.__mi.manual) return;

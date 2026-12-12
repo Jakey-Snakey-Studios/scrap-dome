@@ -279,7 +279,7 @@ function tick(dt) {
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
-  repairStep(c, dt); fixNormals(c, dt);
+  repairStep(c, dt); fixNormals(c, dt); standInStep(c);
   if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) } } else skid(c, 0);
   // engine smoke, then fire, then a burning wreck
   const hf = c.hp / c.hpMax, [ex, ez] = toWorld(c, c.L * .55, 0);

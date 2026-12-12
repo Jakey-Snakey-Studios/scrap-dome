@@ -1,5 +1,14 @@
 # Scrap Dome Changelog
 
+## 0.12.13 — 2026-12-12 · Fewer Draw Calls On The iPad
+Measured on the iPad mini profile (draw calls per frame, budget 150): a match went from about 300–330 to about 110–155, Scrap City from 250 to about 130, the title from about 380 to about 200.
+- Rival cars more than about 25 m from the camera draw as one merged stand-in of themselves (1 draw instead of 45–60), coloured from their own paint. The parts you can't see from there (underbody, interior, badges, plates) are left out. A car you're hitting or that is being repaired always shows the full model, and the stand-in is rebuilt only when the car changes: a dent, a lost wheel or panel, a repair or a wreck.
+- Arenas are baked after they load: every fixed piece (walls, fences, floodlight towers, ramps, tyre stacks, rocks) is merged into one shape per material.
+- Crowd camera flashes were drawn every frame even when off (48 of them). They now draw only while flashing.
+- Pickups far away show just their light beam and glow; the pad and hologram appear as you get closer.
+- Breakable barricades are one shape for all the blocks. Ramming one swaps the block for pre-broken rubble on the ground, with dust and debris, instead of the block just vanishing.
+- Grate hazards' four bars are one shape.
+
 ## 0.12.12 — 2026-12-11 · Steadier Starts On Phones And Tablets
 - Phones and tablets: the Garage's 3D car view now goes to sleep behind the loading screen when a match or Scrap City starts. Before, it went to sleep on a 6 second idle timer, which could fire a few seconds into play and stall the game while the graphics chip let it go.
 

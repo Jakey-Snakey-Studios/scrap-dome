@@ -191,7 +191,7 @@ function salvGet(c, ty) { c.salv = (c.salv || 0) + 8; if (!c.me) { c.hp = M.min(
 // ================= LOOSE PARTS: wheels and panels torn off in the crash =================
 const PARTS = [];
 function tearWheel(c, w) {
- if (w.gone) return; w.gone = 1; w.piv.updateMatrixWorld(true); const p = new THREE.Vector3(); w.piv.getWorldPosition(p); const q = new THREE.Quaternion(); w.spin.getWorldQuaternion(q);
+ if (w.gone) return; w.gone = 1; c.lodV = (c.lodV || 0) + 1; w.piv.updateMatrixWorld(true); const p = new THREE.Vector3(); w.piv.getWorldPosition(p); const q = new THREE.Quaternion(); w.spin.getWorldQuaternion(q);
  const m = w.spin.children[0].clone(true); m.position.copy(p); m.quaternion.copy(q); SC.add(m); w.piv.visible = false;
  const [u, v] = [w.x, w.z], s = M.sign(v) || 1, sd = side(c, _s);
  PARTS.push({m, x: p.x, y: p.y, z: p.z, vx: c.vx * .6 + sd.x * s * rnd(5, 9), vy: rnd(5, 9), vz: c.vz * .6 + sd.z * s * rnd(5, 9), wx: rnd(-14, 14), wy: rnd(-6, 6), t: 12, r: .4, wheel: 1});
@@ -200,7 +200,7 @@ function tearWheel(c, w) {
  if (c.me && c.alive) { say('LOST A WHEEL', 1.2, 'bad'); sub('It pulls to one side now') } else if (G.me && camDist2(c.x, c.z) < 900) popTxt(c, 'WHEEL OFF!', '#ffd23f') }
 const panelGeo = new THREE.BoxGeometry(1.5, .07, 1.5);
 function tearPanel(c, front) {
- const k = front ? 'hood' : 'trunk'; if (c[k]) return; c[k] = 1; const [x, z] = toWorld(c, (front ? .62 : -.7) * c.L, 0), col = c.me ? S.cos[c.i].paint : c.col;
+ const k = front ? 'hood' : 'trunk'; if (c[k]) return; c[k] = 1; c.lodV = (c.lodV || 0) + 1; const [x, z] = toWorld(c, (front ? .62 : -.7) * c.L, 0), col = c.me ? S.cos[c.i].paint : c.col;
  const m = new THREE.Mesh(panelGeo, new THREE.MeshStandardMaterial({color: col, metalness: .5, roughness: .4})); m.scale.set(c.L * .45, 1, c.Wd * 1.6); m.castShadow = true; m.position.set(x, c.y + c.Hh * .65, z); m.rotation.y = c.h; SC.add(m);
  PARTS.push({m, x, y: c.y + c.Hh * .65, z, vx: c.vx * .5 + rnd(-4, 4), vy: rnd(8, 13), vz: c.vz * .5 + rnd(-4, 4), wx: rnd(-10, 10), wy: rnd(-8, 8), t: 12, r: .1});
  if (G.me && camDist2(c.x, c.z) < 900) popTxt(c, (front ? 'HOOD' : 'TRUNK') + ' GONE', '#fff') }
@@ -285,8 +285,11 @@ function puMake(k, x, z) {
   const col2 = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.1, 7, 20, 1, true), new THREE.MeshBasicMaterial({map: beamTex, color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false})); col2.position.y = 3.6; g.add(col2);
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55, toneMapped: false})); halo.scale.set(5.2, 5.2, 1); halo.position.y = 1.9; g.add(halo);
   g.position.set(x, hgt(x, z), z); SC.add(g); PU.push({k, x, z, g, obj, beam: col2, halo, t: 0}) }
+// pickups far from the camera draw only their beam and glow (2 draws), mid-range adds the hologram and pad, up close everything (Dec 12)
+function puTier(p) { const d2 = camDist2(p.mag ? p.mx : p.x, p.mag ? p.mz : p.z), t = p.mag ? 0 : d2 > 3025 ? 2 : d2 > 784 ? 1 : 0; if (t === p.tier) return; p.tier = t; const ch = p.g.children, oc = p.obj.children;
+ p.obj.visible = t < 2; if (ch[1]) ch[1].visible = t < 2; if (ch[2]) ch[2].visible = t < 1; if (ch[3]) ch[3].visible = t < 1; if (oc[1]) oc[1].visible = t < 1; if (oc[2]) oc[2].visible = t < 1 }
 function puAnim(dt) { scanTex.offset.y -= dt * .35; for (const p of PU) { if (p.t > 0) { if (p.pop > 0) { p.pop -= dt; p.g.visible = true; p.obj.scale.setScalar(M.max(.01, p.pop * 3)); p.halo.material.opacity = p.pop * 2 } else p.g.visible = false; continue }
-  p.g.visible = true; const s = p.grow !== undefined ? (p.grow = M.min(1, p.grow + dt * 2.5)) : 1; if (!p.mag) p.obj.scale.setScalar(M.max(.01, s) * 1.5);
+  p.g.visible = true; puTier(p); const s = p.grow !== undefined ? (p.grow = M.min(1, p.grow + dt * 2.5)) : 1; if (!p.mag) p.obj.scale.setScalar(M.max(.01, s) * 1.5);
   if (camDist2(p.x, p.z) < 55 * 55 && (p.lt = (p.lt || rnd(.3)) - dt) <= 0) { p.lt = .3; lightAt(p.mag ? p.mx : p.x, 2.2, p.mag ? p.mz : p.z, PUK[p.k][0], 26 + 10 * M.sin(G.t * 6 + p.x), .34, 'pu' + PU.indexOf(p)) } p.obj.position.y = 2.25 + M.sin(G.t * 2.6 + p.x) * .28; if (!p.mag) { const cd = M.hypot(cam.x - p.x, cam.z - p.z); if (cd < 7) p.obj.scale.multiplyScalar(M.max(.04, (cd - 1.5) / 5.5)) } p.obj.rotation.y += dt * (p.k === 'cash' ? 3.8 : 1.8); if (p.obj.userData.hx) p.obj.userData.hx.rotation.z -= dt * 3.4;
   p.beam.material.opacity = .32 + .14 * M.sin(G.t * 4 + p.z); p.halo.material.opacity = .45 + .15 * M.sin(G.t * 5 + p.x) } }
 // SHOCKWAVE: every car has one. A ring of force that throws everything near you away, hurts it, and lifts it off the ground
@@ -357,7 +360,7 @@ function shockwave(c) { if (!c.alive || (c.aoeCD || 0) > 0 || G.state !== 'run')
  lightAt(x, y + 2, z, 0x7fe8ff, 140, .3); shake(c.me ? .9 : .4); if (G.hitStop !== undefined) G.hitStop = M.max(G.hitStop || 0, .08); fx('pound', dv(x, z)); setTimeout(() => fx('boom3', .6 * dv(x, z)), 40);
  if (c.me) { popTxt(c, 'SHOCKWAVE', '#7fe8ff'); if (G.mode === 'city') cityCombo(60, '') } return true }
 function puWant(c, k) { return k === 'fix' ? c.hp < c.hpMax * .98 : k === 'sp' ? c.spCD > 0 : true }
-function puHome(p) { p.mag = 0; p.g.position.set(p.x, hgt(p.x, p.z), p.z); p.obj.scale.setScalar(1.5); for (const ch of p.g.children) ch.visible = true }
+function puHome(p) { p.mag = 0; p.tier = -1; p.g.position.set(p.x, hgt(p.x, p.z), p.z); p.obj.scale.setScalar(1.5); for (const ch of p.g.children) ch.visible = true }
 function puStep(dt) {
  for (const p of PU) { if (p.t > 0) { p.t -= dt; if (p.t <= 0) { p.grow = 0; ringFx(p.x, hgt(p.x, p.z), p.z, PUK[p.k][0], 3, .5) } continue }
   // pick-ups home in on the player once you are close, like XP orbs

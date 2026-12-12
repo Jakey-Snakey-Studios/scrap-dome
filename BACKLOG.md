@@ -10,6 +10,8 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## iPad Mini 6 Budget (Jacob, Dec 11: "these games all need to run on the ipad flawlessly", iPad mini 6)
 - [ ] Throttled test profile on the laptop: 1133x744 landscape at 2x, CPU slowed 4x, muted; read JSS_DIAG() (textures, geometries, draw calls) at the title after 10 minutes and after 3 city visits. Geometry and texture counts must stay flat.
+- [x] Draw calls (Jacob, Dec 12 performance pass, XCOM tricks): far rivals as merged stand-ins, arenas baked per material, flashes only while lit, pickup distance tiers, barricades instanced with pre-broken rubble — 0.12.13 (match ~110-155, city ~130, title ~200 on the iPad mini profile)
+- [ ] Title screen still about 200 draw calls (budget 150): the menu backdrop match keeps one near rival at full detail
 - [ ] Budget: graphics memory under 250 MB (shown on the Frame Counter since 0.12.2), model textures 256 px (512 px for your own car), at most ~150 draw calls and 300k triangles on the title. Estimate for 0.12.2 at the title: about 150 MB (screen 76, arena 20, cars 8, effects 15, skies 10, shapes 10-30).
 - [x] If the iPad mini still runs short: turn off antialiasing on tablets (saves about 50 MB at the screen) and check the look — 0.12.6 (look not yet checked on the device)
 - [x] Laptop graphics check (Dec 11): Settings tabs and scrollbar, Touch Controls default, Frame Counter order, camera help, Trophies badge wording, Story intro, button labels, kill feed, first-minute stutter — 0.12.6

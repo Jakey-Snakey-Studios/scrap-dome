@@ -201,6 +201,7 @@ function buildArena(A) {
   const g = new THREE.Group(); g.add(m); g.position.set(x, y, z); g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true } }); ARG.add(g); STAT.push({x, z, r, h: 6}) }
  // sky glow for night and lava arenas
  if (A.night) { const amb = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: A.wall, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, fog: false})); amb.scale.set(400, 120, 1); amb.position.set(0, 30, 0); ARG.add(amb) }
+ { const n = bakeStatic(ARG); if (DEV) console.log('arena baked: ' + n + ' fewer meshes') }   /* Dec 12: one mesh per material (XCOM trick) */
  drawMiniBase();
 }
 // minimap base drawing (arena outline, lava, obstacles)
