@@ -40,6 +40,8 @@ const TROPH = [
  ['e1', 'Payday', 'Earn $100,000 in total.', () => (S.earned || 0) >= 1e5, 5000, () => fmt(M.min(S.earned || 0, 1e5))],
  ['e2', 'Millionaire', 'Earn $1,000,000 in total.', () => (S.earned || 0) >= 1e6, 50000, () => fmt(M.min(S.earned || 0, 1e6))],
  ['hr', 'Time Well Wasted', 'Play for 10 hours.', () => (S.pt || 0) >= 36000, 10000, () => hm(M.min(S.pt || 0, 36000))]];
+// where each trophy is earned, for its Go button (0.13.18)
+const trGo = id => /^(w\d|d10k|d100k)/.test(id) ? 'brawl' : /^(r5|r20|b\d)$/.test(id) ? 'career' : /^v(5|10)$/.test(id) ? 'survival' : /^(c3|c10|call|v8|ff)$/.test(id) ? 'garage' : 'city';
 const trReady = () => TROPH.filter(t => !(S.troph || []).includes(t[0]) && t[3]()).length;
 let rtab = 'tro';
 function recordsHTML() {
@@ -52,7 +54,7 @@ function trophyHTML() {
  const got = S.troph || [];
  const ord = [...TROPH].sort((a, b) => { const r = t => got.includes(t[0]) ? 2 : t[3]() ? 0 : 1; return r(a) - r(b) });
  const rows = ord.map(t => { const has = got.includes(t[0]), rdy = !has && t[3]();
-  return `<div class="trow${has ? ' got' : rdy ? ' rdy' : ''}"><div class="tic">${has ? '★' : rdy ? '!' : '☆'}</div><div class="ttx"><b>${t[1]}</b><span>${t[2]}</span></div><div class="tpr">${has ? '<span class="mut">Claimed</span>' : rdy ? `<button class="btn" data-tr="${t[0]}">Claim ${fmt(t[4])}</button>` : `<span class="mut">${t[5]()}</span><span class="tcash">${fmt(t[4])}</span>`}</div></div>` }).join('');
+  return `<div class="trow${has ? ' got' : rdy ? ' rdy' : ''}"><div class="tic">${has ? '★' : rdy ? '!' : '☆'}</div><div class="ttx"><b>${t[1]}</b><span>${t[2]}</span></div><div class="tpr">${has ? '<span class="mut">Claimed</span>' : rdy ? `<button class="btn" data-tr="${t[0]}">Claim ${fmt(t[4])}</button>` : `<span class="mut">${t[5]()} · <span class="tcash">${fmt(t[4])}</span></span>${goBtn(trGo(t[0]), 'tgo')}`}</div></div>` }).join('');
  const nr = trReady();
  return `<p class="tsum"><b>${got.length}/${TROPH.length}</b> Claimed${nr ? ` · <b class="trdy">${nr} Ready To Claim</b>` : ''}</p><div class="tlist">${rows}</div>` }
 function trophies() {

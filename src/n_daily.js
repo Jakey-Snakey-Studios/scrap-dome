@@ -11,7 +11,10 @@ function dailyGet() { const k = dayKey(); if (!S.daily || S.daily.d !== k) { let
 function daily(k, amt = 1) { if (!G || G.demo) return; const D = dailyGet(), q = D.g.find(x => x.k === k); if (!q || q.n >= DAILY[k].need) return;
  q.n = M.min(DAILY[k].need, q.n + amt); if (q.n >= DAILY[k].need) { S.money += 750; sfx.cash && sfx.cash(); feed(`<b style="color:#ffd23f">★ Daily done: ${DAILY[k].n} · +$750</b>`);
   if (D.g.every(x => x.n >= DAILY[x.k].need) && !D.bonus) { D.bonus = 1; S.money += 1000; setTimeout(() => say('ALL DAILIES DONE +$1,000', 2, 'good'), 900) } save() } }
-function dailyHtml() { const D = dailyGet(); return `<div class="dly"><h5>Daily Challenges</h5>${D.g.map(q => { const t = DAILY[q.k], dn = q.n >= t.need; return `<div class="${dn ? 'dn' : ''}"><span>${dn ? '✓ ' : ''}${t.n}</span><i>${t.need > 1 ? M.floor(q.n) + '/' + t.need : dn ? 'Done' : ''}</i></div>` }).join('')}<small>$750 each · all three +$1,000 · new ones every day</small></div>` }
+// 0.13.18: each open challenge is a button that goes straight to the mode for it (Jacob, Dec 12: "when I click on a goal on the menu i should have a button that takes me right to the game mode to get it")
+const GOAL_GO = {city: 'Scrap City', brawl: 'Quick Match', career: 'Career', survival: 'Survival', garage: 'Garage'};
+const goBtn = (g, cls) => `<button class="${cls}" data-go="${g}">${GOAL_GO[g]} ›</button>`;
+function dailyHtml() { const D = dailyGet(); return `<div class="dly"><h5>Daily Challenges</h5>${D.g.map(q => { const t = DAILY[q.k], dn = q.n >= t.need, g = q.k === 'win' ? 'brawl' : 'city'; return `<div class="${dn ? 'dn' : 'dgo'}"${dn ? '' : ` data-go="${g}" role="button" tabindex="0"`}><span>${dn ? '✓ ' : ''}${t.n}</span><i>${t.need > 1 ? M.floor(q.n) + '/' + t.need : dn ? 'Done' : ''}</i>${dn ? '' : `<b>${GOAL_GO[g]} ›</b>`}</div>` }).join('')}<small>$750 each · all three +$1,000 · tap one to play it</small></div>` }
 // watch the run for daily progress: wrecks you cause, airtime, top speed
 const DW = {alive: new Set(), air: 0};
 function dailyStep(dt) { if (!G || G.demo || G.state !== 'run') return; const me = G.me; if (!me) return;

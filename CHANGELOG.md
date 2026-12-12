@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.13.18 — 2026-12-12 · Goals Take You There
+- Every open goal now has a button that goes straight to the mode for it (Jacob: "when I click on a goal on the menu i should have a button that takes me right to the game mode to get it").
+  - Daily Challenges on the title menu: tap a challenge to go to Scrap City, or to Quick Match for "Win An Arena Match".
+  - Story: the current goal on the Story page has a Go button (Scrap City, Career or Garage).
+  - Trophies: each unclaimed trophy has a Go button (Scrap City, Quick Match, Career, Survival or Garage).
+
 ## 0.13.17 — 2026-12-12 · Seated Stacks, Boss Colours
 - The chrome caps on the diesel exhaust stacks floated about 8 cm off the pipes (Jacob: "i see a floating accessory on this car"). They now sit on the pipe ends and bend back.
 - Bosses no longer turn red all over (Jacob: "the boss was red for some reason"). Only their real glow strips and lights turn boss red.

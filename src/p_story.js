@@ -21,6 +21,8 @@ const STORY = [
  ['Final Form', 'Fill all four salvage meters on one car. It turns into its Final Form.', () => ffAny(), () => ffAny() ? '1/1' : '0/1', 15000],
  ['Lord Of The Pit', 'Beat The Warlord at the end of Legend Circuit.', () => boss(3), () => boss(3) ? '1/1' : '0/1', 30000],
  ['King Of Scrap City', 'Take all six gang turfs. The whole Dome answers to you now.', () => (S.turf || []).length >= 6, () => n2((S.turf || []).length, 6), 50000]];
+// where each story goal is played, for the current goal's Go button (0.13.18)
+const STORY_GO = ['city', 'city', 'career', 'city', 'career', 'city', 'city', 'city', 'career', 'garage', 'city', 'career', 'city', 'city', 'career', 'city'];
 let storyNew = [];
 function storyCheck() {
  if (!S || /showcase/.test(location.hash)) return 0; S.story = S.story || 0; let got = 0;
@@ -36,7 +38,7 @@ function storyBar() {
 function storyPage() {
  const n = S.story || 0;
  modal(`<h2>Scrap City Story</h2><p class="mut sintro" style="margin:0 0 8px;font-size:14px">The last city on Earth, safe under the Dome. The gangs run the streets, the circuits run the arenas, and Big Lou wants a champion. One goal at a time.</p><div class="tlist">${STORY.map((g, i) => { const has = i < n, cur = i === n;
-  return `<div class="trow${has ? ' got' : cur ? ' rdy' : ''}"${cur ? ' id="stCur"' : ''}><div class="tic">${has ? '★' : cur ? '▶' : '☆'}</div><div class="ttx"><b>${i + 1}. ${g[0]}</b><span>${i <= n ? g[1] : 'Finish the goal before this one to see it.'}</span></div><div class="tpr">${has ? '<span class="mut">Done</span>' : cur ? `<span class="mut">${g[3]()}</span><span class="tcash">${fmt(g[4])}</span>` : `<span class="tcash">${fmt(g[4])}</span>`}</div></div>` }).join('')}</div>`); requestAnimationFrame(() => { const c = $('stCur'); if (c && n > 1) c.scrollIntoView({block: 'center'}) }) }
+  return `<div class="trow${has ? ' got' : cur ? ' rdy' : ''}"${cur ? ' id="stCur"' : ''}><div class="tic">${has ? '★' : cur ? '▶' : '☆'}</div><div class="ttx"><b>${i + 1}. ${g[0]}</b><span>${i <= n ? g[1] : 'Finish the goal before this one to see it.'}</span></div><div class="tpr">${has ? '<span class="mut">Done</span>' : cur ? `<span class="mut">${g[3]()} · <span class="tcash">${fmt(g[4])}</span></span>${goBtn(STORY_GO[i] || 'city', 'tgo')}` : `<span class="tcash">${fmt(g[4])}</span>`}</div></div>` }).join('')}</div>`); requestAnimationFrame(() => { const c = $('stCur'); if (c && n > 1) c.scrollIntoView({block: 'center'}) }) }
 document.addEventListener('click', e => { if (!e.target.closest('#tStory')) return; audio(); sfx.click(); storyNew = []; storyPage() });
 // check the story every couple of seconds while driving around Scrap City, so goals pay out on the spot
 setInterval(() => { try { if (G && G.mode === 'city' && !G.demo && G.state === 'run') storyCheck() } catch (e) {} }, 2000);
