@@ -194,6 +194,7 @@ const CARP = {'Rustbucket': {eng: 'blower', arm: 'scrap'}, 'Gnat': {eng: 'trumpe
   'Jukebox': {eng: 'trumpets', arm: 'skirt', acc: '#5ec9c0'}, 'Rooster': {eng: 'scoop', arm: 'skirt', acc: '#e3261b'}, 'Juggernaut': {acc: '#ffb020'}, 'Deadlift': {acc: '#ffd23f'}, 'Wrecker': {acc: '#ffb020'},
   'Scalpel': {acc: '#ffd23f'}, 'Guillotine': {acc: '#e3261b'}, 'Stopwatch': {acc: '#ffd23f'}, 'Vault': {acc: '#ffd23f'}};
 function profOf(name, meta) { return Object.assign({}, KIND[meta.kind] || KIND.sedan, CARP[name] || {}) }
+const DECHROME = {Levitator: .2}, DCH = new WeakMap();
 function dress(src, o) {
   const g = src.clone(true), lk = o.look, cs = lk.cos || {}, u0 = o.up || {}, vis = o.vis || {};
   const up = {engine: u0.engine ?? u0.e ?? 0, tires: u0.tires ?? u0.t ?? 0, armor: u0.armor ?? u0.a ?? 0, exhaust: u0.exhaust ?? u0.x ?? 0, guns: u0.guns ?? u0.g ?? 0, susp: u0.susp ?? u0.s ?? 0};
@@ -217,8 +218,10 @@ function dress(src, o) {
     if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true; if (m.userData.mn === undefined) { const m0 = Array.isArray(m.material) ? m.material[0] : m.material; m.userData.mn = (m0 && m0.name) || '' }
     const swap = mt => {
       if (!mt) return mt; const n = mt.name;
+      // bodies that came as a full mirror (metal 1 over the whole texture) reflected the garage so clearly they looked see-through (Jacob, Dec 12)
+      if (DECHROME[o.name] !== undefined && mt.metalnessMap && mt.metalness > DECHROME[o.name]) { let d = DCH.get(mt); if (!d) { d = mt.clone(); d.metalness = DECHROME[o.name]; d.roughnessMap = null; d.roughness = .42; d.envMapIntensity = .6; DCH.set(mt, d) } mt = d }
       const nb = n.split('.')[0];
-      if (nb === 'paintT') { const m2 = pm.clone(); m2.map = mt.map || null; if (mt.normalMap) m2.normalMap = mt.normalMap; return m2 }
+      if (nb === 'paintT') { const m2 = pm.clone(); m2.map = DECHROME[o.name] !== undefined ? null : mt.map || null;   /* the Levitator's texture is dark red: times the paint it came out near black under a mirror clear coat, which read as see-through */ if (mt.normalMap) m2.normalMap = mt.normalMap; return m2 }
       if (nb === 'glassX') return glassFor(meta.glass);
       if (nb === 'primer' || nb === 'tape') return pm;   // stock bodies come clean: no white primer patches or tape strips
       if (replace[n]) return replace[n];

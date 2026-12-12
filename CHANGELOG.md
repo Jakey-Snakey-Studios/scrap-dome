@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.13.1 — 2026-12-12 · Solid Levitator
+- The Levitator looked see-through in the garage (Jacob's screenshot). Its body texture is dark red, which multiplied by the paint came out almost black, under a mirror clear coat and a mirror-metal finish, so all you saw was the room reflected. The body now shows its paint colour, and the metal parts have a satin finish instead of a mirror.
+
 ## 0.13.0 — 2026-12-12 · Cockpit View
 - New Cockpit camera (Jakey's request): sit inside your car. It is the sixth Camera choice in Settings and on the camera button, after Hood.
 - Three real cabins shared across the cars: Sedan, Sports and Truck. Each car picks the one that suits it (vans and trucks sit high in the truck cab, the fast cars get the sports cockpit) and it is stretched to fit the car's width and roof.
