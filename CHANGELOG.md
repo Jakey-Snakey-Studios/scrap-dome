@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.14.2 — 2026-12-12 · No Random Loading Screens
+- Random short loading screens during play are gone (Jacob: "something wrong, now there are random short load screens"). The stutter guard from 0.13.19 fired on a few slow frames close together, which also caught single hitches and the browser slowing the game while its window was in the background, then lifted straight away.
+- It now fires only when the game has really bogged down: the last 2 seconds of play averaged under 30 fps, the window is in front, and the match has run at least 5 seconds. A brief hitch or a background pause never shows it. If it does show, it stays at least 1.2 seconds instead of flashing, and it appears at most once a minute and twice a session.
+
 ## 0.14.1 — 2026-12-12 · No More Gaps In Far Cars
 - Far-away cars no longer show see-through gaps along the bottom that vanish when they swap back to the full model (Jacob: "the cars drawn in the distance have gaps and then get fixed when they get redrawn"). The far-away stand-in left out every part made of the car models' "BOTTOM" material, thinking it was the underside, but that material is the visible lower body: sills, lower bumpers and wheel-arch trim. It is now included, and the stand-in is drawn from both sides like the parts it copies. Still one draw per far car.
 
