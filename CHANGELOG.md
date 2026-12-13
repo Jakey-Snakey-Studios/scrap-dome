@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.9 — 2026-12-12 · Wider Cockpit View
+- The cockpit view sees more of the road (Jacob: "the interior view is too far back or the field of view isn't seeing enough and is blocked by the pillars"). Your eye sits 16 cm further forward in the seat, the view is wider (82 degrees at rest, was 74), and the eye is 5 cm lower within the cabin, so the roof lining no longer fills the top third of the screen. The windscreen pillars sit further out to the sides.
+
 ## 0.14.8 — 2026-12-12 · Guns Stay On The Hood In Cockpit View
 - In cockpit view the hood guns no longer float up over the windscreen (Jacob: "took a jump and this happened"). The hover power-up lifts the car's body, with the guns on it, while the wheels fold under, but the cockpit stayed on the car frame below. The cockpit now rides on the body too, so everything rises together.
 
