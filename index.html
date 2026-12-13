@@ -615,7 +615,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.14.7';
+const VERSION = '0.14.8';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1977,7 +1977,8 @@ function ckLoad(k) {
 const KP_LIFT = .08;
 function ckFit(c) {
  const k = ckKind(c); ckLoad(k); const s = KP.src[k]; if (!s) return false;
- if (KP.car !== c || KP.kind !== k) { ckOff(); const r = s.root; c.mesh.add(r); KP.inst = r; KP.car = c; KP.kind = k;
+ if (KP.car !== c || KP.kind !== k) { ckOff(); const r = s.root; ((c.md && c.md.body) || c.mesh).add(r);   /* 0.14.8: on the car's body, which the hover power-up lifts with the guns on it (Jacob, Dec 12: guns floating over the windscreen after a jump) */
+  KP.inst = r; KP.car = c; KP.kind = k;
   const sw = clamp(2 * c.Wd / s.w, .82, 1.22), sh = clamp(c.Hh / (s.eye + s.top), .8, 1.25);
   r.rotation.set(0, M.PI / 2, 0); r.scale.set(sw, sh, sw); r.position.set(-c.L * .04, s.eye * sh + KP_LIFT, -s.dx * sw);
   const col = new THREE.Color(c.col || '#888'); r.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.paint) m.color.copy(col) }) }
@@ -1987,7 +1988,7 @@ function ckFit(c) {
 // only what the cockpit hid comes back: a wheel knocked off meanwhile stays gone
 function ckShell(c, show) { const md = c && c.md; if (!md || !md.body) return; md.body.visible = true; const hid = md.ckHid || (md.ckHid = new Set());
  if (show) { const gone = new Set((md.wheels || []).filter(w => w.gone).map(w => w.piv)); for (const o of hid) if (!gone.has(o)) o.visible = true; hid.clear(); return }
- const keep = new Set((md.guns || []).map(g => g.piv)); if (md.turret) keep.add(md.turret.piv);
+ const keep = new Set((md.guns || []).map(g => g.piv)); if (md.turret) keep.add(md.turret.piv); if (KP.inst) keep.add(KP.inst);
  for (const o of md.body.children) if (!keep.has(o) && o.visible) { o.visible = false; hid.add(o) } }
 /* 0.14.6: a car whose body overlaps the player's cabin (a crash, a car shoved into the door) is hidden while it overlaps, so it never shows
    inside the cockpit through the window openings. Two-rectangle overlap test on the ground plane, plus a height check */

@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.8 — 2026-12-12 · Guns Stay On The Hood In Cockpit View
+- In cockpit view the hood guns no longer float up over the windscreen (Jacob: "took a jump and this happened"). The hover power-up lifts the car's body, with the guns on it, while the wheels fold under, but the cockpit stayed on the car frame below. The cockpit now rides on the body too, so everything rises together.
+
 ## 0.14.7 — 2026-12-12 · Real Gun Sounds
 - Every gun has its own recorded shots (Jacob: "lets look at replacing these fake gun sounds"). Before, every bullet gun played the same short clip at different pitches, and the lasers played a generic zap. Now:
   - Twin Gatling, Turret Gun and Rear Gun: AK5 7.62 mm rifle shots (the turret pitched slightly higher so you can tell them apart)
