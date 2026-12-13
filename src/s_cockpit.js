@@ -24,6 +24,15 @@ function ckLoad(k) {
     if (/^KIT_(Leather|Dash|Headliner|Trim|Screen|T_)/.test(m.name)) { m.envMapIntensity = /Trim/.test(m.name) ? .5 : .18; m.aoMapIntensity = 1; if (!/Trim/.test(m.name)) { m.metalness = 0; m.metalnessMap = null } const scr = /Screen/.test(m.name); if (m.map) { m.emissiveMap = m.map; m.emissive = m.color.clone() } else m.emissive = m.color.clone(); m.color.multiplyScalar(scr ? .6 : .8); m.emissiveIntensity = scr ? .7 : .2; kpDim(m); return m }   /* half self-lit: coloured arena glows (pickups, neon) can only nudge the cabin, not flood it */
     m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.7); if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff) } else m.emissive = m.color.clone(); m.emissiveIntensity = .25; kpDim(m); return m });   /* unbaked shell parts (truck cab): mostly self-lit, so arena glows don't tint them */
    if (o.material.length === 1) o.material = o.material[0] });
+  /* 0.14.4 (Jacob, Dec 12: "the interiors have no floors I can see the road", "the sides of the car are missing in interiors too"): the cabin kits
+     only model the driver's side, the dash and the seats, so a dark inner tub now sits just behind them: floor, both door panels up to
+     the window line, the back wall and the footwell under the dash. The road never shows through the cabin */
+  { r.updateMatrixWorld(true); const bb = new THREE.Box3(); r.traverse(o => { if (o.isMesh && !/_Shell$/.test(o.name)) bb.expandByObject(o) });
+   const tm = new THREE.MeshStandardMaterial({color: 0x18191c, roughness: .95, metalness: 0, side: THREE.DoubleSide, name: 'KP_Tub'}); kpDim(tm);
+   const y0 = bb.min.y - .015, belt = -.42, hb = belt - y0, x0 = bb.min.x - .02, x1 = bb.max.x + .02, z0 = bb.min.z - .02, z1 = bb.max.z - .04, xm = (x0 + x1) / 2, zm = (z0 + z1) / 2;
+   const pl = (w, h, x, y, z, rx, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), tm); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.frustumCulled = false; m.renderOrder = 1; m.name = 'KP_Tub'; r.add(m) };
+   pl(x1 - x0, z1 - z0, xm, y0, zm, -M.PI / 2, 0); pl(z1 - z0, hb, x0, y0 + hb / 2, zm, 0, M.PI / 2); pl(z1 - z0, hb, x1, y0 + hb / 2, zm, 0, M.PI / 2);
+   pl(x1 - x0, hb, xm, y0 + hb / 2, z0, 0, 0); pl(x1 - x0, -.3 - y0, xm, (y0 - .3) / 2, z1, 0, 0) }
   const cab = r.getObjectByName(P + '_Cabin'), wh = r.getObjectByName(P + '_Wheel'), b = new THREE.Box3().setFromObject(r);
   KP.src[k] = {root: r, wheel: wh, q0: wh ? wh.quaternion.clone() : null, axis: wh ? new THREE.Vector3(...(wh.userData.spinAxis || [0, 0, -1])).normalize() : null,
    eye: cab.userData.eyeHeight || 1.2, w: (cab.userData.cabinWidth || 2) * .88, dx: cab.userData.driverX || .4, top: b.max.y };

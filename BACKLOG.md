@@ -6,8 +6,11 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Next Up (Jacob, Dec 12, 2026)
-- [ ] P2 Cockpit view: first switch freezes the game (cockpit model loads, textures and shaders built mid-match); move it behind the match load
-- [ ] P2 Cockpit interiors have no floor: the road shows through ("the interiors have no floors I can see the road")
+- [ ] P2 Cockpit: other cars clip into the cabin when they touch you ("the cars clip into the interior")
+- [ ] P2 Cockpit: the gauge cluster looks wrong (Jacob circled it: "no good"); find out what he wants changed
+- [x] (0.14.4) Springs replaced: Shockwave default, rivals use every blast type
+- [x] (0.14.4) P2 Cockpit view: first switch freezes the game (cockpit model loads, textures and shaders built mid-match); move it behind the match load
+- [x] (0.14.4: inner tub) P2 Cockpit interiors have no floor: the road shows through ("the interiors have no floors I can see the road")
 - [x] (0.13.19: 60 fps lock, stall guard with Loading screen, lighter prop and ramp physics; still wants a real iPad check) P2 Hold 60 fps at all times; any time it can't (loading, building cars, a big hitch), show a loading screen instead of stuttering ("ensure that this game is locked to 60 fps at all times, and that any time it can't be there there's a loading screen")
 - [x] (0.14.1: the stand-in skipped the visible lower body) P2 Faraway cars show gaps, then fix themselves when redrawn ("the cars drawn in the distance have gaps and then get fixed when they get redrawn"): likely the stand-in leaving out parts it skips (badges, plates, underbody) or a stale dent copy
 - [x] P2 Destructible environment: Jacob says it was built at some point but never shipped. Found: it was Wreck Rally's 2D Smash Zones (0.9.3/0.9.4); rebuilt in 3D as Scrap City Smash Zones in 0.14.0 (needs an iPad feel check)

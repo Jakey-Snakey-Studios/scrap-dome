@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.14.4 — 2026-12-12 · Solid Cockpits And Bigger Blasts
+- Cockpit view has a floor and sides (Jacob: "the interiors have no floors I can see the road", "the sides of the car are missing in interiors too"). The cabin models only covered the driver's side, the dash and the seats, so a dark inner tub now sits behind them: floor, both door panels up to the window line, the back wall and the footwell under the dash.
+- Switching to cockpit view no longer freezes the game (Jacob: "a loading screen showed up when I changed view to cockpit"). The cockpit is now downloaded, fitted and readied behind the opening loading screen. The first switch went from a 0.44 s freeze to a normal frame (simulated iPad).
+- The opening warm-up now builds shaders for the buffer the game really draws into. Before, they were built for the screen and did not match, so every material built a second shader in play: a source of hitches early in a match. About 40 fewer shaders built at load.
+- The springs are gone (Jacob: "we should get rid of the springs and go with epic aoe attacks"). The default blast is now a plain Shockwave with a bigger burst: explosion flash, starburst and a second rolling ring. EMP, Gravity Well, Flame Nova and Frost Nova got the same bigger burst. Rivals now use all five blast types instead of only springs. A saved Springs choice becomes Shockwave.
+
 ## 0.14.3 — 2026-12-12 · Loading Screens Only When Loading
 - No more loading screens during gameplay (Jacob: "a loading screen showed up when I changed view to cockpit", "more loading screens during gameplay"). The mid-game stutter guard from 0.13.19 is removed. Loading screens only cover starting a match or entering Scrap City, as before. Slow stretches during play are handled quietly by the automatic resolution step-down, and the 60 fps lock stays.
 
