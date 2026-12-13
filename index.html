@@ -615,7 +615,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.14.13';
+const VERSION = '0.14.14';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1944,10 +1944,11 @@ function ckLoad(k) {
    o.material = [].concat(o.material).map(m => {
     // the cabin's light and shadow are baked in Blender (sky through the glass, shade under the roof): draw it exactly as baked
     if (/^KIT_Baked/.test(m.name)) { const b = new THREE.MeshBasicMaterial({map: m.map, name: m.name}); if (b.map) b.map.colorSpace = THREE.SRGBColorSpace; return b }
+    if (m.name === 'black-metal.002') { m.visible = false; return m }   /* 0.14.12: the sports cabin's roof part covers only the passenger side and hung over the top right of the view like a broken panel; the cabin is open-top like the driver's side */
     if (/^(KIT_Paint|car-body)/.test(m.name)) { m.userData.paint = 1; m.envMapIntensity = .6; kpDim(m); return m }
     // real materials from Blender (leather, dash, headliner, trim) with baked contact shadows (aoMap): lit like the rest of the scene,
     // reflections kept low so arena glows don't paint the cabin, and a little self-light so it reads under the roof
-    if (/^KIT_(Leather|Dash|Headliner|Trim|Screen|T_)/.test(m.name)) { m.envMapIntensity = /Trim/.test(m.name) ? .5 : .18; m.aoMapIntensity = 1; if (!/Trim/.test(m.name)) { m.metalness = 0; m.metalnessMap = null } const scr = /Screen/.test(m.name); if (m.map) { m.emissiveMap = m.map; m.emissive = m.color.clone() } else m.emissive = m.color.clone(); m.color.multiplyScalar(scr ? .6 : .8); m.emissiveIntensity = scr ? .7 : .2; kpDim(m); return m }   /* half self-lit: coloured arena glows (pickups, neon) can only nudge the cabin, not flood it */
+    if (/^KIT_(Leather|Dash|Headliner|Trim|Screen|T_)/.test(m.name)) { const wl = /staring/.test(m.name);   /* 0.14.12: the truck wheel's white button print glowed through the bloom */ m.envMapIntensity = /Trim/.test(m.name) ? .5 : .18; m.aoMapIntensity = 1; if (!/Trim/.test(m.name)) { m.metalness = 0; m.metalnessMap = null } const scr = /Screen/.test(m.name); if (m.map) { m.emissiveMap = m.map; m.emissive = m.color.clone() } else m.emissive = m.color.clone(); m.color.multiplyScalar(scr ? .6 : .8); m.emissiveIntensity = scr ? .7 : wl ? .04 : .2; kpDim(m); return m }   /* half self-lit: coloured arena glows (pickups, neon) can only nudge the cabin, not flood it */
     m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0; m.color.multiplyScalar(.7); if (m.map) { m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff) } else m.emissive = m.color.clone(); m.emissiveIntensity = .25; kpDim(m); return m });   /* unbaked shell parts (truck cab): mostly self-lit, so arena glows don't tint them */
    if (o.material.length === 1) o.material = o.material[0] });
   /* 0.14.4 (Jacob, Dec 12: "the interiors have no floors I can see the road", "the sides of the car are missing in interiors too"): the cabin kits
@@ -1979,6 +1980,10 @@ const KP_LIFT = .08;
    16 cm further forward in the seat, 5 cm lower within the cabin, and the view is wider (82 degrees at rest, was 74): the windscreen pillars sit
    further out to the sides and the roof lining no longer fills the top third of the screen */
 const KP_FWD = .16, KP_EYE = -.05;
+/* 0.14.12: the seat moves forward by cockpit. The sports and truck wheels sit nearer the driver than the sedan's, so the sedan's 16 cm
+   put them in your face (the wheel filled the bottom third of the screen) */
+const _kpRay = new THREE.Raycaster(), _ckDn = new THREE.Vector3(0, -1, 0);
+const KP_FWDK = {sedan: .16, sports: .02, truck: 0};
 function ckFit(c) {
  const k = ckKind(c); ckLoad(k); const s = KP.src[k]; if (!s) return false;
  if (KP.car !== c || KP.kind !== k) { ckOff(); const r = s.root; ((c.md && c.md.body) || c.mesh).add(r);   /* 0.14.8: on the car's body, which the hover power-up lifts with the guns on it (Jacob, Dec 12: guns floating over the windscreen after a jump) */
@@ -1990,7 +1995,23 @@ function ckFit(c) {
 // 0.13.13: the cockpit hides the car's own shell and wheels but keeps its weapons, so the hood guns and the roof turret's barrels
 // show out of the windscreen (Jacob, Dec 12: "can we add the guns to the hoods while in interior view")
 // only what the cockpit hid comes back: a wheel knocked off meanwhile stays gone
-function ckShell(c, show) { const md = c && c.md; if (!md || !md.body) return; md.body.visible = true; const hid = md.ckHid || (md.ckHid = new Set());
+/* 0.14.12: the hood guns and the roof turret are drawn after the cockpit (they were drawn with the world, then the cockpit painted over them,
+   so in the sports and truck cabins, whose dash rises above the hood, the guns vanished). They still hide behind the dash where it really is in front */
+function kpGunsTop(md, on) { const keep = [].concat((md.guns || []).map(g => g.piv), md.turret ? [md.turret.piv] : []);
+ /* the sports and truck cabins model a taller hood than the car body, so the guns sat inside it: each gun is lifted onto the cabin's hood
+    (one ray down at the mount, ignoring the roof), and put back when the cockpit goes */
+ for (const g of (md.guns || [])) { const p = g.piv;
+  if (on && p.userData.kpY === undefined && KP.inst && p.parent) { p.userData.kpY = p.position.y; p.userData.kpX = p.position.x; KP.inst.updateMatrixWorld(true); p.parent.updateMatrixWorld(true);
+   p.getWorldPosition(_ckV2); const y0 = _ckV2.y, sy = p.parent.getWorldScale(_ckV2).y || 1;
+   /* the truck cabin's hood stops short of the gun mounts: step back along the car until the ray finds the hood, and sit the gun there */
+   for (const dx of [0, -.2, -.4, -.6]) { _ckV2.set(p.position.x + dx, p.position.y, p.position.z); p.parent.localToWorld(_ckV2);
+    _kpRay.set(_ckV2.set(_ckV2.x, y0 + 1, _ckV2.z), _ckDn); const h = _kpRay.intersectObject(KP.inst, true).find(i => !/^KP_/.test(i.object.name) && i.point.y < y0 + .8);
+    if (!h) continue; const d = h.point.y - y0; if (d > .02 && d < .8) { p.position.y += d / sy; p.position.x += dx } break } }
+  else if (!on && p.userData.kpY !== undefined) { p.position.y = p.userData.kpY; p.position.x = p.userData.kpX; p.userData.kpY = undefined } }
+ for (const p of keep) p.traverse(o => { if (!o.isMesh) return;
+  if (on && !o.userData.kpM) { o.userData.kpM = o.material; o.userData.kpR = o.renderOrder; o.material = [].concat(o.material).map(m => { const n = m.clone(); n.transparent = true; return n }); if (o.material.length === 1) o.material = o.material[0]; o.renderOrder = 55 }
+  else if (!on && o.userData.kpM) { for (const m of [].concat(o.material)) m.dispose(); o.material = o.userData.kpM; o.renderOrder = o.userData.kpR || 0; o.userData.kpM = null } }) }
+function ckShell(c, show) { const md = c && c.md; if (!md || !md.body) return; md.body.visible = true; const hid = md.ckHid || (md.ckHid = new Set()); kpGunsTop(md, !show);
  if (show) { const gone = new Set((md.wheels || []).filter(w => w.gone).map(w => w.piv)); for (const o of hid) if (!gone.has(o)) o.visible = true; hid.clear(); return }
  const keep = new Set((md.guns || []).map(g => g.piv)); if (md.turret) keep.add(md.turret.piv); if (KP.inst) keep.add(KP.inst);
  for (const o of md.body.children) if (!keep.has(o) && o.visible) { o.visible = false; hid.add(o) } }
@@ -2012,7 +2033,7 @@ const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new 
 function ckCam(c, dt) {
  const s = KP.src[KP.kind];
  if (s.wheel) { _ckQ.setFromAxisAngle(s.axis, (c.steer || 0) * 2.1); s.wheel.quaternion.copy(s.q0).premultiply(_ckQ) }
- c.mesh.updateMatrixWorld(true); KP.inst.localToWorld(_ckV.set(0, KP_EYE, KP_FWD)); c.mesh.getWorldQuaternion(_ckQ);
+ c.mesh.updateMatrixWorld(true); KP.inst.localToWorld(_ckV.set(0, KP_EYE, KP_FWDK[KP.kind] ?? KP_FWD)); c.mesh.getWorldQuaternion(_ckQ);
  /* 0.14.10 (Jacob, Dec 12: "the in car view still feels weird"): head levelling. A driver's head stays nearer level than the car under it, so
     the view takes out 40% of the car's roll and pitch (bumps, body roll, landings). Off when the car is past 60 degrees, so a roll-over still rolls */
  { _ckF.set(1, 0, 0).applyQuaternion(_ckQ); _ckU.set(0, 1, 0).applyQuaternion(_ckQ);
