@@ -617,7 +617,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.20';
+const VERSION = '0.14.21';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1210,7 +1210,7 @@ function buildArena(A) {
  gg.setAttribute('color', new THREE.BufferAttribute(col, 3)); gg.computeVertexNormals();
  const gm = A.grid ? new THREE.MeshStandardMaterial({map: gridTex(), emissive: '#ffffff', emissiveMap: null, color: '#ffffff', roughness: .35, metalness: .3, vertexColors: true})
   : new THREE.MeshStandardMaterial({map: tex(A.tex, A.rep), color: A.tint, roughness: A.ice ? .18 : .95, metalness: A.ice ? .15 : 0, vertexColors: true});
- if (A.grid) { gm.emissiveMap = gm.map; gm.emissiveIntensity = .55 }
+ if (A.grid) { gm.emissiveMap = gm.map; gm.emissiveIntensity = .55; gm.envMap = SC.environment || null; gm.envMapIntensity = .15 }   /* 0.14.21: its own dim copy of the room reflections. At the scene's .6 the black grid floor lit up mid-grey */
  const gmesh = new THREE.Mesh(gg, gm); gmesh.receiveShadow = true; ARG.add(gmesh);
  if (A.lines) { const lm = new THREE.Mesh(new THREE.PlaneGeometry(A.hx * 2, A.hz * 2).rotateX(-M.PI / 2), new THREE.MeshStandardMaterial({map: lineTex(A), transparent: true, roughness: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2})); lm.position.y = .02; lm.receiveShadow = true; ARG.add(lm) }
  if (A.ice) { const im = new THREE.Mesh(new THREE.CircleGeometry(A.R - A.bank, 64).rotateX(-M.PI / 2), new THREE.MeshPhysicalMaterial({color: '#bfe2ff', roughness: .05, metalness: .1, transparent: true, opacity: .35, clearcoat: 1})); im.position.y = .03; im.receiveShadow = true; ARG.add(im) }
@@ -2426,7 +2426,7 @@ function puMake(k, x, z) {
   const rim = new THREE.Mesh(new THREE.TorusGeometry(1.3, .06, 8, 40).rotateX(M.PI / 2), em(col, 2.4)); rim.position.y = .17; g.add(rim);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32).rotateX(-M.PI / 2), new THREE.MeshBasicMaterial({map: glowTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false})); disc.position.y = .18; g.add(disc);
   const col2 = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.1, 7, 20, 1, true), new THREE.MeshBasicMaterial({map: beamTex, color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false})); col2.position.y = 3.6; g.add(col2);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55, toneMapped: false})); halo.scale.set(5.2, 5.2, 1); halo.position.y = 1.9; g.add(halo);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .36, toneMapped: false})); halo.scale.set(3.8, 3.8, 1); halo.position.y = 1.9; g.add(halo);   /* 0.14.21: was 5.2 m at .55: under the glow it blew out to a white blob over the car each time you drove through one */
   g.position.set(x, hgt(x, z), z); SC.add(g); PU.push({k, x, z, g, obj, beam: col2, halo, t: 0}) }
 // pickups far from the camera draw only their beam and glow (2 draws), mid-range adds the hologram and pad, up close everything (Dec 12)
 function puTier(p) { const d2 = camDist2(p.mag ? p.mx : p.x, p.mag ? p.mz : p.z), t = p.mag ? 0 : d2 > 3025 ? 2 : d2 > 784 ? 1 : 0; if (t === p.tier) return; p.tier = t; const ch = p.g.children, oc = p.obj.children;
@@ -3434,6 +3434,13 @@ const HZRUB = (() => { const parts = [[-.65, .2, .1, .9, .4, .8, .3], [.45, .16,
 function hzWallBreak(h, c) { if (!HZ.wim) return; const [blk, str, rub] = HZ.wim, o = new THREE.Object3D(), y = hgt(h.x, h.z); o.scale.set(0, 0, 0); o.updateMatrix(); blk.setMatrixAt(h.ix, o.matrix); str.setMatrixAt(h.ix, o.matrix);
  o.scale.set(1, 1, 1); o.position.set(h.x + c.vx * .03, y, h.z + c.vz * .03); o.rotation.set(0, -h.a + rnd(-.4, .4), 0); o.updateMatrix(); rub.setMatrixAt(h.ix, o.matrix); for (const m of HZ.wim) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere() }
  debris(c, h.x, .8, h.z, 6, '#b9b4aa', .28) }
+/* 0.14.21: mud pits get a ragged soft edge and a wet sheen, and match their arena (they were one hard-edged brown disc everywhere, which read
+   as a stain on the Neon Dome grid and the Night Lot tarmac). The slowing is unchanged */
+let MUDA = null; const MUDM = {}, MUDC = {junk: ['#2e1d10', .45, .6], lot: ['#050607', .1, .9], lava: ['#100806', .4, .4], neon: ['#12041c', .5, .2, '#ff2fd0']};
+function mudMat() { const id = AR.id in MUDC ? AR.id : 'junk'; if (MUDM[id]) return MUDM[id];
+ if (!MUDA) MUDA = cvTex(128, 128, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.2)';   /* soft edge: the ragged shape drawn 8 times from a little bigger to a little smaller (no canvas blur: old Safari has none) */
+  for (let s = 0; s < 8; s++) { const k = 1.12 - s * .04; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * M.PI * 2, rr = w * k * (.36 + .03 * M.sin(a * 2 + 1) + .022 * M.sin(a * 5 + 2) + .012 * M.sin(a * 11)); g.lineTo(w / 2 + M.cos(a) * rr, h / 2 + M.sin(a) * rr) } g.fill() } });
+ const [col, rough, env, glow] = MUDC[id]; return MUDM[id] = new THREE.MeshStandardMaterial({color: col, roughness: rough, metalness: 0, transparent: true, opacity: 1, alphaMap: MUDA, depthWrite: false, envMap: SC.environment || null, envMapIntensity: env, emissive: glow || '#000', emissiveIntensity: glow ? .13 : 0}) }   /* own envMap so the sheen strength applies; Neon Dome: a faint magenta ooze, readable on the black grid */
 function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
  const tier = (G && G.tier) || 0, nJ = 2 + (tier >= 1 ? 1 : 0), nS = 1 + (tier >= 2 ? 1 : 0), nM = AR.ice ? 0 : 2;
  for (let i = 0; i < nJ; i++) { const s = hzSpot(.2, .62); if (!s) continue; const g = new THREE.Group(), base = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, .14, 24), hzM.grate); base.position.y = .07; g.add(base);
@@ -3455,7 +3462,7 @@ function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
   for (const im of [blk, str, rub]) { im.castShadow = true; im.receiveShadow = true; ARG.add(im) }
   walls.forEach((h, i) => { const y = hgt(h.x, h.z); o.rotation.set(0, -h.a, 0); o.scale.set(1, 1, 1); o.position.set(h.x, y + .55, h.z); o.updateMatrix(); blk.setMatrixAt(i, o.matrix); o.position.y = y + .8; o.updateMatrix(); str.setMatrixAt(i, o.matrix); o.scale.set(0, 0, 0); o.updateMatrix(); rub.setMatrixAt(i, o.matrix) });
   HZ.wim = [blk, str, rub] }
- for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r, 28).rotateX(-M.PI / 2), hzM.mud); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
+ for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r * 1.3, 28).rotateX(-M.PI / 2), mudMat()); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
 
 function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
  for (const h of HZ.list) {

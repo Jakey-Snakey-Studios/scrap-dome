@@ -27,6 +27,13 @@ const HZRUB = (() => { const parts = [[-.65, .2, .1, .9, .4, .8, .3], [.45, .16,
 function hzWallBreak(h, c) { if (!HZ.wim) return; const [blk, str, rub] = HZ.wim, o = new THREE.Object3D(), y = hgt(h.x, h.z); o.scale.set(0, 0, 0); o.updateMatrix(); blk.setMatrixAt(h.ix, o.matrix); str.setMatrixAt(h.ix, o.matrix);
  o.scale.set(1, 1, 1); o.position.set(h.x + c.vx * .03, y, h.z + c.vz * .03); o.rotation.set(0, -h.a + rnd(-.4, .4), 0); o.updateMatrix(); rub.setMatrixAt(h.ix, o.matrix); for (const m of HZ.wim) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere() }
  debris(c, h.x, .8, h.z, 6, '#b9b4aa', .28) }
+/* 0.14.21: mud pits get a ragged soft edge and a wet sheen, and match their arena (they were one hard-edged brown disc everywhere, which read
+   as a stain on the Neon Dome grid and the Night Lot tarmac). The slowing is unchanged */
+let MUDA = null; const MUDM = {}, MUDC = {junk: ['#2e1d10', .45, .6], lot: ['#050607', .1, .9], lava: ['#100806', .4, .4], neon: ['#12041c', .5, .2, '#ff2fd0']};
+function mudMat() { const id = AR.id in MUDC ? AR.id : 'junk'; if (MUDM[id]) return MUDM[id];
+ if (!MUDA) MUDA = cvTex(128, 128, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.2)';   /* soft edge: the ragged shape drawn 8 times from a little bigger to a little smaller (no canvas blur: old Safari has none) */
+  for (let s = 0; s < 8; s++) { const k = 1.12 - s * .04; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * M.PI * 2, rr = w * k * (.36 + .03 * M.sin(a * 2 + 1) + .022 * M.sin(a * 5 + 2) + .012 * M.sin(a * 11)); g.lineTo(w / 2 + M.cos(a) * rr, h / 2 + M.sin(a) * rr) } g.fill() } });
+ const [col, rough, env, glow] = MUDC[id]; return MUDM[id] = new THREE.MeshStandardMaterial({color: col, roughness: rough, metalness: 0, transparent: true, opacity: 1, alphaMap: MUDA, depthWrite: false, envMap: SC.environment || null, envMapIntensity: env, emissive: glow || '#000', emissiveIntensity: glow ? .13 : 0}) }   /* own envMap so the sheen strength applies; Neon Dome: a faint magenta ooze, readable on the black grid */
 function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
  const tier = (G && G.tier) || 0, nJ = 2 + (tier >= 1 ? 1 : 0), nS = 1 + (tier >= 2 ? 1 : 0), nM = AR.ice ? 0 : 2;
  for (let i = 0; i < nJ; i++) { const s = hzSpot(.2, .62); if (!s) continue; const g = new THREE.Group(), base = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, .14, 24), hzM.grate); base.position.y = .07; g.add(base);
@@ -48,7 +55,7 @@ function hazBuild() { hzClear(); if (!ARG || AR.shape === 'city') return;
   for (const im of [blk, str, rub]) { im.castShadow = true; im.receiveShadow = true; ARG.add(im) }
   walls.forEach((h, i) => { const y = hgt(h.x, h.z); o.rotation.set(0, -h.a, 0); o.scale.set(1, 1, 1); o.position.set(h.x, y + .55, h.z); o.updateMatrix(); blk.setMatrixAt(i, o.matrix); o.position.y = y + .8; o.updateMatrix(); str.setMatrixAt(i, o.matrix); o.scale.set(0, 0, 0); o.updateMatrix(); rub.setMatrixAt(i, o.matrix) });
   HZ.wim = [blk, str, rub] }
- for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r, 28).rotateX(-M.PI / 2), hzM.mud); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
+ for (let i = 0; i < nM; i++) { const s = hzSpot(.15, .6); if (!s) continue; const r = rnd(5, 7), m = new THREE.Mesh(new THREE.CircleGeometry(r * 1.3, 28).rotateX(-M.PI / 2), mudMat()); m.position.set(s.x, hgt(s.x, s.z) + .04, s.z); m.receiveShadow = true; m.renderOrder = -1; ARG.add(m); HZ.list.push({k: 'mud', x: s.x, z: s.z, r, g: m}) } }
 
 function hazStep(dt) { if (!HZ.list.length || !G || G.state !== 'run') return;
  for (const h of HZ.list) {

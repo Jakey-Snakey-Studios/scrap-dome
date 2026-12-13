@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.14.21 — 2026-12-12 · Graphics Pass: Floors, Mud And Glow
+- Neon Dome floor is black glass again: it was lit mid-grey by the indoor-room reflections every arena uses. It now gets its own dim copy, so the cyan grid pops.
+- Mud pits look like mud, not flat brown discs: ragged soft edges, a wet sheen and a look that suits each arena. Brown mud in Junk Bowl, an oily puddle in Night Lot, dark ash mud in Fire Pit, a faint magenta ooze on the Neon Dome grid. They slow you exactly as before.
+- Power-up halos are smaller and softer (3.8 m at 36%, was 5.2 m at 55%). Driving through one no longer turns your car into a white blob, and they no longer drown out the arena in every shot.
+- Scrap City checked at street level: no changes needed.
+
 ## 0.14.20 — 2026-12-12 · Big Lou, Re-Recorded
 - Big Lou has a new, more expressive voice: re-recorded with Chatterbox, matched to his original voice and through a punchier arena PA with a little stadium echo.
 - 105 lines, up from 76: more variety on every call (5 takedown lines, 5 eulogies when a car dies, 4 ways to start a round), all rewritten punchier.

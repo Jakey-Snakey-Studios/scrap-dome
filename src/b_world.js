@@ -149,7 +149,7 @@ function buildArena(A) {
  gg.setAttribute('color', new THREE.BufferAttribute(col, 3)); gg.computeVertexNormals();
  const gm = A.grid ? new THREE.MeshStandardMaterial({map: gridTex(), emissive: '#ffffff', emissiveMap: null, color: '#ffffff', roughness: .35, metalness: .3, vertexColors: true})
   : new THREE.MeshStandardMaterial({map: tex(A.tex, A.rep), color: A.tint, roughness: A.ice ? .18 : .95, metalness: A.ice ? .15 : 0, vertexColors: true});
- if (A.grid) { gm.emissiveMap = gm.map; gm.emissiveIntensity = .55 }
+ if (A.grid) { gm.emissiveMap = gm.map; gm.emissiveIntensity = .55; gm.envMap = SC.environment || null; gm.envMapIntensity = .15 }   /* 0.14.21: its own dim copy of the room reflections. At the scene's .6 the black grid floor lit up mid-grey */
  const gmesh = new THREE.Mesh(gg, gm); gmesh.receiveShadow = true; ARG.add(gmesh);
  if (A.lines) { const lm = new THREE.Mesh(new THREE.PlaneGeometry(A.hx * 2, A.hz * 2).rotateX(-M.PI / 2), new THREE.MeshStandardMaterial({map: lineTex(A), transparent: true, roughness: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2})); lm.position.y = .02; lm.receiveShadow = true; ARG.add(lm) }
  if (A.ice) { const im = new THREE.Mesh(new THREE.CircleGeometry(A.R - A.bank, 64).rotateX(-M.PI / 2), new THREE.MeshPhysicalMaterial({color: '#bfe2ff', roughness: .05, metalness: .1, transparent: true, opacity: .35, clearcoat: 1})); im.position.y = .03; im.receiveShadow = true; ARG.add(im) }
