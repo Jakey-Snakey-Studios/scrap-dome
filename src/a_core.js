@@ -20,7 +20,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.14.6';
+const VERSION = '0.14.7';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -287,8 +287,19 @@ function loadSnd() {
  // the Scrap Dome sound set: one file, every gun, hit, crash and special in it
  engLoad();
  fetch('sfx2.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { FXB = x; window.JSS_NOTE && JSS_NOTE('Sounds Ready') }, () => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Decode'))).catch(() => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Load'));
+ fetch('assets/guns.mp3?v=1').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { GUNB = x }, () => {})).catch(() => {});
  fetch('assets/vox.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { voxB = x; window.JSS_NOTE && JSS_NOTE('Voice Ready') }, () => window.JSS_NOTE && JSS_NOTE('Voice Failed'))).catch(() => window.JSS_NOTE && JSS_NOTE('Voice Failed To Load'));
 }
+/* 0.14.7 (Jacob, Dec 12: "lets look at replacing these fake gun sounds"): every bullet gun used to play the same short clip at different pitches,
+   and the lasers a generic zap. Each gun now has its own recorded shots (Sonniss GDC library, see CREDITS.md), cut, levelled and packed into
+   assets/guns.mp3: rifle shots for the Gatling, Turret and Rear Gun, an SMG for the Minigun, a .50 cal for the Heavy Cannon, a 12-gauge for
+   the Shredder and recorded energy-weapon pulses for the lasers. The old clip is the fallback until the file has loaded */
+const GUNI = {"mg1": [0.12, 0.1], "mg2": [0.34, 0.1], "mg3": [0.56, 0.1], "mgt": [0.78, 0.42], "smg1": [1.32, 0.07], "smg2": [1.51, 0.07], "smg3": [1.7, 0.07], "cal50": [1.89, 1.3], "shot1": [3.31, 0.9], "shot2": [4.33, 0.9], "pls1": [5.35, 0.55], "pls2": [6.02, 0.45]}; let GUNB = null;
+const GUNSET = {gat: ['mg', 3, 1, .045], tgun: ['mg', 3, 1.08, .06], rgun: ['mg', 3, .97, .06], mini: ['smg', 3, 1, .03], hmg: ['cal50', 0, 1, .12], shred: ['shot', 2, 1, .12], laser: ['pls', 2, 1, .06], lturret: ['pls', 2, 1.12, .08]};
+const GUNV = {gat: 1, tgun: .8, rgun: .9, mini: .75, hmg: 1.25, shred: 1.15, laser: .7, lturret: .6};
+function gunSfx(g, v) { const s = g && GUNSET[g.k]; if (!s || !GUNB || !ac || !S.set.sound || v <= .01) return false; const n = s[1] ? s[0] + (1 + (M.random() * s[1] | 0)) : s[0], q = GUNI[n], t = ac.currentTime;
+ if (t - (ST['gn' + g.k] || -9) < s[3]) return true; ST['gn' + g.k] = t;
+ try { const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = GUNB; src.playbackRate.value = s[2] * rnd(.96, 1.04); gn.gain.value = M.min(1.4, v * (GUNV[g.k] || 1)); src.connect(gn); gn.connect(sfxG); src.start(t, M.max(0, q[0] - .01), q[1] + .04) } catch (e) { return false } return true }
 function fx(n, v = 1, rate = 1, gap = .05) {
  const q = FXI[n]; if (!q || !FXB || !ac || !S.set.sound || v <= .01) return false; const t = ac.currentTime; if (t - (ST['fx' + n] || -9) < gap) return true; ST['fx' + n] = t;
  try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = FXB; s.playbackRate.value = rate; g.gain.value = M.min(1.4, v); s.connect(g); g.connect(sfxG); s.start(t, M.max(0, q[0] - .02), q[1] + .05) } catch (e) { return false } return true }

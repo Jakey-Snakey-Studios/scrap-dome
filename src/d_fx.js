@@ -167,7 +167,7 @@ function fireGuns(c, dt) {
   const [mx, mzz, my] = mz[0], [nx, nz] = mz[1]; lightAt((mx + nx) / 2 + ax * 1.2, c.y + my + .5, (mzz + nz) / 2 + az * 1.2, g.col || 0xffa030, 55, .09, c);
   c.shellT = (c.shellT || 0) + 1; if (c.shellT % 2 === 0) { const [ex, ez] = toWorld(c, c.md.muz && c.md.muz[0] ? c.md.muz[0][0] - .5 : c.L * .35, (c.shellT % 4 ? 1 : -1) * c.Wd * .6); debris(c, ex, c.y + my, ez, 1, '#d9a83a', .032) } if (c.shellT % 3 === 0) shake(.07) }
  else if (near && M.random() < .5) lightAt(mz[c.bar][0] + ax, c.y + mz[c.bar][2] + .5, mz[c.bar][1] + az, 0xffa030, 30, .08, c);
- if (near) { if (g.snd === 0) fx('zap', c.me ? .35 : .18 * dv(c.x, c.z), 2.4, .05); else { sfx.gun((c.me ? 1 : .5 * dv(c.x, c.z)) * (g.snd || 1)); if (g.snd && g.snd < 1 && c.me) shake(.12) } }
+ if (near) { if (gunSfx(g, (c.me ? 1 : .5 * dv(c.x, c.z)) * (g.snd || 1))) { if (g.snd && g.snd < 1 && c.me) shake(.12) } else if (g.snd === 0) fx('zap', c.me ? .35 : .18 * dv(c.x, c.z), 2.4, .05); else { sfx.gun((c.me ? 1 : .5 * dv(c.x, c.z)) * (g.snd || 1)); if (g.snd && g.snd < 1 && c.me) shake(.12) } }
 }
 // muzzle flashes: a crossed flame at each barrel for a frame or two
 

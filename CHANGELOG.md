@@ -1,5 +1,14 @@
 # Scrap Dome Changelog
 
+## 0.14.7 — 2026-12-12 · Real Gun Sounds
+- Every gun has its own recorded shots (Jacob: "lets look at replacing these fake gun sounds"). Before, every bullet gun played the same short clip at different pitches, and the lasers played a generic zap. Now:
+  - Twin Gatling, Turret Gun and Rear Gun: AK5 7.62 mm rifle shots (the turret pitched slightly higher so you can tell them apart)
+  - Minigun: MP5 9 mm shots
+  - Heavy Cannon: a .50 cal sniper rifle
+  - Shredder: a Saiga-12 shotgun
+  - Pulse Laser and Laser Turret: recorded energy-weapon pulses
+- All from the licensed Sonniss GDC library (credits in CREDITS.md), cut, levelled and packed into one 93 KB file that loads alongside the other sounds.
+
 ## 0.14.6 — 2026-12-12 · No Cars Inside Your Cockpit
 - Other cars no longer clip into the cockpit (Jacob: "the cars clip into the interior"). The cockpit is now drawn last, on top of the world, the way first-person games draw the player's own car. Nothing outside can show through its panels. A car whose body overlaps your cabin (a crash, a car shoved into your door) is hidden while it overlaps, so it never shows through the window openings either.
 - The cockpit camera sits 8 cm higher (Jacob: "move the camera up on the interior view a little bit"). The whole cabin rises with it, so you see more road over the dash and the roof lining stays out of the way.

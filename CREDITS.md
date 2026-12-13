@@ -46,3 +46,10 @@ Engine sound made from "Chevrolet Corvette Z06 - engine and exhaust sound" by Od
 
 ## Weapon And Ability Sounds
 Horn, boost, shield, zap, freeze, lock-on, rail, lightning strike, implode, blink, tow, splat, spit, ghost, siren, spin, wind, roar, jet, black hole, boing and HUD beep are built from recordings by Joseph Sardin, BigSoundBank (bigsoundbank.com), CC0, via free-sfx-download (github.com/mydevspace2/free-sfx-download).
+
+## Gun Sounds (0.14.7)
+Recorded weapon sounds from the Sonniss GDC Game Audio Bundle (royalty-free licence, see `Game Assets/Audio/Sonniss GDC License.pdf`), cut and levelled into `assets/guns.mp3`:
+- Pole Position Production, The Indoor Gun Acoustics 2 Library: AK5 7.62 mm bursts (Twin Gatling, Turret Gun, Rear Gun), MP5 9 mm bursts (Minigun)
+- Pole Position Production, Lynx 50 Cal Sniper Rifle (Heavy Cannon)
+- Dramatic Cat, Saiga-12 (Shredder)
+- Rescopic Sound, Sci-Fi Energy Weapons, and BluezoneCorp, Sci-Fi Weapon (Pulse Laser, Laser Turret)
