@@ -14,7 +14,7 @@ const TIPS = ['Ride the bowl rim straight up and let gravity bring you back down
  'Total a car with a huge hit for triple salvage.', 'Hit Parking Enforcement and the heat goes up. Lie low and it drops a level every 25 seconds.', 'Barrels blow up. Shove one into a crowd.', 'Your special recharges on its own. Watch the ring on the button.',
  'Wreck a gang eight times and their district is yours.', 'Hydrants make a geyser. Meters spill coins. Both add to your mayhem chain.', 'Missiles home in. Save them for the fast cars.', 'Back into them. The rear of a car takes a hit better than the front.'];
 let tipT = 0;
-function loadScreen(o) { HOLD = 1; LDSKIP = 1; const l = $('load'); l.classList.remove('out', 'hide'); l.classList.add('fade'); $('ldArt').style.backgroundImage = o.art ? `url(shots/${o.art}.jpg)` : ''; l.classList.toggle('art', !!o.art);
+function loadScreen(o) { HOLD = 1; LDSKIP = 1; const l = $('load'); l.classList.remove('out', 'hide'); l.classList.add('fade'); $('ldArt').style.backgroundImage = o.art ? `url(shots/${o.art}.jpg?v=2)` : ''; l.classList.toggle('art', !!o.art);
  $('ldDest').classList.toggle('hide', !o.name); $('ldName').textContent = o.name || ''; $('ldMode').textContent = o.mode || ''; $('ldI').style.width = '4%'; $('ldT').textContent = o.t || 'Loading';
  const tip = $('ldTip'); tip.classList.toggle('hide', !o.art); let k = M.random() * TIPS.length | 0; tip.textContent = TIPS[k]; clearInterval(tipT); tipT = setInterval(() => { k = (k + 1) % TIPS.length; tip.textContent = TIPS[k] }, 4500);
  void l.offsetWidth; l.classList.remove('fade'); return new Promise(r => setTimeout(r, 280)) }
@@ -79,7 +79,7 @@ function demo() { const a = IS_PC || demoA < 0 ? M.random() * ARENAS.length | 0 
 
 // ---------- career ----------
 let cTier = 0;
-const artOf = A => `url(shots/${A.id}.jpg)`;
+const artOf = A => `url(shots/${A.id}.jpg?v=2)`;
 function evKey(t, i) { return t + '-' + i }
 function career() { cTier = M.min(S.tier, cTier); show('sCareer'); careerDraw() }
 function careerDraw() {
@@ -213,7 +213,7 @@ async function bootLoad() {
  const nap = () => new Promise(r => setTimeout(r, 0)), t0 = performance.now(), lg = m => console.log('boot', m, ((performance.now() - t0) / 1000).toFixed(1) + 's');
  showLoad(.04, 'Loading weapons and parts', true); await W3.loadParts(); lg('parts');
  showLoad(.12, 'Loading skies', true); for (const n of new Set([...Object.values(ENVOF), 'night', 'sunset', 'city'])) { await envPre(n); await nap() } lg('skies');
- for (const a of ARENAS) { const im = new Image(); im.src = `shots/${a.id}.jpg` }
+ for (const a of ARENAS) { const im = new Image(); im.src = `shots/${a.id}.jpg?v=2` }
  // phones and tablets load only your own cars at start-up and draw no thumbnails yet (a garage page draws its own when you open it):
  // the start-up thumbnails were what ran the iPad mini out of graphics memory as the title screen came up
  const keep = [...new Set([S.car, S.arcSel ?? S.car, ...(IS_PC ? IDS.slice(0, 15) : []), ...IDS.filter(i => S.owned[i])])], N = keep.length;

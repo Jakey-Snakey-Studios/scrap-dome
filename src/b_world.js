@@ -95,7 +95,7 @@ let ARG = null;   // the arena's scene group
 const STAT = [];  // static round colliders {x,z,r,h}
 let LAVAT = null;
 function sky(A) {
- const g = new THREE.SphereGeometry(500, 24, 16), c0 = new THREE.Color(A.sky[0]), c1 = new THREE.Color(A.sky[1]), c2 = new THREE.Color(A.sky[2]);
+ const g = new THREE.SphereGeometry(500, 24, 16), c0 = new THREE.Color(A.sky[0]), c1 = new THREE.Color(A.sky[1]), c2 = new THREE.Color(A.sky[2]); if (A.night) c2.lerp(new THREE.Color(A.wall), .18);
  const m = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {a: {value: c0}, b: {value: c1}, c: {value: c2}, st: {value: A.night ? 1 : 0}, dm: {value: A.dome ? 1 : 0}, tm: {value: 0}},
   vertexShader: 'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   // Scrap City's story: the last city, sealed under a dome dozens of miles wide. dm draws the dome overhead: a lattice of steel ribs
@@ -202,7 +202,8 @@ function buildArena(A) {
   else { m = new THREE.Mesh(new THREE.CylinderGeometry(r * .7, r, 9, 6), obsM.pylon); m.position.y = 4.5 }
   const g = new THREE.Group(); g.add(m); g.position.set(x, y, z); g.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true } }); ARG.add(g); STAT.push({x, z, r, h: 6}) }
  // sky glow for night and lava arenas
- if (A.night) { const amb = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex, color: A.wall, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, fog: false})); amb.scale.set(400, 120, 1); amb.position.set(0, 30, 0); ARG.add(amb) }
+ /* 0.14.18: the night arenas' sky glow is now a horizon tint in the sky itself (below). It was a 400 m sprite at the arena centre: a sprite always
+    faces the camera, and the camera sat inside it, so it washed the whole Neon Dome, Night Lot and Fire Pit in a see-through cyan or orange film */
  { const n = bakeStatic(ARG); if (DEV) console.log('arena baked: ' + n + ' fewer meshes') }   /* Dec 12: one mesh per material (XCOM trick) */
  drawMiniBase();
 }

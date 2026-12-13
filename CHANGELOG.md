@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.14.19 — 2026-12-12 · Night Arenas Clear Up, New Screenshots
+- Neon Dome, Night Lot and Fire Pit no longer sit under a see-through cyan or orange film. Their sky glow was a 400 m glow placed at the arena centre: it always faced the camera, and the camera sat inside it, so it washed out the whole picture. The glow is now a soft tint on the sky's horizon. Skies are dark again, and the neon grid and the cars stand out.
+- New arena and Scrap City screenshots on the arena picker and loading screens, taken from today's game (the old ones were from Dec 11, and the city shot was blown out).
+
 ## 0.14.18 — 2026-12-12 · Last Code-Made Sounds Gone
 Studio rule: recorded or licensed sound only.
 - Menu clicks, pickups, cash and rank-ups play recordings (a car headlight switch, a lever switch, coins and a cinematic hit, the same as Wreck Rally). They were short synthesised notes, with beeps made in code as a fallback.
