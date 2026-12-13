@@ -4,7 +4,7 @@
  "2": ["Two!"],
  "1": ["One!"],
  "go": ["Go go go!", "Let 'em rip!", "Wreck 'em all!", "Drivers, break everything!"],
- "takedown": ["Takedown!", "Lights out!", "Scrapped!", "Straight to the junkyard!", "That one's going home in a bucket!"],
+ "takedown": ["Takedown!", "Lights out!", "Scrap metal!", "Straight to the junkyard!", "That one's going home in a bucket!"],
  "double takedown": ["Double takedown!", "Two for one, folks!", "A pair of fresh wrecks!"],
  "triple takedown": ["Triple takedown!", "Three in a row! Call the tow trucks!"],
  "quad takedown": ["Quad takedown! The dome has never seen carnage like it!", "Four! Four wrecks! Somebody stop this driver!"],
@@ -43,7 +43,7 @@
  "lava": ["Lava! Mind your tires!", "The floor is lava! Literally!"],
  "bomb on you": ["You've got the bomb! Pass it on!", "Tick tock! Get rid of it!"],
  "swarm": ["Here comes the swarm!"],
- "new part": ["Fresh part, bolted on!"],
+ "new part": ["Brand new part, bolted on!"],
  "turf taken": ["Turf taken! This block is yours!", "New territory!"],
  "job done": ["Job done! Pay the driver!", "Another job, another paycheck!"],
  "scrap city": ["Welcome to Scrap City! Drive like you own it!"]

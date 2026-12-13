@@ -22,7 +22,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.19';
+const VERSION = '0.14.20';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -290,7 +290,7 @@ function loadSnd() {
  fetch('assets/ui.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => UIB = x, () => {})).catch(() => {});
  fetch('sfx2.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { FXB = x; window.JSS_NOTE && JSS_NOTE('Sounds Ready') }, () => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Decode'))).catch(() => window.JSS_NOTE && JSS_NOTE('Sounds Failed To Load'));
  fetch('assets/guns.mp3?v=1').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { GUNB = x }, () => {})).catch(() => {});
- fetch('assets/vox.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { voxB = x; window.JSS_NOTE && JSS_NOTE('Voice Ready') }, () => window.JSS_NOTE && JSS_NOTE('Voice Failed'))).catch(() => window.JSS_NOTE && JSS_NOTE('Voice Failed To Load'));
+ fetch('assets/vox.mp3?v=2').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => dec().decodeAudioData(b, x => { voxB = x; window.JSS_NOTE && JSS_NOTE('Voice Ready') }, () => window.JSS_NOTE && JSS_NOTE('Voice Failed'))).catch(() => window.JSS_NOTE && JSS_NOTE('Voice Failed To Load'));
 }
 /* 0.14.7 (Jacob, Dec 12: "lets look at replacing these fake gun sounds"): every bullet gun used to play the same short clip at different pitches,
    and the lasers a generic zap. Each gun now has its own recorded shots (Sonniss GDC library, see CREDITS.md), cut, levelled and packed into
@@ -360,7 +360,7 @@ function engSet(v, thr, on, boost, gH) {
  } catch (e) {}
 }
 // announcer: "Big Lou" Mayhem, the voice of the Scrap Dome (roaring showman who eulogises wrecked cars).
-// Lines in /home/claude/voices/scrapdome_lines.py, rendered with the character-design skill (Kokoro am_onyx, arena PA).
+// 0.14.20: script v2 in src/voice/biglou_lines.json, performed with Chatterbox (Resemble AI, MIT) matched to the first Kokoro am_onyx voice, arena PA.
 const VOXI = /*VOXI*/{};
 let voxB = null, voxSrc = null, annT = 0; const ANNL = {}, ANNCD = {'ouch':5000,'big air':6000,'demolition':7000,'they are mad':25000,'close one':15000,'smashing':9000,'chain reaction':10000,'inferno':15000};
 function announce(t) {

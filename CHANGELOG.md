@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.14.20 — 2026-12-12 · Big Lou, Re-Recorded
+- Big Lou has a new, more expressive voice: re-recorded with Chatterbox, matched to his original voice and through a punchier arena PA with a little stadium echo.
+- 105 lines, up from 76: more variety on every call (5 takedown lines, 5 eulogies when a car dies, 4 ways to start a round), all rewritten punchier.
+- New calls: Second Wind, Flipped, Lost A Wheel, Final Form, Sudden Death, Lava, Bomb On You, Swarm, New Part, plus his first lines in Scrap City (welcome, Turf Taken, Job Done).
+- Every take was checked word by word with Whisper; the best of 2–5 takes was kept for each line.
+
 ## 0.14.19 — 2026-12-12 · Night Arenas Clear Up, New Screenshots
 - Neon Dome, Night Lot and Fire Pit no longer sit under a see-through cyan or orange film. Their sky glow was a 400 m glow placed at the arena centre: it always faced the camera, and the camera sat inside it, so it washed out the whole picture. The glow is now a soft tint on the sky's horizon. Skies are dark again, and the neon grid and the cars stand out.
 - New arena and Scrap City screenshots on the arena picker and loading screens, taken from today's game (the old ones were from Dec 11, and the city shot was blown out).
