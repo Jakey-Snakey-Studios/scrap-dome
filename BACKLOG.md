@@ -5,11 +5,13 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.14.13 (Bullet Hits, Dec 12, 2026)
+- [x] Bullet hits need to change (Jacob, Dec 12): oil-barrel hammer hit, same as Wreck Rally
+
 ## Done In 0.14.12 (New Music, Dec 12, 2026)
 - [x] Music is bad and fake (Jacob, Dec 12): six Pixabay rock and metal tracks he picked replace the synthesised techno
 
 ## Next Up (Jacob, Dec 12, 2026)
-- [ ] Bullet hits need to change (Jacob, Dec 12): swap hit1-3 in sfx2.mp3 for the oil-barrel hammer hit he picked for Wreck Rally
 
 - [x] (0.14.6) Cockpit camera a little higher
 - [x] (0.14.7: recorded shot per gun; Jacob, Dec 12: the complaint was about Wreck Rally, keep these) P1 Replace the fake (synthesized) gun sounds with recorded ones ("lets look at replacing these fake gun sounds")

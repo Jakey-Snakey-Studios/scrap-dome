@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.13 — 2026-12-12 · Bullet Hits Without The Ting
+- Bullet hits are a hammer striking an oil barrel (Pole Position, Metal Hit Sweeteners), the hit Jacob picked for Wreck Rally (Jacob: "bullet hit needs to change in scrap dome"). The ringing metal "ting" is gone. Only the three hit sounds changed; the 0.14.7 guns he kept and every other sound are as they were (src/hits_barrel.py).
+
 ## 0.14.12 — 2026-12-12 · New Music
 - Real rock and metal replace the five synthesised techno tracks (Jacob: "the music is so bad and fake find some free stufff"). Six Pixabay tracks he picked, the same set as Wreck Rally: High Energy Rock, Action Rock, Fast And Strong, Thrash Metal, Burning Up and Battle. Menus play Burning Up.
 

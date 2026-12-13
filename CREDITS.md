@@ -17,6 +17,9 @@ From Pixabay Music, under the Pixabay Content License (free for games, no attrib
 ## Effects And Sound
 Muzzle flash, tracer, smoke, flame, lightning and spark textures from the Kenney Particle Pack (kenney.nl), CC0 (fx/KENNEY-LICENSE.txt). Gun, impact, crash and special-weapon sounds are generated for this game by src/sfx_gen.py.
 
+## Bullet Hits (0.14.13)
+Hammer on an oil barrel: Pole Position, The Metal Hit Sweeteners Library (Sonniss GDC Game Audio Bundle, royalty free), written into sfx2.mp3 by src/hits_barrel.py.
+
 ## Sound, Textures, Fonts, Code
 Impact sounds by Kenney (kenney.nl), CC0. Ground textures and sky lighting (HDRI) from Poly Haven, CC0. Asphalt and street decal textures from ambientCG, CC0. Russo One and Barlow, SIL Open Font License 1.1. three.js, MIT licence (lib/THREE-LICENSE.txt).
 
