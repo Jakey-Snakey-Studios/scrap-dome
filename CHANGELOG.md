@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.14.29 — 2026-12-13 · Smash The City
+- Every lamp post in Scrap City (672 of them) can be knocked down now, by any car, by gunfire or by explosions. They fall the way you hit them, their light goes out and the glass shatters. Before, only your own car could bend them and they had no collision.
+- Every traffic-signal mast (314) can be knocked flat too, lights and all ("RED LIGHT" in the mayhem chain). They used to be solid scenery you drove straight through.
+- New trees: a full broadleaf with a lumpy crown in several shades, and a tall pine. Parks have both, and the shopping streets now have a row of street trees along the kerb. Every tree can be felled.
+- New smashable things on the pavements: café tables with umbrellas, fruit stands outside the shops, phone boxes and bus shelters (glass everywhere). Dumpsters in yards, car parks and gas stations. Pallet stacks and road-works barriers on the building sites. Each has its own mayhem-chain name ("MISSED THE BUS", "WRONG NUMBER", "FIVE A DAY" and more).
+- Performance: every new piece costs nothing until it's hit (one shared mesh per kind, a fixed number per kind, about half as many on phones). Measured in Scrap City: frame times match 0.14.28.
+
 ## 0.14.28 — 2026-12-13 · Garage Customization Fixed, Epic Parts
 - Rims now really change colour: Chrome, White, Red, Black, and Neon, which glows cyan. Before, the wheel picture never changed whatever you picked.
 - Side stripes show: Sides and Neon now run down both doors. The old side stripe was hidden under the car.

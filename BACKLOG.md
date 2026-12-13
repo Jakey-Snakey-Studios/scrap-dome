@@ -26,6 +26,9 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] (0.13.19: 60 fps lock, stall guard with Loading screen, lighter prop and ramp physics; still wants a real iPad check) P2 Hold 60 fps at all times; any time it can't (loading, building cars, a big hitch), show a loading screen instead of stuttering ("ensure that this game is locked to 60 fps at all times, and that any time it can't be there there's a loading screen")
 - [x] (0.14.1: the stand-in skipped the visible lower body) P2 Faraway cars show gaps, then fix themselves when redrawn ("the cars drawn in the distance have gaps and then get fixed when they get redrawn"): likely the stand-in leaving out parts it skips (badges, plates, underbody) or a stale dent copy
 - [x] P2 Destructible environment: Jacob says it was built at some point but never shipped. Found: it was Wreck Rally's 2D Smash Zones (0.9.3/0.9.4); rebuilt in 3D as Scrap City Smash Zones in 0.14.0 (needs an iPad feel check)
+- [x] P2 Garage (Dec 13): rims never changed, no side stripe, Bull Bar hidden at Armour 3, ugly Ram Plate, roof parts silently hidden by the turret, decals clashing with side plates, confusing Gears slider. Fixed in 0.14.28, plus Epic paid parts (cash now; in-game currency later).
+- [x] P2 Smashables (Dec 13): better trees, every lamp post and signal mast breakable, more kinds (cafe tables, fruit stands, phone boxes, bus shelters, dumpsters, pallets, barriers). Shipped in 0.14.29.
+- [ ] P3 Epic parts: switch the price from cash to the in-game currency when it exists.
 - [x] Goal buttons, boss colour, floating stack caps, cockpit look, kerb hops, locked stick: shipped 0.13.15 to 0.13.18
 
 ## Done In 0.13.3 (Dec 12, 2026)
