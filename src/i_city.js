@@ -186,10 +186,10 @@ function cityBuild(A) {
  { const bm = new THREE.MeshStandardMaterial({map: barrierTex(A), roughness: .85}); for (const [x, z, sx, sz] of [[0, T.bz0 - .6, Wm + 2.4, 1.2], [0, T.bz1 + .6, Wm + 2.4, 1.2], [T.bx0 - .6, 0, 1.2, Hm], [T.bx1 + .6, 0, 1.2, Hm]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, 1.6, sz), bm); m.position.set(x, .8, z); ARG.add(m) } }
  // trees in the parks and on the medians
  { const pts = []; for (const b of T.blocks) if (b.kind === 'park' || b.kind === 'court') { const n = b.kind === 'park' ? M.min(5, M.round((b.x1 - b.x0) * (b.z1 - b.z0) / 420)) : 1, m = T.SW + 6; if (b.x1 - b.x0 < m * 2 + 2 || b.z1 - b.z0 < m * 2 + 2) continue; for (let k = 0, t = 0; k < n && t < 60; t++) { const x = rnd(b.x0 + m, b.x1 - m), z = rnd(b.z0 + m, b.z1 - m); if (pts.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 49)) continue; pts.push([x, z, rnd(.8, 1.4)]); k++ } }
-  for (const p of pts) STAT.push({x: p[0], z: p[1], r: .45 * p[2] + .15, h: 4, tree: 1});
+  for (const p of pts) STAT.push(p.st = {x: p[0], z: p[1], r: .45 * p[2] + .15, h: 4, tree: 1});
   const tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .3, 2.2, 6), new THREE.MeshStandardMaterial({color: '#5a4030', roughness: 1}), pts.length), lf = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 1), new THREE.MeshStandardMaterial({color: night ? '#2c5a30' : '#4c9a48', roughness: 1, flatShading: true}), pts.length);
-  pts.forEach((p, n) => { dm.rotation.set(0, rnd(TAU), 0); dm.position.set(p[0], 1.1 * p[2] + KERB, p[1]); dm.scale.setScalar(p[2]); dm.updateMatrix(); tr.setMatrixAt(n, dm.matrix); dm.position.y = 3.3 * p[2] + KERB; dm.scale.set(p[2], p[2] * rnd(.9, 1.3), p[2]); dm.updateMatrix(); lf.setMatrixAt(n, dm.matrix); lf.setColorAt(n, col.setHSL(.3 + rnd(-.04, .04), .45, night ? .22 : .36)) });
-  tr.castShadow = lf.castShadow = true; ARG.add(tr); ARG.add(lf) }
+  pts.forEach((p, n) => { dm.rotation.set(0, p.yaw = rnd(TAU), 0); dm.position.set(p[0], 1.1 * p[2] + KERB, p[1]); dm.scale.setScalar(p[2]); dm.updateMatrix(); tr.setMatrixAt(n, dm.matrix); dm.position.y = 3.3 * p[2] + KERB; dm.scale.set(p[2], p[2] * (p.ly = rnd(.9, 1.3)), p[2]); dm.updateMatrix(); lf.setMatrixAt(n, dm.matrix); lf.setColorAt(n, col.setHSL(.3 + rnd(-.04, .04), .45, night ? .22 : .36)) });
+  tr.castShadow = lf.castShadow = true; ARG.add(tr); ARG.add(lf); T.trees = {tr, lf, pts} }   /* 0.14.0: kept so Smash Zones can fell them */
  // street lamps on two corners of every intersection; their glow is one cloud of points
  { const pts = []; for (let j = 0; j <= C.NY; j++) for (let i = 0; i <= C.NX; i++) { if (!T.nbrs(i, j).length) continue; const hx = T.wx[i] / 2 + .7, hz = T.wz[j] / 2 + .7; pts.push([T.nx[i] + hx, T.nz[j] + hz], [T.nx[i] - hx, T.nz[j] - hz]) }
   const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(.09, .13, 7, 6), new THREE.MeshStandardMaterial({color: '#3a3f46', metalness: .7, roughness: .5}), pts.length);
@@ -222,6 +222,7 @@ function cityBuild(A) {
   const MC = {bld: '#16191d', yard: '#1c2024', park: '#234a28', court: '#3a4a2c', plaza: '#34373c', lot: '#2c3036', gas: '#34373c', junk: '#3a3026', vacant: '#3a3026', site: '#3a3026'};
   for (const b of T.blocks) if (b.kind !== 'water') { g.fillStyle = MC[b.kind] || '#222'; g.fillRect((b.x0 - T.bx0) / 2, (b.z0 - T.bz0) / 2, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2) }
   g.fillStyle = '#2a6f98'; for (const w of T.water) g.fillRect((w.x0 - T.bx0) / 2, (w.z0 - T.bz0) / 2, (w.x1 - w.x0) / 2, (w.z1 - w.z0) / 2); T.map = c }
+ try { szBuild(T) } catch (e) { console.warn('smash zones', e); SZ.live = 0 }
 }
 
 // ---------- playing in the city ----------

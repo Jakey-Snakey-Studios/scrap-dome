@@ -188,7 +188,8 @@ function wallHits(c) {
  // each physics step (the biggest cost in the city profile). A cheap distance test now skips the ones that can't be touching
  const cR = M.hypot(c.L, c.Wd);
  for (const o of STAT) { const ox = o.x - c.x, oz = o.z - c.z, rr = cR + o.r; if (ox * ox + oz * oz > rr * rr) continue; const [u, v] = toLocal(c, o.x, o.z), cu = clamp(u, -c.L, c.L), cvv = clamp(v, -c.Wd, c.Wd), du = u - cu, dv = v - cvv, d = M.hypot(du, dv);
-  if (d >= o.r && !(du === 0 && dv === 0)) continue; let nu, nv, pen; if (d > 1e-4) { nu = du / d; nv = dv / d; pen = o.r - d } else { const ex = c.L - M.abs(u), ey = c.Wd - M.abs(v); if (ex < ey) { nu = M.sign(u); nv = 0; pen = ex + o.r } else { nu = 0; nv = M.sign(v); pen = ey + o.r } }
+  if (d >= o.r && !(du === 0 && dv === 0)) continue; if (o.sz && szTreeHit(c, o.sz)) continue;   /* 0.14.0: a hard enough hit fells a park tree instead of stopping dead */
+  let nu, nv, pen; if (d > 1e-4) { nu = du / d; nv = dv / d; pen = o.r - d } else { const ex = c.L - M.abs(u), ey = c.Wd - M.abs(v); if (ex < ey) { nu = M.sign(u); nv = 0; pen = ex + o.r } else { nu = 0; nv = M.sign(v); pen = ey + o.r } }
   const ca = M.cos(c.h), sa = M.sin(c.h), nx = nu * ca + nv * sa, nz = -nu * sa + nv * ca, [px, pz] = toWorld(c, cu, cvv);
   c.x -= nx * pen; c.z -= nz * pen; c.wallC = 4; const j = impulse(c, null, px, pz, nx, nz, E_WALL); if (j > best) { best = j; bp = [px, pz, nx, nz] } }
  if (best > 2500 && bp) crashFx(c, null, bp[0], bp[1], bp[2], bp[3], best, 1);

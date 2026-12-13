@@ -69,6 +69,7 @@ let QUIET = 0;
 const XS = 1.45;   // explosion size: bigger, louder-looking blasts in every mode (the damage radius is unchanged)
 function explode(x, y, z, sz = 1, by = null, dmg = 30, skip = null, how = 'boom') {
  const v = sz * XS;   // the look is bigger than the blast radius: XS scales only what you see and feel
+ if (SZ.live) try { szBlast(x, z, 3.5 * sz + 1.5, by, how === 'gun' ? 6 : SZ.CAPB) } catch (e) {}   /* 0.14.0: blasts smash Smash Zones */
  kBoom(x, y, z, v); for (let i = 0; i < 10 * v; i++) { const a = rnd(TAU), s = rnd(2, 9) * v; PADD.add(x, y + rnd(.3), z, M.cos(a) * s, rnd(2, 8) * v, M.sin(a) * s, rnd(.35, .8), rnd(1.4, 2.6) * v, 1.5, 1, rnd(.4, .75), .15, 1, -2, 2.5) }
  PADD.add(x, y + .5, z, 0, 0, 0, .22, 9 * v, 10, 1, .9, .6, 1); for (let i = 0; i < 3 * v; i++) fire(x + rnd(-1.5, 1.5) * v, y + rnd(.2, 1.2), z + rnd(-1.5, 1.5) * v, 1.6 * v);
  for (let i = 0; i < 4 * v; i++) PSMK.add(x + rnd(-1.5, 1.5), y + rnd(1.5), z + rnd(-1.5, 1.5), rnd(-2, 2), rnd(2, 5), rnd(-2, 2), rnd(1.8, 3.4), rnd(1.6, 2.8) * v, 1.8, .12, .1, .09, .7, -.5, .8);
@@ -211,6 +212,7 @@ function bulStep(dt) {
    if (b.g.boom) { QUIET = 1; explode(hx, hy, hz, b.g.boom, b.o, 6, c, 'gun'); QUIET = 0; if (c.alive && b.g.push) throwCar(c, b.vx / b.g.sp, b.vz / b.g.sp, 4, 0) }
    if (b.g.pierce && !b.hit) { b.hit = c; continue } done = 1; break }
   if (!done) { if (sdf(x1, z1) < 0) { if (camDist2(x1, z1) < 3000) { impact(x1, y1, z1, b.vx / b.g.sp, b.vz / b.g.sp, .8, '#a8a49c', 1); if (b.g.boom) { QUIET = 1; explode(x1, y1, z1, b.g.boom, b.o, 4, null, 'gun'); QUIET = 0 } } done = 1 } else if (y1 < hgt(x1, z1)) { if (camDist2(x1, z1) < 3000) { dust(x1, y1, z1, 2, .7); impact(x1, y1 + .1, z1, b.vx / b.g.sp, b.vz / b.g.sp, .6, '#6a5a48', 1) } done = 1 }
+   else if (SZ.live && szBullet(x1, y1, z1, b)) done = 1;   /* 0.14.0: Smash Zone pieces and park trees take the hit */
    else { for (const o of STAT) if ((x1 - o.x) ** 2 + (z1 - o.z) ** 2 < o.r * o.r) { sparks(x1, y1, z1, 3, 0, 0); done = 1; break }
     for (const p of PROPS) if (p.on && propNear(p, x1, z1, p.r * 1.2) && M.abs(y1 - p.y - .5) < 1) { p.hp -= b.dmg; p.by = b.o; p.vx += b.vx * .02; p.vz += b.vz * .02; sparks(x1, y1, z1, 3, 0, 0); if (p.k === 'barrel' && p.hp <= 0 && !p.lit) { p.lit = .05; p.by = b.o } done = 1; break } } }
   b.x = x1; b.y = y1; b.z = z1; if (done) BUL.splice(i, 1) }

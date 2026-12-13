@@ -1,5 +1,16 @@
 # Scrap Dome Changelog
 
+## 0.14.0 — 2026-12-12 · Smash Zones
+- Destructible scenery in Scrap City (Jacob: "We added destructible environment to this at some point but I guess it didn't get pushed through"). The destruction he remembered was Smash Zones from Wreck Rally (0.9.3 and 0.9.4), a 2D game, so its code couldn't move across. The same design is rebuilt here in 3D:
+  - Vacant lots, building sites and junkyards are fenced with wooden panels and hold unfinished brick walls, crate stacks and tyre stacks. Plazas have a row of market stalls.
+  - Ram them and they break into real pieces: planks, posts, bricks, tyres and awning cloth. The pieces fly, bounce and settle as rubble you can plough through again. Light pieces break at any real speed and cost a little speed; brick walls only give way to a hard hit and hold like a wall otherwise.
+  - Gunfire chews pieces down (about a second for light ones, three for brick), and explosions smash everything nearby.
+  - Park trees come down: ram one hard, shoot it enough or blow it up, and it falls away from the hit in a burst of leaves.
+  - Every smash feeds the mayhem chain and counts toward the Smash daily and side jobs. Every 40 smashes pays $400.
+- iPad budget: every kind of intact piece is one shape for the whole city, and pieces cost nothing until something touches them. At most 160 broken pieces fly at once (90 on phones), and the oldest rubble is reused. Normal driving costs the same as before.
+- `?smash=0` in the address turns Smash Zones off on a device, and `?smash=1` turns them back on.
+- The car builder's cache stamp is automatic again (0.13.17 had pinned it by hand).
+
 ## 0.13.19 — 2026-12-12 · Locked To 60
 - The game now runs at exactly 60 fps on every screen (Jacob: "ensure that this game is locked to 60 fps at all times, and that any time it can't be there there's a loading screen"). 90, 120 and 144 Hz displays no longer run it faster, which also saves battery and heat.
 - Stall guard: if live play stutters (several slow frames close together, or one long freeze), the match freezes behind the Loading screen, the resolution steps down one notch, and play resumes once frames are smooth again. It triggers at most once every 20 seconds and three times a session.

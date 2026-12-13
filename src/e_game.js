@@ -267,7 +267,7 @@ function tick(dt) {
   if (n >= 8) simAcc = 0;
   for (const c of G.cars) { if (c.inp.fire && c.alive) fireGuns(c, dt); else if (c.gun && c.gun.spin) c.spin2 = M.max(0, (c.spin2 || 0) - dt);
    loStep(c, dt); recStep(c, dt); if (c.roofW) roofStep(c, dt, c.me ? c.inp.roof : (c.ai && !c.civ && ((G.t * .25 + c.i * .37) % 1) < .6)) }
-  bulStep(dt); rkStep(dt); mnStep(dt); propStep(dt); puStep(dt); v8Step(dt);
+  bulStep(dt); rkStep(dt); mnStep(dt); propStep(dt); if (SZ.live) szStep(dt); puStep(dt); v8Step(dt);
   rules(dt)
  }
  if (!G) return;   // rules() can end the run (totaled in Scrap City) - nothing left to step this frame
