@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.14.27 — 2026-12-13 · Boost Fixed
+- Boost kicks the moment you press it: an instant shove forward (about +5.5 m/s) with a camera jolt, then it keeps pulling hard right up to its top speed. Before, it eased in and pulled weakest at speed, exactly when you use it to ram. Measured: 11.4 → 18.4 m/s in the first fifth of a second (was a slow climb).
+- The Boost tank refills twice as fast: an empty tank is full again in about 11 s (was 21 s). Each fresh press costs a little extra fuel, so tapping it isn't free.
+- AI drivers get the same boost.
+
 ## 0.14.26 — 2026-12-13 · Scrap City Readability
 - The gold subtitle line under the big banners (tips, story goals, gang turf names, police warnings) was about 9 px tall on phones with nothing behind it. It's bigger now, sits on a dark band and wraps instead of running off the screen.
 - On phones the message list on the right (new districts, wrecks, story goals) sat underneath the Rear and Blast buttons. It now sits just to their left.

@@ -100,7 +100,9 @@ function carStep(c, dt) {
  const f = fwd(c, _f), s = side(c, _s), ph = c.ph, ip = c.inp;
  let vf = c.vx * f.x + c.vz * f.z, vs = c.vx * s.x + c.vz * s.z;
  const dmgF = c.alive ? .55 + .45 * clamp(c.hp / c.hpMax * 1.6, 0, 1) : 0, emp = c.emp > 0 ? .15 : 1;
- c.boost = c.alive && ip.boost && c.tank > 0 ? 1 : 0; if (c.boost) c.tank = M.max(0, c.tank - dt); else c.tank = M.min(ph.tank, c.tank + ph.refill * dt * (c.alive ? 1 : 0));
+ c.boost = c.alive && ip.boost && c.tank > 0 ? 1 : 0; if (c.boost) c.tank = M.max(0, c.tank - dt); else c.tank = M.min(ph.tank, c.tank + ph.refill * 2 * dt * (c.alive ? 1 : 0));
+ /* 0.14.27 (Jacob: "boost doesn't work well"): a press with fuel in the tank shoves you forward at once, and the tank refills twice as fast (an empty tank took 21 s) */
+ if (c.boost && !c.bPrev && c.tank > .5) { c.tank = M.max(0, c.tank - .3); c.bKick = 1 } c.bPrev = c.boost;
  c.steer += ((c.alive ? ip.steer : 0) - c.steer) * M.min(1, dt * (c.me ? 20 : 9));   /* Dec 9 snappier: your steering answers the stick about twice as fast */
  const thr = c.alive ? ip.thr * emp : 0, hb = c.alive && ip.hb;
  c.boost = c.boost || (c.alive && c.burnT > 0 ? 1 : 0); if (c.burnT > 0) c.tank = M.min(ph.tank, c.tank + dt);
@@ -113,6 +115,7 @@ function carStep(c, dt) {
   // your gearbox (Settings > Gears) sets the shifts and engine sound only (0.12.16): 6-10 gears used to lift every car to about 320 km/h
   const gA = 1, gTop = ph.vmax; c.gDrag = 1; if (c.me) GTOP = gTop * 1.04;
   let a = 0; const vmax = gTop * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (ARC ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * gA * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (ARC ? 1.45 : 1);
+  if (c.bKick) { c.bKick = 0; if (vf > -2) { vf = M.min(vf + 5.5, vmax); if (c.me) { shake(.3); cam.fp = M.max(cam.fp || 0, 3) } } }
   if (ARC) {   // arcade: linear pull, strong brakes, steering that works at any speed, a handbrake that drifts and charges boost
    if (thr2 > .05) a = vf < -1 ? 24 * thr2 : acc * thr2 * M.max(0, 1 - M.max(0, vf) / vmax);
    else if (thr2 < -.05) a = vf > 1 ? -24 * -thr2 : acc * .85 * thr2 * M.max(0, 1 - M.max(0, -vf) / (vmax * .5));
@@ -121,6 +124,7 @@ function carStep(c, dt) {
    const drift = hb && M.abs(vf) > 6; if (hb && !drift) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 6);
    { const a2 = gearPush(c, a, thr2, vf, acc, vmax, dt); if (!hb) a = a2 }
    if (drift && c.me) a = M.max(a, -1.2);   // a drift holds its speed instead of scrubbing it off
+   if (c.boost && !hb && vf > -1) a = M.max(a, acc * .8 * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 4)));   /* 0.14.27: boost keeps pulling hard right up to its top speed */
    vf += a * dt;
    // 0.13.11 drift (Jacob, Dec 12: "the drift button is underwhelming"): the tail kicks out when you pull it, the car slides
    // further and turns tighter, holds its speed, and letting go after a good slide fires a short boost (Mario Kart's mini-turbo)
@@ -138,6 +142,7 @@ function carStep(c, dt) {
    if ((c.boost || burn) && !thr2) a = acc * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 2));
    if (hb) a -= M.sign(vf) * M.min(M.abs(vf) / dt, 4);
    { const a2 = gearPush(c, a, thr2, vf, acc, vmax, dt); if (!hb) a = a2 }
+   if (c.boost && !hb && vf > -1) a = M.max(a, acc * .8 * M.max(0, 1 - M.pow(M.max(0, vf) / vmax, 4)));   /* 0.14.27: boost keeps pulling hard right up to its top speed */
    vf += a * dt;
    const lat = mu * GRAV * (hb ? .32 : 1.25) * dt; vs -= clamp(vs, -lat, lat);
    const sp = M.abs(vf), maxA = lerp(.62, .2, clamp(sp / 32, 0, 1)), wb = c.L * 1.25;
