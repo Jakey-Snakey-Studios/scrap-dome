@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.14.24 — 2026-12-13 · Title Menu Tidy
+- The title menu is two columns on every screen. On iPad and laptop it was one tall stack of six cards that covered half the arena match behind it; it now matches the phone layout and leaves more of the arena on show.
+- Settings is a slim full-width bar under the main cards.
+
 ## 0.14.23 — 2026-12-13 · Crash Feel Pass
 - Your big hits land harder: the freeze on impact is longer (up to 0.1 s, and it starts on medium hits now), and the camera lens punches out and settles back on hard crashes.
 - Hard crashes flash warm light at the point of impact, kick up a dust burst off the floor and add a heavy recorded thud under the metal crunch.

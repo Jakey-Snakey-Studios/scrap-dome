@@ -452,6 +452,8 @@ p{margin:3px 0}
 .short .menu .btn{min-height:46px;font-size:22px}
 .short .menu .btn[data-go=city]{min-height:58px;font-size:30px}
 .short .btn{min-height:44px}
+/* 0.14.24: title menu in two columns on every screen (it was one tall stack on iPad and laptop, covering half the arena), Settings a slim full-width bar */
+#sTitle .menu{grid-template-columns:1fr 1fr}#sTitle .menu .btn[data-go=settings]{grid-column:1/-1;min-height:0;padding-top:7px;padding-bottom:7px;font-size:clamp(17px,calc(var(--vh)*3.6),22px)}#sTitle .menu .btn[data-go=settings] small{display:none}
 
 /* Checklist pass 2 (Dec 8): no small tracked all-caps; labels in Title Case at 13 px+ (Teko 15 px+) */
 #bossB span,#modeBox span,.tabs button,.ev .md,.ql,.seg button,.st,.svg b,.ffb,.ct b,.up h4,.lt,.lofin span,.lohd h4,.lw b,.ulk,.lw u,.gn b,.prow>span,.op button,.devg button,.sl h4,#ldDest small,#intro span{text-transform:capitalize;letter-spacing:.02em}
@@ -617,7 +619,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.23';
+const VERSION = '0.14.24';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
