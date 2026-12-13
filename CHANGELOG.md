@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.12 — 2026-12-12 · New Music
+- Real rock and metal replace the five synthesised techno tracks (Jacob: "the music is so bad and fake find some free stufff"). Six Pixabay tracks he picked, the same set as Wreck Rally: High Energy Rock, Action Rock, Fast And Strong, Thrash Metal, Burning Up and Battle. Menus play Burning Up.
+
 ## 0.14.11 — 2026-12-12 · Cockpit Replaces The Hood View
 - The Hood camera is gone (Jacob: "get rid of the hood views and replace them with the interior views"). The camera button cycles Close, Normal, Far, Very Far, Cockpit, and Settings lists the same five. A save left on Hood opens in Cockpit.
 

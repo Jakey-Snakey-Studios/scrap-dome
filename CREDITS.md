@@ -6,7 +6,13 @@
 Built from the shared base fleet (`fleet/` in this repo): detailed low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0, listed in crumple-zone/assets/CREDITS.txt) and "Fictional supercar - V12 Goblin" by ollitei (Sketchfab, CC BY 4.0). Re-centred, scaled, repainted and fitted with the Wreck Rally weapon and upgrade kit. 
 
 ## Music
-Neon Riot, Scrap Reactor, Pursuit 160, Wreckage and Nitro Surge: original tracks made for Scrap Dome (synthesised, no samples).
+From Pixabay Music, under the Pixabay Content License (free for games, no attribution required; credited anyway). Picked by Jacob (Dec 12, 2026), level-matched to about -16 LUFS.
+- High Energy Rock (Catchy Music) by 331music — https://pixabay.com/music/hard-rock-high-energy-rock-catchy-music-635049/
+- Action Rock by JonasBlakewood — https://pixabay.com/music/rock-action-rock-626833/
+- Sport Intense Metal (Fast And Strong) by Strawberry_Candy — https://pixabay.com/music/metal-sport-intense-metal-fast-and-strong-622134/
+- Thrash Metal by alex-morgan — https://pixabay.com/music/metal-thrash-metal-591343/
+- Action Heavy Metal (Burning Up) by Strawberry_Candy — https://pixabay.com/music/metal-action-heavy-metal-burning-up-640297/
+- Battle by JonasBlakewood — https://pixabay.com/music/metal-battle-battle-music-595522/
 
 ## Effects And Sound
 Muzzle flash, tracer, smoke, flame, lightning and spark textures from the Kenney Particle Pack (kenney.nl), CC0 (fx/KENNEY-LICENSE.txt). Gun, impact, crash and special-weapon sounds are generated for this game by src/sfx_gen.py.

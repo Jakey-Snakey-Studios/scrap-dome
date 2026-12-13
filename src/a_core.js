@@ -20,7 +20,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.14.11';
+const VERSION = '0.14.12';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -366,8 +366,8 @@ function announce(t) {
  try { if (voxSrc) try { voxSrc.stop() } catch (e) {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voxB; g.gain.value = 1.1 * (S.set.vol ?? 1); s.connect(g); g.connect(ac.destination); s.start(0, v[0], v[1]); voxSrc = s;
   if (musEl) { musEl.volume = .12 * mVol(); setTimeout(() => { if (musEl) musEl.volume = .4 * mVol() }, v[1] * 1000 + 200) } } catch (e) {}
 }
-// music: original fast techno / electro made for Scrap Dome (140-160 BPM), nothing slow
-const TRACKS = ['neon-riot','scrap-reactor','pursuit-160','wreckage','nitro-surge'];
+// music: Pixabay Music rock and metal picked by Jacob (Dec 12, 2026), the same six as Wreck Rally; the old synthesised tracks are gone
+const TRACKS = ['high-energy-rock','action-rock','fast-and-strong','thrash-metal','burning-up','battle'];
 let musEl = null, musK = '';
 const mVol = () => S.set.music ? (S.set.mv ?? 1) : 0;
 // Reduce Motion (Settings > Camera): Auto follows the device's own setting; On stops screen shake and slow-motion kill cams
@@ -375,7 +375,7 @@ const RM = () => { const r = S.set.rmo ?? 2; if (r !== 2) return r === 1; try { 
 function music(k) {
  if (!S.set.music || !S.set.sound) { if (musEl) musEl.pause(); return }
  if (k === musK && musEl && !musEl.paused) return; musK = k;
- const tr = k === 'menu' ? 'neon-riot' : pick(TRACKS.filter(t => t !== music.last)); music.last = tr;
+ const tr = k === 'menu' ? 'burning-up' : pick(TRACKS.filter(t => t !== music.last)); music.last = tr;
  try { if (!musEl) { musEl = new Audio(); musEl.loop = false; musEl.addEventListener('ended', () => { musK = ''; music(G && !G.demo ? 'race' : 'menu') }) }
   musEl.src = 'assets/music/' + tr + '.mp3'; musEl.volume = .4 * mVol(); musEl.play().catch(() => {}) } catch (e) {}
 }
