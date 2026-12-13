@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.14.25 — 2026-12-13 · First Five Minutes
+- Fixed: a new player could start Scrap City parked inside a Repair pickup, and the screen was washed bright green until they drove off. Pickups never spawn on top of you now.
+- Power-up beams and glows fade out as the camera reaches them, so driving through one (or the camera swinging through one) no longer tints the whole screen.
+- First visit to Scrap City shows four short tips, one at a time: how to drive (matched to your control setup, or the keys on a laptop), ramming for salvage, Boost and Blast, and job beacons. They show once and never again; existing saves don't see them.
+
 ## 0.14.24 — 2026-12-13 · Title Menu Tidy
 - The title menu is two columns on every screen. On iPad and laptop it was one tall stack of six cards that covered half the arena match behind it; it now matches the phone layout and leaves more of the arena on show.
 - Settings is a slim full-width bar under the main cards.

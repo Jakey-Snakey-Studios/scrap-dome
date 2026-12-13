@@ -336,7 +336,7 @@ function cityRules(dt) { citySignals(dt); cityPoolTop(); jobStep(dt);
  for (const p of PU) { if ((p.x - me.x) ** 2 + (p.z - me.z) ** 2 < 170 * 170) continue; const s = citySpot(50, 140); if (!s) continue; p.x = s.x; p.z = s.z; p.g.position.set(s.x, 0, s.z); p.t = 0 }
  G.saveT -= .5; if (G.saveT <= 0 && G.dirty) { G.saveT = 15; G.dirty = 0; save() }
 }
-function cityPickups() { const ks = ['fix', 'fix', 'fix', 'wpn', 'wpn', 'wpn', 'shield', 'sp', 'boost', 'cash']; for (const k of ks) { const s = citySpot(25, 140) || {x: G.me.x + rnd(-30, 30), z: G.me.z}; puMake(k, s.x, s.z) } }
+function cityPickups() { const ks = ['fix', 'fix', 'fix', 'wpn', 'wpn', 'wpn', 'shield', 'sp', 'boost', 'cash']; for (const k of ks) { const s = citySpot(25, 140) || citySpot(25, 300); if (s) puMake(k, s.x, s.z) } }   /* 0.14.25: the fallback dropped pickups up to 0 m from you, so a new player could start parked inside a Repair pickup's glow */
 function cityHud() { $('mLeft').textContent = G.heat ? '!'.repeat(G.heat) : 'OK'; $('mLab').textContent = G.heat ? 'Mad' : 'All Good'; $('mTime').textContent = S.turf.length + '/6'; $('mTime').classList.remove('sd'); $('mTL').textContent = 'Turf' }
 function cityMini(g) {
  const T = CT, me = G.me, R = 95, s = 62 / R; g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, 124, 124);
@@ -363,6 +363,13 @@ async function startCity(tod) {
  // the first traffic is built behind the load screen, so the warm-up puts it on the graphics card (building it in the first seconds of play was the freeze after loading)
  showLoad(.85, 'Filling the streets'); for (let k = 0, n = IS_PHONE ? 7 : IS_TAB ? 10 : 13; k < n; k++) { try { await citySpawn('civ', {minD: 30, maxD: 120}) } catch (e) {} if (tok !== loadTok || !G || G.mode !== 'city') return }
  loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); (announce('scrap city'), say)('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; S.cityIn = 1; save(); tagsBuild(); setTimeout(() => { if (!G || G.mode !== 'city' || G.demo) return; storyCheck(); const g = STORY[S.story || 0]; if (g) feed(`<b style="color:#ffd23f">Story goal: ${g[0]}</b> <em>${g[3]()}</em>`) }, 2600);
+ /* 0.14.25: first visit only, a few short tips so a new player learns the drive, the ram, the buttons and the jobs (there were none) */
+ if (!S.tut) { S.tut = 1; save() } if (S.tut === 1 && (S.st.matches || 0) <= 1) { S.tut = 2; save(); const pc = IS_PC, ct = S.set.ctl;
+  const T = [[5, pc ? 'Drive with W A S D or the arrow keys. X is the handbrake.' : ct === 2 ? 'Steer with the stick. The car drives itself: hold Brake to slow down or back up.' : ct === 1 ? 'Steer with the stick. Hold Gas to go, Brake to stop or reverse.' : 'Push the stick up to drive, down to reverse, sideways to steer.'],
+   [13, 'Ram traffic to wreck it. Wrecks drop salvage: grab it and new parts bolt onto your car.'],
+   [22, pc ? 'Shift boosts you into a ram. F fires the hood guns, Space the turret, Q the rear weapon.' : 'Tap Boost to ram harder. Blast throws everything near you away.'],
+   [31, 'Glowing beacons are jobs. Drive into one for quick cash.']];
+  for (const [t, m] of T) setTimeout(() => { if (G && G.mode === 'city' && !G.demo && !paused) sub(m, 5.5) }, t * 1000) }
 }
 
 // ---------- arcade layer: smashable streets, mayhem chains, ramps ----------
