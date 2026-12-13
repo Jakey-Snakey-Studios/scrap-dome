@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.11 — 2026-12-12 · Cockpit Replaces The Hood View
+- The Hood camera is gone (Jacob: "get rid of the hood views and replace them with the interior views"). The camera button cycles Close, Normal, Far, Very Far, Cockpit, and Settings lists the same five. A save left on Hood opens in Cockpit.
+
 ## 0.14.10 — 2026-12-12 · Cockpit View Feels Like Sitting In The Car
 - The cockpit view no longer has a fisheye stretch on phones (Jacob: "the in car view still feels weird"). The view was set top-to-bottom, so a wide phone saw 124 degrees across, which made speed and distances feel wrong. It is now set side-to-side, the way racing games set a cockpit: 92 degrees across on every screen, opening to about 104 with speed and boost.
 - Head levelling: your view takes out 40% of the car's roll and pitch over bumps, in corners and on landings, the way a driver's head stays nearer level than the car. A roll-over still rolls the view.
