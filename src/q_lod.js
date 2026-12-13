@@ -3,8 +3,11 @@
 //    The stand-in is rebuilt only at key moments (a dent, a lost wheel or panel, a wreck), at most one car per frame.
 // 2. bakeStatic(): after an arena is built, every static mesh in it is merged into one mesh per material.
 const LOD_FAR2 = 27 * 27, LOD_NEAR2 = 23 * 23;
-const LOD_SKIP = /bottom|interior|badge|numberplate|plate|logo|emblem|underbody/i;   // parts nobody sees from 25 m: left out of the stand-in (about a third of a car's triangles)
-const LODM = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .5, metalness: .3});
+const LOD_SKIP = /interior|badge|numberplate|plate|logo|emblem|underbody/i;   // parts nobody sees from 25 m: left out of the stand-in
+/* 0.14.1 (Jacob, Dec 12: "the cars drawn in the distance have gaps and then get fixed when they get redrawn"): 'bottom' is gone from the skip list.
+   On these car models the UCB_BOTTOM material is the visible lower body (sills, lower bumpers, wheel-arch trim), so far cars showed see-through gaps
+   along the bottom until they swapped back to the full model. The stand-in is also drawn from both sides now, like the car parts it copies */
+const LODM = new THREE.MeshStandardMaterial({vertexColors: true, roughness: .5, metalness: .3, side: THREE.DoubleSide});
 const _lqavg = new Map(), _lqm = new THREE.Matrix4(), _lqc = new THREE.Color(), _lqc2 = new THREE.Color();
 let LODB = 0, LODT = -1, LODG = null;   // stand-ins baked this frame; game time when the next one may be baked (0.12.15: one every 0.15 s, not one every frame)
 function texAvg(t) {

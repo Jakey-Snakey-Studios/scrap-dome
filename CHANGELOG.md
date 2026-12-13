@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.1 — 2026-12-12 · No More Gaps In Far Cars
+- Far-away cars no longer show see-through gaps along the bottom that vanish when they swap back to the full model (Jacob: "the cars drawn in the distance have gaps and then get fixed when they get redrawn"). The far-away stand-in left out every part made of the car models' "BOTTOM" material, thinking it was the underside, but that material is the visible lower body: sills, lower bumpers and wheel-arch trim. It is now included, and the stand-in is drawn from both sides like the parts it copies. Still one draw per far car.
+
 ## 0.14.0 — 2026-12-12 · Smash Zones
 - Destructible scenery in Scrap City (Jacob: "We added destructible environment to this at some point but I guess it didn't get pushed through"). The destruction he remembered was Smash Zones from Wreck Rally (0.9.3 and 0.9.4), a 2D game, so its code couldn't move across. The same design is rebuilt here in 3D:
   - Vacant lots, building sites and junkyards are fenced with wooden panels and hold unfinished brick walls, crate stacks and tyre stacks. Plazas have a row of market stalls.

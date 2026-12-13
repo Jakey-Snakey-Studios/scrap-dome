@@ -7,7 +7,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Next Up (Jacob, Dec 12, 2026)
 - [x] (0.13.19: 60 fps lock, stall guard with Loading screen, lighter prop and ramp physics; still wants a real iPad check) P2 Hold 60 fps at all times; any time it can't (loading, building cars, a big hitch), show a loading screen instead of stuttering ("ensure that this game is locked to 60 fps at all times, and that any time it can't be there there's a loading screen")
-- [ ] P2 Faraway cars show gaps, then fix themselves when redrawn ("the cars drawn in the distance have gaps and then get fixed when they get redrawn"): likely the stand-in leaving out parts it skips (badges, plates, underbody) or a stale dent copy
+- [x] (0.14.1: the stand-in skipped the visible lower body) P2 Faraway cars show gaps, then fix themselves when redrawn ("the cars drawn in the distance have gaps and then get fixed when they get redrawn"): likely the stand-in leaving out parts it skips (badges, plates, underbody) or a stale dent copy
 - [x] P2 Destructible environment: Jacob says it was built at some point but never shipped. Found: it was Wreck Rally's 2D Smash Zones (0.9.3/0.9.4); rebuilt in 3D as Scrap City Smash Zones in 0.14.0 (needs an iPad feel check)
 - [x] Goal buttons, boss colour, floating stack caps, cockpit look, kerb hops, locked stick: shipped 0.13.15 to 0.13.18
 
