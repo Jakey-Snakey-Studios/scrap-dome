@@ -202,8 +202,8 @@ function camFollow(dt) {
  // impact kick: a spring that snaps the camera away from a hit and settles back
  const kd = M.pow(.0015, dt); cam.kx *= kd; cam.ky *= kd; cam.kz *= kd; const kk = KP.on ? .15 : 1; CAM.position.x += cam.kx * kk; CAM.position.y += cam.ky * kk; CAM.position.z += cam.kz * kk; { const nr = KP.on ? .04 : .3; if (CAM.near !== nr) CAM.near = nr }
  // takedown: the lens pulls in while time slows
- if (G && G.slowT > 0) { const f0 = CAM.fov; CAM.fov -= 7 * M.min(1, G.slowT / (G.slowD || 1) * 1.6); CAM.updateProjectionMatrix(); CAM.fov = f0 }
- else CAM.updateProjectionMatrix();
+ cam.fp = (cam.fp || 0) * M.pow(.002, dt); if (cam.fp < .02) cam.fp = 0;   /* 0.14.23: lens punch on big hits, out and back in about a quarter second */
+ { const f0 = CAM.fov; if (G && G.slowT > 0) CAM.fov -= 7 * M.min(1, G.slowT / (G.slowD || 1) * 1.6); if (cam.fp && !KP.on && !RM()) CAM.fov += cam.fp; CAM.updateProjectionMatrix(); CAM.fov = f0 }
 }
 
 // ================= HUD =================

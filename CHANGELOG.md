@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.14.23 — 2026-12-13 · Crash Feel Pass
+- Your big hits land harder: the freeze on impact is longer (up to 0.1 s, and it starts on medium hits now), and the camera lens punches out and settles back on hard crashes.
+- Hard crashes flash warm light at the point of impact, kick up a dust burst off the floor and add a heavy recorded thud under the metal crunch.
+- More sparks and more flying debris on big hits.
+- The lens punch is off with Reduce Motion and in the cockpit view.
+
 ## 0.14.22 — 2026-12-13 · Junk Bowl Ramps All Steel
 - Junk Bowl ramps no longer have a plain grey concrete wedge stuck to the back. The back and sides are now scrap steel like the front, so the ramp reads as one welded piece instead of a shiny plate on a grey block. Ramp shape and jumps are unchanged.
 

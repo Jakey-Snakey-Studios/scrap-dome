@@ -617,7 +617,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.22';
+const VERSION = '0.14.23';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1511,12 +1511,13 @@ function crashFx(a, b, px, pz, nx, nz, j, wall) {
   dent(a, px, pz, py, nx, nz, k); dent(b, px, pz, py, -nx, -nz, k); bumpHit(a, b, px, pz, nx, nz, k); bumpHit(b, a, px, pz, -nx, -nz, k);
   if (S.set.phys !== 1 && k > 20 && sdf(px, pz) > (AR.bank || 0) + 4) { const lt = a.m < b.m ? a : b, zl = zone(lt, px, pz), up = M.min(2.4, (k - 16) * .09), dir = lt === a ? -1 : 1;
    if (!lt.air) { lt.vy = up * (zl === 'S' ? 1.2 : .7); lt.air = 1; lt.airT = 0 } if (zl === 'S' && k > 30) { const sd = side(lt, _s); lt.rollV += -M.sign((nx * sd.x + nz * sd.z) * dir || 1) * M.min(7, (k - 30) * .3); lt.vy = M.max(lt.vy, 4) } lt.w += rnd(-1, 1) * k * .09 }
-  if ((a.me || b.me) && k > 22) G.hitStop = M.min(.06, .025 + k * .001);
+  if ((a.me || b.me) && k > 14) { G.hitStop = M.max(G.hitStop || 0, M.min(.1, .03 + k * .0018)); if (k > 18) cam.fp = M.max(cam.fp || 0, M.min(6, (k - 12) * .22)) }   /* 0.14.23: longer freeze and a lens punch on your big hits */
   wheelHit(a, px, pz, k); wheelHit(b, px, pz, k); if (k > 18) { panelHit(a, za, k); panelHit(b, zb, k) }
   if (a.me || b.me) { const other = a.me ? b : a, dealt = a.me ? dB : dA; if (k > 9) shake(M.min(1, k / 26), a.me ? -nx : nx, a.me ? -nz : nz); if (dealt > 12 && other.alive) popTxt(other, (dealt > 30 ? 'MASSIVE HIT ' : 'HIT ') + M.round(dealt), dealt > 30 ? '#ffd23f' : '#fff'); if (k > 26) announce(pick(['demolition','smashing'])); buzz(k > 15 ? 40 : 15) }
  } else { hurt(a, dA, null, 'wall'); dent(a, px, pz, py, nx, nz, k * .8); if (a.me && k > 8) shake(M.min(.8, k / 30), -nx, -nz) }
  const vol = clamp(k / 26, .15, 1), d2 = camDist2(px, pz); if (d2 < 3600) { (wall ? sfx.wall : sfx.crash)(vol * clamp(1 - M.sqrt(d2) / 70, .25, 1)) }
- sparks(px, py, pz, M.min(40, 6 + k * 1.3), nx, nz); if (k > 12) debris(a, px, py, pz, M.min(6, k / 8 | 0)); if (k > 12 && b) debris(b, px, py, pz, M.min(4, k / 10 | 0));
+ sparks(px, py, pz, M.min(48, 6 + k * 1.5), nx, nz); if (k > 12) debris(a, px, py, pz, M.min(9, k / 6 | 0)); if (k > 12 && b) debris(b, px, py, pz, M.min(6, k / 8 | 0));
+ if (k > 16 && d2 < 2500) { lightAt(px, py, pz, 0xffc27a, 40 + k * 3, .14); dust(px, py - .5, pz, M.min(12, k / 3 | 0), 1.3); if (k > 22) fx('thud', vol * clamp(1 - M.sqrt(d2) / 50, .3, 1), .8 + M.random() * .2, .12) }   /* 0.14.23: impact flash, a dust burst and a heavy thud under the crunch */
 }
 function hurt(c, d, by, how) {
  if (!c.alive || d <= 0 || !G || G.state !== 'run') return; if (c.me && DEV && S.set.dGod) return;
@@ -4076,8 +4077,8 @@ function camFollow(dt) {
  // impact kick: a spring that snaps the camera away from a hit and settles back
  const kd = M.pow(.0015, dt); cam.kx *= kd; cam.ky *= kd; cam.kz *= kd; const kk = KP.on ? .15 : 1; CAM.position.x += cam.kx * kk; CAM.position.y += cam.ky * kk; CAM.position.z += cam.kz * kk; { const nr = KP.on ? .04 : .3; if (CAM.near !== nr) CAM.near = nr }
  // takedown: the lens pulls in while time slows
- if (G && G.slowT > 0) { const f0 = CAM.fov; CAM.fov -= 7 * M.min(1, G.slowT / (G.slowD || 1) * 1.6); CAM.updateProjectionMatrix(); CAM.fov = f0 }
- else CAM.updateProjectionMatrix();
+ cam.fp = (cam.fp || 0) * M.pow(.002, dt); if (cam.fp < .02) cam.fp = 0;   /* 0.14.23: lens punch on big hits, out and back in about a quarter second */
+ { const f0 = CAM.fov; if (G && G.slowT > 0) CAM.fov -= 7 * M.min(1, G.slowT / (G.slowD || 1) * 1.6); if (cam.fp && !KP.on && !RM()) CAM.fov += cam.fp; CAM.updateProjectionMatrix(); CAM.fov = f0 }
 }
 
 // ================= HUD =================
