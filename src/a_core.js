@@ -22,7 +22,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.27';
+const VERSION = '0.14.28';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -167,6 +167,9 @@ const STRIPES = ['None','Centre','Twin','Sides','Neon'];
 const ROOF = [['','None'],['wing','Wing'],['bar','Lights'],['rack','Rack'],['scoop','Scoop'],['jet','Jet Wing']];
 const FRONT = [['','None'],['bull','Bull Bar'],['plow','Ram Plate']];
 const DECAL = [['','None'],['num','Number'],['flames','Flames'],['check','Checker'],['bolt','Lightning']];
+/* 0.14.28 (Jacob: make the last of every customization epic and cost something): the last option of each row is Epic, bought once with cash, then free on every car */
+const EPIC = {fin: ['chrome', 6000], stripe: [4, 4000], rim: ['neon', 5000], roof: ['jet', 8000], front: ['plow', 6000], decal: ['bolt', 4000]};
+const epicOwn = (k, v) => !!(S.cosOwn && S.cosOwn[k + ':' + v]);
 const cos0 = i => ({paint:CARS[i].col,fin:'',stripe:CARS[i].stripe ? 1 : 0,glow:'',rim:'',roof:'',front:'',decal:'',flame:'',kit:''});
 function look(cs) { const h = cs.paint, l = parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .6 + parseInt(h.slice(5, 7), 16) * .1; return {col:h,cos:{stripe:cs.stripe,sc:l > 150 ? '#16181b' : '#f4f4f4',glow:cs.glow,rim:cs.rim,fin:cs.fin || '',roof:cs.roof || '',front:cs.front || '',decal:cs.decal || '',flame:cs.flame || '',kit:cs.kit || ''}} }
 // physics from the Wreck Rally numbers: speed, pull, grip and health become metres, seconds and kilograms

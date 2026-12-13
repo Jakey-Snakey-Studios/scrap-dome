@@ -452,6 +452,8 @@ p{margin:3px 0}
 .short .menu .btn{min-height:46px;font-size:22px}
 .short .menu .btn[data-go=city]{min-height:58px;font-size:30px}
 .short .btn{min-height:44px}
+/* 0.14.28: Epic customizations (bought once with cash) and roof parts a turret blocks */
+.op button.epic{border-color:#a34bff;color:#e2c8ff;background:linear-gradient(135deg,#2a1440,#16181c 70%)}.op button.epic.on{border-color:var(--gold);color:var(--gold)}.op button i{font-style:normal;margin-left:6px;color:var(--cash)}.shint{font:500 11px 'Chakra Petch',sans-serif;color:var(--mut);margin:4px 0 0}.op button.blk{opacity:.35;text-decoration:line-through}.pnote{display:block;width:100%;font:500 11px 'Chakra Petch',sans-serif;color:var(--mut);margin-top:3px}
 /* 0.14.26: the subtitle line (tips, goals, turf names) was 9 px on phones with nothing behind it: larger, a dark band, and it wraps inside a column */
 #sub{font-size:clamp(13px,calc(var(--vh)*2.7),17px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(78%,640px);padding:4px 14px;background:#0b0c0ec0;border-radius:3px;line-height:1.3;letter-spacing:.03em}#sub:empty{background:none;padding:0}
 @media (max-height:500px){body #sub{zoom:1}body #feed{top:calc((max(10px,var(--st)) + 88px) / .82);right:calc((max(12px,var(--sr)) + 168px) / .82)}}   /* 0.14.26: on phones the feed sat under the Rear and Blast buttons; it now sits just left of them */
@@ -608,7 +610,7 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import './w3.js?v=b2986d88';
+import './w3.js?v=ccb3a409';
 const W3 = window.W3; window.__sdOK = 1;
 // if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
 const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
@@ -622,7 +624,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.27';
+const VERSION = '0.14.28';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -767,6 +769,9 @@ const STRIPES = ['None','Centre','Twin','Sides','Neon'];
 const ROOF = [['','None'],['wing','Wing'],['bar','Lights'],['rack','Rack'],['scoop','Scoop'],['jet','Jet Wing']];
 const FRONT = [['','None'],['bull','Bull Bar'],['plow','Ram Plate']];
 const DECAL = [['','None'],['num','Number'],['flames','Flames'],['check','Checker'],['bolt','Lightning']];
+/* 0.14.28 (Jacob: make the last of every customization epic and cost something): the last option of each row is Epic, bought once with cash, then free on every car */
+const EPIC = {fin: ['chrome', 6000], stripe: [4, 4000], rim: ['neon', 5000], roof: ['jet', 8000], front: ['plow', 6000], decal: ['bolt', 4000]};
+const epicOwn = (k, v) => !!(S.cosOwn && S.cosOwn[k + ':' + v]);
 const cos0 = i => ({paint:CARS[i].col,fin:'',stripe:CARS[i].stripe ? 1 : 0,glow:'',rim:'',roof:'',front:'',decal:'',flame:'',kit:''});
 function look(cs) { const h = cs.paint, l = parseInt(h.slice(1, 3), 16) * .3 + parseInt(h.slice(3, 5), 16) * .6 + parseInt(h.slice(5, 7), 16) * .1; return {col:h,cos:{stripe:cs.stripe,sc:l > 150 ? '#16181b' : '#f4f4f4',glow:cs.glow,rim:cs.rim,fin:cs.fin || '',roof:cs.roof || '',front:cs.front || '',decal:cs.decal || '',flame:cs.flame || '',kit:cs.kit || ''}} }
 // physics from the Wreck Rally numbers: speed, pull, grip and health become metres, seconds and kilograms
@@ -4068,7 +4073,7 @@ function camFollow(dt) {
   const a0 = M.atan2(me.z, me.x) + M.PI * .55 - u * 1.3, r0 = e * .62, P = new THREE.Vector3(M.cos(a0) * r0, AR.bh * .5 + 7.5 - u * 2, M.sin(a0) * r0), L0 = new THREE.Vector3(foc.x, foc.y + 1.2, foc.z);
   const P1 = new THREE.Vector3(me.x - f.x * 9.5, me.y + 3.8, me.z - f.z * 9.5), L1 = new THREE.Vector3(me.x + f.x * 3.5, me.y + 1.3, me.z + f.z * 3.5), k = u < .45 ? 0 : (u - .45) / .55, s = k * k * (3 - 2 * k);
   CAM.position.copy(P.lerp(P1, s)); CAM.lookAt(L0.lerp(L1, s)); CAM.fov = 52 + 8 * s; CAM.updateProjectionMatrix(); cam.x = CAM.position.x; cam.y = CAM.position.y; cam.z = CAM.position.z; G.camYaw = me.h; return }
- if (KP.on && (!G || G.state === 'intro' || G.demo && !SHOWCASE)) ckOff();
+ if (KP.on && !KP.warm && (!G || G.state === 'intro' || G.demo && !SHOWCASE)) ckOff();
  if (!G || G.state === 'intro' || G.demo && !SHOWCASE) { const t = (G ? G.t : performance.now() / 1000) * (G && G.demo ? .07 : .3) + (G && !G.demo ? -.8 : 0), r = e * (G && G.demo ? .95 : 1.05);
   CAM.position.set(M.cos(t) * r, AR.bh + (G && G.demo ? 11 : 16), M.sin(t) * r); CAM.lookAt(0, 1, 0); CAM.fov = 58; CAM.updateProjectionMatrix(); return }
  let c = G.me || showcaseCar(); if (!c) return; if (!c.alive && G.t - c.deathT > 2) { const k = G.cars.filter(o => o.alive); if (k.length) { if (!G.spec || !G.spec.alive) G.spec = (c.lastHit && c.lastHit.by.alive) ? c.lastHit.by : k[0]; c = G.spec } }
@@ -4077,7 +4082,7 @@ function camFollow(dt) {
  G.camYaw += angN(ty - G.camYaw) * M.min(1, dt * (c.air ? 1.8 : 3.6));
  camAdj.idle += dt; if (camAdj.idle > (KP.on ? 1.6 : 1.2)) { const f = M.pow(.15, dt); camAdj.orb *= f; camAdj.pit *= f } if (camAdj.save && camAdj.idle > .5) { camAdj.save = 0; save() }
  const fx = M.cos(G.camYaw + camAdj.orb), fz = -M.sin(G.camYaw + camAdj.orb), mode = S.set.cam === 4 ? (S.set.cam = 5) : S.set.cam;   /* 0.14.11: a save left on the retired Hood view opens in Cockpit */
- const ckw = mode === 5 && c.alive && ckFit(c); if (!ckw && KP.on) ckOff(); if (ckw) ckIntrude(c);
+ const ckw = mode === 5 && c.alive && ckFit(c); if (!ckw && KP.on && !KP.warm) ckOff(); if (ckw) ckIntrude(c);
  if (ckw) ckCam(c, dt);
  else if (mode === 4 || mode === 5) { const [hx, hz] = toWorld(c, c.L * .15, 0); CAM.position.set(hx, c.y + c.Hh + .35, hz); cam.lx = hx + f.x * 20; cam.ly = c.y + 1; cam.lz = hz + f.z * 20; CAM.lookAt(cam.lx, cam.ly, cam.lz); CAM.fov = 70; }
  else {
@@ -4278,7 +4283,7 @@ async function warmUp() {
   if (SC.background && SC.background.isTexture) tx.add(SC.background); if (SC.environment) tx.add(SC.environment);
   let tb = performance.now(); for (const t of tx) { try { RD.initTexture(t) } catch (e) {} if (performance.now() - tb > 12) { await tick1(); if (tok !== loadTok) { SC.remove(zoo); return } tb = performance.now() } } } catch (e) { console.warn('warm tex', e) }
  try { const hid = []; SC.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true } });   // pooled effects, beams and pick-ups too
-  if (ckc) try { if (!ckFit(ckc)) ckc = null } catch (e) { ckc = null }   /* fitted here, with no frame before the compile and draw below: the camera code takes it off again on the next frame */
+  if (ckc) try { if (!ckFit(ckc)) ckc = null; else KP.warm = 1 } catch (e) { ckc = null }   /* 0.14.28: KP.warm holds it on while the batches below draw a frame apart (the game loop took it off after the first frame, so its shaders were never built and the first switch to cockpit froze ~0.4 s) */   /* fitted here, with no frame before the compile and draw below: the camera code takes it off again on the next frame */
   /* 0.14.4: build the shaders for the buffer the game really draws into (the post-effects buffer, linear colour, no tone mapping). Built for the
      screen they did not match, so each material built a second shader the first time it was drawn in play: hitches early in a match */
   const wrt = typeof COMP !== 'undefined' && COMP && COMP.readBuffer; if (wrt) RD.setRenderTarget(wrt);
@@ -4295,7 +4300,7 @@ async function warmUp() {
   // draw one frame with culling off, so every mesh and shadow caster has its buffers on the GPU before play (turning the camera
   // toward a part of the arena for the first time no longer stops to upload it: the stutters in the first minute)
   { const fc = []; SC.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false } }); try { RD.render(SC, CAM) } catch (e) {} for (const o of fc) o.frustumCulled = true } if (wrt) RD.setRenderTarget(null);   // plain compile: compileAsync can wait forever on some phone browsers
-  for (const o of hid) o.visible = false } catch (e) { console.warn('warm', e) } SC.remove(zoo); LDSKIP = 0; if (ckc) try { ckOff() } catch (e) {} try { kfxClear() } catch (e) {}
+  for (const o of hid) o.visible = false } catch (e) { console.warn('warm', e) } SC.remove(zoo); LDSKIP = 0; KP.warm = 0; if (ckc) try { ckOff() } catch (e) {} try { kfxClear() } catch (e) {}
  if (tok !== loadTok) return;
  for (let k = 0; k < 50 && (!FXB || !ENGB) && ac; k++) await wait(60);   // sounds, at most 3 s
  $('ldI').style.width = '97%';
@@ -4387,11 +4392,11 @@ function gTabDraw() {
   B.innerHTML = guns + `<div class="ups" style="grid-template-rows:repeat(${M.ceil(list.length / 2)},minmax(0,1fr))">${tiles}</div>` }
  else if (gTab === 'paint') {
   const cs = S.cos[i], sw = (k, arr) => `<div class="sw">${arr.map(c => `<button data-p="${k}" data-v="${c}" class="${cs[k] === c ? 'on' : ''}" style="background:${c === 'rainbow' ? 'linear-gradient(90deg,#f33,#fb0,#3f6,#39f,#c4f)' : c || '#2a2d33'}">${c ? '' : '✕'}</button>`).join('')}</div>`;
-  const op = (k, arr) => `<div class="op">${arr.map(([v, n]) => `<button data-p="${k}" data-v="${v}" class="${String(cs[k]) === String(v) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const tur = !!(loOf(i).roof), ep = (k, v) => EPIC[k] && String(EPIC[k][0]) === String(v), blk = (k, v) => k === 'roof' && tur && v && v !== 'wing';   /* 0.14.28: a roof turret leaves room for the Wing only; the others show why they're off */
+  const op = (k, arr) => `<div class="op">${arr.map(([v, n]) => `<button data-p="${k}" data-v="${v}" class="${String(cs[k]) === String(v) ? 'on' : ''}${ep(k, v) ? ' epic' : ''}${blk(k, v) ? ' blk' : ''}"${blk(k, v) ? ' title="Take the roof turret off in Loadout to fit this"' : ''}>${ep(k, v) ? '★ ' : ''}${n}${ep(k, v) && !epicOwn(k, v) ? `<i>${fmt(EPIC[k][1])}</i>` : ''}</button>`).join('')}</div>`;
   B.innerHTML = `<div class="pnt"><div class="prow"><span>Paint</span>${sw('paint', PAINT)}</div><div class="prow"><span>Finish</span>${op('fin', FINS)}</div><div class="prow"><span>Stripe</span>${op('stripe', STRIPES.map((n, k) => [k, n]))}</div>
-   <div class="prow"><span>Rims</span>${op('rim', RIM)}</div><div class="prow"><span>Roof</span>${op('roof', ROOF)}</div><div class="prow"><span>Front</span>${op('front', FRONT)}</div><div class="prow"><span>Decal</span>${op('decal', DECAL)}</div>
-   <div class="prow"><span>Gears</span><input type="range" class="rng gearsR" min="1" max="10" step="1" value="${S.set.gears ?? 5}" aria-label="Number of gears"><b class="rpmv gearV">${S.set.gears ?? 5}</b></div></div>
-   <div class="gfoot"><p>Paint and parts are free. They show up on the car in the arena, dents and all.</p><button class="btn alt sm" id="gRst">Factory Paint</button></div>` }
+   <div class="prow"><span>Rims</span>${op('rim', RIM)}</div><div class="prow"><span>Roof</span>${op('roof', ROOF).replace(/<\/div>$/, (tur ? '<em class="pnote">Roof turret fitted: only the Wing fits with it</em>' : '') + '</div>')}</div><div class="prow"><span>Front</span>${op('front', FRONT)}</div><div class="prow"><span>Decal</span>${op('decal', DECAL)}</div></div>
+   <div class="gfoot"><p>Paint and parts are free. ★ Epic parts cost cash once, then fit every car.</p><button class="btn alt sm" id="gRst">Factory Paint</button></div>` }
 }
 $('gBody').onclick = e => {
  const t = e.target, i = gSel; audio();
@@ -4411,7 +4416,9 @@ $('gBody').onclick = e => {
  const lw = t.closest('[data-lw]'); if (lw) { const k = lw.dataset.lw, w = WK[k]; if (!S.lo) S.lo = {}; const cur = S.lo[i] || (S.lo[i] = lo0(i));
   if (k && w.p > 0 && !(S.wOwn || []).includes(k)) { if (S.money < w.p) { sfx.click(); return } S.money -= w.p; (S.wOwn = S.wOwn || []).push(k); sfx.cash(); cashChips() } else sfx.click();
   if (k) cur[loSlot] = k; else if (loSlot === 'roof') cur.roof = null; else delete cur[loSlot]; save(); gTabDraw(); return }
- const p = t.closest('[data-p]'); if (p) { const k = p.dataset.p; let v = p.dataset.v; if (k === 'stripe') v = +v; S.cos[i][k] = v; save(); sfx.click(); gTabDraw(); return }
+ const p = t.closest('[data-p]'); if (p) { const k = p.dataset.p; let v = p.dataset.v; if (k === 'stripe') v = +v; if (p.classList.contains('blk')) { sfx.click(); p.animate([{transform: 'translateX(-4px)'}, {transform: 'translateX(4px)'}, {transform: 'none'}], 220); return }
+  if (EPIC[k] && String(EPIC[k][0]) === String(v) && !epicOwn(k, v)) { const pr = EPIC[k][1]; if (S.money < pr) { sfx.click(); p.animate([{transform: 'translateX(-4px)'}, {transform: 'translateX(4px)'}, {transform: 'none'}], 220); return } S.money -= pr; (S.cosOwn = S.cosOwn || {})[k + ':' + v] = 1; sfx.cash(); cashChips() } else sfx.click();
+  S.cos[i][k] = v; save(); gTabDraw(); return }
  if (t.closest('#gRst')) { S.cos[i] = cos0(i); save(); sfx.click(); gTabDraw() }
 };
 // the car list shows as many full-size tiles as fit, in pages, so nothing gets squashed or scrolled
@@ -4552,7 +4559,7 @@ function settings() {
  const dev = APPBUILD ? '' : `<div class="sl devs" style="grid-column:1/-1"><h4>Developer Mode</h4>${DEV ? `<div class="devg"><button data-dv="cash">+ $100,000</button><button data-dv="cars">Unlock All Cars</button><button data-dv="wpn">Unlock All Weapons</button><button data-dv="max">Max This Car</button><button data-dv="ff">Final Form</button><button data-dv="god" class="${s.dGod ? 'on' : ''}">No Damage: ${s.dGod ? 'On' : 'Off'}</button><button data-dv="cd" class="${s.dCd ? 'on' : ''}">No Cooldowns: ${s.dCd ? 'On' : 'Off'}</button><button data-dv="lock">Turn Off</button></div>` : `<div class="devg"><input id="devPw" type="password" autocomplete="off" placeholder="Password" aria-label="Password"><button data-dv="try">Unlock</button><span id="devMsg"></span></div>`}</div>
 `;
  const body = {
-  controls: `${W}<h4>Touch Controls</h4>${seg('ctl', [[0, 'Stick'], [1, 'Pedals'], [2, 'Auto Gas']])}</div><div class="sl"><h4>Touch Steering</h4>${seg('steer', [[0, 'Gentle'], [1, 'Normal'], [2, 'Sharp']])}</div><div class="sl"><h4>Button Size</h4>${seg('bsz', [[0, 'Small'], [1, 'Medium'], [2, 'Large']])}</div><div class="sl"><h4>Handling</h4>${seg('phys', [[0, 'Arcade'], [1, 'Sim']])}</div><div class="sl"><h4>Aim Assist</h4>${seg('aim', [[1, 'Strong'], [0, 'Light']])}</div><div class="sl"><h4>Auto Fire: Hood</h4>${seg('afH', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Turret</h4>${seg('afR', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Rear</h4>${seg('afB', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Gears <b class="rpmv" id="gearMv">${s.gears ?? 5}</b></h4><input type="range" class="rng gearsR" min="1" max="10" step="1" value="${s.gears ?? 5}" aria-label="Number of gears"></div>
+  controls: `${W}<h4>Touch Controls</h4>${seg('ctl', [[0, 'Stick'], [1, 'Pedals'], [2, 'Auto Gas']])}</div><div class="sl"><h4>Touch Steering</h4>${seg('steer', [[0, 'Gentle'], [1, 'Normal'], [2, 'Sharp']])}</div><div class="sl"><h4>Button Size</h4>${seg('bsz', [[0, 'Small'], [1, 'Medium'], [2, 'Large']])}</div><div class="sl"><h4>Handling</h4>${seg('phys', [[0, 'Arcade'], [1, 'Sim']])}</div><div class="sl"><h4>Aim Assist</h4>${seg('aim', [[1, 'Strong'], [0, 'Light']])}</div><div class="sl"><h4>Auto Fire: Hood</h4>${seg('afH', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Turret</h4>${seg('afR', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Rear</h4>${seg('afB', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Gearbox</h4>${seg('gears', [[3, '3-Speed'], [5, '5-Speed'], [7, '7-Speed']])}<p class="shint">Fewer gears: long pulls and a deep engine note. More gears: quick shifts and a busier engine. Top speed stays the same.</p></div>
  <p class="mut khint" style="font-size:13px;grid-column:1/-1">Keyboard: arrows or WASD drive, F fires the hood guns, Space or E fires the turret (or the special without one), Q rear weapon, Shift boost, X handbrake, B look back, C camera, P pause. Controllers work too.</p>`,
   camera: `${W}<h4>Camera</h4>${seg('cam', [[0, 'Close'], [1, 'Normal'], [2, 'Far'], [3, 'Very Far'], [5, 'Cockpit']])}</div>${W}<h4>Camera Height</h4>${seg('camH', [[-1, 'Low'], [0, 'Normal'], [1.5, 'High'], [3.5, 'Overhead']])}</div>${W}<h4>Camera Zoom</h4>${seg('camZ', [[.7, 'Closer'], [1, 'Normal'], [1.35, 'Wider'], [1.8, 'Widest']])}<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">${IS_PC ? 'In game: mouse wheel to zoom, drag to swing round and tilt. Double-click resets.' : 'In game: pinch to zoom, drag with two fingers to swing round and tilt. Pick Normal above to reset.'}</p></div><div class="sl"><h4>Screen Shake</h4>${seg('shake', [[1, 'Full'], [0, 'Soft']])}</div><div class="sl"><h4>Reduce Motion</h4>${seg('rmo', [[2, 'Auto'], [1, 'On'], [0, 'Off']])}</div>`,
   sound: `${W}<h4>Volume <b class="rpmv" id="volV">${M.round(s.vol * 100)}%</b></h4><input type="range" class="rng" id="volR" min="0" max="100" step="5" value="${M.round(s.vol * 100)}" aria-label="Volume"></div>${W}<h4>Music Volume <b class="rpmv" id="mvV">${M.round(s.mv * 100)}%</b></h4><input type="range" class="rng" id="mvR" min="0" max="100" step="5" value="${M.round(s.mv * 100)}" aria-label="Music volume"></div><div class="sl"><h4>Announcer</h4>${seg('voice', [[1, 'On'], [0, 'Off']])}</div>`,

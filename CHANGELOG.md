@@ -1,5 +1,16 @@
 # Scrap Dome Changelog
 
+## 0.14.28 — 2026-12-13 · Garage Customization Fixed, Epic Parts
+- Rims now really change colour: Chrome, White, Red, Black, and Neon, which glows cyan. Before, the wheel picture never changed whatever you picked.
+- Side stripes show: Sides and Neon now run down both doors. The old side stripe was hidden under the car.
+- The Bull Bar shows on every car in dark steel, armour upgrades included. It used to vanish at Armour 3.
+- New Ram Plate: a curved steel blade on two arms with a hazard edge and bolts, replacing the crude orange boxes. The Plow bumper weapon uses the same blade.
+- Decals no longer clash with the side armour plates. With plates fitted, the side decal and stripe are painted onto the plates.
+- Roof parts and the roof turret: the Wing fits alongside a turret. Lights, Rack, Scoop and Jet Wing are crossed out while a turret is fitted, with a note saying why, instead of silently not showing.
+- ★ Epic parts: the top option of every row is now Epic and costs cash once, then it's yours on every car. Chrome finish $6,000, Neon stripe $4,000, Neon rims $5,000, Jet Wing $8,000, Ram Plate $6,000, glowing Lightning decal $4,000. Everything else stays free.
+- Gears: the confusing 1–10 slider is gone from the garage. Settings now has a Gearbox choice of 3-Speed, 5-Speed or 7-Speed, with a line explaining what it changes (shift feel and engine sound; top speed stays the same).
+- Cockpit view: the first switch to it no longer freezes for about half a second. Its shaders are now really built during the loading screen (the game was taking the cockpit off before they were built).
+
 ## 0.14.27 — 2026-12-13 · Boost Fixed
 - Boost kicks the moment you press it: an instant shove forward (about +5.5 m/s) with a camera jolt, then it keeps pulling hard right up to its top speed. Before, it eased in and pulled weakest at speed, exactly when you use it to ram. Measured: 11.4 → 18.4 m/s in the first fifth of a second (was a slow climb).
 - The Boost tank refills twice as fast: an empty tank is full again in about 11 s (was 21 s). Each fresh press costs a little extra fuel, so tapping it isn't free.

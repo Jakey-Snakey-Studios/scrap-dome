@@ -122,7 +122,7 @@ function flames(g, w, h, col, dir) {
   }
 }
 function decalTex(kind, where, lk, idx, xt) {
-  const k = [kind, where, lk.col, lk.cos.sc, lk.cos.flame, idx, xt, JSON.stringify(decalTex.meta || {})].join('|');
+  const k = [kind, where, lk.col, lk.cos.sc, lk.cos.flame, idx, xt, lk.cos.stripe, JSON.stringify(decalTex.meta || {})].join('|');
   if (decalTex.c[k]) return decalTex.c[k];
   const hood = where === 'H', da = Math.max(2, Math.min(6, (decalTex.meta || {}).da || 4)), ha = Math.max(.5, Math.min(2, (decalTex.meta || {}).ha || 1));
   const w = hood ? 512 : 1024, h = hood ? Math.round(512 / ha) : Math.round(1024 / da), c = cvs(w, h), g = c.getContext('2d');
@@ -130,6 +130,7 @@ function decalTex(kind, where, lk, idx, xt) {
   const num = String((idx % 99) + 1);
   const roundel = (x, y, r) => { g.fillStyle = '#f4f4f4'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = r * .1; g.strokeStyle = '#111317'; g.stroke();
     g.fillStyle = '#111317'; g.font = `italic 900 ${r * 1.25}px system-ui,Arial Black,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num, x, y + r * .06) };
+  if (!hood && (+lk.cos.stripe === 3 || +lk.cos.stripe === 4)) { g.fillStyle = +lk.cos.stripe === 4 ? '#19c7d4' : sc; g.fillRect(0, h * .3, w, h * .17); g.fillRect(0, h * .53, w, h * .05) }   /* 0.14.28: Sides and Neon stripes run down the side panels (the model's own side stripe sat under the car) */
   if (xt === 'taxi' && !hood) {
     for (let i = 0; i < 24; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111317' : '#f4f4f4'; g.fillRect(i * w / 24, h * .42 + j * h * .08, w / 24, h * .08) }
   }
@@ -208,6 +209,14 @@ function liftTex(t) { if (!t || !t.image) return null; if (LIFT.has(t)) return L
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); try { g.drawImage(im, 0, 0) } catch (e) { return null } const d = g.getImageData(0, 0, w, h), a = d.data;
   for (let i = 0; i < a.length; i += 4) { const l = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255, v = 150 + 105 * Math.min(1, l * 2.2); a[i] = a[i + 1] = a[i + 2] = v } g.putImageData(d, 0, 0);
   const n = new THREE.CanvasTexture(c); n.colorSpace = t.colorSpace; n.flipY = t.flipY; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.channel = t.channel; LIFT.set(t, n); return n }
+// 0.14.28: rims. Every wheel is one textured mesh (tyre and rim in one image), so the rim colour tints only the bright metal of the texture
+const RIMT = new Map();
+function rimTex(t, col) { if (!t || !t.image) return null; const key = t.uuid + col; if (RIMT.has(key)) return RIMT.get(key); const im = t.image, w = im.width || im.naturalWidth, h = im.height || im.naturalHeight; if (!w || !h) return null;
+  const c = document.createElement('canvas'), s2 = Math.min(1, 512 / Math.max(w, h)); c.width = Math.round(w * s2); c.height = Math.round(h * s2); const g = c.getContext('2d'); try { g.drawImage(im, 0, 0, c.width, c.height) } catch (e) { return null } const d = g.getImageData(0, 0, c.width, c.height), a = d.data, cc = new THREE.Color(col), R = cc.r * 255, G = cc.g * 255, B = cc.b * 255;
+  for (let i = 0; i < a.length; i += 4) { const l = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255, k = Math.min(1, Math.max(0, (l - .32) / .18)); if (!k) continue; const f = .5 + .65 * l; a[i] += (R * f - a[i]) * k; a[i + 1] += (G * f - a[i + 1]) * k; a[i + 2] += (B * f - a[i + 2]) * k } g.putImageData(d, 0, 0);
+  const n = new THREE.CanvasTexture(c); n.colorSpace = t.colorSpace; n.flipY = t.flipY; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.channel = t.channel; RIMT.set(key, n); return n }
+function rimTint(mt) { if (!mt || !RIMT.cur || !mt.map) return mt; const neon = RIMT.cur === 'neon', col = neon ? '#19c7d4' : RIMT.cur, key = mt.uuid + '|m' + col; if (RIMT.has(key)) return RIMT.get(key); const tx = rimTex(mt.map, col); if (!tx) return mt;
+  const m2 = mt.clone(); m2.map = tx; m2.metalness = Math.min(m2.metalness, .45); m2.roughness = Math.max(m2.roughness, .3); if (neon) { m2.emissive = new THREE.Color('#ffffff'); m2.emissiveMap = tx; m2.emissiveIntensity = .55 } RIMT.set(key, m2); return m2 }
 function dress(src, o) {
   const g = src.clone(true), lk = o.look, cs = lk.cos || {}, u0 = o.up || {}, vis = o.vis || {};
   const up = {engine: u0.engine ?? u0.e ?? 0, tires: u0.tires ?? u0.t ?? 0, armor: u0.armor ?? u0.a ?? 0, exhaust: u0.exhaust ?? u0.x ?? 0, guns: u0.guns ?? u0.g ?? 0, susp: u0.susp ?? u0.s ?? 0};
@@ -224,7 +233,7 @@ function dress(src, o) {
   const kp = new THREE.MeshStandardMaterial({color: kit.p, metalness: .7, roughness: .45}), ka = new THREE.MeshStandardMaterial({color: kit.a, metalness: .1, roughness: .45}), kr = new THREE.MeshStandardMaterial({color: kit.r, metalness: .9, roughness: .3});
   const rimCol = cs.rim === 'neon' ? null : cs.rim || '#a9afb8';
   const rimM = cs.rim === 'neon' ? new THREE.MeshStandardMaterial({color: '#19c7d4', emissive: '#19c7d4', emissiveIntensity: 1.4}) : new THREE.MeshStandardMaterial({color: rimCol, metalness: cs.rim ? .3 : 1, roughness: cs.rim ? .35 : .2});
-  const glow = cs.glow;
+  const glow = cs.glow; RIMT.cur = cs.rim || '';
   const decal = cs.decal || '';
   const replace = {paint: pm, paint2: p2, stripeC: sC, stripeT: sT, stripeS: sS, kitP: kp, kitA: ka, kitR: kr, rim: rimM, livery: st ? (neon ? sC : stripe(true)) : p2};
   g.traverse(m => {
@@ -244,11 +253,12 @@ function dress(src, o) {
       if (n.startsWith('decal')) {
         const where = n.slice(5);
         decalTex.meta = meta; const t = decalTex(decal, where, lk, o.idx || 0, meta.xt);
-        return new THREE.MeshStandardMaterial({map: t, transparent: true, roughness: .35, metalness: .1, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false, side: THREE.DoubleSide});   // two-sided: some bodies come out with the patches facing inward
+        const dm = new THREE.MeshStandardMaterial({map: t, transparent: true, roughness: .35, metalness: .1, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false, side: THREE.DoubleSide}); if (decal === 'bolt') { dm.emissive = new THREE.Color('#ffffff'); dm.emissiveMap = t; dm.emissiveIntensity = .3 } return dm;   /* 0.14.28: the Epic Lightning decal glows */   // two-sided: some bodies come out with the patches facing inward
       }
       return mt;
     };
     m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
+    if (cs.rim) { let wh = 0; for (let p = m; p; p = p.parent) if ((p.name || '').startsWith('wheel_')) { wh = 1; break } if (wh) m.material = Array.isArray(m.material) ? m.material.map(rimTint) : rimTint(m.material) }
   });
   // keep lamps and neon saturated instead of blowing out to white
   const EI = {headlight: 1.5, taillight: 1.0, accent: 1.25, led: 1.3, glowfire: 1.15, amber: 1.1, glowcyan: 1.2, glowpurple: 1.2, taxisign: 1.1};
@@ -257,12 +267,11 @@ function dress(src, o) {
   const show = new Set();
   // a roof turret clears the roof: only a rear wing may stay
   const roof = o.lo && o.lo.roof && cs.roof && cs.roof !== 'wing' ? null : {wing: 'opt_wing', bar: 'opt_bar', rack: 'opt_rack', scoop: 'opt_rscoop', jet: 'opt_jet'}[cs.roof]; if (roof) show.add(roof);
-  const front = {bull: 'opt_bull', plow: 'opt_plow'}[cs.front]; if (front && meta.xt !== 'plow') show.add(front);
+  const front = {bull: 'opt_bull'}[cs.front]; if (front && meta.xt !== 'plow') show.add(front);   /* 0.14.28: the Ram Plate is built below (the kit plate looked like two crates) */
   const e = up.engine || 0, a = up.armor || 0, xl = up.exhaust || 0, tl = up.tires || 0, sl = up.susp || 0;
   const rkl = +vis.rk || 0, mnl = +vis.mn || 0, tbl = +vis.tb || 0, spl = +vis.spk || 0;
   if ((e === 1 || e === 2) && (PF.eng === 'blower' || PF.eng === 'scoop')) show.add('opt_scoop');
   if (a >= 1 && PF.arm !== 'skirt') { show.add('opt_armorL'); show.add('opt_armorR') } /* no window bars: the kit's cage poked through the glass at odd angles */
-  if (front === 'opt_bull' && a >= 3) show.delete('opt_bull');
   g.traverse(n => { if (n.name.startsWith('opt_')) n.visible = show.has(n.name) });
   // tires: bigger and wider every level, the body rides up on them
   const TK = 1 + (([1, 1.035, 1.07, 1.1, 1.13][tl] || 1) - 1) * (PF.tk ?? 1), TW = 1 + (([1, 1.2, 1.4, 1.6, 1.8][tl] || 1) - 1) * (PF.tk ?? 1);
@@ -327,6 +336,14 @@ function dress(src, o) {
   const hoodLen = HS ? HS.xf - HS.xw : 0, hoodCx = HS ? HS.xw + hoodLen * .5 : 0;
   const cabR = (meta.gx || 0) - ((meta.fit && meta.fit.cabin_length) || 1.4) / 2, cabF = (meta.gx || 0) + ((meta.fit && meta.fit.cabin_length) || 1.4) / 2;
   const bolt = (x, y, z, s = .022, rx = 0) => mesh(new THREE.CylinderGeometry(s, s, .02, 6), kr, x, y, z, rx, 0, 0);
+  /* 0.14.28 (Jacob: "the ram plate looks like garbage"): a curved steel dozer blade on two arms, a hazard edge along the top and a row of bolts */
+  const PLS = UPM.plowS || (UPM.plowS = new THREE.MeshStandardMaterial({color: '#3d434b', metalness: .85, roughness: .36, side: THREE.DoubleSide}));
+  const plowBlade = (fx, py, w) => { const R = .4, a2 = .55, cx = fx + .04 + R; mesh(new THREE.CylinderGeometry(R, R, w, 24, 1, true, -Math.PI / 2 - a2, a2 * 2).rotateX(Math.PI / 2), PLS, cx, py, 0);
+    const ex = cx - R * Math.cos(a2), ey = R * Math.sin(a2); boxM(.06, .07, w + .02, HZ, ex + .01, py + ey, 0); boxM(.05, .04, w + .02, PLS, ex + .01, py - ey, 0);
+    for (const z of [-w * .3, w * .3]) { boxM(.22, .07, .07, PLS, fx - .03, py - .04, z); boxM(.08, .14, .12, PLS, cx - R + .03, py - .02, z) }
+    for (let i = -3; i <= 3; i++) bolt(cx - R - .005, py + .1, i * w / 8, .022, 0); };
+  if (cs.front === 'plow' && !(o.lo && o.lo.bump)) { const F = A.A_front || new THREE.Vector3(L * .5, yb + .2, 0); plowBlade(F.x + .04, Math.max(yb * .7, .28) + .16, W * 1.75) }
+  if (show.has('opt_bull')) g.traverse(n => { if (n.name === 'opt_bull') n.traverse(m => { if (m.isMesh) m.material = PLS }) });
   // main guns: a pair on the hood corners (or the front bumper on cab-over shapes)
   if (o.gun) {
     const LO = o.lo || null, HM = {gat: 'gun_mg2', mini: 'gun_mini', hmg: 'gun_hmg', shred: 'gun_shred', laser: 'gun_laser', beam: 'gun_beam', rail: 'gun_laser'};
@@ -409,6 +426,12 @@ function dress(src, o) {
     const R = wr * TK * 1.15, x0 = (wx.length ? Math.min(...wx) : -L * .5) + R, x1 = (wx.length ? Math.max(...wx) : L * .5) - R, sl = x1 - x0;
     if (sl > .3) for (const sd of [-1, 1]) { boxM(sl, .07 + a * .012, .06, kp, (x0 + x1) / 2, yb + .05, sd * (W + .02)) }
   }
+  /* 0.14.28 (Jacob: decals clash with the side armour plates): with plates on, the side decal moves onto the outside face of each plate */
+  if (show.has('opt_armorL')) { const dm = {}; g.traverse(n => { if (n.isMesh && /^decal[LR]$/.test(n.userData.mn || '')) { dm[n.userData.mn] = n.material; n.visible = false } });
+    g.updateMatrixWorld(true); const gi = g.matrixWorld.clone().invert();
+    for (const nm of ['opt_armorL', 'opt_armorR']) { let pl = null; g.traverse(n => { if (n.name === nm) pl = n }); if (!pl) continue; const b = new THREE.Box3().setFromObject(pl).applyMatrix4(gi), sd = (b.min.z + b.max.z) < 0 ? -1 : 1, mt = dm[sd < 0 ? 'decalL' : 'decalR'] || dm.decalL || dm.decalR; if (!mt) continue;
+      const ll = b.max.x - b.min.x, hh = b.max.y - b.min.y, out = (sd < 0 ? -b.min.z : b.max.z) + (PF.arm === 'heavy' ? .07 + a * .02 + .03 : .012);
+      const dp = mesh(new THREE.PlaneGeometry(ll * .92, hh * .8), mt, (b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, sd * out, 0, sd < 0 ? Math.PI : 0, 0); dp.castShadow = false; dp.name = 'decalPlate' } }
   // armour 4: armoured roof plate with glowing seams
   if (a >= 4 && !(o.lo && o.lo.roof)) { const rz = (meta.gz || 1.4) + .02, rw = (meta.roofw || .6); boxM(.9, .04, rw * 1.5, GM, meta.gx || 0, rz, 0); for (const sz of [-1, 1]) boxM(.9, .02, .025, glowM('#19c7d4'), meta.gx || 0, rz + .025, sz * rw * .7) }
   // suspension: coilovers inside each wheel, red then yellow then glowing cyan
@@ -459,7 +482,7 @@ function dress(src, o) {
       else if (k === 'junk') { boxM(.32, .22, .6, dkF, rx - .02, ry + .12, 0); for (const z of [-.15, .05, .2]) mesh(new THREE.SphereGeometry(.09, 10, 8), bagMat2, rx - .02, ry + .27, z) } }
     const nB0 = g.children.length;
     if (LO.bump) { const F = A.A_front || new THREE.Vector3(L * .5, yb + .2, 0), k = LO.bump, fx = F.x + .06, fy = Math.max(yb + .12, F.y - .1);
-      if (k === 'plow') { const w = W * 1.95, py = Math.max(yb * .7, .28) + .2, pl = boxM(.07, .52, w, ltF, fx + .2, py, 0); pl.rotation.z = -.4; for (let i = -3; i <= 3; i++) { const st = boxM(.075, .5, .1, HZ, fx + .2, py, i * w / 7); st.rotation.z = -.4; st.rotation.x = .5 } for (const z of [-w * .3, w * .3]) boxM(.3, .07, .07, dkF, fx + .02, py, z) }
+      if (k === 'plow') plowBlade(fx - .02, Math.max(yb * .7, .28) + .16, W * 1.75)
       else if (k === 'saws') { for (const sd of [-1, 1]) { const sp = new THREE.Group(); sp.name = 'sd_spin'; sp.position.set(fx + .2, fy + .1, sd * W * .3); sp.scale.setScalar(.85); g.add(sp); const blade = new THREE.Mesh(sawGeo, CH); blade.castShadow = true; sp.add(blade); const hub = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .06, 10).rotateX(Math.PI / 2), HZ); sp.add(hub); boxM(.24, .05, .05, dkF, fx + .06, fy + .1, sd * W * .3) } }
       else if (k === 'prongs') { for (const sd of [-1, 1]) { mesh(new THREE.CylinderGeometry(.03, .03, .42, 10), ltF, fx + .18, fy, sd * W * .4, 0, 0, Math.PI / 2); mesh(new THREE.SphereGeometry(.06, 12, 10), glowM('#7fd8ff', 2), fx + .4, fy, sd * W * .4); mesh(new THREE.CylinderGeometry(.06, .06, .08, 12), accM('#e3b23c'), fx, fy, sd * W * .4, 0, 0, Math.PI / 2) } }
       else if (k === 'flamer') { for (const sd of [-1, 1]) { mesh(new THREE.CylinderGeometry(.05, .07, .3, 12), ltF, fx + .12, fy, sd * W * .45, 0, 0, Math.PI / 2); mesh(new THREE.TorusGeometry(.055, .015, 6, 14), accM('#ff7a1a'), fx + .27, fy, sd * W * .45, 0, Math.PI / 2, 0) } mesh(new THREE.CylinderGeometry(.1, .1, W * 1.2, 14), accM('#b81e12'), fx, fy + .02, 0, Math.PI / 2) }
