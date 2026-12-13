@@ -7,7 +7,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Next Up (Jacob, Dec 12, 2026)
 - [ ] P2 Cockpit: other cars clip into the cabin when they touch you ("the cars clip into the interior")
-- [ ] P2 Cockpit: the gauge cluster looks wrong (Jacob circled it: "no good"); find out what he wants changed
+- [x] (0.14.5: model screen part hidden, housing, new face) P2 Cockpit: the gauge cluster looks wrong (Jacob circled it: "no good"); find out what he wants changed
 - [x] (0.14.4) Springs replaced: Shockwave default, rivals use every blast type
 - [x] (0.14.4) P2 Cockpit view: first switch freezes the game (cockpit model loads, textures and shaders built mid-match); move it behind the match load
 - [x] (0.14.4: inner tub) P2 Cockpit interiors have no floor: the road shows through ("the interiors have no floors I can see the road")

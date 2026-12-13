@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.14.5 — 2026-12-12 · Clean Gauge Cluster
+- The cockpit gauge cluster no longer looks broken (Jacob: "make it better it looks like there's something wrong with it"). The cabin model's own printed screen part, a grey frame with a blurry picture of gauges, leaned out in front of the live gauges and covered their lower half. It is now hidden wherever the live displays replace it.
+- Both cockpit screens sit in a matte black housing, so no grey model pieces poke out around them. They have a proper screen face: dark glass, a soft top sheen, a thin frame and darker edges.
+- The dials sit just below the cluster hood's lip, so they show in full behind the steering wheel.
+
 ## 0.14.4 — 2026-12-12 · Solid Cockpits And Bigger Blasts
 - Cockpit view has a floor and sides (Jacob: "the interiors have no floors I can see the road", "the sides of the car are missing in interiors too"). The cabin models only covered the driver's side, the dash and the seats, so a dark inner tub now sits behind them: floor, both door panels up to the window line, the back wall and the footwell under the dash.
 - Switching to cockpit view no longer freezes the game (Jacob: "a loading screen showed up when I changed view to cockpit"). The cockpit is now downloaded, fitted and readied behind the opening loading screen. The first switch went from a 0.44 s freeze to a normal frame (simulated iPad).

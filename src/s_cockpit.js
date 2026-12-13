@@ -94,9 +94,19 @@ function kpDisplay(root, pn, cw) {
  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
  const m = new THREE.Mesh(new THREE.PlaneGeometry(pn.w, pn.h), new THREE.MeshBasicMaterial({map: t, polygonOffset: true, polygonOffsetFactor: -4, toneMapped: false}));
  m.matrix.makeBasis(pn.R, pn.U, pn.N).setPosition(pn.C); m.matrixAutoUpdate = false; m.renderOrder = 2; m.frustumCulled = false; root.add(m);
+ /* 0.14.5 (Jacob, Dec 12: "make it better it looks like there's something wrong with it"): a matte black housing sits just behind each screen,
+    a little bigger than it, so the cabin model's own grey gauge pieces no longer poke out around the corners */
+ const hb = new THREE.Mesh(new THREE.PlaneGeometry(pn.w + .05, pn.h + .045), new THREE.MeshBasicMaterial({color: 0x040506, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false}));
+ hb.matrix.makeBasis(pn.R, pn.U, pn.N).setPosition(pn.C.clone().addScaledVector(pn.N, -.0015).addScaledVector(pn.U, -.004)); hb.matrixAutoUpdate = false; hb.renderOrder = 2; hb.frustumCulled = false; root.add(hb);
  return {cv, g: cv.getContext('2d'), t, m} }
 function kpGauges(k) { const s = KP.src[k]; if (!s || s.disp !== undefined) return; s.disp = null; const D = KP_DISP[k]; if (!D) return;
- const cl = kpPanel(s.root, D[0], KP_MAX[0]), sc = kpPanel(s.root, D[1], KP_MAX[1]); s.disp = {cl: cl && kpDisplay(s.root, cl, 512), sc: sc && kpDisplay(s.root, sc, 384), t: 0} }
+ const cl = kpPanel(s.root, D[0], KP_MAX[0]), sc = kpPanel(s.root, D[1], KP_MAX[1]);
+ /* 0.14.5: the cabin model's own printed screen part (KIT_Screen: a grey frame with a blurry picture of gauges) leans out in front of the live
+    gauges and covered their lower half. The live displays replace it, so any part of it in front of them is hidden */
+ { const ms = []; s.root.traverse(o => { if (o.isMesh && [].concat(o.material).some(m => /Screen/.test(m.name || ''))) ms.push(o) }); s.root.updateMatrixWorld(true);
+  const rc = new THREE.Raycaster(), O = new THREE.Vector3().applyMatrix4(s.root.matrixWorld);
+  for (const [dir, pn] of [[D[0], cl], [D[1], sc]]) { if (!pn) continue; for (const dy of [-.04, -.02, 0, .02, .04]) for (const dx of [-.1, -.05, 0, .05, .1]) {
+   rc.set(O, new THREE.Vector3(dir[0] + dx, dir[1] + dy, dir[2]).normalize().transformDirection(s.root.matrixWorld)); for (const h of rc.intersectObjects(ms, false)) h.object.visible = false } } } s.disp = {cl: cl && kpDisplay(s.root, cl, 512), sc: sc && kpDisplay(s.root, sc, 384), t: 0} }
 function kpDial(g, x, y, r, f, lab, max, step, red) { // f 0..1 along a 240 degree sweep
  const a0 = M.PI * .75, a1 = M.PI * 2.25; g.lineWidth = r * .05; g.strokeStyle = '#2b3340'; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
  if (red) { g.strokeStyle = '#d42a1e'; g.beginPath(); g.arc(x, y, r, a0 + (a1 - a0) * red, a1); g.stroke() }
@@ -105,18 +115,23 @@ function kpDial(g, x, y, r, f, lab, max, step, red) { // f 0..1 along a 240 degr
  for (let v = 0; v <= max; v += step) { const a = a0 + (a1 - a0) * v / max; g.fillText(v, x + M.cos(a) * r * .74, y + M.sin(a) * r * .74) }
  const a = a0 + (a1 - a0) * f; g.strokeStyle = '#ff5a3a'; g.lineWidth = r * .045; g.beginPath(); g.moveTo(x - M.cos(a) * r * .12, y - M.sin(a) * r * .12); g.lineTo(x + M.cos(a) * r * .92, y + M.sin(a) * r * .92); g.stroke();
  g.fillStyle = '#0d1116'; g.beginPath(); g.arc(x, y, r * .1, 0, 7); g.fill(); g.fillStyle = '#7d8a99'; g.font = `600 ${M.round(r * .13)}px system-ui,sans-serif`; g.fillText(lab, x, y + r * .42) }
+/* a screen face: dark glass with a soft top sheen, a thin frame and darker edges, so it reads as a screen set into the dash, not a flat sticker */
+function kpFace(g, W, H) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#10161e'); gr.addColorStop(.45, '#070a0e'); gr.addColorStop(1, '#030405'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+ const vg = g.createRadialGradient(W / 2, H * .55, H * .2, W / 2, H * .55, W * .62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+ const lw = M.max(2, H * .02); g.strokeStyle = '#1c242e'; g.lineWidth = lw; g.strokeRect(lw / 2, lw / 2, W - lw, H - lw) }
 function kpDraw(c, dt) {
  const s = KP.src[KP.kind]; if (!s || !s.disp) return; const d = s.disp; d.t -= dt; if (d.t > 0) return; d.t = 1 / 15;
  const v = M.hypot(c.vx, c.vz), kmh = v * 3.6, e = engRpm(v, c.thr || 0, c.boost || 0), top = M.max(120, M.ceil((c.spMax || 40) * 3.6 * 1.25 / 40) * 40);
  if (d.cl) { const {g, cv, t} = d.cl, W = cv.width, H = cv.height, r = M.min(H * .42, W * .2);
-  g.fillStyle = '#05070a'; g.fillRect(0, 0, W, H);
-  kpDial(g, W * .25, H * .52, r, M.min(1, kmh / top), 'km/h', top, top > 200 ? 40 : 20);
-  kpDial(g, W * .75, H * .52, r, M.min(1, e.rpm / 8000), 'x1000 rpm', 8, 1, .8);
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = `700 ${M.round(H * .2)}px system-ui,sans-serif`; g.fillText(M.round(kmh), W * .5, H * .4);
-  g.fillStyle = '#ffd23f'; g.font = `800 ${M.round(H * .16)}px system-ui,sans-serif`; g.fillText((c.vx * M.cos(c.h) - c.vz * M.sin(c.h)) < -1 ? 'R' : v < .5 ? 'N' : String(e.gi + 1), W * .5, H * .64);
+  kpFace(g, W, H);   /* 0.14.5: dials sit below the cluster hood's lip, which covers the top strip of the screen */
+  const rr = M.min(H * .33, W * .17), dy = H * .6;
+  kpDial(g, W * .25, dy, rr, M.min(1, kmh / top), 'km/h', top, top > 200 ? 40 : 20);
+  kpDial(g, W * .75, dy, rr, M.min(1, e.rpm / 8000), 'x1000 rpm', 8, 1, .8);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.font = `700 ${M.round(H * .19)}px system-ui,sans-serif`; g.fillText(M.round(kmh), W * .5, H * .5);
+  g.fillStyle = '#ffd23f'; g.font = `800 ${M.round(H * .14)}px system-ui,sans-serif`; g.fillText((c.vx * M.cos(c.h) - c.vz * M.sin(c.h)) < -1 ? 'R' : v < .5 ? 'N' : String(e.gi + 1), W * .5, H * .69);
   const bar = (y, f, col) => { g.fillStyle = '#1b222c'; g.fillRect(W * .4, y, W * .2, H * .045); g.fillStyle = col; g.fillRect(W * .4, y, W * .2 * clamp(f, 0, 1), H * .045) };
-  bar(H * .8, c.hp / (c.hpMax || 1), c.hp / (c.hpMax || 1) < .3 ? '#ff3a2a' : '#3fd26a'); bar(H * .87, (c.tank ?? 1) / ((c.ph && c.ph.tank) || 1), '#2fb4ff'); t.needsUpdate = true }
- if (d.sc) { const {g, cv, t} = d.sc, W = cv.width, H = cv.height; g.fillStyle = '#06090d'; g.fillRect(0, 0, W, H);
+  bar(H * .82, c.hp / (c.hpMax || 1), c.hp / (c.hpMax || 1) < .3 ? '#ff3a2a' : '#3fd26a'); bar(H * .89, (c.tank ?? 1) / ((c.ph && c.ph.tank) || 1), '#2fb4ff'); t.needsUpdate = true }
+ if (d.sc) { const {g, cv, t} = d.sc, W = cv.width, H = cv.height; kpFace(g, W, H);
   const mini = document.getElementById('mini'); if (mini) { const sz = M.min(W, H) * .9; g.save(); g.beginPath(); g.arc(W / 2, H / 2, sz / 2, 0, 7); g.clip(); try { g.drawImage(mini, (W - sz) / 2, (H - sz) / 2, sz, sz) } catch (e) {} g.restore() }
   g.strokeStyle = '#2fb4ff55'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, M.min(W, H) * .45, 0, 7); g.stroke();
   g.fillStyle = '#7d8a99'; g.font = `600 ${M.round(H * .07)}px system-ui,sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('RADAR', W * .04, H * .04);
