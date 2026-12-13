@@ -615,7 +615,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.14.2';
+const VERSION = '0.14.3';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -4740,26 +4740,11 @@ function stepFrame(raw, dt) {
  const t1 = PROF ? performance.now() : 0;
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
- fpsTick(raw, RD.info.render); stallStep(raw)
+ fpsTick(raw, RD.info.render)
 }
-/* stall guard (0.13.19, tightened 0.14.2). Jacob, Dec 12: "any time it can't be there there's a loading screen", then
-   "something wrong, now there are random short load screens". 0.13.19 fired on a few slow frames close together, which also caught a
-   single hitch and the browser slowing the game while its window was in the background, then lifted at once: short, pointless screens.
-   Now it only fires when the game has really bogged down: the last 2 seconds of play averaged under 30 fps, no frame in that stretch
-   was a background pause (over 0.5 s), the page is in front, and the match has run at least 5 s. A brief hitch never shows it.
-   At most once a minute and twice a session; the resolution steps down a notch each time so it does not come back */
-const STL = {w: [], sum: 0, last: -1e9, k: 0, on: 0};
-function stlReset() { STL.w.length = 0; STL.sum = 0 }
-document.addEventListener('visibilitychange', stlReset); addEventListener('blur', stlReset); addEventListener('focus', stlReset);
-function stallStep(raw) {
- if (!G || G.demo || G.ended || paused || HOLD || BOOT || STL.on || document.hidden || raw > .5 || (G.t || 0) < 5) { stlReset(); return }
- STL.w.push(raw); STL.sum += raw; while (STL.sum > 2.05 && STL.w.length > 1) STL.sum -= STL.w.shift();
- if (STL.sum >= 2 && STL.sum / STL.w.length > 1 / 30 && STL.k < 2 && performance.now() - STL.last > 60000) { stlReset(); catchUp() } }
-async function catchUp() { STL.on = 1; STL.k++; console.log('stall guard: Loading screen', STL.k); const tok = loadTok; try { await loadScreen({t: 'Loading'}); if (tok !== loadTok || !G) return;
-  if (!(window.JSS_DEV && JSS_DEV.lock) && S.set.q === 0 && RS > .72) { RS = M.max(.72, RS - .08); applyQ() }   /* one notch softer, so it does not happen again straight away */
-  const t1 = () => new Promise(r => requestAnimationFrame(r)); let good = 0, t = performance.now(), t0 = t; await t1();
-  while ((good < 8 || performance.now() - t0 < 1200) && performance.now() - t0 < 4000) { await t1(); const n = performance.now(); good = n - t < 24 ? good + 1 : 0; t = n; if (tok !== loadTok) return }
-  if (tok === loadTok) { last = performance.now(); hideLoad() } } finally { STL.on = 0; STL.last = performance.now() } }
+/* 0.14.3: the mid-game stall guard (0.13.19, 0.14.2) is gone. Jacob, Dec 12: "random short load screens", "a loading screen showed up when
+   I changed view to cockpit", "more loading screens during gameplay". Loading screens now only cover loading a match or the city; slow
+   stretches in play are handled quietly by the auto resolution above, and the known hitches are moved behind the opening load instead */
 resize(); buildArena(ARENAS[M.random() * ARENAS.length | 0]); requestAnimationFrame(frame);
 const lastLd = LAST_LD;
 bootLoad().catch(e => { console.error(e); BOOT = 0 }).then(() => { toTitle(); hideLoad(); if (lastLd) modal(`<h2>The Game Closed Last Time</h2><p>It stopped while loading: <b>${lastLd.replace(/[<>&]/g, '')}</b></p><p class="mut">Tell Claude this step and it can fix that part.</p><button class="btn" onclick="document.getElementById('sModal').classList.add('hide')">OK</button>`) });

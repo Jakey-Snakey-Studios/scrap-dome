@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.3 — 2026-12-12 · Loading Screens Only When Loading
+- No more loading screens during gameplay (Jacob: "a loading screen showed up when I changed view to cockpit", "more loading screens during gameplay"). The mid-game stutter guard from 0.13.19 is removed. Loading screens only cover starting a match or entering Scrap City, as before. Slow stretches during play are handled quietly by the automatic resolution step-down, and the 60 fps lock stays.
+
 ## 0.14.2 — 2026-12-12 · No Random Loading Screens
 - Random short loading screens during play are gone (Jacob: "something wrong, now there are random short load screens"). The stutter guard from 0.13.19 fired on a few slow frames close together, which also caught single hitches and the browser slowing the game while its window was in the background, then lifted straight away.
 - It now fires only when the game has really bogged down: the last 2 seconds of play averaged under 30 fps, the window is in front, and the match has run at least 5 seconds. A brief hitch or a background pause never shows it. If it does show, it stays at least 1.2 seconds instead of flashing, and it appears at most once a minute and twice a session.
