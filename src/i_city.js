@@ -294,7 +294,7 @@ function cityWreck(c, k) {
  else if (c.cop) { cityPay(c.big ? 45 : 25); cityHeat(1); cityCombo(125, 'TICKET THIS') }
  else if (c.gang) { const z = c.gz; cityPay(60); cityCombo(150, 'GANG WRECK'); dropSalvage(c, 2); G.gh[z] = (G.gh[z] || 0) + 1; if (G.gh[z] >= 2 && !G.ghSaid[z]) { G.ghSaid[z] = 1; say(GANGS[z][0].toUpperCase() + ' WANT YOU WRECKED', 1.8, 'bad') }
   S.gk[z] = (S.gk[z] || 0) + 1; if (!S.turf.includes(z)) { const left = 8 - S.gk[z];
-   if (left <= 0) { S.turf.push(z); cityPay(1500, 'Turf taken: ' + DIST[z]); say('TURF TAKEN', 2.2, 'good'); sub(GANGS[z][0] + ' ran off. ' + DIST[z] + ' is yours'); sfx.rank(); dropSalvage(G.me, 10); for (const o of G.cars) if (o.gang && o.gz === z) { o.gang = 0; o.civ = 1; o.mad = 0 } }
+   if (left <= 0) { S.turf.push(z); cityPay(1500, 'Turf taken: ' + DIST[z]); (announce('turf taken'), say)('TURF TAKEN', 2.2, 'good'); sub(GANGS[z][0] + ' ran off. ' + DIST[z] + ' is yours'); sfx.rank(); dropSalvage(G.me, 10); for (const o of G.cars) if (o.gang && o.gz === z) { o.gang = 0; o.civ = 1; o.mad = 0 } }
    else if (left <= 3) sub(left + ' more to take ' + DIST[z]) } }
  G.dirty = 1 }
 async function cityRespawn() {
@@ -362,7 +362,7 @@ async function startCity(tod) {
  buildPickups(1); cityProps(); G.camYaw = G.me.h; cam.x = G.me.x - 10; cam.y = 6; cam.z = G.me.z;
  // the first traffic is built behind the load screen, so the warm-up puts it on the graphics card (building it in the first seconds of play was the freeze after loading)
  showLoad(.85, 'Filling the streets'); for (let k = 0, n = IS_PHONE ? 7 : IS_TAB ? 10 : 13; k < n; k++) { try { await citySpawn('civ', {minD: 30, maxD: 120}) } catch (e) {} if (tok !== loadTok || !G || G.mode !== 'city') return }
- loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); say('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; S.cityIn = 1; save(); tagsBuild(); setTimeout(() => { if (!G || G.mode !== 'city' || G.demo) return; storyCheck(); const g = STORY[S.story || 0]; if (g) feed(`<b style="color:#ffd23f">Story goal: ${g[0]}</b> <em>${g[3]()}</em>`) }, 2600);
+ loadDone(); $('app').classList.remove('derby'); $('hud').classList.remove('hide'); $('ctl').classList.remove('hide'); stickLayout(); (announce('scrap city'), say)('SCRAP CITY', 2.2, ''); sub('The last city, safe under the Dome. Wreck traffic for salvage. Parking Enforcement will get mad'); music('race'); S.st.matches++; S.cityIn = 1; save(); tagsBuild(); setTimeout(() => { if (!G || G.mode !== 'city' || G.demo) return; storyCheck(); const g = STORY[S.story || 0]; if (g) feed(`<b style="color:#ffd23f">Story goal: ${g[0]}</b> <em>${g[3]()}</em>`) }, 2600);
 }
 
 // ---------- arcade layer: smashable streets, mayhem chains, ramps ----------

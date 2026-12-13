@@ -77,7 +77,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Scrap City entry: texture warm-up split into ~12 ms slices; car body rays kept on the device between visits (checksummed per model) — 0.13.9. The very first visit still measures every model once; baking the numbers into the car files would remove that too
 - [x] (0.14.15: road patch decal was a solid square) A flat dark-red square on one road in Scrap City
 
-- [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed
+- [x] (0.14.17: Kokoro am_onyx, Apache 2.0) Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down
 
 ## Meshy Assets (Dec 12, 2026)
 - [x] Oil drum and tyre stack props, scrap steel ramps in the Junk Bowl — 0.12.14

@@ -5,6 +5,9 @@
 ## Car Models
 Built from the shared base fleet (`fleet/` in this repo): detailed low-poly cars by Daniel Zhabotinsky (Sketchfab, CC BY 4.0, listed in crumple-zone/assets/CREDITS.txt) and "Fictional supercar - V12 Goblin" by ollitei (Sketchfab, CC BY 4.0). Re-centred, scaled, repainted and fitted with the Wreck Rally weapon and upgrade kit. 
 
+## Announcer
+- "Big Lou" Mayhem (assets/vox.mp3, Dec 10, 2026): lines written for Scrap Dome, voiced with Kokoro-82M by hexgrad (Apache 2.0), voice am_onyx, through an arena PA effect. Script v2 for a new recording: src/voice/biglou_lines.json.
+
 ## Music
 From Pixabay Music, under the Pixabay Content License (free for games, no attribution required; credited anyway). Picked by Jacob (Dec 12, 2026), level-matched to about -16 LUFS.
 - High Energy Rock (Catchy Music) by 331music — https://pixabay.com/music/hard-rock-high-energy-rock-catchy-music-635049/

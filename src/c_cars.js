@@ -159,7 +159,7 @@ function carStep(c, dt) {
 function land(c, imp) {
  // landed on the roof stays there a moment; on its side rolls back; otherwise it lands on its wheels
  const r = angN(c.flipR); c.rollV = 0; c.recover = 0;
- if (M.abs(r) > 2.1 && !c.flipped) { c.flipped = 2.2; c.flipR = r > 0 ? M.PI : -M.PI; sparks(c.x, c.y + .5, c.z, 20, 0, 0); fx('flip', dv(c.x, c.z), 1, .2); if (c.me) { say('FLIPPED!', 1, 'bad') } else if (G && G.me && camDist2(c.x, c.z) < 1600) popTxt(c, 'FLIPPED!', '#ffd23f'); hurt(c, 6, null, 'land') }
+ if (M.abs(r) > 2.1 && !c.flipped) { c.flipped = 2.2; c.flipR = r > 0 ? M.PI : -M.PI; sparks(c.x, c.y + .5, c.z, 20, 0, 0); fx('flip', dv(c.x, c.z), 1, .2); if (c.me) { (announce('flipped'), say)('FLIPPED!', 1, 'bad') } else if (G && G.me && camDist2(c.x, c.z) < 1600) popTxt(c, 'FLIPPED!', '#ffd23f'); hurt(c, 6, null, 'land') }
  else if (!c.flipped) c.flipR = 0;
  if (c.airT > 1.1 && c.me && c.alive) { announce('big air'); popTxt(c, (c.airT > 1.8 ? 'MEGA AIR ' : 'BIG AIR ') + '+' + fmt(M.round(c.airT * 150)), '#7fd0ff'); G && (G.cashAir = (G.cashAir || 0) + M.round(c.airT * 150)) }
  if (imp > 6) { const d = (imp - 6) * 2.2 * c.ph.land; if (d > 1) hurt(c, d, null, 'land'); sfx.thud(M.min(1, imp / 14)); if (c.me) shake(M.min(.6, imp / 25)); dust(c.x, c.y, c.z, 10, M.min(1.5, imp / 8)) }
@@ -257,7 +257,7 @@ function secondWind(c) {
  for (const o of G.cars) { if (o === c || !o.alive) continue; const dx = o.x - c.x, dz = o.z - c.z, d = M.hypot(dx, dz); if (d > 14) continue; const k = 1 - d / 14;
   hurt(o, 18 + 40 * k, c, 'boom'); const p = 26 * k + 8; o.vx += dx / (d || 1) * p; o.vz += dz / (d || 1) * p; if (!o.air) { o.air = 1; o.airT = 0; o.vy = M.max(o.vy, 5 + 4 * k) } o.rv = (o.rv || 0) + rnd(-6, 6) * k }
  lightAt(c.x, c.y + 2.5, c.z, 0x7fe8ff, 260, .7); startRepair(c, 1);
- G.hitStop = M.max(G.hitStop || 0, .22); shake(1); say('SECOND WIND!', 2.2, 'good'); sub('Your car blew everyone back. One more go!', 2.6); announce('smashing'); fx('shield', .9);
+ G.hitStop = M.max(G.hitStop || 0, .22); shake(1); (announce('second wind'), say)('SECOND WIND!', 2.2, 'good'); sub('Your car blew everyone back. One more go!', 2.6); announce('smashing'); fx('shield', .9);
  return true }
 // dents: push the body's vertices in around the hit, deeper near the centre, with some crumple noise
 const _v3 = new THREE.Vector3();

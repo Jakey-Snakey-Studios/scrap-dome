@@ -244,7 +244,7 @@ function rkStep(dt) {
   if (!boom) for (const o of STAT) if ((r.x - o.x) ** 2 + (r.z - o.z) ** 2 < o.r * o.r) { boom = 1; break }
   if (boom) { if (r.cluster) clusterBurst(r);
    else if (r.acid) { zoneAdd('acid', r.x, r.z, 2.7, 6, r.o); for (let n = 0; n < 20; n++) PADD.add(r.x, r.y, r.z, rnd(-5, 5), rnd(2, 6), rnd(-5, 5), .5, .6, 0, .5, 1, .2, 1, 9, 1) }
-   else if (r.stick && r.stick.alive && M.hypot(r.stick.x - r.x, r.stick.z - r.z) < 5.5) { r.stick.stuck = 1.6; r.stick.stuckBy = r.o; if (r.stick.me) say('BOMB ON YOU!', 1, 'bad') }
+   else if (r.stick && r.stick.alive && M.hypot(r.stick.x - r.x, r.stick.z - r.z) < 5.5) { r.stick.stuck = 1.6; r.stick.stuckBy = r.o; if (r.stick.me) (announce('bomb on you'), say)('BOMB ON YOU!', 1, 'bad') }
    else { QUIET = r.fw ? 1 : 0; explode(r.x, r.y, r.z, r.sz || 1, r.o, r.dmg || 34, null, r.how || 'boom'); QUIET = 0; if (r.fw) { fx('fwpop', dv(r.x, r.z), rnd(.85, 1.2), .04); lightAt(r.x, r.y + 1, r.z, r.fw, 90, .3); const c3 = new THREE.Color(r.fw); for (let n = 0; n < 40; n++) { const a = rnd(TAU), b = rnd(-1, 1), s = rnd(6, 12); PADD.add(r.x, r.y + 1, r.z, M.cos(a) * s * M.sqrt(1 - b * b), b * s + 3, M.sin(a) * s * M.sqrt(1 - b * b), rnd(.6, 1), .5, 0, c3.r, c3.g, c3.b, 1, 5, 1.5) } } }
    SC.remove(r.m); RK.splice(i, 1) } }
 }

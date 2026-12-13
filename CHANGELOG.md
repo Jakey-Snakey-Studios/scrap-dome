@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.14.17 — 2026-12-12 · Big Lou Prep
+- Big Lou's voice source is now in Credits: Kokoro by hexgrad (Apache 2.0), voice am_onyx, through an arena PA effect.
+- Big Lou script v2 written (src/voice/biglou_lines.json): punchier lines with more variety for every call, plus new calls for Second Wind, Flipped, Lost A Wheel, Final Form, Sudden Death, Lava, Bomb On You, Swarm, New Part, and his first lines in Scrap City (welcome, Turf Taken, Job Done). The game is wired for them; they play once the new recording lands.
+
 ## 0.14.16 — 2026-12-12 · Faster, Smoother Scrap City Load
 - Scrap City loads in about 5.5 s at iPad speed (was 8.5–9.5 s), and the loading bar no longer freezes for up to a second (Jacob picked the "load split" item):
   - While the loading screen is up and the streets and traffic are still being placed, the game no longer draws the half-built city behind it. Each half-built batch was building its shaders on the spot (0.3–0.55 s freezes).

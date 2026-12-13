@@ -311,7 +311,7 @@ function rules(dt) {
  if (G.demo) { if (G.cars.filter(c => c.alive).length <= 1) { G.demoEnd = (G.demoEnd || 0) + dt; if (G.demoEnd > 4) demo() } return }
  if (G.state !== 'run') return;
  if (G.mode === 'city') return cityRules(dt);
- for (const c of G.cars) { if (!c.alive) continue; if (inLava(c.x, c.z) && !c.air && !(c.hover > 0)) { hurt(c, 18 * dt, c.lastHit && G.t - c.lastHit.t < 5 ? c.lastHit.by : null, 'lava'); c.lavaT += dt; if (M.random() < .5) fire(c.x + rnd(-1, 1), c.y + .4, c.z + rnd(-1, 1), .8); if (c.me && c.lavaT > .3) { say('LAVA!', .6, 'bad'); c.lavaT = 0 } } }
+ for (const c of G.cars) { if (!c.alive) continue; if (inLava(c.x, c.z) && !c.air && !(c.hover > 0)) { hurt(c, 18 * dt, c.lastHit && G.t - c.lastHit.t < 5 ? c.lastHit.by : null, 'lava'); c.lavaT += dt; if (M.random() < .5) fire(c.x + rnd(-1, 1), c.y + .4, c.z + rnd(-1, 1), .8); if (c.me && c.lavaT > .3) { (announce('lava'), say)('LAVA!', .6, 'bad'); c.lavaT = 0 } } }
  if (G.mode === 'survival') {
   for (let i = G.spawnQ.length - 1; i >= 0; i--) { const q = G.spawnQ[i]; q.t -= dt; if (q.t <= 0) { G.spawnQ.splice(i, 1); spawnOne(q) } }
   const left = G.cars.filter(c => c.alive && !c.me).length;
@@ -320,7 +320,7 @@ function rules(dt) {
   if (!G.me.alive) end(0);
   return }
  // sudden death: everybody bleeds, nobody hides
- if (!G.sd && G.t > G.limit) { G.sd = 1; say('SUDDEN DEATH', 2, 'bad'); sub('Every car is burning down. Finish it.') }
+ if (!G.sd && G.t > G.limit) { G.sd = 1; (announce('sudden death'), say)('SUDDEN DEATH', 2, 'bad'); sub('Every car is burning down. Finish it.') }
  if (G.sd) for (const c of G.cars) if (c.alive) hurt(c, (1.2 + (G.t - G.limit) * .04) * dt, null, 'sd');
  const alive = G.cars.filter(c => c.alive);
  if (alive.length <= 1 && !G.ended) { if (G.me.alive) { G.me.place = 1; say('WINNER', 2.4, 'good'); announce('winner'); end(1.8) } else end(1) }

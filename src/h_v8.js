@@ -6,7 +6,7 @@ function shell(c, x, y, z, tx, tz, T, o) {
  if (o.grav) { r.vx = (tx - x) / T; r.vz = (tz - z) / T; r.vy = (ty - y + .5 * GRAV * T * T) / T } RK.push(r); return r }
 function fireMissile(c, combo) {
  if (!c.alive || !G.guns || c.rk <= 0 || (c.wT || 0) > G.t) return 0; if (combo && c.rk < 3) combo = 0;
- if (combo) { c.rk -= 3; for (const s of [-.4, 0, .4]) fireRocket(c, s, 1); if (c.me) { say('SWARM', 1, 'good'); sub('Combo: three missiles') } } else fireRocket(c);
+ if (combo) { c.rk -= 3; for (const s of [-.4, 0, .4]) fireRocket(c, s, 1); if (c.me) { (announce('swarm'), say)('SWARM', 1, 'good'); sub('Combo: three missiles') } } else fireRocket(c);
  c.wT = G.t + .35; if (c.me) buzz(15); return 1 }
 function clusterBurst(r) { explode(r.x, r.y, r.z, .9, r.o, 20, null, 'total'); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + rnd(-.3, .3), d = rnd(4, 8); const tx = r.x + M.cos(a) * d, tz = r.z + M.sin(a) * d; setTimeout(() => { if (G) explode(tx, hgt(tx, tz) + .3, tz, .75, r.o, 16, null, 'total') }, 250 + k * 90) } }
 function flame(c, dt, range = 14, dps = 30) {
@@ -185,8 +185,8 @@ function salvStep(dt) {
 function salvGet(c, ty) { c.salv = (c.salv || 0) + 8; if (!c.me) { c.hp = M.min(c.hpMax, c.hp + c.hpMax * .04); return }
  const sv = S.sv[c.i], was = sv[ty], l0 = svLv(was); sv[ty] = M.min(100, was + 4);   /* Dec 9: half as much per pickup, so the car grows slower */ save(); sfx.pick(); popTxt(c, SVK[ty][0].toUpperCase() + ' ' + sv[ty] + '/100', SVK[ty][1]);
  if (was < 100) { c.ph = Object.assign({}, c.ph, phys(c.i, c.up0, sv), {gun: c.ph.gun, ram: c.ph.ram}); const r = c.ph.hp / c.hpMax; c.hpMax = c.ph.hp; c.hp *= r }
- if (svLv(sv[ty]) > l0) { say('NEW PART', 1.6, 'good'); sub(SVPART[ty][svLv(sv[ty]) - 1] + ' fitted. It shows on the car next match'); sfx.rank(); c.hp = M.min(c.hpMax, c.hp + c.hpMax * .2); ringFx(c.x, c.y, c.z, SVK[ty][1], 7, .5) }
- if (!S.ff[c.i] && sv.every(v => v >= 100)) { S.ff[c.i] = 1; save(); G.ffNew = 1; say('FINAL FORM', 2.4, 'good'); sub(CARS[c.i].name + ' is fully salvaged'); announce('demolition'); for (let k = 0; k < 4; k++) ringFx(c.x, c.y, c.z, spOf(c.i)[4], 6 + k * 5, .5 + k * .15); lightAt(c.x, c.y + 2, c.z, spOf(c.i)[4], 200, .8) } }
+ if (svLv(sv[ty]) > l0) { (announce('new part'), say)('NEW PART', 1.6, 'good'); sub(SVPART[ty][svLv(sv[ty]) - 1] + ' fitted. It shows on the car next match'); sfx.rank(); c.hp = M.min(c.hpMax, c.hp + c.hpMax * .2); ringFx(c.x, c.y, c.z, SVK[ty][1], 7, .5) }
+ if (!S.ff[c.i] && sv.every(v => v >= 100)) { S.ff[c.i] = 1; save(); G.ffNew = 1; (announce('final form'), say)('FINAL FORM', 2.4, 'good'); sub(CARS[c.i].name + ' is fully salvaged'); announce('demolition'); for (let k = 0; k < 4; k++) ringFx(c.x, c.y, c.z, spOf(c.i)[4], 6 + k * 5, .5 + k * .15); lightAt(c.x, c.y + 2, c.z, spOf(c.i)[4], 200, .8) } }
 
 // ================= LOOSE PARTS: wheels and panels torn off in the crash =================
 const PARTS = [];
@@ -197,7 +197,7 @@ function tearWheel(c, w) {
  PARTS.push({m, x: p.x, y: p.y, z: p.z, vx: c.vx * .6 + sd.x * s * rnd(5, 9), vy: rnd(5, 9), vz: c.vz * .6 + sd.z * s * rnd(5, 9), wx: rnd(-14, 14), wy: rnd(-6, 6), t: 12, r: .4, wheel: 1});
  c.lost = (c.lost || 0) + 1; c.lean2 = clamp((c.lean2 || 0) + (v > 0 ? 1 : -1) * .035, -.05, .05); c.pitch2 = clamp((c.pitch2 || 0) + (u > 0 ? -1 : 1) * .02, -.03, .03); c.pull = (c.pull || 0) + (v > 0 ? -1 : 1) * .18;
  sparks(p.x, p.y, p.z, 20, -sd.x * s, -sd.z * s); fire(p.x, p.y, p.z, .8); fx('wheel', dv(c.x, c.z), rnd(.9, 1.1), .1);
- if (c.me && c.alive) { say('LOST A WHEEL', 1.2, 'bad'); sub('It pulls to one side now') } else if (G.me && camDist2(c.x, c.z) < 900) popTxt(c, 'WHEEL OFF!', '#ffd23f') }
+ if (c.me && c.alive) { (announce('lost a wheel'), say)('LOST A WHEEL', 1.2, 'bad'); sub('It pulls to one side now') } else if (G.me && camDist2(c.x, c.z) < 900) popTxt(c, 'WHEEL OFF!', '#ffd23f') }
 const panelGeo = new THREE.BoxGeometry(1.5, .07, 1.5);
 function tearPanel(c, front) {
  const k = front ? 'hood' : 'trunk'; if (c[k]) return; c[k] = 1; c.lodV = (c.lodV || 0) + 1; const [x, z] = toWorld(c, (front ? .62 : -.7) * c.L, 0), col = c.me ? S.cos[c.i].paint : c.col;
