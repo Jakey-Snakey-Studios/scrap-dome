@@ -33,16 +33,27 @@ function ckLoad(k) {
    const pl = (w, h, x, y, z, rx, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), tm); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.frustumCulled = false; m.renderOrder = 1; m.name = 'KP_Tub'; r.add(m) };
    pl(x1 - x0, z1 - z0, xm, y0, zm, -M.PI / 2, 0); pl(z1 - z0, hb, x0, y0 + hb / 2, zm, 0, M.PI / 2); pl(z1 - z0, hb, x1, y0 + hb / 2, zm, 0, M.PI / 2);
    pl(x1 - x0, hb, xm, y0 + hb / 2, z0, 0, 0); pl(x1 - x0, -.3 - y0, xm, (y0 - .3) / 2, z1, 0, 0) }
+  /* 0.14.6 (Jacob, Dec 12: "the cars clip into the interior"): the cockpit is drawn last, after the whole world, with the depth buffer reset
+     just before it, the way first-person games draw the player's own car. Another car, a wall or a lamp post pushed into you can no
+     longer show inside the cabin; outside the windows the world draws as normal. It goes in the see-through list (still fully solid) so
+     that list's smoke and glass are drawn against the world first */
+  r.traverse(o => { if (!o.isMesh) return; o.renderOrder = 50; for (const m of [].concat(o.material)) m.transparent = true });
+  { const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3));
+   const clr = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, depthTest: false, colorWrite: false}));
+   clr.renderOrder = 49; clr.frustumCulled = false; clr.name = 'KP_DepthReset'; clr.onBeforeRender = rd => rd.clearDepth(); r.add(clr) }
   const cab = r.getObjectByName(P + '_Cabin'), wh = r.getObjectByName(P + '_Wheel'), b = new THREE.Box3().setFromObject(r);
   KP.src[k] = {root: r, wheel: wh, q0: wh ? wh.quaternion.clone() : null, axis: wh ? new THREE.Vector3(...(wh.userData.spinAxis || [0, 0, -1])).normalize() : null,
    eye: cab.userData.eyeHeight || 1.2, w: (cab.userData.cabinWidth || 2) * .88, dx: cab.userData.driverX || .4, top: b.max.y };
   KP.pend[k] = 0 }, undefined, () => { KP.pend[k] = 0; KP.fail[k] = performance.now() + 10000 }) }
 // show or hide the cockpit in this car; returns true once it is ready to use
+/* 0.14.6 (Jacob, Dec 12: "move the camera up on the interior view a little bit"): the driver sits higher. The whole cabin rises with the eye,
+   so more road shows over the dash and the roof line stays where it was in the view */
+const KP_LIFT = .08;
 function ckFit(c) {
  const k = ckKind(c); ckLoad(k); const s = KP.src[k]; if (!s) return false;
  if (KP.car !== c || KP.kind !== k) { ckOff(); const r = s.root; c.mesh.add(r); KP.inst = r; KP.car = c; KP.kind = k;
   const sw = clamp(2 * c.Wd / s.w, .82, 1.22), sh = clamp(c.Hh / (s.eye + s.top), .8, 1.25);
-  r.rotation.set(0, M.PI / 2, 0); r.scale.set(sw, sh, sw); r.position.set(-c.L * .04, s.eye * sh, -s.dx * sw);
+  r.rotation.set(0, M.PI / 2, 0); r.scale.set(sw, sh, sw); r.position.set(-c.L * .04, s.eye * sh + KP_LIFT, -s.dx * sw);
   const col = new THREE.Color(c.col || '#888'); r.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.userData.paint) m.color.copy(col) }) }
  KP.inst.visible = true; ckShell(c, false); KP.on = 1; try { kpGauges(k) } catch (e) { s.disp = null } return true }
 // 0.13.13: the cockpit hides the car's own shell and wheels but keeps its weapons, so the hood guns and the roof turret's barrels
@@ -52,8 +63,21 @@ function ckShell(c, show) { const md = c && c.md; if (!md || !md.body) return; m
  if (show) { const gone = new Set((md.wheels || []).filter(w => w.gone).map(w => w.piv)); for (const o of hid) if (!gone.has(o)) o.visible = true; hid.clear(); return }
  const keep = new Set((md.guns || []).map(g => g.piv)); if (md.turret) keep.add(md.turret.piv);
  for (const o of md.body.children) if (!keep.has(o) && o.visible) { o.visible = false; hid.add(o) } }
-function ckOff() { if (KP.car) { ckShell(KP.car, true); if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
-const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckUp = new THREE.Vector3(0, 1, 0);
+/* 0.14.6: a car whose body overlaps the player's cabin (a crash, a car shoved into the door) is hidden while it overlaps, so it never shows
+   inside the cockpit through the window openings. Two-rectangle overlap test on the ground plane, plus a height check */
+const KP_HID = new Set();
+function ckIntrude(c) {
+ for (const o of KP_HID) if (o.mesh && o.mesh.userData.kpHid) { o.mesh.visible = true; o.mesh.userData.kpHid = 0 } KP_HID.clear(); if (!c || !G) return;
+ const f1x = M.cos(c.h), f1z = -M.sin(c.h), hl = c.L * .6, hw = c.Wd * 1.05;
+ for (const o of G.cars) { if (o === c || !o.mesh || !o.mesh.visible || M.abs((o.y || 0) - (c.y || 0)) > 1.6) continue;
+  const dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > (hl + hw + o.L + o.Wd) ** 2) continue;
+  const f2x = M.cos(o.h), f2z = -M.sin(o.h); let sep = false;
+  for (const [ax, az] of [[f1x, f1z], [-f1z, f1x], [f2x, f2z], [-f2z, f2x]]) { const d = M.abs(dx * ax + dz * az);
+   const r1 = hl * M.abs(f1x * ax + f1z * az) + hw * M.abs(-f1z * ax + f1x * az), r2 = o.L * M.abs(f2x * ax + f2z * az) + o.Wd * M.abs(-f2z * ax + f2x * az);
+   if (d > r1 + r2) { sep = true; break } }
+  if (!sep) { o.mesh.visible = false; o.mesh.userData.kpHid = 1; KP_HID.add(o) } } }
+function ckOff() { ckIntrude(null); if (KP.car) { ckShell(KP.car, true); if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
+const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckV2 = new THREE.Vector3(), _ckUp = new THREE.Vector3(0, 1, 0);
 function ckCam(c, dt) {
  const s = KP.src[KP.kind];
  if (s.wheel) { _ckQ.setFromAxisAngle(s.axis, (c.steer || 0) * 2.1); s.wheel.quaternion.copy(s.q0).premultiply(_ckQ) }
@@ -93,11 +117,11 @@ function kpDisplay(root, pn, cw) {
  const ch = M.max(64, M.round(cw * pn.h / pn.w)), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
  const m = new THREE.Mesh(new THREE.PlaneGeometry(pn.w, pn.h), new THREE.MeshBasicMaterial({map: t, polygonOffset: true, polygonOffsetFactor: -4, toneMapped: false}));
- m.matrix.makeBasis(pn.R, pn.U, pn.N).setPosition(pn.C); m.matrixAutoUpdate = false; m.renderOrder = 2; m.frustumCulled = false; root.add(m);
+ m.matrix.makeBasis(pn.R, pn.U, pn.N).setPosition(pn.C); m.matrixAutoUpdate = false; m.renderOrder = 52; m.material.transparent = true; m.frustumCulled = false; root.add(m);
  /* 0.14.5 (Jacob, Dec 12: "make it better it looks like there's something wrong with it"): a matte black housing sits just behind each screen,
     a little bigger than it, so the cabin model's own grey gauge pieces no longer poke out around the corners */
  const hb = new THREE.Mesh(new THREE.PlaneGeometry(pn.w + .05, pn.h + .045), new THREE.MeshBasicMaterial({color: 0x040506, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false}));
- hb.matrix.makeBasis(pn.R, pn.U, pn.N).setPosition(pn.C.clone().addScaledVector(pn.N, -.0015).addScaledVector(pn.U, -.004)); hb.matrixAutoUpdate = false; hb.renderOrder = 2; hb.frustumCulled = false; root.add(hb);
+ hb.matrix.makeBasis(pn.R, pn.U, pn.N).setPosition(pn.C.clone().addScaledVector(pn.N, -.0015).addScaledVector(pn.U, -.004)); hb.matrixAutoUpdate = false; hb.renderOrder = 51; hb.material.transparent = true; hb.frustumCulled = false; root.add(hb);
  return {cv, g: cv.getContext('2d'), t, m} }
 function kpGauges(k) { const s = KP.src[k]; if (!s || s.disp !== undefined) return; s.disp = null; const D = KP_DISP[k]; if (!D) return;
  const cl = kpPanel(s.root, D[0], KP_MAX[0]), sc = kpPanel(s.root, D[1], KP_MAX[1]);

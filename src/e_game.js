@@ -184,7 +184,7 @@ function camFollow(dt) {
  G.camYaw += angN(ty - G.camYaw) * M.min(1, dt * (c.air ? 1.8 : 3.6));
  camAdj.idle += dt; if (camAdj.idle > (KP.on ? 1.6 : 1.2)) { const f = M.pow(.15, dt); camAdj.orb *= f; camAdj.pit *= f } if (camAdj.save && camAdj.idle > .5) { camAdj.save = 0; save() }
  const fx = M.cos(G.camYaw + camAdj.orb), fz = -M.sin(G.camYaw + camAdj.orb), mode = S.set.cam;
- const ckw = mode === 5 && c.alive && ckFit(c); if (!ckw && KP.on) ckOff();
+ const ckw = mode === 5 && c.alive && ckFit(c); if (!ckw && KP.on) ckOff(); if (ckw) ckIntrude(c);
  if (ckw) ckCam(c, dt);
  else if (mode === 4 || mode === 5) { const [hx, hz] = toWorld(c, c.L * .15, 0); CAM.position.set(hx, c.y + c.Hh + .35, hz); cam.lx = hx + f.x * 20; cam.ly = c.y + 1; cam.lz = hz + f.z * 20; CAM.lookAt(cam.lx, cam.ly, cam.lz); CAM.fov = 70; }
  else {

@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.14.6 — 2026-12-12 · No Cars Inside Your Cockpit
+- Other cars no longer clip into the cockpit (Jacob: "the cars clip into the interior"). The cockpit is now drawn last, on top of the world, the way first-person games draw the player's own car. Nothing outside can show through its panels. A car whose body overlaps your cabin (a crash, a car shoved into your door) is hidden while it overlaps, so it never shows through the window openings either.
+- The cockpit camera sits 8 cm higher (Jacob: "move the camera up on the interior view a little bit"). The whole cabin rises with it, so you see more road over the dash and the roof lining stays out of the way.
+
 ## 0.14.5 — 2026-12-12 · Clean Gauge Cluster
 - The cockpit gauge cluster no longer looks broken (Jacob: "make it better it looks like there's something wrong with it"). The cabin model's own printed screen part, a grey frame with a blurry picture of gauges, leaned out in front of the live gauges and covered their lower half. It is now hidden wherever the live displays replace it.
 - Both cockpit screens sit in a matte black housing, so no grey model pieces poke out around them. They have a proper screen face: dark glass, a soft top sheen, a thin frame and darker edges.

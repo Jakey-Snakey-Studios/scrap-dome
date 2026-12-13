@@ -6,7 +6,9 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Next Up (Jacob, Dec 12, 2026)
-- [ ] P2 Cockpit: other cars clip into the cabin when they touch you ("the cars clip into the interior")
+- [x] (0.14.6) Cockpit camera a little higher
+- [ ] P1 Replace the fake (synthesized) gun sounds with recorded ones ("lets look at replacing these fake gun sounds")
+- [x] (0.14.6: cockpit drawn last, overlapping cars hidden) P2 Cockpit: other cars clip into the cabin when they touch you ("the cars clip into the interior")
 - [x] (0.14.5: model screen part hidden, housing, new face) P2 Cockpit: the gauge cluster looks wrong (Jacob circled it: "no good"); find out what he wants changed
 - [x] (0.14.4) Springs replaced: Shockwave default, rivals use every blast type
 - [x] (0.14.4) P2 Cockpit view: first switch freezes the game (cockpit model loads, textures and shaders built mid-match); move it behind the match load
