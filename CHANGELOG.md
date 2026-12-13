@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.14.26 — 2026-12-13 · Scrap City Readability
+- The gold subtitle line under the big banners (tips, story goals, gang turf names, police warnings) was about 9 px tall on phones with nothing behind it. It's bigger now, sits on a dark band and wraps instead of running off the screen.
+- On phones the message list on the right (new districts, wrecks, story goals) sat underneath the Rear and Blast buttons. It now sits just to their left.
+- Drove the six districts at street level: no broken buildings or blocked roads found.
+
 ## 0.14.25 — 2026-12-13 · First Five Minutes
 - Fixed: a new player could start Scrap City parked inside a Repair pickup, and the screen was washed bright green until they drove off. Pickups never spawn on top of you now.
 - Power-up beams and glows fade out as the camera reaches them, so driving through one (or the camera swinging through one) no longer tints the whole screen.

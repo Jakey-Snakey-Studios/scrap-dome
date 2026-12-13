@@ -448,6 +448,9 @@ p{margin:3px 0}
 .short .menu .btn{min-height:46px;font-size:22px}
 .short .menu .btn[data-go=city]{min-height:58px;font-size:30px}
 .short .btn{min-height:44px}
+/* 0.14.26: the subtitle line (tips, goals, turf names) was 9 px on phones with nothing behind it: larger, a dark band, and it wraps inside a column */
+#sub{font-size:clamp(13px,calc(var(--vh)*2.7),17px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(78%,640px);padding:4px 14px;background:#0b0c0ec0;border-radius:3px;line-height:1.3;letter-spacing:.03em}#sub:empty{background:none;padding:0}
+@media (max-height:500px){body #sub{zoom:1}body #feed{top:calc((max(10px,var(--st)) + 88px) / .82);right:calc((max(12px,var(--sr)) + 168px) / .82)}}   /* 0.14.26: on phones the feed sat under the Rear and Blast buttons; it now sits just left of them */
 /* 0.14.24: title menu in two columns on every screen (it was one tall stack on iPad and laptop, covering half the arena), Settings a slim full-width bar */
 #sTitle .menu{grid-template-columns:1fr 1fr}#sTitle .menu .btn[data-go=settings]{grid-column:1/-1;min-height:0;padding-top:7px;padding-bottom:7px;font-size:clamp(17px,calc(var(--vh)*3.6),22px)}#sTitle .menu .btn[data-go=settings] small{display:none}
 
