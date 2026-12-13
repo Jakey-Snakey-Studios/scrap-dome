@@ -615,7 +615,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.14.9';
+const VERSION = '0.14.10';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -2008,17 +2008,24 @@ function ckIntrude(c) {
    if (d > r1 + r2) { sep = true; break } }
   if (!sep) { o.mesh.visible = false; o.mesh.userData.kpHid = 1; KP_HID.add(o) } } }
 function ckOff() { ckIntrude(null); if (KP.car) { ckShell(KP.car, true); if (KP.inst) KP.inst.removeFromParent() } KP.car = null; KP.kind = ''; KP.on = 0 }
-const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckV2 = new THREE.Vector3(), _ckUp = new THREE.Vector3(0, 1, 0);
+const _ckQ = new THREE.Quaternion(), _ckQ2 = new THREE.Quaternion(), _ckE = new THREE.Euler(), _ckV = new THREE.Vector3(), _ckV2 = new THREE.Vector3(), _ckF = new THREE.Vector3(), _ckU = new THREE.Vector3(), _ckU2 = new THREE.Vector3(), _ckZ = new THREE.Vector3(), _ckM = new THREE.Matrix4(), _ckQL = new THREE.Quaternion(), _ckUp = new THREE.Vector3(0, 1, 0);
 function ckCam(c, dt) {
  const s = KP.src[KP.kind];
  if (s.wheel) { _ckQ.setFromAxisAngle(s.axis, (c.steer || 0) * 2.1); s.wheel.quaternion.copy(s.q0).premultiply(_ckQ) }
  c.mesh.updateMatrixWorld(true); KP.inst.localToWorld(_ckV.set(0, KP_EYE, KP_FWD)); c.mesh.getWorldQuaternion(_ckQ);
+ /* 0.14.10 (Jacob, Dec 12: "the in car view still feels weird"): head levelling. A driver's head stays nearer level than the car under it, so
+    the view takes out 40% of the car's roll and pitch (bumps, body roll, landings). Off when the car is past 60 degrees, so a roll-over still rolls */
+ { _ckF.set(1, 0, 0).applyQuaternion(_ckQ); _ckU.set(0, 1, 0).applyQuaternion(_ckQ);
+  if (_ckU.y > .5 && M.abs(_ckF.y) < .9) { _ckU2.set(0, 1, 0).addScaledVector(_ckF, -_ckF.y).normalize(); _ckZ.crossVectors(_ckF, _ckU2); _ckM.makeBasis(_ckF, _ckU2, _ckZ); _ckQL.setFromRotationMatrix(_ckM); _ckQ.slerp(_ckQL, .4) } }
  // look out of the front (+X in car space), a touch down; a swipe turns the driver's head
  const yaw = -M.PI / 2 + clamp(camAdj.orb, -1.3, 1.3); _ckQ2.setFromEuler(_ckE.set(-.06 + camAdj.pit, yaw, 0, 'YXZ')); _ckQ.multiply(_ckQ2);   // look-around (0.13.15): left and right as before, plus up and down
  CAM.position.copy(_ckV); CAM.quaternion.copy(_ckQ); cam.x = _ckV.x; cam.y = _ckV.y; cam.z = _ckV.z;
  _ckV.set(0, 0, -20).applyQuaternion(_ckQ); cam.lx = cam.x + _ckV.x; cam.ly = cam.y + _ckV.y; cam.lz = cam.z + _ckV.z;
  try { kpDraw(c, dt) } catch (e) {}
- const v = M.hypot(c.vx, c.vz); CAM.fov = lerp(CAM.fov, 82 + M.min(7, v * .13) + (c.boost ? 5 : 0), M.min(1, dt * 3)) }
+ const v = M.hypot(c.vx, c.vz); /* 0.14.10: the view is set by its side-to-side angle (92 degrees at rest, up to about 104 with speed and boost), the way racing games set a
+    cockpit. Set top-to-bottom as before, a wide phone saw 124 degrees across: a fisheye stretch that made speed and distance feel wrong */
+ const hf = (92 + M.min(8, v * .14) + (c.boost ? 4 : 0)) * M.PI / 360, vf = clamp(2 * M.atan(M.tan(hf) / (CAM.aspect || 1.5)) * 180 / M.PI, 48, 80);
+ CAM.fov = lerp(CAM.fov, vf, M.min(1, dt * 3)) }
 
 // ================= LIVE GAUGES AND CENTRE SCREEN (Dec 12, 2026) =================
 // Jacob: "work on the working gauges and center console screens since he'll ask for that too".

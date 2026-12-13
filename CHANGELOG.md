@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.14.10 — 2026-12-12 · Cockpit View Feels Like Sitting In The Car
+- The cockpit view no longer has a fisheye stretch on phones (Jacob: "the in car view still feels weird"). The view was set top-to-bottom, so a wide phone saw 124 degrees across, which made speed and distances feel wrong. It is now set side-to-side, the way racing games set a cockpit: 92 degrees across on every screen, opening to about 104 with speed and boost.
+- Head levelling: your view takes out 40% of the car's roll and pitch over bumps, in corners and on landings, the way a driver's head stays nearer level than the car. A roll-over still rolls the view.
+
 ## 0.14.9 — 2026-12-12 · Wider Cockpit View
 - The cockpit view sees more of the road (Jacob: "the interior view is too far back or the field of view isn't seeing enough and is blocked by the pillars"). Your eye sits 16 cm further forward in the seat, the view is wider (82 degrees at rest, was 74), and the eye is 5 cm lower within the cabin, so the roof lining no longer fills the top third of the screen. The windscreen pillars sit further out to the sides.
 
