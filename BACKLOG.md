@@ -5,6 +5,9 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.14.18 (Last Code-Made Sounds, Dec 12, 2026)
+- [x] No synthesised sound (studio rule, sound sweep): recorded click, pickup, cash, rank and heal; tone() and noise() removed
+
 ## Done In 0.14.13 (Bullet Hits, Dec 12, 2026)
 - [x] Bullet hits need to change (Jacob, Dec 12): oil-barrel hammer hit, same as Wreck Rally
 

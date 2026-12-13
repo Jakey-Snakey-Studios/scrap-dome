@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.14.18 — 2026-12-12 · Last Code-Made Sounds Gone
+Studio rule: recorded or licensed sound only.
+- Menu clicks, pickups, cash and rank-ups play recordings (a car headlight switch, a lever switch, coins and a cinematic hit, the same as Wreck Rally). They were short synthesised notes, with beeps made in code as a fallback.
+- Healing plays a recorded steam release in place of the five-note chime made in code.
+- The code that made beeps and hiss is removed (src/ui_rec.py builds assets/ui.mp3).
+
 ## 0.14.17 — 2026-12-12 · Big Lou Prep
 - Big Lou's voice source is now in Credits: Kokoro by hexgrad (Apache 2.0), voice am_onyx, through an arena PA effect.
 - Big Lou script v2 written (src/voice/biglou_lines.json): punchier lines with more variety for every call, plus new calls for Second Wind, Flipped, Lost A Wheel, Final Form, Sudden Death, Lava, Bomb On You, Swarm, New Part, and his first lines in Scrap City (welcome, Turf Taken, Job Done). The game is wired for them; they play once the new recording lands.

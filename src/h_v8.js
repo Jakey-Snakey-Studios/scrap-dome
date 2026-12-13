@@ -157,7 +157,7 @@ function healFx(c) { if (!G || camDist2(c.x, c.z) > 90 * 90) return; const R = M
  const g = new THREE.Group(); g.add(rune, rune2, col); SC.add(g); const crosses = [];
  for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: crossTex, color: i % 2 ? '#ffe27a' : '#7dffa0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false})); s.scale.setScalar(.6); g.add(s); crosses.push({s, a: i / 6 * TAU + rnd(-.3, .3), r: rnd(.6, 1) * R * .7, d: .2 + i * .12}) }
  HEALS.push({c, g, rune, rune2, col, crosses, t: 0, T: 2.1, R});
- if (c.me) { tone(523, .5, 'sine', .07); tone(659, .55, 'sine', .06, 0, .09); tone(784, .6, 'sine', .06, 0, .18); tone(1047, .9, 'triangle', .05, 0, .3); tone(1568, 1, 'sine', .03, 0, .42) }
+ if (c.me) ui('heal', .6)
  lightAt(c.x, c.y + 2, c.z, '#7dffa0', 110, 1.2) }
 function healStep(dt) { for (let i = HEALS.length - 1; i >= 0; i--) { const h = HEALS[i], c = h.c; h.t += dt; const u = h.t / h.T; if (u >= 1) { SC.remove(h.g); h.rune.material.dispose(); h.rune2.material.dispose(); h.col.material.dispose(); for (const q of h.crosses) q.s.material.dispose(); HEALS.splice(i, 1); continue }
   const gy = hgt(c.x, c.z); h.g.position.set(c.x, gy + .06, c.z);

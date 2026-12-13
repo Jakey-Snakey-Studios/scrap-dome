@@ -20,6 +20,9 @@ From Pixabay Music, under the Pixabay Content License (free for games, no attrib
 ## Effects And Sound
 Muzzle flash, tracer, smoke, flame, lightning and spark textures from the Kenney Particle Pack (kenney.nl), CC0 (fx/KENNEY-LICENSE.txt). Gun, impact, crash and special-weapon sounds are generated for this game by src/sfx_gen.py.
 
+## UI And Heal Sounds (0.14.18)
+Click: 344 Audio, Car Foley (headlight switch). Pickup: BluezoneCorp, Industrial Lever Switch. Rank: Mechanical Wave, Cinematic Hits. Heal: Justsoundeffects, Steampunk Gadgets (steam release short). All Sonniss GDC Game Audio Bundle, royalty free. Cash: "drop coins 2" by FlatHill, CC0 — https://freesound.org/s/211454/
+
 ## Bullet Hits (0.14.13)
 Hammer on an oil barrel: Pole Position, The Metal Hit Sweeteners Library (Sonniss GDC Game Audio Bundle, royalty free), written into sfx2.mp3 by src/hits_barrel.py.
 
@@ -28,7 +31,7 @@ Impact sounds by Kenney (kenney.nl), CC0. Ground textures and sky lighting (HDRI
 
 Explosion flipbooks and painted fire, smoke, flash and dust puffs: Kenney Explosion Pack and Smoke Particles (kenney.nl), CC0 (fx/kx_*.webp).
 Parked town cars: light versions of base-fleet cars (shared with Crumple Zone).
-Recorded gunfire, bullet impacts, metal crashes, glass and explosions: CC0 public-domain sounds collected in EternityForest/Free-SFX (Superpowers asset packs and rubberduck on OpenGameArt), mixed in src/sfx_gen.py (src/rec/). Rocket launches, cannon thumps, falling metal and the flamethrower come from the same packs. The engine is three seamless V8 loops rendered from firing pulses in src/eng_gen.py.
+Recorded gunfire, bullet impacts, metal crashes, glass and explosions: CC0 public-domain sounds collected in EternityForest/Free-SFX (Superpowers asset packs and rubberduck on OpenGameArt), mixed in src/sfx_gen.py (src/rec/). Rocket launches, cannon thumps, falling metal and the flamethrower come from the same packs. The engine is the recorded Corvette Z06 (Wikimedia Commons, CC BY 3.0), cut into loops by src/eng_rec.py.
 
 Weapon models: Quaternius (quaternius.com), CC0 public domain: Sci-Fi Modular Gun Pack and Cyberpunk Game Kit turrets, reskinned in-game with procedural brushed-metal finishes.
 
