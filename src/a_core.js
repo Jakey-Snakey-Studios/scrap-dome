@@ -22,7 +22,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.29';
+const VERSION = '0.14.30';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -344,14 +344,14 @@ let GTOP = 56;   // your car's top speed in m/s, set while driving; the gear spr
 function gearPts(n, T) { const key = n + '|' + M.round(T); return GEARB[key] || (GEARB[key] = [0, ...Array.from({length: n - 1}, (_, k) => T * M.pow((k + 1) / n, .8)), T]) }
 // top speed no longer depends on the gearbox (0.12.16): every car keeps its own top speed whatever the gear count
 function gearTop(base, n) { return base }
-function engRpm(v, thr, boost, gHold) { const n = clamp(M.round((S && S.set && S.set.gears) || 5), 1, 10), G = gearPts(n, GTOP); let gi = 0; if (gHold != null && gHold < n) gi = gHold; else while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + r * 4100} }
+function engRpm(v, thr, boost, gHold) { const n = 5, G = gearPts(n, GTOP);   /* 0.14.30 (Jacob: "we don't need to choose gearbox speeds"): every car has 5 gears */ let gi = 0; if (gHold != null && gHold < n) gi = gHold; else while (gi < n - 1 && v > G[gi + 1]) gi++; const lo = G[gi], hi = G[gi + 1], r = clamp(v / hi, 0, 1), rr = .12 + .85 * r; return {gi, rr, rpm: 900 + r * 4100} }
 function engSet(v, thr, on, boost, gH) {
  if (!ac || !ENGB) return;
  try {
   if (!eng) { const g = ac.createGain(), f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 6000; g.gain.value = 0; f.connect(g); g.connect(mg); eng = {g, f, gear:0, L:{}};
    for (const k in ENGI) { const q = ENGI[k], s = ac.createBufferSource(), gg = ac.createGain(); s.buffer = ENGB; s.loop = true; s.loopStart = q[0] / ENGSR; s.loopEnd = (q[0] + q[1]) / ENGSR; gg.gain.value = 0; s.connect(gg); gg.connect(f); s.start(0, (q[0] + M.random() * q[1] * .9) / ENGSR); eng.L[k] = {s, g:gg, rpm:q[2]} } }
   const t = ac.currentTime, {gi, rr} = engRpm(v, thr, boost, gH);
-  if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * ((S.set.gears || 5) > 6 ? .75 : .45), t) }
+  if (gi !== eng.gear) { eng.gear = gi; eng.g.gain.setValueAtTime(eng.g.gain.value * .45, t) }
   // gauge 900-5000 maps onto the car's own idle (~720) up to the top layer, so idle plays at its real speed
   const rpm = 720 + (engRpm(v, thr, boost, gH).rpm - 900) * 1.1 + (boost ? 400 : 0) + (thr ? 250 : 0);
   // equal-power crossfade between the two loops either side of the revs (on a log scale, like pitch)

@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.30 — 2026-12-13 · Gearbox Setting Removed
+- The Gearbox choice is gone from Settings. Every car runs a 5-speed gearbox (the old default), so there's nothing to set.
+
 ## 0.14.29 — 2026-12-13 · Smash The City
 - Every lamp post in Scrap City (672 of them) can be knocked down now, by any car, by gunfire or by explosions. They fall the way you hit them, their light goes out and the glass shatters. Before, only your own car could bend them and they had no collision.
 - Every traffic-signal mast (314) can be knocked flat too, lights and all ("RED LIGHT" in the mayhem chain). They used to be solid scenery you drove straight through.

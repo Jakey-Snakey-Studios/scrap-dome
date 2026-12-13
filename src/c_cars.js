@@ -331,7 +331,7 @@ function wreck(c, how) {
 // then a short clutch dip on every upshift so you feel it change. Only your car; everyone else keeps the plain curve.
 function gearPush(c, a, thr2, vf, acc, vmax, dt) { if (c.shiftT > 0) c.shiftT -= dt; if (!c.me) return a;
  // pick the gear every frame (coasting and braking too), so the revs, gauge and engine sound always match the road speed
- const n = clamp(M.round(S.set.gears || 5), 1, 10), G = gearPts(n, GTOP), v = M.max(0, M.abs(vf)); let gi = c.gi == null || c.gi >= n ? 0 : c.gi;
+ const n = 5, G = gearPts(n, GTOP), v = M.max(0, M.abs(vf)); let gi = c.gi == null || c.gi >= n ? 0 : c.gi;
  if (vf < -1) gi = 0; else if (gi < n - 1 && v > G[gi + 1]) { gi++; if (thr2 > .05) c.shiftT = .28 } else if (gi > 0 && v < G[gi] * .8) gi--; c.gi = gi; c.gPrev = gi;
  if (thr2 <= .05 || vf < -1 || c.hover > 0) return a;
  const e = engRpm(v, 1, 0, gi);
