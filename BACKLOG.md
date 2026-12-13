@@ -86,7 +86,7 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 ## Proposals (Jacob To Decide)
 - Upgrade Tokens instead of money: every win, wreck milestone and daily challenge pays a token; any upgrade step costs 1–3 tokens; cash stays for cars and paint only. A 6-year-old can count tokens but not $4,500. Size: medium (save migration turns current cash spent on upgrades into tokens; Garage Upgrade tab and results screen). Cheap experiment first: show the upgrade price as tokens in the Garage (1 token = $1,000) without changing the economy, and see if Jakey picks upgrades on his own.
 - Arena Pickups Rain: every 20 s a crate drop with a big beam lands near the player (weapons, repair, the shield), V8 Second Offense style, so there is always something to drive at. Size: small to medium.
-- Scrap City warm-up split and model measurements baked into the car files (see the stutter item): removes the last 3 s of load-screen freeze on the iPad. Size: medium.
+- (Done in 0.14.16 differently: the freeze was shaders built mid-load, not the measurements. City load 5.5 s at iPad speed, worst pause 0.35-0.45 s while traffic is built) Scrap City warm-up split
 
 ## Done In 0.12.16 (Dec 12, 2026, Jacob's Scrap City Notes)
 - [x] "This car is way too fast, we have to tone it down a bit": the Gears setting (6-10 gears) lifted every car's top speed to about 320 km/h in Scrap City and the arenas (about 450 km/h on boost). Gears now change the shifts and engine sound only; every car keeps its own top speed. Scrap City's speed lift is held to 144 km/h for the fastest cars — 0.12.16

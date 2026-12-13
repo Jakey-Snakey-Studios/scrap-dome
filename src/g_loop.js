@@ -206,6 +206,7 @@ function stepFrame(raw, dt) {
  if (!G) camFollow(dt);
  try { blobStep() } catch (e) {}
  const t1 = PROF ? performance.now() : 0;
+ if (HOLD && LDSKIP) { fpsTick(raw, null); return }
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
  fpsTick(raw, RD.info.render)

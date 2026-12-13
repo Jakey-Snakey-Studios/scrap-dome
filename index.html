@@ -615,7 +615,9 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 
 // ================= VERSION =================
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
-const VERSION = '0.14.15';
+let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
+   built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
+const VERSION = '0.14.16';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -4218,13 +4220,13 @@ function show(id) { hideAll(); $(id).classList.remove('hide'); cashChips(); if (
 function fitTitle() { const tl = document.querySelector('#sTitle .tl'); if (!tl || $('sTitle').classList.contains('hide')) return; tl.style.zoom = ''; const ks = [...tl.children].filter(k => k.offsetParent), have = tl.clientHeight, need = ks.length ? ks[ks.length - 1].offsetTop + ks[ks.length - 1].offsetHeight - ks[0].offsetTop + 8 : tl.scrollHeight; /* the menu is centred, so what spills over the top never showed in scrollHeight (0.12.10) */ if (need > have + 2) tl.style.zoom = M.max(.55, have / need * .98).toFixed(3) }
 function cashChips() { for (const k of ['tCash', 'cCash', 'qCash', 'gCash']) $(k).textContent = fmt(S.money) }
 function showLoad(f, t, force) { if (t) try { localStorage.setItem('sd_ld', t + '|' + Date.now()) } catch (e) {} /* crash note: the last loading step, cleared when loading finishes */ const l = $('load'); if (BOOT && !force) return; if (G && G.demo && !force && l.classList.contains('out')) return; l.classList.remove('out', 'hide'); $('ldI').style.width = (f * 100) + '%'; if (t) $('ldT').textContent = t }
-function hideLoad() { try { localStorage.removeItem('sd_ld') } catch (e) {} HOLD = 0; $('load').classList.add('out'); clearInterval(tipT) }
+function hideLoad() { LDSKIP = 0; try { localStorage.removeItem('sd_ld') } catch (e) {} HOLD = 0; $('load').classList.add('out'); clearInterval(tipT) }
 // loading screens: the place you are heading, a tip, a bar; faded in before the heavy work starts and out once the first frames are drawn
 const TIPS = ['Ride the bowl rim straight up and let gravity bring you back down.', 'Near misses, drifts and big air fill your boost in the city.', 'Pick-ups fly to you once you are close. No need to stop.', 'Every wreck drops salvage. Grab it: the parts stay on your car for good.',
  'Total a car with a huge hit for triple salvage.', 'Hit Parking Enforcement and the heat goes up. Lie low and it drops a level every 25 seconds.', 'Barrels blow up. Shove one into a crowd.', 'Your special recharges on its own. Watch the ring on the button.',
  'Wreck a gang eight times and their district is yours.', 'Hydrants make a geyser. Meters spill coins. Both add to your mayhem chain.', 'Missiles home in. Save them for the fast cars.', 'Back into them. The rear of a car takes a hit better than the front.'];
 let tipT = 0;
-function loadScreen(o) { HOLD = 1; const l = $('load'); l.classList.remove('out', 'hide'); l.classList.add('fade'); $('ldArt').style.backgroundImage = o.art ? `url(shots/${o.art}.jpg)` : ''; l.classList.toggle('art', !!o.art);
+function loadScreen(o) { HOLD = 1; LDSKIP = 1; const l = $('load'); l.classList.remove('out', 'hide'); l.classList.add('fade'); $('ldArt').style.backgroundImage = o.art ? `url(shots/${o.art}.jpg)` : ''; l.classList.toggle('art', !!o.art);
  $('ldDest').classList.toggle('hide', !o.name); $('ldName').textContent = o.name || ''; $('ldMode').textContent = o.mode || ''; $('ldI').style.width = '4%'; $('ldT').textContent = o.t || 'Loading';
  const tip = $('ldTip'); tip.classList.toggle('hide', !o.art); let k = M.random() * TIPS.length | 0; tip.textContent = TIPS[k]; clearInterval(tipT); tipT = setInterval(() => { k = (k + 1) % TIPS.length; tip.textContent = TIPS[k] }, 4500);
  void l.offsetWidth; l.classList.remove('fade'); return new Promise(r => setTimeout(r, 280)) }
@@ -4251,11 +4253,20 @@ async function warmUp() {
   /* 0.14.4: build the shaders for the buffer the game really draws into (the post-effects buffer, linear colour, no tone mapping). Built for the
      screen they did not match, so each material built a second shader the first time it was drawn in play: hitches early in a match */
   const wrt = typeof COMP !== 'undefined' && COMP && COMP.readBuffer; if (wrt) RD.setRenderTarget(wrt);
-  const pc0 = RD.info.programs.length; RD.compile(SC, CAM); console.log('warm programs', pc0, RD.info.programs.length);
+  const pc0 = RD.info.programs.length;
+  /* 0.14.16: each shader is finished by drawing a few new materials at a time, a frame apart (camera layer 31 holds just that batch, every
+     light stays on it so the shaders match play). Drawn all at once this was one 0.8 s freeze at the end of the iPad's loading screen */
+  { const L = 31, lit = [], seen = new Set(); SC.traverse(o => { if (o.isLight) { o.layers.enable(L); lit.push(o) } }); const mask = CAM.layers.mask, sau = RD.shadowMap.autoUpdate; CAM.layers.set(L); RD.shadowMap.autoUpdate = false;   /* the shadow pass draws once, in the full frame after */
+   const all = []; SC.traverse(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) all.push(o) });
+   let batch = [], nNew = 0, tb = performance.now(); const draw = () => { const fc = batch.filter(o => o.frustumCulled); for (const o of fc) o.frustumCulled = false; try { RD.render(SC, CAM) } catch (e) {} for (const o of fc) o.frustumCulled = true; for (const o of batch) o.layers.disable(L); batch = []; nNew = 0 };
+   for (const o of all) { o.layers.enable(L); batch.push(o); for (const m of [].concat(o.material)) if (m && !seen.has(m)) { seen.add(m); nNew++ }
+    if (nNew >= 3) { draw(); if (performance.now() - tb > 14) { await tick1(); if (tok !== loadTok) break; if (wrt) RD.setRenderTarget(wrt); tb = performance.now() } } }
+   draw(); CAM.layers.mask = mask; RD.shadowMap.autoUpdate = sau; RD.shadowMap.needsUpdate = true; for (const o of lit) o.layers.disable(L) }
+  console.log('warm programs', pc0, RD.info.programs.length);
   // draw one frame with culling off, so every mesh and shadow caster has its buffers on the GPU before play (turning the camera
   // toward a part of the arena for the first time no longer stops to upload it: the stutters in the first minute)
   { const fc = []; SC.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false } }); try { RD.render(SC, CAM) } catch (e) {} for (const o of fc) o.frustumCulled = true } if (wrt) RD.setRenderTarget(null);   // plain compile: compileAsync can wait forever on some phone browsers
-  for (const o of hid) o.visible = false } catch (e) { console.warn('warm', e) } SC.remove(zoo); if (ckc) try { ckOff() } catch (e) {} try { kfxClear() } catch (e) {}
+  for (const o of hid) o.visible = false } catch (e) { console.warn('warm', e) } SC.remove(zoo); LDSKIP = 0; if (ckc) try { ckOff() } catch (e) {} try { kfxClear() } catch (e) {}
  if (tok !== loadTok) return;
  for (let k = 0; k < 50 && (!FXB || !ENGB) && ac; k++) await wait(60);   // sounds, at most 3 s
  $('ldI').style.width = '97%';
@@ -4840,6 +4851,7 @@ function stepFrame(raw, dt) {
  if (!G) camFollow(dt);
  try { blobStep() } catch (e) {}
  const t1 = PROF ? performance.now() : 0;
+ if (HOLD && LDSKIP) { fpsTick(raw, null); return }
  if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
  fpsTick(raw, RD.info.render)

@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.14.16 — 2026-12-12 · Faster, Smoother Scrap City Load
+- Scrap City loads in about 5.5 s at iPad speed (was 8.5–9.5 s), and the loading bar no longer freezes for up to a second (Jacob picked the "load split" item):
+  - While the loading screen is up and the streets and traffic are still being placed, the game no longer draws the half-built city behind it. Each half-built batch was building its shaders on the spot (0.3–0.55 s freezes).
+  - The warm-up builds shaders a few materials at a time, a frame apart, instead of all at once (was one 0.8 s freeze at the end of the bar). Shadows are drawn once afterwards.
+  - Nothing new gets built after the screen lifts, so the first seconds of play stay smooth. Arena matches load in about 3 s the same way.
+- Still left: a 0.35–0.45 s pause while the traffic is being built.
+
 ## 0.14.15 — 2026-12-12 · Scrap City Oddities Fixed
 - The long green, red and magenta bars in Scrap City are gone. They were full-height neon tubes on building corners; where two buildings stand flush, the shared corner showed as a bar down the middle of one wall. Rooflines, floor bands and shop strips keep their neon. Vertical neon signs are now 2.4–4.6 m (were up to 9 m) and fixed to the wall.
 - The flat squares on the roads are gone: the road patch decal was a solid light square that read as a tile (dark red under red light). It is now a darker patch with a ragged edge that blends into the asphalt.
