@@ -162,8 +162,8 @@ function buildArena(A) {
   const w = r[3] / 2, l = r[4] / 2, up = l * .5, hh = r[5], pts = [[-l, 0], [up, hh], [l, 0]], pos = [], uv = [], idx = [];
   const v0 = (u, y, v, uu, vv) => { pos.push(u, y, v); uv.push(uu, vv); return pos.length / 3 - 1 };
   if (!r[6]) { const a = v0(-l, .01, -w, 0, 0), b = v0(up, hh, -w, 1, 0), c = v0(-l, .01, w, 0, 2), d = v0(up, hh, w, 1, 2); idx.push(a, c, b, b, c, d) }
-  const e = v0(up, hh, -w, 0, 0), f = v0(l, .01, -w, .5, 0), g2 = v0(up, hh, w, 0, 2), h2 = v0(l, .01, w, .5, 2); idx.push(e, g2, f, f, g2, h2);
-  for (const s of [-1, 1]) { const p0 = v0(r[6] ? up : -l, 0, s * w, 0, 0), p1 = v0(up, hh, s * w, .5, .3), p2 = v0(l, 0, s * w, 1, 0); if (s < 0) idx.push(p0, p1, p2); else idx.push(p0, p2, p1) }
+  if (!r[6]) { const e = v0(up, hh, -w, 0, 0), f = v0(l, .01, -w, .5, 0), g2 = v0(up, hh, w, 0, 2), h2 = v0(l, .01, w, .5, 2); idx.push(e, g2, f, f, g2, h2) }   /* 0.14.22: a scrap ramp gets a steel back too (scrapRamp), no grey concrete wedge */
+  if (!r[6]) for (const s of [-1, 1]) { const p0 = v0(r[6] ? up : -l, 0, s * w, 0, 0), p1 = v0(up, hh, s * w, .5, .3), p2 = v0(l, 0, s * w, 1, 0); if (s < 0) idx.push(p0, p1, p2); else idx.push(p0, p2, p1) }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, rampM); m.position.set(r[0], hBase(r[0], r[1]), r[1]); m.rotation.y = r[2]; m.castShadow = m.receiveShadow = true; ARG.add(m); if (r[6]) { const sr = scrapRamp(r, w, l, up, hh); if (sr) m.add(sr) } }
  // walls: concrete barriers all the way round, painted with the arena colours, a sponsor band and a catch fence above

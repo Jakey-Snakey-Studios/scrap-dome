@@ -11,4 +11,4 @@ function meshyLoad() {
 // Junk Bowl ramps: the scrap steel ramp from the Meshy set on the front, the concrete back slope kept behind it.
 // The ride matches the steel face (it curves up, steepest at the lip) so the wheels sit on what you see.
 function scrapRamp(r, w, l, up, hh) { const d = MESHY.ramp; if (!d) return null; d.geo.boundingBox || d.geo.computeBoundingBox(); const b = d.geo.boundingBox, s = b.getSize(new THREE.Vector3());
- const m = new THREE.Mesh(d.geo, d.mat); m.rotation.y = -M.PI / 2; m.scale.set(w * 2 / s.x, hh / s.y, (up + l) / s.z); m.position.set((up - l) / 2, -b.min.y * hh / s.y, 0); m.castShadow = m.receiveShadow = true; return m }
+ const m = new THREE.Mesh(d.geo, d.mat); m.rotation.y = -M.PI / 2; m.scale.set(w * 2 / s.x, hh / s.y, (up + l) / s.z); m.position.set((up - l) / 2, -b.min.y * hh / s.y, 0); m.castShadow = m.receiveShadow = true; const k = new THREE.Mesh(d.geo, d.mat); k.rotation.y = M.PI / 2; k.scale.set(w * 2 / s.x, hh / s.y, (l - up) / s.z); k.position.set((up + l) / 2, m.position.y, 0); k.castShadow = k.receiveShadow = true; const g = new THREE.Group(); g.add(m, k); return g }

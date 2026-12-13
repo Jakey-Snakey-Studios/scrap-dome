@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.14.22 — 2026-12-13 · Junk Bowl Ramps All Steel
+- Junk Bowl ramps no longer have a plain grey concrete wedge stuck to the back. The back and sides are now scrap steel like the front, so the ramp reads as one welded piece instead of a shiny plate on a grey block. Ramp shape and jumps are unchanged.
+
 ## 0.14.21 — 2026-12-12 · Graphics Pass: Floors, Mud And Glow
 - Neon Dome floor is black glass again: it was lit mid-grey by the indoor-room reflections every arena uses. It now gets its own dim copy, so the cyan grid pops.
 - Mud pits look like mud, not flat brown discs: ragged soft edges, a wet sheen and a look that suits each arena. Brown mud in Junk Bowl, an oily puddle in Night Lot, dark ash mud in Fire Pit, a faint magenta ooze on the Neon Dome grid. They slow you exactly as before.
