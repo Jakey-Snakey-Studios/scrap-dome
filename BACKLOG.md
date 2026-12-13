@@ -71,11 +71,11 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] Real-device pass on the iPad mini (Jacob, Dec 12: "The ipad testing is all good")
 - [x] Laptop iPad check fixes: car picture cards, garage frees the arena, Frame Counter on menus, salvage bar values, Auto Gas with keys, name tags, kill feed — 0.12.8
 - [x] Scrap City at iPad mini speed: traffic built behind the load screen, undamaged traffic reused, one sharpness step if still slow — 0.12.9 (needs the laptop recheck)
-- [ ] Scrap City: long green and magenta bars seen on screen (needs a screenshot to find)
+- [x] (0.14.15: full-height neon corner tubes) Scrap City: long green and magenta bars seen on screen
 - [x] Laptop check of 0.12.10: kill feed behind the Turret button, Auto Fire label over the feed, Frame Counter's garage memory, salvage hint on touch — 0.12.11
 - [x] Stutters still to chase: profiled 0.12.14 at 4x CPU. While driving: collision checks against every city post (fixed), stand-in rebuilds after dents (fixed) — 0.12.15
 - [x] Scrap City entry: texture warm-up split into ~12 ms slices; car body rays kept on the device between visits (checksummed per model) — 0.13.9. The very first visit still measures every model once; baking the numbers into the car files would remove that too
-- [ ] A flat dark-red square on one road in Scrap City (laptop screenshot, worth a look)
+- [x] (0.14.15: road patch decal was a solid square) A flat dark-red square on one road in Scrap City
 
 - [ ] Credits: the announcer voice ("Big Lou", assets/vox.mp3) has no source written down; find out how it was made and credit it if needed
 

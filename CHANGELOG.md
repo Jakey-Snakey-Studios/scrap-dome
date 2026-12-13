@@ -1,11 +1,16 @@
 # Scrap Dome Changelog
 
+## 0.14.15 — 2026-12-12 · Scrap City Oddities Fixed
+- The long green, red and magenta bars in Scrap City are gone. They were full-height neon tubes on building corners; where two buildings stand flush, the shared corner showed as a bar down the middle of one wall. Rooflines, floor bands and shop strips keep their neon. Vertical neon signs are now 2.4–4.6 m (were up to 9 m) and fixed to the wall.
+- The flat squares on the roads are gone: the road patch decal was a solid light square that read as a tile (dark red under red light). It is now a darker patch with a ragged edge that blends into the asphalt.
+
 ## 0.14.14 — 2026-12-12 · Sports And Truck Cockpits Fixed
 - Sports and truck cockpits checked after today's cockpit work (they had only been checked in the sedan):
   - Steering wheel no longer in your face: the seat moves forward by cockpit (16 cm in the sedan, 2 cm in the sports car, none in the truck). The sports car's radar screen now fits on screen.
   - Hood guns show in every cockpit. They were drawn before the cockpit, so the taller sports and truck dashes painted over them; now they draw after it and sit on the cockpit's own hood.
   - The sports cockpit's partial roof, which hung over the top right like a broken panel, is gone (open top, like the driver's side).
   - The truck wheel's white button print no longer glows.
+
 ## 0.14.13 — 2026-12-12 · Bullet Hits Without The Ting
 - Bullet hits are a hammer striking an oil barrel (Pole Position, Metal Hit Sweeteners), the hit Jacob picked for Wreck Rally (Jacob: "bullet hit needs to change in scrap dome"). The ringing metal "ting" is gone. Only the three hit sounds changed; the 0.14.7 guns he kept and every other sound are as they were (src/hits_barrel.py).
 
