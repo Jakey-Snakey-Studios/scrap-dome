@@ -13,7 +13,7 @@ function ckKind(c) { const d = CARS[c.i] || {}, n = d.name || ''; if (KP_TRUCK.h
 function ckLoad(k) {
  if (KP.src[k] || KP.pend[k] || (KP.fail[k] || 0) > performance.now()) return; KP.pend[k] = 1;
  new GLTFLoader().load('models/cockpit_' + k + '.glb?v=3', gl => {
-  const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad */
+  const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024, false, (k, l) => /^(normal|roughness|metalness|ao|bump)Map$/.test(k) ? 512 : l);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad; 0.14.31: the surface maps (bumps, shine, shadow) go to 512, which can't be seen from the seat and frees ~25 MB on the iPad */
   r.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 1;
    o.material = [].concat(o.material).map(m => {
     // the cabin's light and shadow are baked in Blender (sky through the glass, shade under the roof): draw it exactly as baked

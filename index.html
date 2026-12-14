@@ -624,7 +624,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.30';
+const VERSION = '0.14.31';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1112,9 +1112,9 @@ if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) =>
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
 // Shrink every photo texture in a model before it is first drawn: 256 for traffic, 512 for your own car. Live canvases are left alone.
 const SHRK = new WeakMap(), SHRV = new WeakSet(), SHRKL = new Map(); // SHRV: canvases we made ourselves
-function shrinkTex(root, lim, cv) {
+function shrinkTex(root, lim0, cv, limOf) {   // limOf(slot) (0.14.31): a smaller size for some material slots, e.g. the cockpit's normal and shading maps
  if (IS_PC || !root) return; const done = new Set();
- root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t);
+ root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t); const lim = limOf ? limOf(k, lim0) : lim0;
   const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || (cv && im instanceof HTMLCanvasElement && !SHRV.has(im)))) continue;
   let c = SHRK.get(im); const w = im.naturalWidth || im.width || (c && c.width), h = im.naturalHeight || im.height || (c && c.height); if (!w || (!c && M.max(w, h) <= lim)) continue;
   if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRKL.set(im, c); SHRV.add(c); if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && im.close && !SHRV.has(im)) im.close() }   // free the full-size decoded copy
@@ -1960,7 +1960,7 @@ function ckKind(c) { const d = CARS[c.i] || {}, n = d.name || ''; if (KP_TRUCK.h
 function ckLoad(k) {
  if (KP.src[k] || KP.pend[k] || (KP.fail[k] || 0) > performance.now()) return; KP.pend[k] = 1;
  new GLTFLoader().load('models/cockpit_' + k + '.glb?v=3', gl => {
-  const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad */
+  const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024, false, (k, l) => /^(normal|roughness|metalness|ao|bump)Map$/.test(k) ? 512 : l);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad; 0.14.31: the surface maps (bumps, shine, shadow) go to 512, which can't be seen from the seat and frees ~25 MB on the iPad */
   r.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 1;
    o.material = [].concat(o.material).map(m => {
     // the cabin's light and shadow are baked in Blender (sky through the glass, shade under the roof): draw it exactly as baked
@@ -2877,7 +2877,7 @@ function cityBuild(A) {
  { const pts = []; for (const b of T.blocks) if (b.kind === 'park' || b.kind === 'court') { const n = b.kind === 'park' ? M.min(6, M.round((b.x1 - b.x0) * (b.z1 - b.z0) / 380)) : 1, m = T.SW + 6; if (b.x1 - b.x0 < m * 2 + 2 || b.z1 - b.z0 < m * 2 + 2) continue; for (let k = 0, t = 0; k < n && t < 60; t++) { const x = rnd(b.x0 + m, b.x1 - m), z = rnd(b.z0 + m, b.z1 - m); if (pts.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 49)) continue; const q = [x, z, rnd(.85, 1.35)]; q.v = M.random() < .35 ? 1 : 0; pts.push(q); k++ } }
   for (const p of pts) STAT.push(p.st = {x: p[0], z: p[1], r: .3 * p[2] + .12, h: 4, tree: 1});
   // street trees: on the kerb of built-up blocks, clear of the corners (lamps, signals) and out of the way of the doors; these collide through the Smash grid, not STAT
-  { const cap = IS_PHONE ? 70 : 140; let ns = 0; for (const b of T.blocks) { if (ns >= cap) break; if (b.kind !== 'bld' && b.kind !== 'plaza') continue;
+  { const cap = IS_PC ? 140 : 70; let ns = 0; for (const b of T.blocks) { if (ns >= cap) break; if (b.kind !== 'bld' && b.kind !== 'plaza') continue;
     for (const [ax, az, bx, bz, nx, nz] of [[b.x0, b.z0, b.x1, b.z0, 0, 1], [b.x0, b.z1, b.x1, b.z1, 0, -1], [b.x0, b.z0, b.x0, b.z1, 1, 0], [b.x1, b.z0, b.x1, b.z1, -1, 0]]) { const L = M.hypot(bx - ax, bz - az); if (L < 30) continue;
      for (let t = 9 + rnd(0, 6); t < L - 9 && ns < cap; t += rnd(15, 20)) { if (M.random() < .35) continue; const x = ax + (bx - ax) / L * t + nx * .85, z = az + (bz - az) / L * t + nz * .85; if (citySdf(x, z) < 1.7) continue; const q = [x, z, rnd(.68, .82)]; q.v = 0; q.street = 1; pts.push(q); ns++ } } } }
   const lobe = (r, x, y, z, c) => [new THREE.IcosahedronGeometry(r, 0).rotateY(x * 3 + z).translate(x, y, z), c], trunkG = (r0, r1, h) => vcG([[new THREE.CylinderGeometry(r0, r1, h, 7).translate(0, h / 2, 0), '#5a4030'], [new THREE.CylinderGeometry(.05, .08, .9, 5).rotateZ(.9).translate(.32, h * .72, 0), '#5a4030'], [new THREE.CylinderGeometry(.04, .07, .8, 5).rotateZ(-.8).rotateY(1.9).translate(-.12, h * .78, .26), '#5a4030']]);
@@ -3262,8 +3262,9 @@ function shopAtlas() { if (SHOPTX) return SHOPTX;
  for (let i = 0; i < SHC * SHR; i++) { const t = SHOPK[i % 16], v = i / 16 | 0, x = (i % SHC) * SHW, y = (i / SHC | 0) * SHH; let sd = i * 977 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   g.save(); g.beginPath(); g.rect(x, y, SHW, SHH); g.clip(); e.save(); e.beginPath(); e.rect(x, y, SHW, SHH); e.clip();
   shopCell(g, e, x, y, t, v, r); g.restore(); e.restore() }
- // phones: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp
- const half = c => { if (!IS_PHONE) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
+ // phones and tablets: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp.
+ // 0.14.31: tablets too (the two full 2048 px sheets were 23 MB of the iPad's graphics memory in Scrap City)
+ const half = c => { if (IS_PC) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
  const T = c => { const t = new THREE.CanvasTexture(half(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
  SHOPCV = [day, lit]; return SHOPTX = {day: T(day), lit: T(lit)} }
 // ?shops (testing only): show the day and night storefront pictures over the page, to check the shop art from a computer without a 3D view
@@ -3749,8 +3750,11 @@ setInterval(() => { try { if (G && G.mode === 'city' && !G.demo && G.state === '
 //  Park trees come down too: ram one hard, shoot it enough, or blow it up.
 //  ?smash=0 in the address turns Smash Zones off on that device, ?smash=1 turns them back on.
 
+// 0.14.31 (iPad Graphics Reset in Scrap City): phones and tablets share the light limits. IS_PHONE is false on the iPad,
+// so 0.14.29's new smashables gave it the full PC amount (graphics memory about 240 MB of its 250 MB budget).
+const SZ_LITE = !IS_PC;
 const SZ = {on: true, live: 0, pcs: [], grid: new Map(), im: {}, ch: [], chI: 0, nMove: 0, trees: null, fall: [], arg: null, n: 0, kick: 0,
- CELL: 8, CHN: IS_PHONE ? 480 : 900, MOVE: IS_PHONE ? 90 : 160, CAPB: 28};
+ CELL: 8, CHN: SZ_LITE ? 480 : 900, MOVE: SZ_LITE ? 90 : 160, CAPB: 28};
 try { const q = location.search.match(/[?&]smash=([01])/); if (q) localStorage.setItem('sd_smash', q[1]); SZ.on = localStorage.getItem('sd_smash') !== '0' } catch (e) {}
 
 // what each kind is made of. hl/hw/h: half length, half width, height (metres). m: mass. brk: the speed it takes to break it.
@@ -3809,7 +3813,7 @@ function szGeo(k) {
 function szBuild(T) {
  SZ.live = 0; SZ.pcs.length = 0; SZ.grid.clear(); SZ.ch.length = 0; SZ.chI = 0; SZ.nMove = 0; SZ.fall.length = 0; SZ.im = {}; SZ.n = 0; SZ.arg = ARG; SZ.trees = T.trees || null;
  if (!SZ.on) return;
- const L = {fence: [], brick: [], crate: [], tyres: [], stall: [], cafe: [], phone: [], busstop: [], dumpster: [], pallet: [], barrier: [], produce: []}, cap = IS_PHONE ? 520 : 900;
+ const L = {fence: [], brick: [], crate: [], tyres: [], stall: [], cafe: [], phone: [], busstop: [], dumpster: [], pallet: [], barrier: [], produce: []}, cap = SZ_LITE ? 520 : 900;
  const put = (k, x, z, a, y = 0) => { if (sdf(x, z) < 3) return; L[k].push({k, x, z, a, y}) };
  for (const b of T.blocks) {
   if (!['vacant', 'site', 'junk', 'plaza'].includes(b.kind)) continue;
@@ -3840,7 +3844,7 @@ function szBuild(T) {
     if (stp.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < cl * cl) || SW.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (cl + o.r) ** 2)) continue;
     bus = false; SW.push({x, z, r: K.hl}); L[k].push({k, x, z, a: M.atan2(-nx, -nz), y: 0}) } } }
  // the pavement kinds keep to their own budget, spread across the whole city
- { const CAPK = {cafe: 90, produce: 80, phone: 50, busstop: 36, dumpster: 50, pallet: 50, barrier: 40}, ph = IS_PHONE ? .55 : 1; for (const k in CAPK) { const l = L[k], n = M.round(CAPK[k] * ph); for (let i = l.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]] } if (l.length > n) l.length = n } }
+ { const CAPK = {cafe: 90, produce: 80, phone: 50, busstop: 36, dumpster: 50, pallet: 50, barrier: 40}, ph = SZ_LITE ? .55 : 1; for (const k in CAPK) { const l = L[k], n = M.round(CAPK[k] * ph); for (let i = l.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]] } if (l.length > n) l.length = n } }
  // keep the total inside the phone budget: thin every kind evenly if the city came out busy
  const OLD = ['fence', 'brick', 'crate', 'tyres', 'stall'], tot = OLD.reduce((a, k) => a + L[k].length, 0), keep = M.min(1, cap / M.max(1, tot));
  const dm = new THREE.Object3D();

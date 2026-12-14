@@ -10,8 +10,11 @@
 //  Park trees come down too: ram one hard, shoot it enough, or blow it up.
 //  ?smash=0 in the address turns Smash Zones off on that device, ?smash=1 turns them back on.
 
+// 0.14.31 (iPad Graphics Reset in Scrap City): phones and tablets share the light limits. IS_PHONE is false on the iPad,
+// so 0.14.29's new smashables gave it the full PC amount (graphics memory about 240 MB of its 250 MB budget).
+const SZ_LITE = !IS_PC;
 const SZ = {on: true, live: 0, pcs: [], grid: new Map(), im: {}, ch: [], chI: 0, nMove: 0, trees: null, fall: [], arg: null, n: 0, kick: 0,
- CELL: 8, CHN: IS_PHONE ? 480 : 900, MOVE: IS_PHONE ? 90 : 160, CAPB: 28};
+ CELL: 8, CHN: SZ_LITE ? 480 : 900, MOVE: SZ_LITE ? 90 : 160, CAPB: 28};
 try { const q = location.search.match(/[?&]smash=([01])/); if (q) localStorage.setItem('sd_smash', q[1]); SZ.on = localStorage.getItem('sd_smash') !== '0' } catch (e) {}
 
 // what each kind is made of. hl/hw/h: half length, half width, height (metres). m: mass. brk: the speed it takes to break it.
@@ -70,7 +73,7 @@ function szGeo(k) {
 function szBuild(T) {
  SZ.live = 0; SZ.pcs.length = 0; SZ.grid.clear(); SZ.ch.length = 0; SZ.chI = 0; SZ.nMove = 0; SZ.fall.length = 0; SZ.im = {}; SZ.n = 0; SZ.arg = ARG; SZ.trees = T.trees || null;
  if (!SZ.on) return;
- const L = {fence: [], brick: [], crate: [], tyres: [], stall: [], cafe: [], phone: [], busstop: [], dumpster: [], pallet: [], barrier: [], produce: []}, cap = IS_PHONE ? 520 : 900;
+ const L = {fence: [], brick: [], crate: [], tyres: [], stall: [], cafe: [], phone: [], busstop: [], dumpster: [], pallet: [], barrier: [], produce: []}, cap = SZ_LITE ? 520 : 900;
  const put = (k, x, z, a, y = 0) => { if (sdf(x, z) < 3) return; L[k].push({k, x, z, a, y}) };
  for (const b of T.blocks) {
   if (!['vacant', 'site', 'junk', 'plaza'].includes(b.kind)) continue;
@@ -101,7 +104,7 @@ function szBuild(T) {
     if (stp.some(p => (p[0] - x) ** 2 + (p[1] - z) ** 2 < cl * cl) || SW.some(o => (o.x - x) ** 2 + (o.z - z) ** 2 < (cl + o.r) ** 2)) continue;
     bus = false; SW.push({x, z, r: K.hl}); L[k].push({k, x, z, a: M.atan2(-nx, -nz), y: 0}) } } }
  // the pavement kinds keep to their own budget, spread across the whole city
- { const CAPK = {cafe: 90, produce: 80, phone: 50, busstop: 36, dumpster: 50, pallet: 50, barrier: 40}, ph = IS_PHONE ? .55 : 1; for (const k in CAPK) { const l = L[k], n = M.round(CAPK[k] * ph); for (let i = l.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]] } if (l.length > n) l.length = n } }
+ { const CAPK = {cafe: 90, produce: 80, phone: 50, busstop: 36, dumpster: 50, pallet: 50, barrier: 40}, ph = SZ_LITE ? .55 : 1; for (const k in CAPK) { const l = L[k], n = M.round(CAPK[k] * ph); for (let i = l.length - 1; i > 0; i--) { const j = M.random() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]] } if (l.length > n) l.length = n } }
  // keep the total inside the phone budget: thin every kind evenly if the city came out busy
  const OLD = ['fence', 'brick', 'crate', 'tyres', 'stall'], tot = OLD.reduce((a, k) => a + L[k].length, 0), keep = M.min(1, cap / M.max(1, tot));
  const dm = new THREE.Object3D();

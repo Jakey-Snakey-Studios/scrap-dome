@@ -25,8 +25,9 @@ function shopAtlas() { if (SHOPTX) return SHOPTX;
  for (let i = 0; i < SHC * SHR; i++) { const t = SHOPK[i % 16], v = i / 16 | 0, x = (i % SHC) * SHW, y = (i / SHC | 0) * SHH; let sd = i * 977 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   g.save(); g.beginPath(); g.rect(x, y, SHW, SHH); g.clip(); e.save(); e.beginPath(); e.rect(x, y, SHW, SHH); e.clip();
   shopCell(g, e, x, y, t, v, r); g.restore(); e.restore() }
- // phones: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp
- const half = c => { if (!IS_PHONE) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
+ // phones and tablets: hand the graphics chip a half-size copy (a quarter of the memory); the cells are drawn full size first so text stays crisp.
+ // 0.14.31: tablets too (the two full 2048 px sheets were 23 MB of the iPad's graphics memory in Scrap City)
+ const half = c => { if (IS_PC) return c; const h = document.createElement('canvas'); h.width = c.width / 2; h.height = c.height / 2; const q = h.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, h.width, h.height); return h };
  const T = c => { const t = new THREE.CanvasTexture(half(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
  SHOPCV = [day, lit]; return SHOPTX = {day: T(day), lit: T(lit)} }
 // ?shops (testing only): show the day and night storefront pictures over the page, to check the shop art from a computer without a 3D view

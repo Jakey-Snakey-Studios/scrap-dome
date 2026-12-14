@@ -41,9 +41,9 @@ if (!IS_PC) { const _ld = TL.load.bind(TL); TL.load = (url, onLoad, onP, onE) =>
 // phones: car models bring their own 512-1024 textures (a city full of traffic held ~190 MB of them, enough to crash an iPhone).
 // Shrink every photo texture in a model before it is first drawn: 256 for traffic, 512 for your own car. Live canvases are left alone.
 const SHRK = new WeakMap(), SHRV = new WeakSet(), SHRKL = new Map(); // SHRV: canvases we made ourselves
-function shrinkTex(root, lim, cv) {
+function shrinkTex(root, lim0, cv, limOf) {   // limOf(slot) (0.14.31): a smaller size for some material slots, e.g. the cockpit's normal and shading maps
  if (IS_PC || !root) return; const done = new Set();
- root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t);
+ root.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (!t || !t.isTexture || done.has(t)) continue; done.add(t); const lim = limOf ? limOf(k, lim0) : lim0;
   const im = t.image; if (!im || !((typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || (cv && im instanceof HTMLCanvasElement && !SHRV.has(im)))) continue;
   let c = SHRK.get(im); const w = im.naturalWidth || im.width || (c && c.width), h = im.naturalHeight || im.height || (c && c.height); if (!w || (!c && M.max(w, h) <= lim)) continue;
   if (!c || M.max(c.width, c.height) > lim) { const s = lim / M.max(w, h); c = document.createElement('canvas'); c.width = M.max(1, M.round(w * s)); c.height = M.max(1, M.round(h * s)); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height) } catch (e) { continue } SHRK.set(im, c); SHRKL.set(im, c); SHRV.add(c); if (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap && im.close && !SHRV.has(im)) im.close() }   // free the full-size decoded copy

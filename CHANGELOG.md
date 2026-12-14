@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.14.31 — 2026-12-13 · iPad Graphics Reset Fix
+- Fixed Scrap City running the iPad out of graphics memory (the Graphics Reset screen). Measured on the iPad mini profile it sat at about 240 MB of its 250 MB budget, with the page at 495 MB of the ~500 MB where Safari reloads.
+- 0.14.29's new smashables gave tablets the full computer amount; phones and tablets now share the lighter amount (fewer pavement props, fewer loose pieces at once).
+- The shop-front pictures were the only city textures that skipped the iPad's size limit (two 2048 px sheets, 23 MB); tablets now get the half-size copy phones use.
+- The cockpit's surface maps (bumps, shine, baked shadow) load at 512 px on tablets; its colour pictures stay at 1024 so the gauges stay readable.
+- Computers are unchanged.
+
 ## 0.14.30 — 2026-12-13 · Gearbox Setting Removed
 - The Gearbox choice is gone from Settings. Every car runs a 5-speed gearbox (the old default), so there's nothing to set.
 
