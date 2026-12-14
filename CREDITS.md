@@ -70,3 +70,9 @@ Recorded weapon sounds from the Sonniss GDC Game Audio Bundle (royalty-free lice
 - Pole Position Production, Lynx 50 Cal Sniper Rifle (Heavy Cannon)
 - Dramatic Cat, Saiga-12 (Shredder)
 - Rescopic Sound, Sci-Fi Energy Weapons, and BluezoneCorp, Sci-Fi Weapon (Pulse Laser, Laser Turret)
+
+## City Models (added Dec 14, 2026; staged in assets/city-real, not yet placed in the game)
+From Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: textures resized to 512 px and converted to WebP with glTF-Transform.
+- soviet.glb: "Soviet Panel Brutal building (Baked)" by Blenderust, https://sketchfab.com/3d-models/soviet-panel-brutal-building-baked-deb2133873534b8ebec4c97e5c7f6c3b
+- lights.glb: "Abandoned street lights pack" by sergeilihandristov, https://sketchfab.com/3d-models/abandoned-street-lights-pack-c853eca300e8435d8fe9206bcb524eda
+- barrier.glb: "Concrete Barrier / Drum Barrel / Fences" by Myjato, https://sketchfab.com/3d-models/concrete-barrier-drum-barrel-fences-0b6775113093414c8174982c4d9337a4
