@@ -71,8 +71,13 @@ Recorded weapon sounds from the Sonniss GDC Game Audio Bundle (royalty-free lice
 - Dramatic Cat, Saiga-12 (Shredder)
 - Rescopic Sound, Sci-Fi Energy Weapons, and BluezoneCorp, Sci-Fi Weapon (Pulse Laser, Laser Turret)
 
-## City Models (added Dec 14, 2026; staged in assets/city-real, not yet placed in the game)
+## City Models (added Dec 14, 2026; in Scrap City from 0.15.0)
 From Sketchfab, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: textures resized to 512 px and converted to WebP with glTF-Transform.
 - soviet.glb: "Soviet Panel Brutal building (Baked)" by Blenderust, https://sketchfab.com/3d-models/soviet-panel-brutal-building-baked-deb2133873534b8ebec4c97e5c7f6c3b
 - lights.glb: "Abandoned street lights pack" by sergeilihandristov, https://sketchfab.com/3d-models/abandoned-street-lights-pack-c853eca300e8435d8fe9206bcb524eda
 - barrier.glb: "Concrete Barrier / Drum Barrel / Fences" by Myjato, https://sketchfab.com/3d-models/concrete-barrier-drum-barrel-fences-0b6775113093414c8174982c4d9337a4
+- kit.glb and kit_lo.glb (0.15.0) hold three of these buildings, cut from their lots in Blender, scaled to metres, reduced in detail, with only their colour and glow textures (kit_lo at 256 px). Kinnaird House and the old apartment building are also CC BY 4.0:
+  - "[FREE] London, Kinnaird House" by 99.Miles, https://sketchfab.com/3d-models/free-london-kinnaird-house-ff13d8c9407f4796886a689a758dc862
+  - "Old Apartment Building" by jimbogies, https://sketchfab.com/3d-models/old-apartment-building-a2a27bec2e364496b34ae399ee93cb67
+  - the Soviet panel block above (soviet.glb)
+- Building facades (0.15.0): Facade017, Facade021A and Facade022A from ambientCG (ambientcg.com), CC0. The night-window maps for 021A and 022A were made from their window grid.

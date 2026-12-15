@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.15.0 — 2026-12-15 · Real City Buildings
+- Scrap City's buildings were drawn in code. They now wear real photo facades (ambientCG), with lit windows at night that line up with the real ones. Warehouses get real corrugated iron.
+- 18 real buildings stand among them: London's Kinnaird House takes a whole block downtown, and a Soviet panel block and a brick tenement line the streets of the brick, housing and industrial districts. Each kind appears at most 7 times.
+- The real buildings are cut from their lots in Blender and scaled to metres; phones and tablets get 256 px textures and no shadows from them.
+- Measured headless at the same spot on the tablet profile: draw calls unchanged (140), 15% more triangles, 5 MB more texture memory. Needs Jacob's iPad check.
+
 ## 0.14.31 — 2026-12-13 · iPad Graphics Reset Fix
 - Fixed Scrap City running the iPad out of graphics memory (the Graphics Reset screen). Measured on the iPad mini profile it sat at about 240 MB of its 250 MB budget, with the page at 495 MB of the ~500 MB where Safari reloads.
 - 0.14.29's new smashables gave tablets the full computer amount; phones and tablets now share the lighter amount (fewer pavement props, fewer loose pieces at once).

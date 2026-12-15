@@ -5,6 +5,12 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.15.0 (Real City Buildings, Dec 15, 2026)
+- [x] P2 Replace the drawn city buildings (Jacob, Dec 14; his pick: a mix). Real photo facades on the building boxes, plus 18 real buildings (Kinnaird House, Soviet panel block, brick tenement) on their own lots.
+- [ ] P2 Jacob's iPad check of Scrap City on 0.15.0: tablet profile measured +5 MB texture memory and 15% more triangles at the same spot, same draw calls. The iPad sat at 200-213 of 250 MB after 0.14.31.
+- [ ] P3 More real buildings: cut the Chicago row pack (major-invasion assets/city-real/chicago.glb) into single buildings in Blender (its buildings sit in rows on both axes, so cutting by gaps fails); look for downtown towers and warehouses on Poly Haven, then Sketchfab CC BY.
+- [ ] P3 Night windows on the real buildings: only Kinnaird House has lit windows; the panel block and tenement go dark at night.
+
 ## Done In 0.14.31 (iPad Graphics Reset, Dec 13, 2026)
 - [x] P1 Scrap City graphics memory on the iPad threw an error (Jacob, Dec 13). Bench (iPad mini 6 profile): 240 MB of 250 graphics, 499 MB page. Now about 200-213 MB and 430-442 MB: tablets get the light smashables limits, half-size shop-front sheets and 512 px cockpit surface maps. Needs Jacob's iPad check.
 

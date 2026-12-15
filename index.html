@@ -624,7 +624,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.14.31';
+const VERSION = '0.15.0';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -2730,9 +2730,36 @@ function cityCore(){let sd=90731;const sr=()=>(sd=(sd*16807)%2147483647)/2147483
  blocks.forEach((b,k)=>{b.id=k;b.seed=1000+k*7919});
  return{NX,NY,BX,BY,JC,RWX,RWY,BW,BH,RX,RY,NXc,NYc,W,H,cutV,cutH,blocks,rb,med,segs,eOK,deg,zoneAt,river,bridges}}
 let CT = null;
+// ---------- real buildings (0.15.0) ----------
+// Sketchfab CC BY models, cut from their lots in Blender and scaled to metres: width (x), depth (z), height; the front faces +z.
+// The zones each one suits: 0 industrial, 1 downtown, 2 houses, 4 brick, 5 neon
+const HK = {soviet: [29.54, 12.29, 14.91, [0, 2, 4]], london: [43.0, 31.67, 33.84, [1, 4, 5]], oldapt: [23.04, 10.89, 16.98, [2, 4, 5]]};
+function cityHero(r, zz, sr, T) { // try the models this zone suits, the least used first, so no one building repeats down every street
+ const n = k => T.heroes.filter(h => h.k === k).length, ks = Object.keys(HK).filter(k => HK[k][3].includes(zz) && n(k) < 7).map(k => [k, n(k) + sr() * .9]).sort((a, b) => a[1] - b[1]).map(q => q[0]);
+ for (const k of ks) { const o = cityHero1(k, r, sr, T); if (o) return o } return null }
+function cityHero1(k, r, sr, T) { const [mw, md, mh] = HK[k], W = r.x1 - r.x0, D = r.z1 - r.z0, cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
+ if (k === 'london') { // a landmark: the whole block, centred
+  for (const turn of [0, 1]) { const fw = turn ? md : mw, fd = turn ? mw : md, s = M.min(W / fw, D / fd); if (s < .8) continue; const sc = M.min(s, 1.15);
+   T.heroes.push({k, x: cx, z: cz, a: (turn ? M.PI / 2 : 0) + (sr() < .5 ? M.PI : 0), s: sc, x0: cx - fw * sc / 2, x1: cx + fw * sc / 2, z0: cz - fd * sc / 2, z1: cz + fd * sc / 2, h: mh * sc}); return [] }
+  return null }
+ // along one street side, front to the road, pushed to one corner; what is left of the block is cut into the usual boxes
+ const SIDES = [[0, 'z1'], [M.PI, 'z0'], [M.PI / 2, 'x1'], [-M.PI / 2, 'x0']], o = sr() * 4 | 0, gap = .5;
+ for (let t = 0; t < 4; t++) { const [a, sd] = SIDES[(o + t) % 4], hz = sd[0] === 'z', L = hz ? W : D, Dp = hz ? D : W, s = M.min(1.12, L / mw, Dp / md); if (s < .85) continue;
+  const lw = mw * s, ld = md * s, atLo = sr() < .5, u0 = hz ? r.x0 : r.z0, u1 = hz ? r.x1 : r.z1, hu0 = atLo ? u0 : u1 - lw, hu1 = hu0 + lw;
+  const far = sd[1] === '1', v0 = far ? (hz ? r.z1 : r.x1) - ld : (hz ? r.z0 : r.x0), v1 = v0 + ld;
+  const R = (a0, a1, b0, b1) => hz ? {x0: a0, x1: a1, z0: b0, z1: b1} : {x0: b0, x1: b1, z0: a0, z1: a1}, hr = R(hu0, hu1, v0, v1), out = [];
+  T.heroes.push({k, x: (hr.x0 + hr.x1) / 2, z: (hr.z0 + hr.z1) / 2, a, s, ...hr, h: mh * s});
+  const bv0 = far ? (hz ? r.z0 : r.x0) : v1 + gap, bv1 = far ? v0 - gap : (hz ? r.z1 : r.x1);   // the strip behind it
+  if (bv1 - bv0 > 4) out.push(R(u0, u1, bv0, bv1));
+  const su0 = atLo ? hu1 + gap : u0, su1 = atLo ? u1 : hu0 - gap;   // the gap beside it on the street
+  if (su1 - su0 > 4) out.push(R(su0, su1, v0, v1));
+  return out }
+ return null }
+let CKIT = null, CKITP = null;   // the loaded models, by name
+function cityKitLoad() { if (CKITP) return CKITP; CKITP = new GLTFLoader().loadAsync('assets/city-real/kit' + (IS_PC ? '' : '_lo') + '.glb').then(g => { const K = {}; for (const o of g.scene.children) { o.updateMatrixWorld(true); const parts = []; o.traverse(m => { if (m.isMesh) parts.push(m) }); K[o.name] = parts } return CKIT = K }); CKITP.catch(() => { CKITP = null }); return CKITP }
 function cityData() {
  if (CT) return CT; const C = cityCore(), ox = C.W / 2, oz = C.H / 2, X = v => (v - ox) * CK, Z = v => (v - oz) * CK;
- const T = CT = {C, X, Z, nx: C.NXc.map(X), nz: C.NYc.map(Z), bx0: X(0), bx1: X(C.W), bz0: Z(0), bz1: Z(C.H), solids: [], blds: [], water: [], blocks: []};
+ const T = CT = {C, X, Z, nx: C.NXc.map(X), nz: C.NYc.map(Z), bx0: X(0), bx1: X(C.W), bz0: Z(0), bz1: Z(C.H), solids: [], blds: [], heroes: [], water: [], blocks: []};
  const HZ = [[6, 13], [24, 78], [5, 10], [8, 15], [10, 22], [14, 42]], TY = ['ware', 'office', 'brick', 'ware', 'brick', 'neon'];
  const TINT = [['#9a7a66', '#8a8f96', '#7d6a5a', '#a0a4a8'], ['#cfe0f0', '#a8c4e0', '#e8eef4', '#9fb8d0', '#d8d0c0'], ['#e8dcc8', '#d8b8a0', '#c8d8c0', '#f0e8d8', '#b8c8d8'], ['#7a8a96', '#9a9488', '#6a7a70', '#b0a898'], ['#c89878', '#b87a5a', '#d8c0a0', '#a86a50', '#c8b090'], ['#5a4a7a', '#3a3a5a', '#7a4a7a', '#4a5a8a']];
  // real street widths: a two-lane road (8.5 to 11 m) with a 2.6 m sidewalk each side, the two boulevards a bit wider with a planted median.
@@ -2749,7 +2776,10 @@ function cityData() {
   const zz = q.kind === 'yard' ? 3 : b.z, ty = q.kind === 'yard' ? 'ware' : TY[zz], hr = HZ[zz];
   const split = r => { const w = r.x1 - r.x0, d = r.z1 - r.z0; if (M.max(w, d) > (zz === 1 ? 26 : 16) && sr() < .92) { const t = .35 + sr() * .3; if (w > d) { const m = r.x0 + w * t; split({x0: r.x0, z0: r.z0, x1: m, z1: r.z1}); split({x0: m, z0: r.z0, x1: r.x1, z1: r.z1}) } else { const m = r.z0 + d * t; split({x0: r.x0, z0: r.z0, x1: r.x1, z1: m}); split({x0: r.x0, z0: m, x1: r.x1, z1: r.z1}) } return }
    const tall = zz === 1 && sr() < .3 ? 1.6 : 1; T.blds.push({x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1, h: (hr[0] + sr() * (hr[1] - hr[0])) * tall, ty, tint: TINT[zz][sr() * TINT[zz].length | 0], z: zz}) };
-  split(r0) }
+  // 0.15.0: some blocks get a real building (Kinnaird House fills a whole block downtown; the panel block and the brick tenement
+  // stand along one street with the boxes filling in behind and beside them). The layout is the same on every device
+  let rest = [r0]; if (!b.big && q.kind === 'bld' && T.heroes.length < 18 && sr() < .4) { const h = cityHero(r0, zz, sr, T); if (h) rest = h }
+  rest.forEach(split) }
  // the river: water between the bridges, with a walkway down each bank
  const rz0 = T.nz[C.JC] + T.wz[C.JC] / 2 + T.SW, rz1 = T.nz[C.JC + 1] - T.wz[C.JC + 1] / 2 - T.SW; let st = T.bx0 - 60;
  for (const i of C.bridges.slice().sort((a, b) => a - b)) { const w = {x0: st, z0: rz0, x1: T.nx[i] - T.wx[i] / 2 - 1, z1: rz1}; T.water.push(w); T.solids.push(w); st = T.nx[i] + T.wx[i] / 2 + 1 }
@@ -2833,37 +2863,32 @@ function cityBuild(A) {
   mk(zp, zi, zu, new THREE.MeshBasicMaterial({map: zt, transparent: true, opacity: night ? .45 : .8, alphaTest: .3, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false}));
   const med = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .3, 1), new THREE.MeshStandardMaterial({map: tex('leafy_grass', 2), color: night ? '#5a8a52' : '#8fcf7a', roughness: 1}), C.med.length);
   C.med.forEach((m, n) => { dm.position.set(T.X(m.x + m.w / 2), .1, T.Z(m.y + m.h / 2)); dm.scale.set(M.min(m.w * CK, 2.4), 1, M.min(m.h * CK, 2.4)); if (m.w > m.h) dm.scale.x = m.w * CK; else dm.scale.z = m.h * CK; dm.updateMatrix(); med.setMatrixAt(n, dm.matrix) }); ARG.add(med) }
- // buildings: merged boxes, windows from one tiled texture, lit at night
- { const tile = cvTex(512, 512, (g, w, h) => { g.fillStyle = '#b9b1a6'; g.fillRect(0, 0, w, h);
-   // brick courses with mortar, each brick a slightly different shade
-   for (let y = 0, r = 0; y < h; y += 12, r++) for (let x = (r % 2) * -14; x < w; x += 28) { const l = 70 + rnd(-8, 8); g.fillStyle = `hsl(0,0%,${l}%)`; g.fillRect(x + 1, y + 1, 26, 10) }
-   g.fillStyle = '#0000000c'; for (let i = 0; i < 900; i++) g.fillRect(rnd(w), rnd(h), rnd(1, 4), rnd(1, 3));
-   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = i * 128 + 18, y = j * 128 + 22, ww = 92, hh = 74;
-    g.fillStyle = '#e8e2d6'; g.fillRect(x - 7, y - 10, ww + 14, 8); g.fillRect(x - 9, y + hh + 2, ww + 18, 9); g.fillStyle = '#0000002a'; g.fillRect(x - 9, y + hh + 11, ww + 18, 3);
-    g.fillStyle = '#efece6'; g.fillRect(x - 4, y - 2, ww + 8, hh + 6);
-    const gr = g.createLinearGradient(x, y, x + ww * .4, y + hh); gr.addColorStop(0, `hsl(${205 + rnd(14)},30%,${46 + rnd(10)}%)`); gr.addColorStop(1, `hsl(${215 + rnd(10)},28%,${22 + rnd(8)}%)`); g.fillStyle = gr; g.fillRect(x, y, ww, hh);
-    g.fillStyle = '#efece6'; g.fillRect(x + ww / 2 - 2, y, 4, hh); g.fillRect(x, y + hh * .42, ww, 4);
-    g.fillStyle = '#ffffff30'; g.beginPath(); g.moveTo(x + 4, y + hh * .4); g.lineTo(x + ww * .35, y); g.lineTo(x + ww * .45, y); g.lineTo(x + 4, y + hh * .55); g.fill();
-    if (M.random() < .35) { g.fillStyle = pick(['#c8b89a', '#d8d0c0', '#8a6a4a', '#5a6a7a']); g.fillRect(x + 2, y + 2, ww - 4, hh * .3) } } }, [1, 1]);
-  const lit = cvTex(512, 512, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if (M.random() < .55) { g.fillStyle = pick(['#ffd9a0', '#fff0c8', '#bfe0ff', '#ffc070']); g.fillRect(i * 128 + 18, j * 128 + 22, 92, 74) } }, [1, 1]);
-  const glassT = cvTex(512, 512, (g, w, h) => { // curtain wall: tinted panes that pick up the sky, a spandrel band at every floor, slim mullions
-   const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#8fb4d4'); sky.addColorStop(.5, '#5f7f9e'); sky.addColorStop(1, '#3c556e'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
-   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = i * 128, y = j * 128; g.fillStyle = `hsla(${200 + rnd(20)},${25 + rnd(15)}%,${rnd(30, 62)}%,.55)`; g.fillRect(x + 4, y + 6, 120, 104);
-    g.fillStyle = '#ffffff22'; g.beginPath(); g.moveTo(x + 4, y + 70); g.lineTo(x + 70, y + 6); g.lineTo(x + 96, y + 6); g.lineTo(x + 4, y + 96); g.fill();
-    if (M.random() < .3) { g.fillStyle = '#e8eef4' + (M.random() < .5 ? '55' : '88'); g.fillRect(x + 8, y + 10, rnd(30, 110), 14) } }
-   g.fillStyle = '#2e3a46'; for (let j = 0; j < 4; j++) g.fillRect(0, j * 128 + 110, w, 18); g.fillStyle = '#ffffff1a'; for (let j = 0; j < 4; j++) g.fillRect(0, j * 128 + 110, w, 2);
-   g.fillStyle = '#d6dde4'; for (let i = 0; i <= 8; i++) g.fillRect(i * 64 - (i % 2 ? 1 : 2), 0, i % 2 ? 2 : 4, h) }, [1, 1]);
-  const wareT = cvTex(128, 128, (g, w, h) => { g.fillStyle = '#d8d8d4'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { g.fillStyle = '#0000001c'; g.fillRect(x, 0, 3, h); g.fillStyle = '#ffffff30'; g.fillRect(x + 4, 0, 2, h) } g.fillStyle = '#00000022'; g.fillRect(0, h - 10, w, 10) }, [1, 1]);
+ // buildings: merged boxes wearing real facades (ambientCG Facade021A, 022A, 017, CC0); lit windows at night from a matching window map
+ /* 0.15.0 (Jacob, Dec 14: replace the drawn city buildings): the brick, glass and warehouse sheets were drawn in code; these are photo facades.
+    Phones and tablets get the 256 px colour sheets. The night-window maps are 256 px everywhere. */
+ { const fq = IS_PC ? '' : '_s', ft = (n, e) => { const t = TL.load('assets/tex/fac_' + n + (e ? '_e' : fq) + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
+  const tile = ft('brick'), glassT = ft('office'), neonT = ft('neon'), wareT = tex('corrugated_iron', 1), litB = ft('brick', 1), litO = ft('office', 1), litN = ft('neon', 1), WHITE = new THREE.Color('#ffffff');
   const sets = {}; const S_ = k => sets[k] || (sets[k] = {p: [], u: [], c: [], i: []}), roof = S_('roof');
-  for (const b of T.blds) { const s = S_(b.ty === 'neon' ? 'office' : b.ty), u0 = b.ty === 'ware' ? 6 : 11, v0 = b.ty === 'ware' ? 6 : 12.4; col.set(b.tint); if (b.ty === 'neon') col.multiplyScalar(1.3);
+  // one facade sheet is 16 floors and about 53 m square (017, the neon towers, 12 floors and 40 m); the tint is only a hint of the old colour over the photo
+  for (const b of T.blds) { const s = S_(b.ty), u0 = b.ty === 'ware' ? 6 : b.ty === 'neon' ? 40 : 53, v0 = u0; col.set(b.tint).lerp(WHITE, b.ty === 'ware' ? .3 : .68);
    const w = b.x1 - b.x0, d = b.z1 - b.z0, uo = M.floor(rnd(4)) / 4, vo = M.floor(rnd(4)) / 4;
    const face = (ax, az, bx, bz, len) => { const n = s.p.length / 3; s.p.push(ax, 0, az, bx, 0, bz, ax, b.h, az, bx, b.h, bz); s.u.push(uo, vo, uo + len / u0, vo, uo, vo + b.h / v0, uo + len / u0, vo + b.h / v0); for (let k = 0; k < 4; k++) s.c.push(col.r, col.g, col.b); s.i.push(n, n + 1, n + 2, n + 2, n + 1, n + 3) };
    face(b.x0, b.z1, b.x1, b.z1, w); face(b.x1, b.z1, b.x1, b.z0, d); face(b.x1, b.z0, b.x0, b.z0, w); face(b.x0, b.z0, b.x0, b.z1, d);
    const n = roof.p.length / 3, k = b.ty === 'ware' ? .55 : .32; roof.p.push(b.x0, b.h, b.z1, b.x1, b.h, b.z1, b.x0, b.h, b.z0, b.x1, b.h, b.z0); for (let q = 0; q < 4; q++) roof.c.push(col.r * k, col.g * k, col.b * k); roof.i.push(n, n + 1, n + 2, n + 2, n + 1, n + 3) }
-  const MAT = {brick: new THREE.MeshStandardMaterial({map: tile, vertexColors: true, roughness: .85, emissiveMap: lit, emissive: '#ffffff', emissiveIntensity: night ? .9 : A.lamps ? .35 : 0}),
-   office: new THREE.MeshStandardMaterial({map: glassT, vertexColors: true, roughness: .22, metalness: .55, emissiveMap: lit, emissive: '#ffffff', emissiveIntensity: night ? .7 : A.lamps ? .3 : 0}),
+  const MAT = {brick: new THREE.MeshStandardMaterial({map: tile, vertexColors: true, roughness: .85, emissiveMap: litB, emissive: '#ffffff', emissiveIntensity: night ? 1.1 : A.lamps ? .4 : 0}),
+   office: new THREE.MeshStandardMaterial({map: glassT, vertexColors: true, roughness: .4, metalness: .3, emissiveMap: litO, emissive: '#ffffff', emissiveIntensity: night ? 1 : A.lamps ? .35 : 0}),
+   neon: new THREE.MeshStandardMaterial({map: neonT, vertexColors: true, roughness: .4, metalness: .3, emissiveMap: litN, emissive: '#ffffff', emissiveIntensity: night ? 1.3 : A.lamps ? .5 : 0}),
    ware: new THREE.MeshStandardMaterial({map: wareT, vertexColors: true, roughness: .7, metalness: .35}), roof: new THREE.MeshStandardMaterial({vertexColors: true, roughness: .95})};
   for (const k in sets) { const s = sets[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(s.p, 3)); if (s.u.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(s.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(s.c, 3)); g.setIndex(s.i); g.computeVertexNormals(); const m = new THREE.Mesh(g, MAT[k]); m.castShadow = k !== 'roof'; m.receiveShadow = true; ARG.add(m) } }
+ // the real buildings: one instanced mesh per model part, so all of them cost a handful of draw calls. Without the models (load failed)
+ // their lots stand as plain boxes, so the street is never left with a hole in it
+ if (T.heroes.length) { const by = {}; for (const h of T.heroes) (by[h.k] = by[h.k] || []).push(h);
+  for (const k in by) { const L = by[k], parts = CKIT && CKIT[k];
+   if (!parts) { const g = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({map: tile, roughness: .85}), L.length);
+    L.forEach((h, n) => { dm.rotation.set(0, 0, 0); dm.position.set(h.x, 0, h.z); dm.scale.set(h.x1 - h.x0, h.h, h.z1 - h.z0); dm.updateMatrix(); im.setMatrixAt(n, dm.matrix) }); im.castShadow = im.receiveShadow = true; ARG.add(im); continue }
+   for (const p of parts) { const mat = (Array.isArray(p.material) ? p.material : [p.material]).map(m => { m = m.clone(); m.envMapIntensity = .6; if (m.emissiveMap) { m.emissive.set('#ffffff'); m.emissiveIntensity = night ? 1.1 : A.lamps ? .4 : 0 } return m }), im = new THREE.InstancedMesh(p.geometry, mat.length > 1 ? mat : mat[0], L.length);
+    L.forEach((h, n) => { dm.rotation.set(0, h.a, 0); dm.position.set(h.x, 0, h.z); dm.scale.setScalar(h.s); dm.updateMatrix(); im.setMatrixAt(n, dm.matrix.multiply(p.matrixWorld)) });
+    im.castShadow = IS_PC; im.receiveShadow = true; im.computeBoundingSphere(); ARG.add(im) } } }   // phones and tablets: no shadow pass for these, it doubled their triangles
  // the river, its walls and the bridge rails
  { const wm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-M.PI / 2), new THREE.MeshStandardMaterial({color: night ? '#12304a' : '#2f7fa8', roughness: .12, metalness: .4}), T.water.length);
   const rail = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({map: barrierTex(A), roughness: .85}), T.water.length * 4); let n = 0;
@@ -3048,7 +3073,7 @@ function cityMini(g) {
 async function startCity(tod) {
  if (needPick()) return ctlPick(() => startCity(tod));
  const tok = ++loadTok; audio(); if (W3.autoSleep) W3.sleep(); /* the garage's 3D view sleeps behind the load screen, not a few seconds into the drive (0.12.12) */ await loadScreen({art: 'city', name: 'Scrap City', mode: 'Free Roam', t: 'Building the streets'}); if (tok !== loadTok) return; clearMatch(); hideAll(); paused = false; $('hud').classList.add('hide'); $('ctl').classList.add('hide');
- try { await parkedLoad() } catch (e) {} try { await meshyLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod ?? 2] || TOD[2]); /* free roam is a neon city at night */ buildArena(A);
+ try { await parkedLoad() } catch (e) {} try { await meshyLoad() } catch (e) {} try { await cityKitLoad() } catch (e) {} await new Promise(r => setTimeout(r, 30)); const A = Object.assign({}, CITY, TOD[tod ?? 2] || TOD[2]); /* free roam is a neon city at night */ buildArena(A);
  for (const k of ['disc', 'turf']) if (!Array.isArray(S[k])) S[k] = []; if (!Array.isArray(S.gk)) S.gk = [0, 0, 0, 0, 0, 0];
  showLoad(.5, 'Parking the traffic'); try { await cityPrewarm(f => showLoad(.5 + f * .2, 'Parking the traffic')) } catch (e) {} if (tok !== loadTok) return;
  showLoad(.72, 'Loading your car'); let md;
@@ -5013,7 +5038,7 @@ if (/showcase/.test(location.hash)) { document.documentElement.classList.add('sh
   const pu = PU.find(p => p.pop > 0); if (pu) once('pu' + pu.k, 'Power-Up: ' + PUK[pu.k][1], 'Repair, shields, overdrive, nitro and more');
   const now = performance.now() / 1000; if (pend.length && now - last > 3.2) { last = now; cap(...pend.shift()) }
  }, 250) }
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {city: t => startCity(t), match: o => startMatch(o), g: () => G, startRepair, tearWheel, dent, special, fireRocket, dropMine, fireball, explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, SZ, szBlast, szBreak, bakeStandIn, lodShow, KP, ckKind, ckLoad, ckIntrude, gunSfx, WK, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
+if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__sd = {city: t => startCity(t), match: o => startMatch(o), g: () => G, ct: () => CT, startRepair, tearWheel, dent, special, fireRocket, dropMine, fireball, explode, fireball, rd: () => RD, sc: () => SC, thc: () => THC, healFx, carModel, cos0, up0, sv0, GP, gpOn, STAT, shockwave, CAM, SC, RD2: () => RD, PU, SALV, dropSalvage, WSTAT, WPN, arm, rearFire, bumpHit, counts: () => ({bul: BUL.length, rk: RK.length, mn: MN.length, zn: ZONES.length, rng: RINGS.length, fx: KF ? KF.filter(k => k.t > 0).length : 0}), prof(on) { if (on) { PROF = {n:0,tick:0,draw:0,frame:0,calls:0,tris:0,slow:0}; return } const p = PROF, n = M.max(1, p.n); PROF = null; return {frames:p.n, fps:+(1000 / (p.frame / n)).toFixed(1), tickMs:+(p.tick / n).toFixed(2), drawMs:+(p.draw / n).toFixed(2), calls:p.calls / n | 0, ktris:p.tris / n / 1000 | 0, slowFrames:p.slow, QL, DPR, comp:!!(HI() && QL < 2), lights:SC ? (() => { let k = 0; SC.traverse(o => { if (o.isLight && o.visible) k++ }); return k })() : 0} }, get HOLD() { return HOLD },get G() { return G }, startCity, hurt, PROPS, explode, SPR, get CT() { return CT }, citySdf, tick, S, SZ, szBlast, szBreak, bakeStandIn, lodShow, KP, ckKind, ckLoad, ckIntrude, gunSfx, WK, CARS, ARENAS, startMatch, inp, kb, garage, career, quick, toTitle, results, carStep, hgt, sdf, get paused() { return paused }, pause, resume, setDiff: d => S.q.diff = d, THREE, RD: () => RD, sim: n => { for (let i = 0; i < n; i++) tick(1 / 60) }};
 
 </script>
 <script>
