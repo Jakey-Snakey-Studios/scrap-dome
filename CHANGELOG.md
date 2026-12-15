@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.15.1 — 2026-12-15 · Faster Download
+- Faster download: the three cockpits and the Scrap City building kit now ship compressed (Draco), 19.2 MB down to 8.3 MB. They look the same: each was rendered before and after and compared, with no visible difference. Graphics memory is unchanged.
+
 ## 0.15.0 — 2026-12-15 · Real City Buildings
 - Scrap City's buildings were drawn in code. They now wear real photo facades (ambientCG), with lit windows at night that line up with the real ones. Warehouses get real corrugated iron.
 - 18 real buildings stand among them: London's Kinnaird House takes a whole block downtown, and a Soviet panel block and a brick tenement line the streets of the brick, housing and industrial districts. Each kind appears at most 7 times.

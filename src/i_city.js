@@ -68,7 +68,7 @@ function cityHero1(k, r, sr, T) { const [mw, md, mh] = HK[k], W = r.x1 - r.x0, D
   return out }
  return null }
 let CKIT = null, CKITP = null;   // the loaded models, by name
-function cityKitLoad() { if (CKITP) return CKITP; CKITP = new GLTFLoader().loadAsync('assets/city-real/kit' + (IS_PC ? '' : '_lo') + '.glb').then(g => { const K = {}; for (const o of g.scene.children) { o.updateMatrixWorld(true); const parts = []; o.traverse(m => { if (m.isMesh) parts.push(m) }); K[o.name] = parts } return CKIT = K }); CKITP.catch(() => { CKITP = null }); return CKITP }
+function cityKitLoad() { if (CKITP) return CKITP; CKITP = new GLTFLoader().setDRACOLoader(DRACO).loadAsync('assets/city-real/kit' + (IS_PC ? '' : '_lo') + '.glb').then(g => { const K = {}; for (const o of g.scene.children) { o.updateMatrixWorld(true); const parts = []; o.traverse(m => { if (m.isMesh) parts.push(m) }); K[o.name] = parts } return CKIT = K }); CKITP.catch(() => { CKITP = null }); return CKITP }
 function cityData() {
  if (CT) return CT; const C = cityCore(), ox = C.W / 2, oz = C.H / 2, X = v => (v - ox) * CK, Z = v => (v - oz) * CK;
  const T = CT = {C, X, Z, nx: C.NXc.map(X), nz: C.NYc.map(Z), bx0: X(0), bx1: X(C.W), bz0: Z(0), bz1: Z(C.H), solids: [], blds: [], heroes: [], water: [], blocks: []};

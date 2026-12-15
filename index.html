@@ -606,12 +606,15 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {EXRLoader} from 'three/addons/loaders/EXRLoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import './w3.js?v=ccb3a409';
 const W3 = window.W3; window.__sdOK = 1;
+// 0.15.1: the cockpits and the city kit ship Draco-compressed (decoder bundled in lib/draco, no CDN); load any Draco model through DRACO
+const DRACO = new DRACOLoader().setDecoderPath('lib/draco/').setDecoderConfig({type: 'wasm'});
 // if the game closed while loading last time (an iPhone running out of memory), remember which step: shown once on the title
 const LAST_LD = (() => { try { const v = (localStorage.getItem('sd_ld') || '').split('|'); localStorage.removeItem('sd_ld'); return v[1] && Date.now() - v[1] < 9e5 ? v[0] : '' } catch (e) { return '' } })();
 const $ = i => document.getElementById(i), M = Math, TAU = M.PI * 2, GRAV = 9.81;
@@ -624,7 +627,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.15.0';
+const VERSION = '0.15.1';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1959,7 +1962,7 @@ const KP_SPORT = new Set(['Stinger', 'Dune Bug', 'Switchblade', 'Rattler', 'Fang
 function ckKind(c) { const d = CARS[c.i] || {}, n = d.name || ''; if (KP_TRUCK.has(n)) return 'truck'; if (KP_SPORT.has(n)) return 'sports'; return c.Hh > 1.75 ? 'truck' : (d.spd || 0) >= 420 ? 'sports' : 'sedan' }
 function ckLoad(k) {
  if (KP.src[k] || KP.pend[k] || (KP.fail[k] || 0) > performance.now()) return; KP.pend[k] = 1;
- new GLTFLoader().load('models/cockpit_' + k + '.glb?v=3', gl => {
+ new GLTFLoader().setDRACOLoader(DRACO).load('models/cockpit_' + k + '.glb?v=4', gl => {
   const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024, false, (k, l) => /^(normal|roughness|metalness|ao|bump)Map$/.test(k) ? 512 : l);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad; 0.14.31: the surface maps (bumps, shine, shadow) go to 512, which can't be seen from the seat and frees ~25 MB on the iPad */
   r.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 1;
    o.material = [].concat(o.material).map(m => {
@@ -2756,7 +2759,7 @@ function cityHero1(k, r, sr, T) { const [mw, md, mh] = HK[k], W = r.x1 - r.x0, D
   return out }
  return null }
 let CKIT = null, CKITP = null;   // the loaded models, by name
-function cityKitLoad() { if (CKITP) return CKITP; CKITP = new GLTFLoader().loadAsync('assets/city-real/kit' + (IS_PC ? '' : '_lo') + '.glb').then(g => { const K = {}; for (const o of g.scene.children) { o.updateMatrixWorld(true); const parts = []; o.traverse(m => { if (m.isMesh) parts.push(m) }); K[o.name] = parts } return CKIT = K }); CKITP.catch(() => { CKITP = null }); return CKITP }
+function cityKitLoad() { if (CKITP) return CKITP; CKITP = new GLTFLoader().setDRACOLoader(DRACO).loadAsync('assets/city-real/kit' + (IS_PC ? '' : '_lo') + '.glb').then(g => { const K = {}; for (const o of g.scene.children) { o.updateMatrixWorld(true); const parts = []; o.traverse(m => { if (m.isMesh) parts.push(m) }); K[o.name] = parts } return CKIT = K }); CKITP.catch(() => { CKITP = null }); return CKITP }
 function cityData() {
  if (CT) return CT; const C = cityCore(), ox = C.W / 2, oz = C.H / 2, X = v => (v - ox) * CK, Z = v => (v - oz) * CK;
  const T = CT = {C, X, Z, nx: C.NXc.map(X), nz: C.NYc.map(Z), bx0: X(0), bx1: X(C.W), bz0: Z(0), bz1: Z(C.H), solids: [], blds: [], heroes: [], water: [], blocks: []};

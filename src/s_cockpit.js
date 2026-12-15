@@ -12,7 +12,7 @@ const KP_SPORT = new Set(['Stinger', 'Dune Bug', 'Switchblade', 'Rattler', 'Fang
 function ckKind(c) { const d = CARS[c.i] || {}, n = d.name || ''; if (KP_TRUCK.has(n)) return 'truck'; if (KP_SPORT.has(n)) return 'sports'; return c.Hh > 1.75 ? 'truck' : (d.spd || 0) >= 420 ? 'sports' : 'sedan' }
 function ckLoad(k) {
  if (KP.src[k] || KP.pend[k] || (KP.fail[k] || 0) > performance.now()) return; KP.pend[k] = 1;
- new GLTFLoader().load('models/cockpit_' + k + '.glb?v=3', gl => {
+ new GLTFLoader().setDRACOLoader(DRACO).load('models/cockpit_' + k + '.glb?v=4', gl => {
   const r = gl.scene, P = k[0].toUpperCase() + k.slice(1); if (!IS_PC) shrinkTex(r, 1024, false, (k, l) => /^(normal|roughness|metalness|ao|bump)Map$/.test(k) ? 512 : l);   /* one cockpit at a time: 1024 keeps the gauges readable on the iPad; 0.14.31: the surface maps (bumps, shine, shadow) go to 512, which can't be seen from the seat and frees ~25 MB on the iPad */
   r.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 1;
    o.material = [].concat(o.material).map(m => {
