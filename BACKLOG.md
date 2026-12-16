@@ -5,6 +5,10 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.15.3 (Road Handling, Dec 16, 2026)
+- [x] Road handling as the default, from Crumple Zone (Jacob: "change the drive physics to match these in all driving games"); Arcade and Sim kept in Settings
+- [ ] Jacob to feel: does Road still feel fun in a brawl, and do the AI cars still find you?
+
 ## Done In 0.15.0 (Real City Buildings, Dec 15, 2026)
 - [x] P2 Replace the drawn city buildings (Jacob, Dec 14; his pick: a mix). Real photo facades on the building boxes, plus 18 real buildings (Kinnaird House, Soviet panel block, brick tenement) on their own lots.
 - [ ] P2 Jacob's iPad check of Scrap City on 0.15.0: tablet profile measured +5 MB texture memory and 15% more triangles at the same spot, same draw calls. The iPad sat at 200-213 of 250 MB after 0.14.31.

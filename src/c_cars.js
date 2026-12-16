@@ -106,7 +106,7 @@ function carStep(c, dt) {
  c.steer += ((c.alive ? ip.steer : 0) - c.steer) * M.min(1, dt * (c.me ? 20 : 9));   /* Dec 9 snappier: your steering answers the stick about twice as fast */
  const thr = c.alive ? ip.thr * emp : 0, hb = c.alive && ip.hb;
  c.boost = c.boost || (c.alive && c.burnT > 0 ? 1 : 0); if (c.burnT > 0) c.tank = M.min(ph.tank, c.tank + dt);
- const ARC = S.set.phys !== 1, frz = c.frz > 0 ? .45 : 1, flip = c.flipped > 0;
+ const PHM = S.set.phys | 0, ARC = PHM === 0, RD = PHM === 2, PACE = PHM !== 1, frz = c.frz > 0 ? .45 : 1, flip = c.flipped > 0;
  if (flip) { c.flipped -= dt; if (c.flipped <= 0) { c.air = 1; c.airT = 0; c.vy = 6.5; c.rollV = (c.flipR > 0 ? -1 : 1) * M.PI / .75; c.recover = 1; if (c.me) sub('Back on your wheels') } }
  if (!c.air) {
   const mu = ph.grip * (c.tread > 0 ? M.max(1.05, AR.grip * 1.7) : AR.grip) * (c.alive ? 1 : .6) * (c.hover > 0 ? .4 : 1) * (c.slick > 0 ? .12 : 1) * (flip ? .5 : 1) * (1 - .15 * c.lost) * (c.frz > 0 ? .55 : 1) * (1 - .18 * (G.wet || 0));
@@ -114,7 +114,7 @@ function carStep(c, dt) {
   const thr2 = flip ? 0 : thr, burn = c.burnT > 0;
   // your gearbox (Settings > Gears) sets the shifts and engine sound only (0.12.16): 6-10 gears used to lift every car to about 320 km/h
   const gA = 1, gTop = ph.vmax; c.gDrag = 1; if (c.me) GTOP = gTop * 1.04;
-  let a = 0; const vmax = gTop * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (ARC ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * gA * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (ARC ? 1.45 : 1);
+  let a = 0; const vmax = gTop * dmgF * (c.boost || burn ? (burn ? 1.6 : 1.38) : 1) * (c.hover > 0 ? 1.12 : 1) * (c.ramT > 0 ? 1.15 : 1) * frz * (PACE ? 1.1 : 1) * (1 - .1 * c.lost), acc = ph.acc * gA * dmgF * (c.boost || burn ? 1.7 : 1) * frz * (PACE ? 1.45 : 1);
   if (c.bKick) { c.bKick = 0; if (vf > -2) { vf = M.min(vf + 5.5, vmax); if (c.me) { shake(.3); cam.fp = M.max(cam.fp || 0, 3) } } }
   if (ARC) {   // arcade: linear pull, strong brakes, steering that works at any speed, a handbrake that drifts and charges boost
    if (thr2 > .05) a = vf < -1 ? 24 * thr2 : acc * thr2 * M.max(0, 1 - M.max(0, vf) / vmax);
@@ -147,6 +147,15 @@ function carStep(c, dt) {
    const lat = mu * GRAV * (hb ? .32 : 1.25) * dt; vs -= clamp(vs, -lat, lat);
    const sp = M.abs(vf), maxA = lerp(.62, .2, clamp(sp / 32, 0, 1)), wb = c.L * 1.25;
    let wT = vf * M.tan(c.steer * maxA) / wb + c.pull * clamp(vf / 15, -1, 1); if (hb) wT *= 1.7;
+   /* 0.15.3 Road handling (from Crumple Zone, Jacob Dec 16: "change the drive physics to match"): the turn rate is held to what
+      the tyres can grip (1.25 x mu*g/speed) so the car understeers gently at the limit instead of snapping round; the handbrake
+      still drifts, and a held drift still charges the tank and fires a drift boost when you let go */
+   if (RD) {
+    if (!hb) { const rM = mu * GRAV / M.max(sp, 3) * 1.25; wT = clamp(wT, -rM, rM) }
+    const drift = hb && sp > 6;
+    if (c.me && !drift && c.driftWas && (c.driftT || 0) > .8 && c.alive) { const kick = M.min(c.driftT, 2.5) * 3.2; vf = M.min(vf + kick, vmax * 1.25); popTxt(c, c.driftT > 2 ? 'SUPER DRIFT BOOST' : 'DRIFT BOOST', '#2fd0ff'); try { sfx.turbo() } catch (e) {} }
+    c.driftWas = drift;
+    if (drift && M.abs(vs) > 3 && c.alive) { c.tank = M.min(ph.tank, c.tank + dt * (c.me ? .9 : .55)); c.driftT = (c.driftT || 0) + dt; if (c.me && c.driftT > 1.2 && !c.driftS) { c.driftS = 1; popTxt(c, 'DRIFT · BOOST CHARGING', '#2fd0ff') } } else { c.driftT = 0; c.driftS = 0 } }
    const sat = clamp(1 - (M.abs(vs) - 2.5) / 7, .18, 1), k = 8 * mu * sat * (c.alive ? 1 : .3);
    c.w += (wT - c.w) * M.min(1, k * dt) }
   c.vx = f.x * vf + s.x * vs; c.vz = f.z * vf + s.z * vs;

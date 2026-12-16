@@ -1,5 +1,11 @@
 # Scrap Dome Changelog
 
+## 0.15.3 — 2026-12-16 · Road Handling
+Jacob drove Crumple Zone's new Road handling and asked for the same driving physics in every driving game.
+- New default handling, Road (Settings > Controls > Handling: Road, Arcade, Sim). It is the Sim tyre model with the turn rate held to what the tyres can grip, so the car understeers gently at the limit instead of snapping round. It keeps Arcade's pace (pull and top speed), and the handbrake still drifts, charges the tank and fires a Drift Boost when you let go.
+- Saves on Arcade (the old default) move to Road once; Sim stays Sim. Arcade is still in Settings.
+- AI drivers use the same physics.
+
 ## 0.15.2 — 2026-12-16 · Home Screen Fix
 - Fills the whole iPhone screen when played from the Home Screen. Newer iOS left a black strip along the bottom that could hide bottom buttons; the game now stretches to the full screen height (the fix Storm Talon got on Dec 13, now in every studio game).
 - After turning the phone, full-screen layers no longer keep the height from the other way round (which pushed menus and the turn card's message off the screen).
