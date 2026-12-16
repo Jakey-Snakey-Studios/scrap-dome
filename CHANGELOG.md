@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.15.2 — 2026-12-16 · Home Screen Fix
+- Fills the whole iPhone screen when played from the Home Screen. Newer iOS left a black strip along the bottom that could hide bottom buttons; the game now stretches to the full screen height (the fix Storm Talon got on Dec 13, now in every studio game).
+- After turning the phone, full-screen layers no longer keep the height from the other way round (which pushed menus and the turn card's message off the screen).
+- The Turn Your Phone card clears promptly after you turn the phone, and looks again once the turn settles, so it can't hang around when iOS reports the old screen size for a moment.
+
 ## 0.15.1 — 2026-12-15 · Faster Download
 - Faster download: the three cockpits and the Scrap City building kit now ship compressed (Draco), 19.2 MB down to 8.3 MB. They look the same: each was rendered before and after and compared, with no visible difference. Graphics memory is unchanged.
 
