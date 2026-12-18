@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.15.4 — 2026-12-18 · iPad Screen Fit
+- On the iPad played from the Home Screen, the game no longer runs past the bottom of the screen. The Home Screen fix from Dec 16 (stretch to the full screen height, made for the iPhone's black strip) now runs on phones only; on the iPad it pushed the bottom controls off the screen and made the HUD jump. Same fix as Crumple Zone 0.9.19, which Jacob confirmed on the iPad.
+
 ## 0.15.3 — 2026-12-16 · Road Handling
 Jacob drove Crumple Zone's new Road handling and asked for the same driving physics in every driving game.
 - New default handling, Road (Settings > Controls > Handling: Road, Arcade, Sim). It is the Sim tyre model with the turn rate held to what the tyres can grip, so the car understeers gently at the limit instead of snapping round. It keeps Arcade's pace (pull and top speed), and the handbrake still drifts, charges the tank and fires a Drift Boost when you let go.
