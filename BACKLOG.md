@@ -1,5 +1,7 @@
 # Scrap Dome Backlog
 
+Target device (Jacob, Dec 20, 2026): **stays iPad mini first, as it is.** Every other studio game is now PC first; Scrap Dome keeps the iPad mini as its target and final test.
+
 Goal: Release 1.0 on the App Store, paid up front, no in-app purchases (Jacob, Dec 10, 2026).
 Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: optimize compression and loading, graphics and gameplay; revamp the controls.
 
