@@ -74,7 +74,7 @@ addEventListener('pointerdown', () => audio(), {passive: true});
 addEventListener('touchend', () => audio(true), {passive: true, capture: true}); addEventListener('click', () => audio(true), {capture: true}); addEventListener('keydown', () => audio(true), {capture: true});   // the taps iPad Safari accepts for starting sound
 
 // ================= GAMEPAD: drive with a controller, the touch buttons swap for a button map =================
-const GP = {hint: null, on: 0, prev: [], ps: 0, map: '', mute: [], was: 0, el: null, sig: '', dir: '', rep: 0};
+const GP = {idx: -1, hint: null, on: 0, prev: [], ps: 0, map: '', mute: [], was: 0, el: null, sig: '', dir: '', rep: 0};
 function gpOn(p) { GP.on = 1; GP.ps = !/xbox|xinput|045e/i.test(p.id) && /054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id); $('app').classList.add('gp'); GP.map = ''; if (G && !G.demo) $('gpm').classList.remove('hide') }
 function gpOff() { if (!GP.on) return; GP.on = 0; gpHint(null); $('app').classList.remove('gp'); $('gpm').classList.add('hide'); inp.gpS = inp.gpT = 0; gpFocus(null); document.querySelectorAll('.gpf').forEach(e => e.classList.remove('gpf')) }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') gpOff() }, {passive: true});
@@ -83,13 +83,13 @@ const GL = () => GP.ps ? {A: '✕', B: '○', X: '□', Y: '△', RB: 'R1', LB: 
 function gpHud(me) {
  if (!GP.on || !G || G.demo) { $('gpm').classList.add('hide'); return } const el = $('gpm'); el.classList.remove('hide'); const g = GL(), sp = spOf(me.i);
  const ch = (k, cls, t, cd, note) => `<div class="gc${cd > 0 ? ' cd' : ''}"><i class="${cls}" style="--p:${cd > 0 ? M.round((1 - cd) * 36) * 10 : 360}deg">${k}</i><span>${t}</span>${note ? `<b>${note}</b>` : ''}</div>`;
- const drive = ch(g.RT, '', 'Gas', 0) + ch(g.LT, '', 'Brake', 0) + ch(g.A, 'A', 'Boost', 0) + ch(g.B, 'B', 'Drift', 0) + ch('L3', '', 'Look Back', 0) + ch('RS', '', 'Swing / Zoom', 0) + ch('◧', '', 'Camera', 0);
+ const drive = ch(g.RT, '', 'Gas', 0) + ch(g.LT, '', 'Brake', 0) + ch(g.B, 'B', 'Boost', 0) + ch(g.X, 'X', 'Drift', 0) + ch('▲', '', 'Camera', 0) + ch('▼', '', 'Look Back', 0) + ch('RS', '', 'Swing / Zoom', 0);
  let arms = '';
  if (G.guns) { const h = wOf(me.lo && me.lo.hood) || WK.gat, rf = me.roofW, rr = me.rearW;
-  arms += ch(g.RB, '', h.n, 0, S.set.afH !== 0 ? 'AUTO' : '');
+  arms += ch(g.A, 'A', h.n, 0, S.set.afH !== 0 ? 'AUTO' : '');
   if (rf) arms += ch(g.Y, 'Y', rf.n, me.roofT > 0 && rf.rate > .5 ? clamp(me.roofT / rf.rate, 0, 1) : 0, S.set.afR !== 0 ? 'AUTO' : '');
   else arms += ch(g.Y, 'Y', sp[1], me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0, me.spCD > 0 ? M.ceil(me.spCD) + 's' : '');
-  if (rr) arms += ch(g.X, 'X', rr.n, me.rearCD > 0 ? clamp(me.rearCD / (me.rearMax || rr.cd), 0, 1) : 0, me.rearCD > 0 ? M.ceil(me.rearCD) + 's' : '') }
+  if (rr) arms += ch(g.RB, '', rr.n, me.rearCD > 0 ? clamp(me.rearCD / (me.rearMax || rr.cd), 0, 1) : 0, me.rearCD > 0 ? M.ceil(me.rearCD) + 's' : '') }
  arms += ch(g.LB, '', 'Shockwave', me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0, me.aoeCD > 0 ? M.ceil(me.aoeCD) + 's' : '');
  const full = G.t < 7 || paused, h = `<div class="gg">${arms}</div>` + (full ? `<div class="gg gd">${drive}</div>` : '');
  if (h !== GP.map) { GP.map = h; el.innerHTML = h } }
@@ -145,10 +145,13 @@ function gpMenu(p, on, hit, dt, fresh) {
  if (hit(0) && GP.el) { GP.sig = gpSig(GP.el); gpPress(GP.el) }
  if (hit(1)) { const b = gpBack(list); if (b) gpPress(b) }
  if (hit(4) || hit(5)) { const t = list.filter(e => e.matches(GP_TAB)); if (t.length > 1) { let i = t.findIndex(e => e.classList.contains('on') || e.getAttribute('aria-selected') === 'true'); i = (i + (hit(5) ? 1 : -1) + t.length) % t.length; gpFocus(t[i]); gpPress(t[i]) } }
- if (hit(9) && paused) resume() }
+ if (hit(9)) { if (paused && !$('sPause').classList.contains('hide')) resume(); else if (GP.el) { GP.sig = gpSig(GP.el); gpPress(GP.el) } } }
 function gpPoll(dt = 1 / 60) {
  if (SHOWCASE) return;   // the gallery's attract demo is bot-played and never reacts to the pad
- const pads = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of pads) if (q && q.connected && q.buttons.length) { p = q; break }
+ const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(q => q && q.connected && q.buttons.length) : [];
+ // 0.16.2: read the pad you are pressing, not just the first one listed (Steam and some drivers list an idle virtual pad first, and then nothing selected)
+ const act = pads.find(q => q.buttons.some(b => b.value > .45) || M.abs(q.axes[0] || 0) > .35 || M.abs(q.axes[1] || 0) > .35); if (act && act.index !== GP.idx) { GP.idx = act.index; GP.prev = []; GP.mute = [] }
+ const p = pads.find(q => q.index === GP.idx) || pads.find(q => q.mapping === 'standard') || pads[0] || null;
  if (!p) { if (GP.on) gpOff(); GP.was = 0; return }
  const raw = i => p.buttons[i] ? p.buttons[i].value : 0, v = i => GP.mute[i] ? 0 : raw(i), on = i => v(i) > .45, hit = i => on(i) && !GP.prev[i], ax = p.axes[0] || 0, ay = p.axes[1] || 0;
  const any = p.buttons.some(b => b.value > .45) || M.abs(ax) > .35 || M.abs(ay) > .35, fresh = any && !GP.on; if (fresh) gpOn(p);
@@ -159,9 +162,9 @@ function gpPoll(dt = 1 / 60) {
  if (GP.on) {
   if (inMatch) { gpHint(null);
    inp.gpS = M.abs(ax) > .12 ? M.sign(ax) * (M.abs(ax) - .12) / .88 : 0; inp.gpT = v(7) - v(6); if (M.abs(ay) > .5 && !v(7) && !v(6)) inp.gpT = -ay;
-   inp.fire = on(5) ? 1 : 0; inp.boost = on(0) ? 1 : 0; inp.hb = on(1) ? 1 : 0; inp.back = on(10) ? 1 : 0; if (hit(4)) inp.aoe = 1;
-   if (hit(2)) { const now = performance.now(); if (now - (GP.xT || 0) < 320) inp.rkC = 1; GP.xT = now; inp.rk = 1 }
-   inp.gpSp = on(3) ? 1 : 0; if (hit(8)) camNext(); if (hit(9)) pause();
+   inp.fire = on(0) ? 1 : 0; inp.boost = on(1) ? 1 : 0; inp.hb = on(2) ? 1 : 0; inp.back = on(10) || on(13) ? 1 : 0; if (hit(4)) inp.aoe = 1;   // 0.16.2 map: A guns, B boost, X drift, Y turret, RB rear, LB shockwave, D-pad up camera, down look back
+   if (hit(5)) { const now = performance.now(); if (now - (GP.xT || 0) < 320) inp.rkC = 1; GP.xT = now; inp.rk = 1 }
+   inp.gpSp = on(3) ? 1 : 0; if (hit(8) || hit(12)) camNext(); if (hit(9)) pause();
    // right stick: swing the camera round the car and zoom (up closer, down wider), like a mouse drag and the wheel; R3 resets the view.
    // In the cockpit it looks round the cab instead
    const rx = M.abs(p.axes[2] || 0) > .2 ? p.axes[2] : 0, ry = M.abs(p.axes[3] || 0) > .2 ? p.axes[3] : 0;

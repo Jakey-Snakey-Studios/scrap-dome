@@ -5,6 +5,12 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.16.2 (Controller Overhaul, Dec 20, 2026)
+- [x] P0 Can't select anything in menus with a real controller (Jacob): read the active pad, not the first listed; Start also picks
+- [x] P1 No camera change on the controller (Jacob): D-pad Up
+- [x] P1 Map the buttons better (Jacob): face buttons for guns / boost / drift, RB rear weapon, D-pad camera and look back
+- [ ] Jacob: try 0.16.2 with the real controller and say what still feels off
+
 ## Done In 0.16.1 (Smoother Menus And Controller Prompts, Dec 20, 2026)
 - [x] P1 Menu load choppy on PC (Jacob, Dec 20): fleet loads in idle time, lighter attract match, no glow behind menus
 - [x] P2 Controller prompts in menus (A Select, B Back, LB RB Tabs) in the pad's own symbols

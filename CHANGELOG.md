@@ -1,5 +1,16 @@
 # Scrap Dome Changelog
 
+## 0.16.2 — 2026-12-20 · Controller Overhaul: Menus Select, Better Button Map, Camera Button
+From Jacob's Dec 20 playtest with a real controller: "can't select anything from any menus", "no camera change?", "map the buttons better".
+- Menus select again with a real controller. The game used to read only the first controller Windows listed. With Steam running, that's often an idle virtual pad, so nothing you pressed reached the menus. It now reads whichever controller you're pressing. Start also picks the highlighted button (and still resumes from Pause).
+- New in-match button map. Weapons and boost moved to the face buttons, so you can hold gas on RT and fire with your thumb (before, gas and the guns were both under your right index finger):
+  - A: hood guns · B: boost · X: drift · Y: turret or special
+  - RB: rear weapon (tap twice for the alternate) · LB: shockwave
+  - D-pad Up: change camera (View / Back still works) · D-pad Down or L3: look back
+  - RT gas, LT brake, right stick swings and zooms the camera, R3 resets it, Start pauses
+- The on-screen button strip and Settings > Controls show the new map.
+- Checked headless with two pretend controllers, the first one idle like Steam's: A, B and Start work in menus, D-pad Up changes the camera in a match, no errors.
+
 ## 0.16.1 — 2026-12-20 · Smoother Menus And Controller Prompts
 From Jacob's Dec 20 report: "scrap dome was choppy on the menu load", and controller support on every UI.
 - The title screen no longer stutters on PC while the rest of the cars load. Each car now waits for a quiet moment, never right after you move through a menu, and its two thumbnails are drawn on separate beats. Before, a car loaded every 120 ms with both thumbnails at once, on the same beat as the match behind the menu.
