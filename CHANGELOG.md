@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.16.4 — 2026-12-20 · Menus Answer Any Controller Setup
+Jacob, Dec 20: still couldn't select anything in the menus with a controller in Chrome on the laptop (no gold frame at all). Gameplay worked.
+- Menus now also work from the keyboard: arrows or WASD move the gold frame, Enter or Space picks, Esc or Backspace goes back, Q / E switch tabs. When Steam is running it often turns a controller into arrow keys and Enter on the desktop, which gameplay understood but the menus ignored.
+- The game picks the controller whose button was just pressed, so a pad with a stuck button or trigger can't take over.
+- Quick key taps are kept until the next frame reads them.
+- Open: a black rectangle that flashes in the middle of the screen during gameplay. Not reproduced in testing yet; waiting on a screenshot.
+
 ## 0.16.3 — 2026-12-20 · Hidden Pointer
 Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.
 

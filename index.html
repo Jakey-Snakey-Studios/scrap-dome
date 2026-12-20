@@ -643,7 +643,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.16.3';
+const VERSION = '0.16.4';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -4884,7 +4884,7 @@ const GP = {idx: -1, hint: null, on: 0, prev: [], ps: 0, map: '', mute: [], was:
 function gpOn(p) { GP.on = 1; GP.ps = !/xbox|xinput|045e/i.test(p.id) && /054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id); $('app').classList.add('gp'); GP.map = ''; if (G && !G.demo) $('gpm').classList.remove('hide') }
 function gpOff() { if (!GP.on) return; GP.on = 0; gpHint(null); $('app').classList.remove('gp'); $('gpm').classList.add('hide'); inp.gpS = inp.gpT = 0; gpFocus(null); document.querySelectorAll('.gpf').forEach(e => e.classList.remove('gpf')) }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') gpOff() }, {passive: true});
-const GL = () => GP.ps ? {A: '✕', B: '○', X: '□', Y: '△', RB: 'R1', LB: 'L1', RT: 'R2', LT: 'L2'} : {A: 'A', B: 'B', X: 'X', Y: 'Y', RB: 'RB', LB: 'LB', RT: 'RT', LT: 'LT'};
+const GL = () => GP.kb ? {A: 'Enter', B: 'Esc', X: 'X', Y: 'Space', RB: 'E', LB: 'Q', RT: 'W', LT: 'S'} : GP.ps ? {A: '✕', B: '○', X: '□', Y: '△', RB: 'R1', LB: 'L1', RT: 'R2', LT: 'L2'} : {A: 'A', B: 'B', X: 'X', Y: 'Y', RB: 'RB', LB: 'LB', RT: 'RT', LT: 'LT'};
 // controller strip: one slim row along the bottom. Driving buttons show for the first few seconds (and whenever you pause), the weapons stay, each with its own cooldown
 function gpHud(me) {
  if (!GP.on || !G || G.demo) { $('gpm').classList.add('hide'); return } const el = $('gpm'); el.classList.remove('hide'); const g = GL(), sp = spOf(me.i);
@@ -4952,16 +4952,26 @@ function gpMenu(p, on, hit, dt, fresh) {
  if (hit(1)) { const b = gpBack(list); if (b) gpPress(b) }
  if (hit(4) || hit(5)) { const t = list.filter(e => e.matches(GP_TAB)); if (t.length > 1) { let i = t.findIndex(e => e.classList.contains('on') || e.getAttribute('aria-selected') === 'true'); i = (i + (hit(5) ? 1 : -1) + t.length) % t.length; gpFocus(t[i]); gpPress(t[i]) } }
  if (hit(9)) { if (paused && !$('sPause').classList.contains('hide')) resume(); else if (GP.el) { GP.sig = gpSig(GP.el); gpPress(GP.el) } } }
+const KBN = {0: ['Enter', ' '], 1: ['Escape', 'Backspace'], 4: ['q'], 5: ['e'], 12: ['ArrowUp', 'w'], 13: ['ArrowDown', 's'], 14: ['ArrowLeft', 'a'], 15: ['ArrowRight', 'd']};
+/* a quick tap (Steam's key taps can be shorter than a frame) is kept until the next frame reads it */
+const KBT = {}; addEventListener('keydown', e => { KBT[kname(e)] = 1 });
+function kbPad() { const b = [], ae = document.activeElement, typing = !!ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT' && ae.type !== 'range'); for (let i = 0; i < 17; i++) b.push({value: !typing && KBN[i] && KBN[i].some(k => (kb[k] || KBT[k]) && !(k === 'Escape' && paused)) ? 1 : 0}); for (const k in KBT) delete KBT[k]; return {index: -2, id: 'keyboard', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: b} }
 function gpPoll(dt = 1 / 60) {
  if (SHOWCASE) return;   // the gallery's attract demo is bot-played and never reacts to the pad
  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(q => q && q.connected && q.buttons.length) : [];
  // 0.16.2: read the pad you are pressing, not just the first one listed (Steam and some drivers list an idle virtual pad first, and then nothing selected)
- const act = pads.find(q => q.buttons.some(b => b.value > .45) || M.abs(q.axes[0] || 0) > .35 || M.abs(q.axes[1] || 0) > .35); if (act && act.index !== GP.idx) { GP.idx = act.index; GP.prev = []; GP.mute = [] }
- const p = pads.find(q => q.index === GP.idx) || pads.find(q => q.mapping === 'standard') || pads[0] || null;
+ /* 0.16.4: a pad takes over when a button is newly pressed or the left stick newly moves (a stuck button or a drifting stick no longer steals it).
+    The keyboard counts as a pad in menus too: Steam often turns the controller into arrow keys and Enter on the desktop, and then nothing selected */
+ const pp = GP.pp || (GP.pp = {}); let act = null;
+ for (const q of pads) { const n = q.buttons.filter(b => b.value > .45).length + (M.abs(q.axes[0] || 0) > .35) + (M.abs(q.axes[1] || 0) > .35); if (n > (pp[q.index] || 0) && !act) act = q; pp[q.index] = n }
+ const kp = kbPad(), kn = kp.buttons.filter(b => b.value).length; if (kn > (GP.kn || 0) && !act) act = kp; GP.kn = kn;
+ if (act && act.index !== GP.idx) { GP.idx = act.index; GP.prev = []; GP.mute = []; GP.kb = act === kp; if (GP.on) gpOn(act) }
+ const p = GP.idx === -2 ? kp : pads.find(q => q.index === GP.idx) || pads.find(q => q.mapping === 'standard') || pads[0] || null;
  if (!p) { if (GP.on) gpOff(); GP.was = 0; return }
  const raw = i => p.buttons[i] ? p.buttons[i].value : 0, v = i => GP.mute[i] ? 0 : raw(i), on = i => v(i) > .45, hit = i => on(i) && !GP.prev[i], ax = p.axes[0] || 0, ay = p.axes[1] || 0;
  const any = p.buttons.some(b => b.value > .45) || M.abs(ax) > .35 || M.abs(ay) > .35, fresh = any && !GP.on; if (fresh) gpOn(p);
  const inMatch = !!(G && !G.demo && !paused && !G.ended && $('sRes').classList.contains('hide') && $('sModal').classList.contains('hide'));
+ if (p === kp && inMatch) { if (GP.on) gpOff(); GP.was = 1; GP.prev = p.buttons.map(b => b.value > .45); return }   /* in a match the keys drive the car directly */
  if (inMatch && !GP.was) { GP.mute = p.buttons.map(b => b.value > .45); gpFocus(null) }   // a button still held from the menu (A on Resume) waits for its release
  if (!inMatch && GP.was) { inp.fire = inp.boost = inp.hb = inp.back = inp.gpSp = 0 }   // leaving the match lets go of everything the pad held
  for (let i = 0; i < GP.mute.length; i++) if (GP.mute[i] && !(raw(i) > .45)) GP.mute[i] = false;
