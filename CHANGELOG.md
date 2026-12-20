@@ -1,5 +1,15 @@
 # Scrap Dome Changelog
 
+## 0.16.0 — 2026-12-20 · Controller Menus And Camera
+From Jacob's Dec 20 request: "Confirm that all games have controller support and are fully mapped."
+- Menus with a controller now move the way you point: the D-pad or left stick jumps the gold frame to the nearest button in that direction (before, every direction just stepped through one long list).
+- After you press A the frame stays on that button, also when the page redraws it (picking a car, a paint or a setting). Before, it jumped back to the first button every time.
+- The Daily Challenges on the title screen and the Trophies, Move Progress and Credits links can be picked with the controller now. LB / RB switch tabs (Settings, Garage, Career), left / right nudge the volume sliders, the right stick scrolls long lists.
+- In a match the right stick swings the camera round your car and zooms (up closer, down wider), like a mouse drag and the wheel; R3 resets the view. In the Cockpit view it looks round the cab. In the Garage and Arcade it turns the car.
+- A button still held when a match starts or resumes (A on Resume) no longer boosts until you let go and press it again.
+- Settings > Controls lists the full controller map, and the keyboard help now includes G (shockwave), Ctrl drift, Esc pause and the mouse camera.
+- The gallery's attract demo (#showcase) ignores the controller completely.
+
 ## 0.15.4 — 2026-12-18 · iPad Screen Fit
 - On the iPad played from the Home Screen, the game no longer runs past the bottom of the screen. The Home Screen fix from Dec 16 (stretch to the full screen height, made for the iPhone's black strip) now runs on phones only; on the iPad it pushed the bottom controls off the screen and made the HUD jump. Same fix as Crumple Zone 0.9.19, which Jacob confirmed on the iPad.
 

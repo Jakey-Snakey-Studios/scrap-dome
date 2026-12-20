@@ -5,6 +5,12 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.16.0 (Controller Menus And Camera, Dec 20, 2026)
+- [x] P2 Every menu works with a controller (Jacob, Dec 20: "Confirm that all games have controller support and are fully mapped"): directional focus instead of the flat list, focus stays put after A, Daily Challenges and the title's Trophies / Move Progress / Credits links reachable, LB / RB tabs, slider nudge
+- [x] Right stick swings and zooms the match camera (R3 resets); turns the car in the Garage and Arcade
+- [x] Settings lists the real controller map; keyboard help adds G shockwave
+- [ ] Jacob: try the menus and the camera with a real Xbox or PlayStation controller (not testable here)
+
 ## Done In 0.15.3 (Road Handling, Dec 16, 2026)
 - [x] Road handling as the default, from Crumple Zone (Jacob: "change the drive physics to match these in all driving games"); Arcade and Sim kept in Settings
 - [ ] Jacob to feel: does Road still feel fun in a brawl, and do the AI cars still find you?
