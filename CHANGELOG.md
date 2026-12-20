@@ -1,5 +1,8 @@
 # Scrap Dome Changelog
 
+## 0.16.3 — 2026-12-20 · Hidden Pointer
+Mouse pointer hides once a controller or light gun is used; moving the mouse brings it back.
+
 ## 0.16.2 — 2026-12-20 · Controller Overhaul: Menus Select, Better Button Map, Camera Button
 From Jacob's Dec 20 playtest with a real controller: "can't select anything from any menus", "no camera change?", "map the buttons better".
 - Menus select again with a real controller. The game used to read only the first controller Windows listed. With Steam running, that's often an idle virtual pad, so nothing you pressed reached the menus. It now reads whichever controller you're pressing. Start also picks the highlighted button (and still resumes from Pause).
