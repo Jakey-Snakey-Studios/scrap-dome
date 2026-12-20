@@ -580,7 +580,8 @@ function gunLayers(gun, lv, sd, gk) {
 const UPM = {};
 function upMat(k) { if (UPM[k]) return UPM[k]; const d = {chrome: ['#e8ebef', 1, .18], gun: ['#2a2d33', .8, .4], nos: ['#1f6fe0', .4, .3], coilR: ['#d8261b', .3, .4], coilY: ['#f2c230', .3, .4], hz: ['#f2c230', .1, .5]}[k]; return UPM[k] = new THREE.MeshStandardMaterial({color: d[0], metalness: d[1], roughness: d[2]}) }
 const glassC = {};
-function glassFor(hex, seen) { hex = hex || '#0a1626'; const k = hex + (seen ? 's' : ''); return glassC[k] || (glassC[k] = new THREE.MeshPhysicalMaterial({color: hex, metalness: .55, roughness: .05, clearcoat: 1,  name: 'glassT'})) }
+/* 0.17.2 (Jacob, Dec 20: "windows should be transparent so you can see Jakey driving"): see-through tinted glass */
+function glassFor(hex, seen) { hex = hex || '#0a1626'; const k = hex + (seen ? 's' : ''); return glassC[k] || (glassC[k] = new THREE.MeshPhysicalMaterial({color: hex, metalness: .2, roughness: .05, clearcoat: 1, transparent: true, opacity: .26, depthWrite: false, name: 'glassT'})) }
 function glows(m) { return m && m.emissive && m.emissiveIntensity > .2 && (m.emissive.r + m.emissive.g + m.emissive.b) > .15 }
 function dullOf(g) { const set = new Set(); g.traverse(n => { if (n.isMesh) for (const m of (Array.isArray(n.material) ? n.material : [n.material])) if (!glows(m)) set.add(m) }); return [...set] }
 

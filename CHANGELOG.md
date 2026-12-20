@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.17.2 — 2026-12-20 · Clear Glass
+Jacob, Dec 20: windows should be see-through so you can see Jakey driving.
+- Car windows are now clear, lightly tinted glass instead of near-black solid glass, so Jakey shows through the windscreen and side windows.
+- Applies to every car.
 ## 0.17.1 — 2026-12-20 · Jakey Kid-Sized
 Jacob, Dec 20: he looked adult-size and a foot stuck out below the car.
 - Jakey is now kid-sized (he was drawn at adult size).
