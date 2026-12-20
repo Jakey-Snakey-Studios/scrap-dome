@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.17.1 — 2026-12-20 · Jakey Kid-Sized
+Jacob, Dec 20: he looked adult-size and a foot stuck out below the car.
+- Jakey is now kid-sized (he was drawn at adult size).
+- He sits on the seat: rays find the seat under him, keep his feet and toes inside the car (a foot could poke out below the car) and his head under the roof; in cramped cars he is a touch smaller.
+
 ## 0.17.0 — 2026-12-20 · Jakey At The Wheel
 Jacob, Dec 20: put Jakey in the driver's seat.
 - Jakey (the 3D Jacob character) now drives your car, seated at the driver's side and fitted to each car between its floor and roof (a touch smaller in cramped cars). Best seen in open-top cars and through the windows.

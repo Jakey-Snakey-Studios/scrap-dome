@@ -5,7 +5,7 @@
    wheel centre, wheel normal (toward the driver), wheel radius, eye point. */
 import * as THREE from 'three';
 const V = THREE.Vector3, Q = THREE.Quaternion;
-const FIT = { wc: new V(-0.012, 0.137, 0.381), wn: new V(-0.123, -0.422, -0.898).normalize(), wr: 0.188, eye: new V(-0.001, 0.482, 0.118) };
+const FIT = { wc: new V(-0.012, 0.137, 0.381), wn: new V(-0.123, -0.422, -0.898).normalize(), wr: 0.188, eye: new V(-0.001, 0.482, 0.118), hipSeat: 0.161 };
 const _a = new V(), _b = new V(), _c = new V(), _t = new V(), _e = new V(), _d = new V(), _p = new V(), _v1 = new V(), _v2 = new V();
 const HMAX = 0.7, _z = new V(0, 0, 1);
 const _q = new Q(), _pq = new Q(), _dq = new Q(), _wq = new Q(), _sq = new Q(), _sp = new Q();
@@ -72,6 +72,31 @@ export async function loadJakey(loader, url) {
         const g = grip[k];
         this.tg[k] = new V(Math.sin(g.ang) * g.rho, Math.cos(g.ang) * g.rho, g.ax);
       }
+    },
+    /* sit him in the car: hips on the seat found by a ray straight down under them, feet kept above the car's underside,
+       head kept under the roof; no room = a slightly smaller Jakey. objs: the car's meshes, without him */
+    fitSeat(objs) {
+      const car = this.car, RC = new THREE.Raycaster();
+      const loc = b => car.worldToLocal(this.bones[b].getWorldPosition(new V()));
+      const ray = (p, y0, dir) => { RC.set(car.localToWorld(new V(p.x, y0, p.z)), new V(0, dir, 0).transformDirection(car.matrixWorld)); RC.far = 12; const h = RC.intersectObjects(objs, true)[0]; return h ? car.worldToLocal(h.point.clone()).y : null };
+      for (let i = 0; i < 3; i++) {
+        car.updateMatrixWorld(true);
+        const hp = loc('Hips'), seat = ray(hp, hp.y + 0.3 * this.s, -1);
+        /* feet: the car's underside under each foot and toe; every one stays 6 cm above it */
+        let under = null, lo = -9; for (const b of ['LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase']) { if (!this.bones[b]) continue; const p = loc(b), u = ray(p, -3, 1); if (u === null) continue; under = under === null ? u : Math.max(under, u); lo = Math.max(lo, u + 0.06 - p.y) }
+        const hd = loc('Head'), roof = ray(hd, 8, -1);
+        const hi = roof === null ? 9 : roof - 0.05 - (hd.y + 0.2 * this.s);
+        /* no room: shrink at most twice (0.88); after that his feet win, as the roof hides a tucked head but nothing hides a foot under the car */
+        if (lo <= hi || i === 2) {
+          /* a car with no modelled seat: the ray finds the floor, so the cushion is taken as 30 cm above the underside */
+          const cush = seat === null ? null : under === null ? seat : Math.max(seat, under + 0.3 * this.s);
+          const want = cush === null ? 0 : cush + FIT.hipSeat * this.s - hp.y, d = lo > hi ? lo : Math.min(Math.max(want, lo), hi);
+          root.position.y += d; root.updateMatrixWorld(true);
+          return this.fitInfo = { seat, under, roof, d: +d.toFixed(3), s: +this.s.toFixed(3), tight: lo > hi ? 1 : 0 };
+        }
+        root.scale.multiplyScalar(0.94); this.s *= 0.94;
+      }
+      return this.fitInfo;
     },
     update(dt) {
       mixer.update(dt);
