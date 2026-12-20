@@ -194,3 +194,21 @@ function kpDraw(c, dt) {
   g.fillStyle = '#7d8a99'; g.font = `600 ${M.round(H * .07)}px system-ui,sans-serif`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('RADAR', W * .04, H * .04);
   g.textAlign = 'right'; g.fillStyle = '#c8d4e0'; g.fillText(M.round(c.hp / (c.hpMax || 1) * 100) + '%', W * .96, H * .04); t.needsUpdate = true }
 }
+/* Jakey in the driver's seat of your car (Jacob, Dec 20): seated at the cockpit kit's eye point, hands on his own wheel, which turns with c.steer.
+   Hidden in the Cockpit view and once the car is wrecked. Kit data: [eyeHeight, driverX, cabinWidth] from models/cockpit_*.glb */
+const JKKIT = {sedan: [1.24, .365, 2.03], sports: [1.05, .41, 2.118], truck: [1.92, .485, 2.2]};
+let JK = null, jkP = 0;
+/* fit him between the car's underside (feet) and roof (head): rays at his feet and head; no room = a slightly smaller Jakey */
+function jkFit(c, body) { const RC = new THREE.Raycaster(), V3 = THREE.Vector3, md = c.md || {}, skip = new Set([JK.root].concat((md.guns || []).map(g => g.piv), md.turret ? [md.turret.piv] : []));
+ const objs = body.children.filter(o => !skip.has(o) && o.visible);
+ const at = (b, y0, dir) => { body.updateMatrixWorld(true); const p = body.worldToLocal(JK.bones[b].getWorldPosition(new V3())); RC.set(body.localToWorld(new V3(p.x, y0, p.z)), new V3(0, dir, 0).transformDirection(body.matrixWorld)); RC.far = 12; const h = RC.intersectObjects(objs, true)[0]; return [p.y, h ? body.worldToLocal(h.point).y : null] };
+ for (let i = 0; i < 5; i++) { const [fy, under] = at('LeftFoot', -3, 1), [hy, roof] = at('Head', 8, -1), lo = under === null ? -9 : under + .1 - fy, hi = roof === null ? 9 : roof - .06 - (hy + .2 * JK.s);
+  if (lo <= hi) { const d = lo > 0 ? lo : hi < 0 ? hi : 0; JK.root.position.y += d; JK.root.updateMatrixWorld(true); JK.fitInfo = {under, roof, d: +d.toFixed(3), s: +JK.s.toFixed(3)}; return }
+  JK.root.scale.multiplyScalar(.92); JK.s *= .92; JK.root.updateMatrixWorld(true) } }
+function jkStep(c, dt) {
+ if (!JK) { if (!jkP) { jkP = 1; loadJakey(new GLTFLoader().setDRACOLoader(DRACO), 'models/jakey_driver.glb').then(d => { JK = d; window.__jk = d }).catch(e => console.warn('jakey driver', e)) } return }
+ const body = (c.md && c.md.body) || c.mesh;
+ if (JK.car !== body) { const K = JKKIT[ckKind(c)], sw = clamp(2 * c.Wd / (K[2] * .88), .82, 1.22), sh = clamp(c.Hh / (K[0] + .32), .8, 1.25);
+  JK.place(body, {eye: [-c.L * .04, K[0] * sh + KP_LIFT, -K[1] * sw], rotY: M.PI / 2, scale: 1.15}); JK.fit = 0 }
+ if (!JK.fit && !(KP.on && KP.car === c)) { JK.fit = 1; jkFit(c, body) }
+ JK.root.visible = !!c.alive && !(KP.on && KP.car === c); JK.wheel.rotation.z = (c.steer || 0) * 2.1; JK.update(dt) }

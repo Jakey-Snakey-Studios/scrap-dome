@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.17.0 — 2026-12-20 · Jakey At The Wheel
+Jacob, Dec 20: put Jakey in the driver's seat.
+- Jakey (the 3D Jacob character) now drives your car, seated at the driver's side and fitted to each car between its floor and roof (a touch smaller in cramped cars). Best seen in open-top cars and through the windows.
+- He holds his own steering wheel, which turns as you steer; his hands follow it up to about 40°, then the wheel slides under his grip.
+- Hidden in the Cockpit view and once your car is wrecked. AI cars are unchanged.
+- Open: check the frame rate on the iPad mini with him in the car (a 1.5 MB, detailed model).
+
 ## 0.16.4 — 2026-12-20 · Menus Answer Any Controller Setup
 Jacob, Dec 20: still couldn't select anything in the menus with a controller in Chrome on the laptop (no gold frame at all). Gameplay worked.
 - Menus now also work from the keyboard: arrows or WASD move the gold frame, Enter or Space picks, Esc or Backspace goes back, Q / E switch tabs. When Steam is running it often turns a controller into arrow keys and Enter on the desktop, which gameplay understood but the menus ignored.
