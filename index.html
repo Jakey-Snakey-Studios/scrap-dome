@@ -239,12 +239,13 @@ p{margin:3px 0}
 /* gamepad map: replaces the touch buttons while a controller is in use */
 #gpm{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,var(--sb));z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 12px 'Teko',sans-serif;max-width:calc(100% - 24px)}
 #gpm .gg{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}#gpm .gd{opacity:.8;animation:fin .3s ease-out both}
-#gpm .gc{display:flex;align-items:center;gap:6px;background:#0b0c0ec2;border-radius:16px;padding:3px 10px 3px 3px;white-space:nowrap;color:#e8ecf2;transition:opacity .3s}#gpm .gc.cd{opacity:.62}
-#gpm i{font-style:normal;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:11px;color:#fff;padding:0 5px;background:conic-gradient(#ffffff33 var(--p),#0000 0) ,#2a2e35;box-shadow:inset 0 0 0 2px #ffffff22}
-#gpm i.A{background:conic-gradient(#ffffff40 var(--p),#0000 0),#3fae4a}#gpm i.B{background:conic-gradient(#ffffff40 var(--p),#0000 0),#d42a1e}#gpm i.X{background:conic-gradient(#ffffff40 var(--p),#0000 0),#2f7ff0}#gpm i.Y{background:conic-gradient(#ffffff40 var(--p),#0000 0),#e0b020;color:#1a1200}
+:is(#gpm,#gph) .gc{display:flex;align-items:center;gap:6px;background:#0b0c0ec2;border-radius:16px;padding:3px 10px 3px 3px;white-space:nowrap;color:#e8ecf2;transition:opacity .3s}#gpm .gc.cd{opacity:.62}
+:is(#gpm,#gph) i{font-style:normal;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:11px;color:#fff;padding:0 5px;background:conic-gradient(#ffffff33 var(--p),#0000 0) ,#2a2e35;box-shadow:inset 0 0 0 2px #ffffff22}
+:is(#gpm,#gph) i.A{background:conic-gradient(#ffffff40 var(--p),#0000 0),#3fae4a}:is(#gpm,#gph) i.B{background:conic-gradient(#ffffff40 var(--p),#0000 0),#d42a1e}:is(#gpm,#gph) i.X{background:conic-gradient(#ffffff40 var(--p),#0000 0),#2f7ff0}:is(#gpm,#gph) i.Y{background:conic-gradient(#ffffff40 var(--p),#0000 0),#e0b020;color:#1a1200}
 #gpm b{font-weight:400;color:var(--gold);font-size:10px;letter-spacing:.05em}
 .gp #ctl{display:none}
-.short #gpm{font-size:10px}.short #gpm i{min-width:20px;height:20px;font-size:9px}
+.short #gpm{font-size:10px}.short :is(#gpm,#gph) i{min-width:20px;height:20px;font-size:9px}
+#gph{--p:360deg;position:absolute;right:max(14px,var(--sr));bottom:max(8px,var(--sb));z-index:25;pointer-events:none;display:flex;gap:4px;font:400 12px 'Teko',sans-serif;opacity:.9}
 .gpf{outline:3px solid var(--gold)!important;outline-offset:3px;box-shadow:0 0 18px #ffd23f88!important}
 
 #cashB{position:absolute;left:max(12px,var(--sl));top:calc(max(10px,var(--st)) + var(--hpH,74px));display:flex;align-items:baseline;gap:8px;padding:3px 18px 3px 12px;background:linear-gradient(90deg,#0b0c0ee6,#0b0c0e80);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);pointer-events:none}#cashB b{font:400 clamp(18px,2.2vw,24px)/1 "Teko";color:var(--cash);letter-spacing:.02em;text-shadow:0 0 10px #8fdc6a55}#cashB em{font:600 11px "Chakra Petch";font-style:normal;color:#cfe9c2;opacity:.85}#cashB.pop b{animation:cashPop .45s ease-out}@keyframes cashPop{30%{transform:scale(1.18);color:#d8ffc4;text-shadow:0 0 16px #b6ff8f}}#cashB b{display:inline-block;transform-origin:left center}#app.intro #cashB{opacity:0}
@@ -536,6 +537,7 @@ html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 3
 <div id="job" class="rz hide"></div><div id="cmb" class="rz hide"><b id="cmbX">x2</b><span>Mayhem <i id="cmbP">0</i></span><u><em id="cmbT"></em></u></div><div id="msg" class="rz"></div><div id="sub" class="rz"></div>
 
 <div id="gpm" class="hide"></div>
+<div id="gph" class="hide"></div>
 <div id="ctl" class="hide">
   <div id="stickZ"></div>
   <div id="stick"><em><b>GAS</b><s>REVERSE</s></em><i></i></div>
@@ -641,7 +643,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.16.0';
+const VERSION = '0.16.1';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -4438,7 +4440,7 @@ function toTitle() { RESO = null;
 }
 // phones and tablets keep the same arena for every attract match behind the menu (a new one each round loaded more textures each time)
 let demoA = -1;
-function demo() { const a = IS_PC || demoA < 0 ? M.random() * ARENAS.length | 0 : demoA; demoA = a; return startMatch({mode: 'brawl', arena: a, n: IS_PC ? 5 : 4, tier: M.random() * 3 | 0, demo: 1}) }
+function demo() { const a = IS_PC || demoA < 0 ? M.random() * ARENAS.length | 0 : demoA; demoA = a; return startMatch({mode: 'brawl', arena: a, n: IS_PC ? 4 : 3, tier: M.random() * 3 | 0, demo: 1}) }
 
 // ---------- career ----------
 let cTier = 0;
@@ -4586,12 +4588,17 @@ async function bootLoad() {
   try { await W3.loadCar(CARS[k].name); if (IS_PC) { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)) } } catch (e) {} await nap() }
  lg('cars');
  showLoad(.85, 'Building the arena', true); try { await demo() } catch (e) {} lg('arena');
- showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts
+ showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} try { if (HI() && !COMP) { mkComp(); COMP.render() } } catch (e) {}   /* 0.16.1: the glow is built behind the load screen, so the first match does not hitch making it */ BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts
  bgCars(IDS.filter(i => !keep.includes(i))) }
 // the rest of the fleet: one car at a time while on the menus, never during a real match; keep the thumbnails, drop the models
+// 0.16.1: each car waits for a quiet moment (the browser's idle time), never right after a menu move, and its two thumbnails are drawn
+// on separate beats. Before, a car every 120 ms with both thumbnails at once made the title screen stutter on PC
+let bgLast = 0; addEventListener('pointerdown', () => bgLast = performance.now(), {passive: true}); addEventListener('keydown', () => bgLast = performance.now());
+const bgIdle = fn => { const go = () => (window.requestIdleCallback || (f => setTimeout(f, 1)))(d => { if (performance.now() - bgLast < 1200 || (GP.on && GP.dir) || (d && d.timeRemaining && d.timeRemaining() < 8 && !d.didTimeout)) setTimeout(go, 400); else fn() }, {timeout: 4000}); go() };
 function bgCars(list) { if (!IS_PC) list.length = 0;   // phones and tablets: no background loading of the whole fleet on the title screen (the iPad mini ran out of memory there); a garage page loads its own cars when you open it
  if (!list.length) { if (W3.autoSleep && !garOn && !arcOn) W3.sleep(); return } if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
- const k = list.shift(); W3.loadCar(CARS[k].name).then(() => { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)); if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name) }).catch(() => {}).finally(() => setTimeout(() => bgCars(list), 120)) }
+ const k = list.shift(), next = () => setTimeout(() => bgCars(list), 450);
+ bgIdle(() => W3.loadCar(CARS[k].name).then(() => new Promise(r => bgIdle(() => { try { thumbMake(k, gObj(k)) } catch (e) {} bgIdle(() => { try { thumbMake(k, aObj(k)) } catch (e) {} if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name); r() }) }))).catch(() => {}).finally(next)) }
 // drag to spin the car in the garage
 for (const [id, ax] of [['gCv', 0], ['aCv', 1]]) { const h = $(id); if (!h) continue; let on = 0, lx = 0; h.addEventListener('pointerdown', e => { on = 1; lx = ROT ? e.clientY : e.clientX; try { h.setPointerCapture(e.pointerId) } catch (_) {} }); h.addEventListener('pointermove', e => { if (!on) return; const x = ROT ? e.clientY : e.clientX; if (ax) aYaw += (x - lx) * .012; else gYaw += (x - lx) * .012; lx = x }); for (const v of ['pointerup', 'pointercancel']) h.addEventListener(v, () => on = 0) }
 let gT = 0, garSig = null;
@@ -4873,9 +4880,9 @@ addEventListener('pointerdown', () => audio(), {passive: true});
 addEventListener('touchend', () => audio(true), {passive: true, capture: true}); addEventListener('click', () => audio(true), {capture: true}); addEventListener('keydown', () => audio(true), {capture: true});   // the taps iPad Safari accepts for starting sound
 
 // ================= GAMEPAD: drive with a controller, the touch buttons swap for a button map =================
-const GP = {on: 0, prev: [], ps: 0, map: '', mute: [], was: 0, el: null, sig: '', dir: '', rep: 0};
+const GP = {hint: null, on: 0, prev: [], ps: 0, map: '', mute: [], was: 0, el: null, sig: '', dir: '', rep: 0};
 function gpOn(p) { GP.on = 1; GP.ps = !/xbox|xinput|045e/i.test(p.id) && /054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id); $('app').classList.add('gp'); GP.map = ''; if (G && !G.demo) $('gpm').classList.remove('hide') }
-function gpOff() { if (!GP.on) return; GP.on = 0; $('app').classList.remove('gp'); $('gpm').classList.add('hide'); inp.gpS = inp.gpT = 0; gpFocus(null); document.querySelectorAll('.gpf').forEach(e => e.classList.remove('gpf')) }
+function gpOff() { if (!GP.on) return; GP.on = 0; gpHint(null); $('app').classList.remove('gp'); $('gpm').classList.add('hide'); inp.gpS = inp.gpT = 0; gpFocus(null); document.querySelectorAll('.gpf').forEach(e => e.classList.remove('gpf')) }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') gpOff() }, {passive: true});
 const GL = () => GP.ps ? {A: '✕', B: '○', X: '□', Y: '△', RB: 'R1', LB: 'L1', RT: 'R2', LT: 'L2'} : {A: 'A', B: 'B', X: 'X', Y: 'Y', RB: 'RB', LB: 'LB', RT: 'RT', LT: 'LT'};
 // controller strip: one slim row along the bottom. Driving buttons show for the first few seconds (and whenever you pause), the weapons stay, each with its own cooldown
@@ -4918,8 +4925,14 @@ function gpMove(list, d) {
  if (best) { gpFocus(best); sfx.click() } }
 function gpPress(e) { audio(); if (e.tagName !== 'INPUT') e.click() }
 function gpNudge(e, d) { const st = parseFloat(e.step) || 1; e.value = clamp(parseFloat(e.value) + (d === 'r' ? st : -st), parseFloat(e.min), parseFloat(e.max)); e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})) }
+// menu prompts (0.16.1): a small strip in the corner says what A, B and LB / RB do on this page, in the pad's own symbols
+const gpBack = list => list.find(e => e.id === 'mClose') || list.find(e => e.matches('[data-go=title],#gBack,#pRes,#rNext,#hlM'));
+function gpHint(list) { const el = $('gph'); if (!el) return; if (!GP.on || !list) { if (GP.hint !== '') { GP.hint = ''; el.classList.add('hide') } return }
+ const g = GL(), b = gpBack(list), tabs = list.filter(e => e.matches(GP_TAB)).length > 1, ch = (k, cls, t) => `<div class="gc"><i class="${cls}">${k}</i><span>${t}</span></div>`;
+ const h = (list.length ? ch(g.A, 'A', 'Select') : '') + (b ? ch(g.B, 'B', b.id === 'mClose' ? 'Close' : b.id === 'pRes' ? 'Resume' : b.id === 'rNext' ? 'Continue' : 'Back') : '') + (tabs ? ch(g.LB + ' ' + g.RB, '', 'Tabs') : '');
+ if (h !== GP.hint) { GP.hint = h; el.innerHTML = h; el.classList.toggle('hide', !h) } }
 function gpMenu(p, on, hit, dt, fresh) {
- const list = gpItems(); if (!list.length) { gpFocus(null); return }
+ const list = gpItems(); gpHint(list); if (!list.length) { gpFocus(null); return }
  if (!GP.el || !list.includes(GP.el)) {   // first look, a new page, or the page redrew the button: find it again, else the page's main button
   const s2 = GP.sig.split('|')[0]; let n = GP.sig ? list.find(e => gpSig(e) === GP.sig) || (s2.includes('=') ? list.find(e => gpSig(e).split('|')[0] === s2) : null) : null;
   if (!n && GP.el && GP.el.isConnected) { const sc = gpScroller(GP.el); if (sc) n = list.find(e => sc.contains(e)) }   // scrolled out of view: the nearest one still in the box
@@ -4936,7 +4949,7 @@ function gpMenu(p, on, hit, dt, fresh) {
  if (rx) { if (arcOn && !$('sArc').classList.contains('hide')) aYaw += rx * dt * 2.6; else if (garOn && !$('sGar').classList.contains('hide')) gYaw += rx * dt * 2.6 }
  if (fresh) return;   // the first touch of the pad only shows the frame
  if (hit(0) && GP.el) { GP.sig = gpSig(GP.el); gpPress(GP.el) }
- if (hit(1)) { const b = list.find(e => e.id === 'mClose') || list.find(e => e.matches('[data-go=title],#gBack,#pRes,#rNext,#hlM')); if (b) gpPress(b) }
+ if (hit(1)) { const b = gpBack(list); if (b) gpPress(b) }
  if (hit(4) || hit(5)) { const t = list.filter(e => e.matches(GP_TAB)); if (t.length > 1) { let i = t.findIndex(e => e.classList.contains('on') || e.getAttribute('aria-selected') === 'true'); i = (i + (hit(5) ? 1 : -1) + t.length) % t.length; gpFocus(t[i]); gpPress(t[i]) } }
  if (hit(9) && paused) resume() }
 function gpPoll(dt = 1 / 60) {
@@ -4950,7 +4963,7 @@ function gpPoll(dt = 1 / 60) {
  if (!inMatch && GP.was) { inp.fire = inp.boost = inp.hb = inp.back = inp.gpSp = 0 }   // leaving the match lets go of everything the pad held
  for (let i = 0; i < GP.mute.length; i++) if (GP.mute[i] && !(raw(i) > .45)) GP.mute[i] = false;
  if (GP.on) {
-  if (inMatch) {
+  if (inMatch) { gpHint(null);
    inp.gpS = M.abs(ax) > .12 ? M.sign(ax) * (M.abs(ax) - .12) / .88 : 0; inp.gpT = v(7) - v(6); if (M.abs(ay) > .5 && !v(7) && !v(6)) inp.gpT = -ay;
    inp.fire = on(5) ? 1 : 0; inp.boost = on(0) ? 1 : 0; inp.hb = on(1) ? 1 : 0; inp.back = on(10) ? 1 : 0; if (hit(4)) inp.aoe = 1;
    if (hit(2)) { const now = performance.now(); if (now - (GP.xT || 0) < 320) inp.rkC = 1; GP.xT = now; inp.rk = 1 }
@@ -5051,7 +5064,7 @@ function stepFrame(raw, dt) {
  try { blobStep() } catch (e) {}
  const t1 = PROF ? performance.now() : 0;
  if (HOLD && LDSKIP) { fpsTick(raw, null); return }
- if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
+ if (HI() && QL < 2 && !(G && G.demo)) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);   // 0.16.1: the attract match behind the menus skips the glow pass
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
  fpsTick(raw, RD.info.render)
 }

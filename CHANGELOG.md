@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.16.1 — 2026-12-20 · Smoother Menus And Controller Prompts
+From Jacob's Dec 20 report: "scrap dome was choppy on the menu load", and controller support on every UI.
+- The title screen no longer stutters on PC while the rest of the cars load. Each car now waits for a quiet moment, never right after you move through a menu, and its two thumbnails are drawn on separate beats. Before, a car loaded every 120 ms with both thumbnails at once, on the same beat as the match behind the menu.
+- The attract match behind the menus has 4 cars on PC (was 5) and 3 on phones (was 4), and skips the glow pass. The glow is built behind the load screen instead, so the first real match doesn't hitch building it.
+- With a controller, a small strip in the bottom-right corner of every menu shows what the buttons do there: A Select, B Back / Close / Resume / Continue, and LB RB Tabs where a page has tabs. It uses PlayStation symbols on a PlayStation pad and hides during play.
+- Checked headless on the RTX: 20 seconds on the title screen with no frame over 33 ms (worst 30 ms), no errors. A pretend controller checked the title and pause prompts, and B resuming from pause.
+
 ## 0.16.0 — 2026-12-20 · Controller Menus And Camera
 From Jacob's Dec 20 request: "Confirm that all games have controller support and are fully mapped."
 - Menus with a controller now move the way you point: the D-pad or left stick jumps the gold frame to the nearest button in that direction (before, every direction just stepped through one long list).

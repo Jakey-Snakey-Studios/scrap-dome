@@ -235,12 +235,13 @@ p{margin:3px 0}
 /* gamepad map: replaces the touch buttons while a controller is in use */
 #gpm{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,var(--sb));z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 12px 'Teko',sans-serif;max-width:calc(100% - 24px)}
 #gpm .gg{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}#gpm .gd{opacity:.8;animation:fin .3s ease-out both}
-#gpm .gc{display:flex;align-items:center;gap:6px;background:#0b0c0ec2;border-radius:16px;padding:3px 10px 3px 3px;white-space:nowrap;color:#e8ecf2;transition:opacity .3s}#gpm .gc.cd{opacity:.62}
-#gpm i{font-style:normal;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:11px;color:#fff;padding:0 5px;background:conic-gradient(#ffffff33 var(--p),#0000 0) ,#2a2e35;box-shadow:inset 0 0 0 2px #ffffff22}
-#gpm i.A{background:conic-gradient(#ffffff40 var(--p),#0000 0),#3fae4a}#gpm i.B{background:conic-gradient(#ffffff40 var(--p),#0000 0),#d42a1e}#gpm i.X{background:conic-gradient(#ffffff40 var(--p),#0000 0),#2f7ff0}#gpm i.Y{background:conic-gradient(#ffffff40 var(--p),#0000 0),#e0b020;color:#1a1200}
+:is(#gpm,#gph) .gc{display:flex;align-items:center;gap:6px;background:#0b0c0ec2;border-radius:16px;padding:3px 10px 3px 3px;white-space:nowrap;color:#e8ecf2;transition:opacity .3s}#gpm .gc.cd{opacity:.62}
+:is(#gpm,#gph) i{font-style:normal;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:11px;color:#fff;padding:0 5px;background:conic-gradient(#ffffff33 var(--p),#0000 0) ,#2a2e35;box-shadow:inset 0 0 0 2px #ffffff22}
+:is(#gpm,#gph) i.A{background:conic-gradient(#ffffff40 var(--p),#0000 0),#3fae4a}:is(#gpm,#gph) i.B{background:conic-gradient(#ffffff40 var(--p),#0000 0),#d42a1e}:is(#gpm,#gph) i.X{background:conic-gradient(#ffffff40 var(--p),#0000 0),#2f7ff0}:is(#gpm,#gph) i.Y{background:conic-gradient(#ffffff40 var(--p),#0000 0),#e0b020;color:#1a1200}
 #gpm b{font-weight:400;color:var(--gold);font-size:10px;letter-spacing:.05em}
 .gp #ctl{display:none}
-.short #gpm{font-size:10px}.short #gpm i{min-width:20px;height:20px;font-size:9px}
+.short #gpm{font-size:10px}.short :is(#gpm,#gph) i{min-width:20px;height:20px;font-size:9px}
+#gph{--p:360deg;position:absolute;right:max(14px,var(--sr));bottom:max(8px,var(--sb));z-index:25;pointer-events:none;display:flex;gap:4px;font:400 12px 'Teko',sans-serif;opacity:.9}
 .gpf{outline:3px solid var(--gold)!important;outline-offset:3px;box-shadow:0 0 18px #ffd23f88!important}
 
 #cashB{position:absolute;left:max(12px,var(--sl));top:calc(max(10px,var(--st)) + var(--hpH,74px));display:flex;align-items:baseline;gap:8px;padding:3px 18px 3px 12px;background:linear-gradient(90deg,#0b0c0ee6,#0b0c0e80);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);pointer-events:none}#cashB b{font:400 clamp(18px,2.2vw,24px)/1 "Teko";color:var(--cash);letter-spacing:.02em;text-shadow:0 0 10px #8fdc6a55}#cashB em{font:600 11px "Chakra Petch";font-style:normal;color:#cfe9c2;opacity:.85}#cashB.pop b{animation:cashPop .45s ease-out}@keyframes cashPop{30%{transform:scale(1.18);color:#d8ffc4;text-shadow:0 0 16px #b6ff8f}}#cashB b{display:inline-block;transform-origin:left center}#app.intro #cashB{opacity:0}
@@ -532,6 +533,7 @@ html.jssc-scrap #stick i{background:radial-gradient(circle,#0000 0 34%,#2a2e33 3
 <div id="job" class="rz hide"></div><div id="cmb" class="rz hide"><b id="cmbX">x2</b><span>Mayhem <i id="cmbP">0</i></span><u><em id="cmbT"></em></u></div><div id="msg" class="rz"></div><div id="sub" class="rz"></div>
 
 <div id="gpm" class="hide"></div>
+<div id="gph" class="hide"></div>
 <div id="ctl" class="hide">
   <div id="stickZ"></div>
   <div id="stick"><em><b>GAS</b><s>REVERSE</s></em><i></i></div>

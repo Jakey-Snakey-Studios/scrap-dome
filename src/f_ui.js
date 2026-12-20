@@ -75,7 +75,7 @@ function toTitle() { RESO = null;
 }
 // phones and tablets keep the same arena for every attract match behind the menu (a new one each round loaded more textures each time)
 let demoA = -1;
-function demo() { const a = IS_PC || demoA < 0 ? M.random() * ARENAS.length | 0 : demoA; demoA = a; return startMatch({mode: 'brawl', arena: a, n: IS_PC ? 5 : 4, tier: M.random() * 3 | 0, demo: 1}) }
+function demo() { const a = IS_PC || demoA < 0 ? M.random() * ARENAS.length | 0 : demoA; demoA = a; return startMatch({mode: 'brawl', arena: a, n: IS_PC ? 4 : 3, tier: M.random() * 3 | 0, demo: 1}) }
 
 // ---------- career ----------
 let cTier = 0;
@@ -223,12 +223,17 @@ async function bootLoad() {
   try { await W3.loadCar(CARS[k].name); if (IS_PC) { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)) } } catch (e) {} await nap() }
  lg('cars');
  showLoad(.85, 'Building the arena', true); try { await demo() } catch (e) {} lg('arena');
- showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts
+ showLoad(1, 'Ready', true); try { RD.compile(SC, CAM) } catch (e) {} try { if (HI() && !COMP) { mkComp(); COMP.render() } } catch (e) {}   /* 0.16.1: the glow is built behind the load screen, so the first match does not hitch making it */ BOOT = 0; if (W3.autoSleep && !garOn && !arcOn) W3.sleep();   // tablets: let go of the thumbnail renderer's cars before play starts
  bgCars(IDS.filter(i => !keep.includes(i))) }
 // the rest of the fleet: one car at a time while on the menus, never during a real match; keep the thumbnails, drop the models
+// 0.16.1: each car waits for a quiet moment (the browser's idle time), never right after a menu move, and its two thumbnails are drawn
+// on separate beats. Before, a car every 120 ms with both thumbnails at once made the title screen stutter on PC
+let bgLast = 0; addEventListener('pointerdown', () => bgLast = performance.now(), {passive: true}); addEventListener('keydown', () => bgLast = performance.now());
+const bgIdle = fn => { const go = () => (window.requestIdleCallback || (f => setTimeout(f, 1)))(d => { if (performance.now() - bgLast < 1200 || (GP.on && GP.dir) || (d && d.timeRemaining && d.timeRemaining() < 8 && !d.didTimeout)) setTimeout(go, 400); else fn() }, {timeout: 4000}); go() };
 function bgCars(list) { if (!IS_PC) list.length = 0;   // phones and tablets: no background loading of the whole fleet on the title screen (the iPad mini ran out of memory there); a garage page loads its own cars when you open it
  if (!list.length) { if (W3.autoSleep && !garOn && !arcOn) W3.sleep(); return } if (G && !G.demo) return setTimeout(() => bgCars(list), 3000);
- const k = list.shift(); W3.loadCar(CARS[k].name).then(() => { thumbMake(k, gObj(k)); thumbMake(k, aObj(k)); if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name) }).catch(() => {}).finally(() => setTimeout(() => bgCars(list), 120)) }
+ const k = list.shift(), next = () => setTimeout(() => bgCars(list), 450);
+ bgIdle(() => W3.loadCar(CARS[k].name).then(() => new Promise(r => bgIdle(() => { try { thumbMake(k, gObj(k)) } catch (e) {} bgIdle(() => { try { thumbMake(k, aObj(k)) } catch (e) {} if (k !== S.car && !S.owned[k]) W3.drop(CARS[k].name); r() }) }))).catch(() => {}).finally(next)) }
 // drag to spin the car in the garage
 for (const [id, ax] of [['gCv', 0], ['aCv', 1]]) { const h = $(id); if (!h) continue; let on = 0, lx = 0; h.addEventListener('pointerdown', e => { on = 1; lx = ROT ? e.clientY : e.clientX; try { h.setPointerCapture(e.pointerId) } catch (_) {} }); h.addEventListener('pointermove', e => { if (!on) return; const x = ROT ? e.clientY : e.clientX; if (ax) aYaw += (x - lx) * .012; else gYaw += (x - lx) * .012; lx = x }); for (const v of ['pointerup', 'pointercancel']) h.addEventListener(v, () => on = 0) }
 let gT = 0, garSig = null;

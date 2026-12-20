@@ -74,9 +74,9 @@ addEventListener('pointerdown', () => audio(), {passive: true});
 addEventListener('touchend', () => audio(true), {passive: true, capture: true}); addEventListener('click', () => audio(true), {capture: true}); addEventListener('keydown', () => audio(true), {capture: true});   // the taps iPad Safari accepts for starting sound
 
 // ================= GAMEPAD: drive with a controller, the touch buttons swap for a button map =================
-const GP = {on: 0, prev: [], ps: 0, map: '', mute: [], was: 0, el: null, sig: '', dir: '', rep: 0};
+const GP = {hint: null, on: 0, prev: [], ps: 0, map: '', mute: [], was: 0, el: null, sig: '', dir: '', rep: 0};
 function gpOn(p) { GP.on = 1; GP.ps = !/xbox|xinput|045e/i.test(p.id) && /054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id); $('app').classList.add('gp'); GP.map = ''; if (G && !G.demo) $('gpm').classList.remove('hide') }
-function gpOff() { if (!GP.on) return; GP.on = 0; $('app').classList.remove('gp'); $('gpm').classList.add('hide'); inp.gpS = inp.gpT = 0; gpFocus(null); document.querySelectorAll('.gpf').forEach(e => e.classList.remove('gpf')) }
+function gpOff() { if (!GP.on) return; GP.on = 0; gpHint(null); $('app').classList.remove('gp'); $('gpm').classList.add('hide'); inp.gpS = inp.gpT = 0; gpFocus(null); document.querySelectorAll('.gpf').forEach(e => e.classList.remove('gpf')) }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') gpOff() }, {passive: true});
 const GL = () => GP.ps ? {A: '✕', B: '○', X: '□', Y: '△', RB: 'R1', LB: 'L1', RT: 'R2', LT: 'L2'} : {A: 'A', B: 'B', X: 'X', Y: 'Y', RB: 'RB', LB: 'LB', RT: 'RT', LT: 'LT'};
 // controller strip: one slim row along the bottom. Driving buttons show for the first few seconds (and whenever you pause), the weapons stay, each with its own cooldown
@@ -119,8 +119,14 @@ function gpMove(list, d) {
  if (best) { gpFocus(best); sfx.click() } }
 function gpPress(e) { audio(); if (e.tagName !== 'INPUT') e.click() }
 function gpNudge(e, d) { const st = parseFloat(e.step) || 1; e.value = clamp(parseFloat(e.value) + (d === 'r' ? st : -st), parseFloat(e.min), parseFloat(e.max)); e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})) }
+// menu prompts (0.16.1): a small strip in the corner says what A, B and LB / RB do on this page, in the pad's own symbols
+const gpBack = list => list.find(e => e.id === 'mClose') || list.find(e => e.matches('[data-go=title],#gBack,#pRes,#rNext,#hlM'));
+function gpHint(list) { const el = $('gph'); if (!el) return; if (!GP.on || !list) { if (GP.hint !== '') { GP.hint = ''; el.classList.add('hide') } return }
+ const g = GL(), b = gpBack(list), tabs = list.filter(e => e.matches(GP_TAB)).length > 1, ch = (k, cls, t) => `<div class="gc"><i class="${cls}">${k}</i><span>${t}</span></div>`;
+ const h = (list.length ? ch(g.A, 'A', 'Select') : '') + (b ? ch(g.B, 'B', b.id === 'mClose' ? 'Close' : b.id === 'pRes' ? 'Resume' : b.id === 'rNext' ? 'Continue' : 'Back') : '') + (tabs ? ch(g.LB + ' ' + g.RB, '', 'Tabs') : '');
+ if (h !== GP.hint) { GP.hint = h; el.innerHTML = h; el.classList.toggle('hide', !h) } }
 function gpMenu(p, on, hit, dt, fresh) {
- const list = gpItems(); if (!list.length) { gpFocus(null); return }
+ const list = gpItems(); gpHint(list); if (!list.length) { gpFocus(null); return }
  if (!GP.el || !list.includes(GP.el)) {   // first look, a new page, or the page redrew the button: find it again, else the page's main button
   const s2 = GP.sig.split('|')[0]; let n = GP.sig ? list.find(e => gpSig(e) === GP.sig) || (s2.includes('=') ? list.find(e => gpSig(e).split('|')[0] === s2) : null) : null;
   if (!n && GP.el && GP.el.isConnected) { const sc = gpScroller(GP.el); if (sc) n = list.find(e => sc.contains(e)) }   // scrolled out of view: the nearest one still in the box
@@ -137,7 +143,7 @@ function gpMenu(p, on, hit, dt, fresh) {
  if (rx) { if (arcOn && !$('sArc').classList.contains('hide')) aYaw += rx * dt * 2.6; else if (garOn && !$('sGar').classList.contains('hide')) gYaw += rx * dt * 2.6 }
  if (fresh) return;   // the first touch of the pad only shows the frame
  if (hit(0) && GP.el) { GP.sig = gpSig(GP.el); gpPress(GP.el) }
- if (hit(1)) { const b = list.find(e => e.id === 'mClose') || list.find(e => e.matches('[data-go=title],#gBack,#pRes,#rNext,#hlM')); if (b) gpPress(b) }
+ if (hit(1)) { const b = gpBack(list); if (b) gpPress(b) }
  if (hit(4) || hit(5)) { const t = list.filter(e => e.matches(GP_TAB)); if (t.length > 1) { let i = t.findIndex(e => e.classList.contains('on') || e.getAttribute('aria-selected') === 'true'); i = (i + (hit(5) ? 1 : -1) + t.length) % t.length; gpFocus(t[i]); gpPress(t[i]) } }
  if (hit(9) && paused) resume() }
 function gpPoll(dt = 1 / 60) {
@@ -151,7 +157,7 @@ function gpPoll(dt = 1 / 60) {
  if (!inMatch && GP.was) { inp.fire = inp.boost = inp.hb = inp.back = inp.gpSp = 0 }   // leaving the match lets go of everything the pad held
  for (let i = 0; i < GP.mute.length; i++) if (GP.mute[i] && !(raw(i) > .45)) GP.mute[i] = false;
  if (GP.on) {
-  if (inMatch) {
+  if (inMatch) { gpHint(null);
    inp.gpS = M.abs(ax) > .12 ? M.sign(ax) * (M.abs(ax) - .12) / .88 : 0; inp.gpT = v(7) - v(6); if (M.abs(ay) > .5 && !v(7) && !v(6)) inp.gpT = -ay;
    inp.fire = on(5) ? 1 : 0; inp.boost = on(0) ? 1 : 0; inp.hb = on(1) ? 1 : 0; inp.back = on(10) ? 1 : 0; if (hit(4)) inp.aoe = 1;
    if (hit(2)) { const now = performance.now(); if (now - (GP.xT || 0) < 320) inp.rkC = 1; GP.xT = now; inp.rk = 1 }
@@ -252,7 +258,7 @@ function stepFrame(raw, dt) {
  try { blobStep() } catch (e) {}
  const t1 = PROF ? performance.now() : 0;
  if (HOLD && LDSKIP) { fpsTick(raw, null); return }
- if (HI() && QL < 2) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);
+ if (HI() && QL < 2 && !(G && G.demo)) { if (!COMP) mkComp(); COMP.render() } else RD.render(SC, CAM);   // 0.16.1: the attract match behind the menus skips the glow pass
  if (PROF) { const t2 = performance.now(); PROF.n++; PROF.tick += t1 - t0; PROF.draw += t2 - t1; PROF.frame += raw * 1000; PROF.calls += RD.info.render.calls; PROF.tris += RD.info.render.triangles; if (raw > .033) PROF.slow++ }
  fpsTick(raw, RD.info.render)
 }

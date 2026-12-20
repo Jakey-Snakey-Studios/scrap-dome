@@ -5,6 +5,12 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.16.1 (Smoother Menus And Controller Prompts, Dec 20, 2026)
+- [x] P1 Menu load choppy on PC (Jacob, Dec 20): fleet loads in idle time, lighter attract match, no glow behind menus
+- [x] P2 Controller prompts in menus (A Select, B Back, LB RB Tabs) in the pad's own symbols
+- [ ] Later: KTX2 / Basis compressed textures (all textures are WebP today, unpacked to full size on the graphics card)
+- [ ] Later, Jacob's call: replace the live attract match behind the menus with a slow camera pass over the arena (lightest option)
+
 ## Done In 0.16.0 (Controller Menus And Camera, Dec 20, 2026)
 - [x] P2 Every menu works with a controller (Jacob, Dec 20: "Confirm that all games have controller support and are fully mapped"): directional focus instead of the flat list, focus stays put after A, Daily Challenges and the title's Trophies / Move Progress / Credits links reachable, LB / RB tabs, slider nudge
 - [x] Right stick swings and zooms the match camera (R3 resets); turns the car in the Garage and Arcade
