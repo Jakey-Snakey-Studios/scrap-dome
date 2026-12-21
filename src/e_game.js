@@ -290,7 +290,7 @@ function tick(dt) {
   const fr = c.flipR || 0; c.mesh.position.set(c.x, c.y + c.Hh * .5 * (1 - M.cos(fr)) + M.abs(M.sin(fr)) * c.Wd * .8 + (c.lost ? .05 * c.lost : 0) + (c.bob || 0), c.z); c.mesh.rotation.set(c.roll + fr + (c.lean2 || 0), c.h, c.pitch + (c.pitch2 || 0), 'YZX');
   if (c.flipped > 0 && M.hypot(c.vx, c.vz) > 3 && M.random() < .5) sparks(c.x, c.y + .3, c.z, 2, c.vx / 10, c.vz / 10);
   for (const w of c.md.wheels) { if (w.gone) continue; w.spin.rotation.z = -c.spin; w.piv.rotation.y = w.front ? c.steer * .45 : 0; w.piv.rotation.x = w.bend || 0 }
-  if (c.me) jkStep(c, dt);
+  /* 0.17.4 (Jacob, Dec 20: "take him out"): Jakey is out of the driver's seat for now, so jkStep is not called and he is never loaded */
   repairStep(c, dt); fixNormals(c, dt); standInStep(c);
   if (!c.air && (M.abs(vs) > 4 || (c.hb && v > 4) || (c.inp.thr < -.3 && c.vx * f.x + c.vz * f.z > 6))) { skid(c, clamp((M.abs(vs) - 2) / 8, .15, .55)); if (camDist2(c.x, c.z) < 900 && M.random() < .3) { const [dx2, dz2] = toWorld(c, -c.L, 0); dust(dx2, c.y, dz2, 1, .5) }
    if (c.me && c.hb && M.abs(vs) > 3 && !c.air) for (const sd of [-1, 1]) if (M.random() < .7) { const [sx, sz] = toWorld(c, -c.L * .8, sd * c.Wd * .85); smoke(sx, c.y + .2, sz, 0, .7 + M.min(c.driftT || 0, 2) * .25) } }   // 0.13.11: white tyre smoke off both rear wheels while you drift, thicker the longer it lasts else skid(c, 0);

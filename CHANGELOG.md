@@ -1,5 +1,10 @@
 # Scrap Dome Changelog
 
+## 0.17.4 — 2026-12-20 · Jakey Out Of The Car
+Jacob, Dec 20: "take him out".
+- Jakey is out of the driver's seat for now. Cars drive with their own empty cabins again, and their steering wheels and seats are back in place.
+- The clear window glass stays.
+
 ## 0.17.3 — 2026-12-20 · Jakey On The Real Wheel
 Jacob, Dec 20: Jakey had his own steering wheel instead of the car's, and needed to sit back in the seat.
 - Jakey now drives with each car's own steering wheel, cut out of the dash; it turns as you steer and his extra wheel is gone.
