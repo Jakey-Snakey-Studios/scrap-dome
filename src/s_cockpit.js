@@ -200,7 +200,9 @@ const JKKIT = {sedan: [1.24, .365, 2.03], sports: [1.05, .41, 2.118], truck: [1.
 let JK = null, jkP = 0;
 /* sit him on the seat (rays: seat under his hips, underside under his feet, roof over his head); see fitSeat in jakey_driver.js */
 function jkFit(c, body) { const md = c.md || {}, skip = new Set([JK.root].concat((md.guns || []).map(g => g.piv), md.turret ? [md.turret.piv] : []));
- JK.update(0); JK.fitSeat(body.children.filter(o => !skip.has(o) && o.visible)) }
+ JK.update(0); const ob = body.children.filter(o => !skip.has(o) && o.visible);
+ /* 0.17.3 (Jacob, Dec 20): Jakey steers the car's own wheel, cut out of its cabin; his own wheel only when none is found */
+ if (JK.useCarWheel(ob)) { JK.update(0); JK.fitSeat(ob, .08) } else JK.fitSeat(ob) }
 function jkStep(c, dt) {
  if (!JK) { if (!jkP) { jkP = 1; loadJakey(new GLTFLoader().setDRACOLoader(DRACO), 'models/jakey_driver.glb').then(d => { JK = d; window.__jk = d }).catch(e => console.warn('jakey driver', e)) } return }
  const body = (c.md && c.md.body) || c.mesh;

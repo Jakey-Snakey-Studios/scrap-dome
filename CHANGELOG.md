@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.17.3 — 2026-12-20 · Jakey On The Real Wheel
+Jacob, Dec 20: Jakey had his own steering wheel instead of the car's, and needed to sit back in the seat.
+- Jakey now drives with each car's own steering wheel, cut out of the dash; it turns as you steer and his extra wheel is gone.
+- Jakey now sits back in the car's own seat, leaning back to match it. The driver's seat is cut out of the cabin and slides forward with him (as a real seat would) until his hands reach the wheel, so he no longer floats in front of the seat.
+- His head stays level when he leans back.
+- Cars where no wheel is found keep his own wheel.
+
 ## 0.17.2 — 2026-12-20 · Clear Glass
 Jacob, Dec 20: windows should be see-through so you can see Jakey driving.
 - Car windows are now clear, lightly tinted glass instead of near-black solid glass, so Jakey shows through the windscreen and side windows.
