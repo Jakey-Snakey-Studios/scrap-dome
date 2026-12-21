@@ -250,11 +250,13 @@ function fpsTick(raw, ri) {
  if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB (pics ' + fpsM.tex + ', shapes ' + fpsM.geo + ', screen ' + fpsM.screen + ')';
  if (ri && ri.tex !== undefined) fpsEl.textContent += ' · garage view ' + ri.tex + ' pics, ' + ri.geo + ' shapes';
  fpsN = fpsT = 0 }
+let jcpOn = false;
 function stepFrame(raw, dt) {
  { const dm = !IS_PC && !!(G && G.demo); if (dm !== demoQ) { demoQ = dm; applyQ() } }
  if (BOOT) return;   // nothing to see behind the start-up load screen: leave the CPU to the loader
  gpPoll(dt);
  const solid = ['sCareer', 'sQuick', 'sGar', 'sArc'].some(s => !$(s).classList.contains('hide'));
+ { const jcp = !!(G && !G.demo && !G.ended && !paused && !solid && G.state !== 'intro' && G.state !== 'count' && G.state !== 'over' && !$('hud').classList.contains('hide')); if (jcp !== jcpOn) { jcpOn = jcp; window.jssCursor && jssCursor.play(jcp) } }
  if (garOn || arcOn) garDraw(dt);
  if (solid) { let inf = null; try { inf = garOn && window.W3 && W3.info ? W3.info() : null } catch (e) {} fpsTick(raw, inf); return }
  // auto quality: step the resolution (and then shadows) down if frames run slow, back up if there is room

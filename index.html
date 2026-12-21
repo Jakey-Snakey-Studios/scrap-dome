@@ -644,7 +644,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.17.4';
+const VERSION = '0.17.5';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -5074,11 +5074,13 @@ function fpsTick(raw, ri) {
  if (fpsM) fpsEl.textContent += ' · ~' + fpsM.mb + ' MB (pics ' + fpsM.tex + ', shapes ' + fpsM.geo + ', screen ' + fpsM.screen + ')';
  if (ri && ri.tex !== undefined) fpsEl.textContent += ' · garage view ' + ri.tex + ' pics, ' + ri.geo + ' shapes';
  fpsN = fpsT = 0 }
+let jcpOn = false;
 function stepFrame(raw, dt) {
  { const dm = !IS_PC && !!(G && G.demo); if (dm !== demoQ) { demoQ = dm; applyQ() } }
  if (BOOT) return;   // nothing to see behind the start-up load screen: leave the CPU to the loader
  gpPoll(dt);
  const solid = ['sCareer', 'sQuick', 'sGar', 'sArc'].some(s => !$(s).classList.contains('hide'));
+ { const jcp = !!(G && !G.demo && !G.ended && !paused && !solid && G.state !== 'intro' && G.state !== 'count' && G.state !== 'over' && !$('hud').classList.contains('hide')); if (jcp !== jcpOn) { jcpOn = jcp; window.jssCursor && jssCursor.play(jcp) } }
  if (garOn || arcOn) garDraw(dt);
  if (solid) { let inf = null; try { inf = garOn && window.W3 && W3.info ? W3.info() : null } catch (e) {} fpsTick(raw, inf); return }
  // auto quality: step the resolution (and then shadows) down if frames run slow, back up if there is room

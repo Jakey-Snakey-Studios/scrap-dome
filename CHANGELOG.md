@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.17.5 — 2026-12-21 · Pointer Rule
+Jacob: "When you hide the cursor, don't hide it on the menu, hide it once gameplay starts and the controls are identified."
+- Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec).
+
 ## 0.17.4 — 2026-12-20 · Jakey Out Of The Car
 Jacob, Dec 20: "take him out".
 - Jakey is out of the driver's seat for now. Cars drive with their own empty cabins again, and their steering wheels and seats are back in place.
