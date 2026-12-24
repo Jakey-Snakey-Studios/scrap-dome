@@ -83,14 +83,14 @@ const GL = () => GP.kb ? {A: 'Enter', B: 'Esc', X: 'X', Y: 'Space', RB: 'E', LB:
 function gpHud(me) {
  if (!GP.on || !G || G.demo) { $('gpm').classList.add('hide'); return } const el = $('gpm'); el.classList.remove('hide'); const g = GL(), sp = spOf(me.i);
  const ch = (k, cls, t, cd, note) => `<div class="gc${cd > 0 ? ' cd' : ''}"><i class="${cls}" style="--p:${cd > 0 ? M.round((1 - cd) * 36) * 10 : 360}deg">${k}</i><span>${t}</span>${note ? `<b>${note}</b>` : ''}</div>`;
- const drive = ch(g.RT, '', 'Gas', 0) + ch(g.LT, '', 'Brake', 0) + ch(g.B, 'B', 'Boost', 0) + ch(g.X, 'X', 'Drift', 0) + ch('▲', '', 'Camera', 0) + ch('▼', '', 'Look Back', 0) + ch('RS', '', 'Swing / Zoom', 0);
+ const drive = ch(g.A, 'A', 'Gas', 0) + ch(g.LT, '', 'Brake', 0) + ch(g.B, 'B', 'Boost', 0) + ch(g.LB, '', 'Drift', 0) + ch('▲', '', 'Camera', 0) + ch('▼', '', 'Look Back', 0) + ch('RS', '', 'Swing / Zoom', 0);
  let arms = '';
  if (G.guns) { const h = wOf(me.lo && me.lo.hood) || WK.gat, rf = me.roofW, rr = me.rearW;
-  arms += ch(g.A, 'A', h.n, 0, S.set.afH !== 0 ? 'AUTO' : '');
+  arms += ch(g.RT, '', h.n, 0, S.set.afH !== 0 ? 'AUTO' : '');
   if (rf) arms += ch(g.Y, 'Y', rf.n, me.roofT > 0 && rf.rate > .5 ? clamp(me.roofT / rf.rate, 0, 1) : 0, S.set.afR !== 0 ? 'AUTO' : '');
   else arms += ch(g.Y, 'Y', sp[1], me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0, me.spCD > 0 ? M.ceil(me.spCD) + 's' : '');
   if (rr) arms += ch(g.RB, '', rr.n, me.rearCD > 0 ? clamp(me.rearCD / (me.rearMax || rr.cd), 0, 1) : 0, me.rearCD > 0 ? M.ceil(me.rearCD) + 's' : '') }
- arms += ch(g.LB, '', 'Shockwave', me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0, me.aoeCD > 0 ? M.ceil(me.aoeCD) + 's' : '');
+ arms += ch(g.X, 'X', 'Shockwave', me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0, me.aoeCD > 0 ? M.ceil(me.aoeCD) + 's' : '');
  const full = G.t < 7 || paused, h = `<div class="gg">${arms}</div>` + (full ? `<div class="gg gd">${drive}</div>` : '');
  if (h !== GP.map) { GP.map = h; el.innerHTML = h } }
 // ---- menus: directional focus. The Studio Pad Kit's spatial logic (jss-pad.js) built in here, so this game runs one navigator:
@@ -171,8 +171,9 @@ function gpPoll(dt = 1 / 60) {
  for (let i = 0; i < GP.mute.length; i++) if (GP.mute[i] && !(raw(i) > .45)) GP.mute[i] = false;
  if (GP.on) {
   if (inMatch) { gpHint(null);
-   inp.gpS = M.abs(ax) > .12 ? M.sign(ax) * (M.abs(ax) - .12) / .88 : 0; inp.gpT = v(7) - v(6); if (M.abs(ay) > .5 && !v(7) && !v(6)) inp.gpT = -ay;
-   inp.fire = on(0) ? 1 : 0; inp.boost = on(1) ? 1 : 0; inp.hb = on(2) ? 1 : 0; inp.back = on(10) || on(13) ? 1 : 0; if (hit(4)) inp.aoe = 1;   // 0.16.2 map: A guns, B boost, X drift, Y turret, RB rear, LB shockwave, D-pad up camera, down look back
+   const sn = M.max(0, M.min(1, (M.abs(ax) - .12) / .84)), gas = raw(0) > .45; inp.gpS = M.sign(ax) * (sn * .55 + sn * sn * .45);   /* fine near the centre, full lock just before the rim */
+   inp.gpT = (gas ? 1 : 0) - v(6); if (M.abs(ay) > .5 && !gas && v(6) < .05) inp.gpT = -ay;   /* A held since the menu still counts as gas */
+   inp.fire = v(7) > .25 ? 1 : 0; inp.boost = on(1) ? 1 : 0; inp.hb = on(4) ? 1 : 0; inp.back = on(10) || on(13) ? 1 : 0; if (hit(2)) inp.aoe = 1;   // 0.18.0 map (Jacob, 24 Dec: the trigger shoots): RT guns, LT brake, RB rear weapon, LB drift, A gas, B boost, X shockwave, Y turret, D-pad up camera, down look back
    if (hit(5)) { const now = performance.now(); if (now - (GP.xT || 0) < 320) inp.rkC = 1; GP.xT = now; inp.rk = 1 }
    inp.gpSp = on(3) ? 1 : 0; if (hit(8) || hit(12)) camNext(); if (hit(9)) pause();
    // right stick: swing the camera round the car and zoom (up closer, down wider), like a mouse drag and the wheel; R3 resets the view.

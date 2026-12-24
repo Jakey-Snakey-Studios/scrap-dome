@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.18.0 — 2026-12-24 · Trigger Shoots (test page only, /next/)
+Jacob, 24 Dec: "Remap the controls and optimise. Trigger shoot, bumpers do whatever."
+- **Right trigger shoots.** New layout: RT hood guns, LT brake and reverse, RB rear weapon, LB drift, A gas, B boost, X shockwave, Y turret or special. The camera stays on the D-pad and right stick.
+- Steering is finer near the centre and reaches full lock just before the stick's rim.
+- The controller rumbles on hits.
+- The on-screen control list matches the new layout. Keyboard and touch are unchanged.
+
 ## 0.17.5 — 2026-12-21 · Pointer Rule
 Jacob: "When you hide the cursor, don't hide it on the menu, hide it once gameplay starts and the controls are identified."
 - Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec).
