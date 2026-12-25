@@ -1,6 +1,6 @@
 # Scrap Dome Changelog
 
-## 0.18.0 — 2026-12-24 · Trigger Shoots (test page only, /next/)
+## 0.18.0 — 2026-12-24 · Trigger Shoots (live 25 Dec 2026)
 Jacob, 24 Dec: "Remap the controls and optimise. Trigger shoot, bumpers do whatever."
 - **Right trigger shoots.** New layout: RT hood guns, LT brake and reverse, RB rear weapon, LB drift, A gas, B boost, X shockwave, Y turret or special. The camera stays on the D-pad and right stick.
 - Steering is finer near the centre and reaches full lock just before the stick's rim.

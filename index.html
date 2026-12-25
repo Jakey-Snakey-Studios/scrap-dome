@@ -644,7 +644,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.17.5';
+const VERSION = '0.18.0';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -4249,7 +4249,7 @@ const _p3 = new THREE.Vector3();
 function scr(x, y, z) { _p3.set(x, y, z).project(CAM); return [(_p3.x + 1) / 2 * W, (1 - _p3.y) / 2 * H, _p3.z < 1] }
 function popTxt(c, t, col = '#fff') { if (!G || G.demo) return; const [x, y, ok] = scr(c.x, c.y + c.Hh + 1, c.z); if (!ok) return; const d = document.createElement('div'); d.className = 'pp'; d.textContent = t; d.style.color = col; d.style.left = clamp(x, 60, W - 60) + 'px'; d.style.top = clamp(y, 60, H - 60) + 'px'; $('pops').appendChild(d); setTimeout(() => d.remove(), 1150) }
 let flT = 0; function flashHit(d) { flT = M.min(.8, flT + d / 30) }
-function buzz(ms) { try { const H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics; if (H) { H.impact({ style: ms > 45 ? 'HEAVY' : ms > 18 ? 'MEDIUM' : 'LIGHT' }); return } navigator.vibrate && navigator.vibrate(ms) } catch (e) {} }
+function buzz(ms) { try { if (GP.on && GP.idx >= 0) { const n = performance.now(); if (n - (GP.rumT || 0) < 70) return; GP.rumT = n; for (const q of navigator.getGamepads()) { const v = q && q.connected && q.vibrationActuator; if (v && v.playEffect && q.index === GP.idx) { v.playEffect('dual-rumble', { duration: M.min(320, ms * 3), strongMagnitude: ms > 40 ? .9 : .4, weakMagnitude: .55 }).catch(() => {}); break } } return } const H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics; if (H) { H.impact({ style: ms > 45 ? 'HEAVY' : ms > 18 ? 'MEDIUM' : 'LIGHT' }); return } navigator.vibrate && navigator.vibrate(ms) } catch (e) {} }
 function tagsBuild() { $('tags').innerHTML = ''; $('tags').classList.remove('hide'); if (!G || G.demo) return; for (const c of G.cars) if (!c.me) tagOne(c) }
 function tagOne(c) { const d = document.createElement('div'); d.className = 'tg'; d.innerHTML = `<span>${c.name}</span><i><u></u></i>`; $('tags').appendChild(d); c.tagEl = d; c.tagU = d.querySelector('u') }
 let hudT = 0;
@@ -4703,7 +4703,7 @@ function settings() {
  const body = {
   controls: `${W}<h4>Touch Controls</h4>${seg('ctl', [[0, 'Stick'], [1, 'Pedals'], [2, 'Auto Gas']])}</div><div class="sl"><h4>Touch Steering</h4>${seg('steer', [[0, 'Gentle'], [1, 'Normal'], [2, 'Sharp']])}</div><div class="sl"><h4>Button Size</h4>${seg('bsz', [[0, 'Small'], [1, 'Medium'], [2, 'Large']])}</div><div class="sl"><h4>Handling</h4>${seg('phys', [[2, 'Road'], [0, 'Arcade'], [1, 'Sim']])}</div><div class="sl"><h4>Aim Assist</h4>${seg('aim', [[1, 'Strong'], [0, 'Light']])}</div><div class="sl"><h4>Auto Fire: Hood</h4>${seg('afH', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Turret</h4>${seg('afR', [[1, 'On'], [0, 'Off']])}</div><div class="sl"><h4>Auto Fire: Rear</h4>${seg('afB', [[1, 'On'], [0, 'Off']])}</div>
  <p class="mut khint" style="font-size:13px;grid-column:1/-1">Keyboard: arrows or WASD drive, F fires the hood guns, Space or E fires the turret (or the special without one), Q rear weapon, G shockwave, Shift boost, X or Ctrl drift, B look back, C camera, P or Esc pause. Mouse: drag to swing the camera, wheel to zoom.</p>
- <p class="mut khint" style="font-size:13px;grid-column:1/-1">Controller: left stick steers, RT gas, LT brake (or the stick up and down), A hood guns, B boost, X drift, Y turret or special, RB rear weapon (tap twice for the alternate), LB shockwave, D-pad up changes the camera (or View / Back), D-pad down or L3 looks back, right stick swings and zooms the camera (R3 resets it), Menu / Start pause. In menus the D-pad or left stick moves, A or Start picks, B goes back, LB / RB switch tabs.</p>`,
+ <p class="mut khint" style="font-size:13px;grid-column:1/-1">Controller: left stick steers, RT hood guns, A gas, LT brake and reverse (or the stick up and down), RB rear weapon (tap twice for the alternate), LB drift, B boost, X shockwave, Y turret or special, D-pad up changes the camera (or View / Back), D-pad down or L3 looks back, right stick swings and zooms the camera (R3 resets it), Menu / Start pause. In menus the D-pad or left stick moves, A or Start picks, B goes back, LB / RB switch tabs.</p>`,
   camera: `${W}<h4>Camera</h4>${seg('cam', [[0, 'Close'], [1, 'Normal'], [2, 'Far'], [3, 'Very Far'], [5, 'Cockpit']])}</div>${W}<h4>Camera Height</h4>${seg('camH', [[-1, 'Low'], [0, 'Normal'], [1.5, 'High'], [3.5, 'Overhead']])}</div>${W}<h4>Camera Zoom</h4>${seg('camZ', [[.7, 'Closer'], [1, 'Normal'], [1.35, 'Wider'], [1.8, 'Widest']])}<p style="margin:4px 0 0;font-size:13px;color:var(--mut)">${IS_PC ? 'In game: mouse wheel to zoom, drag to swing round and tilt. Double-click resets.' : 'In game: pinch to zoom, drag with two fingers to swing round and tilt. Pick Normal above to reset.'}</p></div><div class="sl"><h4>Screen Shake</h4>${seg('shake', [[1, 'Full'], [0, 'Soft']])}</div><div class="sl"><h4>Reduce Motion</h4>${seg('rmo', [[2, 'Auto'], [1, 'On'], [0, 'Off']])}</div>`,
   sound: `${W}<h4>Volume <b class="rpmv" id="volV">${M.round(s.vol * 100)}%</b></h4><input type="range" class="rng" id="volR" min="0" max="100" step="5" value="${M.round(s.vol * 100)}" aria-label="Volume"></div>${W}<h4>Music Volume <b class="rpmv" id="mvV">${M.round(s.mv * 100)}%</b></h4><input type="range" class="rng" id="mvR" min="0" max="100" step="5" value="${M.round(s.mv * 100)}" aria-label="Music volume"></div><div class="sl"><h4>Announcer</h4>${seg('voice', [[1, 'On'], [0, 'Off']])}</div>`,
   display: `<div class="sl"><h4>Graphics</h4>${seg('q', [[0, 'Auto'], [1, 'Fast'], [2, 'Pretty'], [3, 'Ultra']])}</div><div class="sl"><h4>Weather</h4>${seg('wx', [[0, 'Auto'], [1, 'Clear'], [2, 'Rain']])}</div><div class="sl"><h4>Frame Counter</h4>${seg('fps', [[1, 'On'], [0, 'Off']])}</div>${dev}`,
@@ -4907,14 +4907,14 @@ const GL = () => GP.kb ? {A: 'Enter', B: 'Esc', X: 'X', Y: 'Space', RB: 'E', LB:
 function gpHud(me) {
  if (!GP.on || !G || G.demo) { $('gpm').classList.add('hide'); return } const el = $('gpm'); el.classList.remove('hide'); const g = GL(), sp = spOf(me.i);
  const ch = (k, cls, t, cd, note) => `<div class="gc${cd > 0 ? ' cd' : ''}"><i class="${cls}" style="--p:${cd > 0 ? M.round((1 - cd) * 36) * 10 : 360}deg">${k}</i><span>${t}</span>${note ? `<b>${note}</b>` : ''}</div>`;
- const drive = ch(g.RT, '', 'Gas', 0) + ch(g.LT, '', 'Brake', 0) + ch(g.B, 'B', 'Boost', 0) + ch(g.X, 'X', 'Drift', 0) + ch('▲', '', 'Camera', 0) + ch('▼', '', 'Look Back', 0) + ch('RS', '', 'Swing / Zoom', 0);
+ const drive = ch(g.A, 'A', 'Gas', 0) + ch(g.LT, '', 'Brake', 0) + ch(g.B, 'B', 'Boost', 0) + ch(g.LB, '', 'Drift', 0) + ch('▲', '', 'Camera', 0) + ch('▼', '', 'Look Back', 0) + ch('RS', '', 'Swing / Zoom', 0);
  let arms = '';
  if (G.guns) { const h = wOf(me.lo && me.lo.hood) || WK.gat, rf = me.roofW, rr = me.rearW;
-  arms += ch(g.A, 'A', h.n, 0, S.set.afH !== 0 ? 'AUTO' : '');
+  arms += ch(g.RT, '', h.n, 0, S.set.afH !== 0 ? 'AUTO' : '');
   if (rf) arms += ch(g.Y, 'Y', rf.n, me.roofT > 0 && rf.rate > .5 ? clamp(me.roofT / rf.rate, 0, 1) : 0, S.set.afR !== 0 ? 'AUTO' : '');
   else arms += ch(g.Y, 'Y', sp[1], me.spCD > 0 ? clamp(me.spCD / me.spMax, 0, 1) : 0, me.spCD > 0 ? M.ceil(me.spCD) + 's' : '');
   if (rr) arms += ch(g.RB, '', rr.n, me.rearCD > 0 ? clamp(me.rearCD / (me.rearMax || rr.cd), 0, 1) : 0, me.rearCD > 0 ? M.ceil(me.rearCD) + 's' : '') }
- arms += ch(g.LB, '', 'Shockwave', me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0, me.aoeCD > 0 ? M.ceil(me.aoeCD) + 's' : '');
+ arms += ch(g.X, 'X', 'Shockwave', me.aoeCD > 0 ? clamp(me.aoeCD / AOE_CD, 0, 1) : 0, me.aoeCD > 0 ? M.ceil(me.aoeCD) + 's' : '');
  const full = G.t < 7 || paused, h = `<div class="gg">${arms}</div>` + (full ? `<div class="gg gd">${drive}</div>` : '');
  if (h !== GP.map) { GP.map = h; el.innerHTML = h } }
 // ---- menus: directional focus. The Studio Pad Kit's spatial logic (jss-pad.js) built in here, so this game runs one navigator:
@@ -4995,8 +4995,9 @@ function gpPoll(dt = 1 / 60) {
  for (let i = 0; i < GP.mute.length; i++) if (GP.mute[i] && !(raw(i) > .45)) GP.mute[i] = false;
  if (GP.on) {
   if (inMatch) { gpHint(null);
-   inp.gpS = M.abs(ax) > .12 ? M.sign(ax) * (M.abs(ax) - .12) / .88 : 0; inp.gpT = v(7) - v(6); if (M.abs(ay) > .5 && !v(7) && !v(6)) inp.gpT = -ay;
-   inp.fire = on(0) ? 1 : 0; inp.boost = on(1) ? 1 : 0; inp.hb = on(2) ? 1 : 0; inp.back = on(10) || on(13) ? 1 : 0; if (hit(4)) inp.aoe = 1;   // 0.16.2 map: A guns, B boost, X drift, Y turret, RB rear, LB shockwave, D-pad up camera, down look back
+   const sn = M.max(0, M.min(1, (M.abs(ax) - .12) / .84)), gas = raw(0) > .45; inp.gpS = M.sign(ax) * (sn * .55 + sn * sn * .45);   /* fine near the centre, full lock just before the rim */
+   inp.gpT = (gas ? 1 : 0) - v(6); if (M.abs(ay) > .5 && !gas && v(6) < .05) inp.gpT = -ay;   /* A held since the menu still counts as gas */
+   inp.fire = v(7) > .25 ? 1 : 0; inp.boost = on(1) ? 1 : 0; inp.hb = on(4) ? 1 : 0; inp.back = on(10) || on(13) ? 1 : 0; if (hit(2)) inp.aoe = 1;   // 0.18.0 map (Jacob, 24 Dec: the trigger shoots): RT guns, LT brake, RB rear weapon, LB drift, A gas, B boost, X shockwave, Y turret, D-pad up camera, down look back
    if (hit(5)) { const now = performance.now(); if (now - (GP.xT || 0) < 320) inp.rkC = 1; GP.xT = now; inp.rk = 1 }
    inp.gpSp = on(3) ? 1 : 0; if (hit(8) || hit(12)) camNext(); if (hit(9)) pause();
    // right stick: swing the camera round the car and zoom (up closer, down wider), like a mouse drag and the wheel; R3 resets the view.
