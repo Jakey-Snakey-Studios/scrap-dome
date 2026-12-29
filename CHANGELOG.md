@@ -1,5 +1,25 @@
 # Scrap Dome Changelog
 
+## 0.19.0 — 2026-12-29 · Graphics Modes (test page only)
+Jacob, Dec 29: "can we make iOS modes for our games so that they can play at the right setting on iOS but at max graphics on web browser using RTX when available?" and "remove the speed limit on max, I don't think we need it."
+- The game picks its own graphics: iOS on phones and tablets, Max on a PC with an RTX card, Standard on other computers. It goes by device, then the card's name, then a short speed check.
+- iOS: exactly the iPhone and iPad picture and memory as before. No new button there.
+- Standard: the same picture as the live game, still 60 frames a second.
+- Max: real sun shadows from cars, buildings and props; drawn at 1.5 times the screen's sharpness or more; ground and signs stay sharp into the distance; full car detail about twice as far away. Nothing lowers it while you play; if it stays under 45 frames a second it says so once.
+- Max has no speed limit: it draws at the screen's own speed. The 60 fps lock (Jacob, Dec 12) stays in the other modes. The game itself still steps 60 times a second, so driving and damage are the same on every screen.
+- Settings, Display: Graphics Mode steps through Auto, Standard and Max, and needs a restart. The old Graphics row is hidden in Max. Anyone who had picked Fast or Pretty stays on Standard.
+- Links for testing: `?gfx=max`, `?gfx=standard` (the old look), `?gfx=ios` (iPad mini) and `?gfx=ios&dev=phone`.
+
+| Mode (Scrap City, on the RTX 4060 laptop) | Drawn at | Time for one frame | Graphics memory, screen included |
+|---|---|---|---|
+| Live 0.18.0 | 1843x1036 | 6.1 ms | 1,262 MB |
+| Standard | 1920x1080 | 6.5 ms | 1,297 MB |
+| Max | 2880x1620 | 8.1 ms (10.5 in Junk Bowl; live 8.5) | 1,923 MB |
+| iOS, iPad mini settings | 1586x1041 | 5.8 ms (live 5.7) | 204 MB (live 204, budget 250) |
+| iOS, iPhone settings | 1704x786 | 7.0 ms (live 7.0) | 184 MB (live 191, budget 200) |
+
+Speed over 20 seconds, with tests capped at 60: every mode averaged 54 to 55. The live page and Standard change their own sharpness with speed, which is why their sizes differ. Max was not timed uncapped: that run was stopped at 86 C. Its even drawing was checked in slow motion, with the game told the screen runs at 144 Hz. The iPhone and iPad rows are their settings on a PC: no real phone or tablet was used.
+
 ## 0.18.0 — 2026-12-24 · Trigger Shoots (live 25 Dec 2026)
 Jacob, 24 Dec: "Remap the controls and optimise. Trigger shoot, bumpers do whatever."
 - **Right trigger shoots.** New layout: RT hood guns, LT brake and reverse, RB rear weapon, LB drift, A gas, B boost, X shockwave, Y turret or special. The camera stays on the D-pad and right stick.

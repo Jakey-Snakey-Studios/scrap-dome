@@ -7,6 +7,13 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
+## Done In 0.19.0 (Graphics Modes, Dec 29, 2026, Test Page Only)
+- [x] P2 iOS, Standard and Max graphics modes, no speed limit on Max (Jacob, Dec 29)
+- [ ] Jacob: judge Max on the laptop, check the iPad mini and iPhone, then say if it goes live
+- [ ] Heat: Max with no cap took the laptop's card to 86 C in a headless test. See how warm it gets on the real screen
+- [ ] The source is on the branch `claude/graphics-modes`, not in `src/` on main. To go live: merge the branch, run `src/build.sh`, push
+- [ ] P3 Frame Counter: its memory figure needs the garage to have been opened once
+
 ## Done In 0.16.2 (Controller Overhaul, Dec 20, 2026)
 - [x] P0 Can't select anything in menus with a real controller (Jacob): read the active pad, not the first listed; Start also picks
 - [x] P1 No camera change on the controller (Jacob): D-pad Up
