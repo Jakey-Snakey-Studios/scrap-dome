@@ -647,7 +647,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.19.0';
+const VERSION = '0.19.1';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -1098,7 +1098,7 @@ const cv = $('cv');
 let RD = null, SC, CAM, SUN, HEMI, PMREM, ENVT, W = 800, H = 600, ROT = false, UIS = 1, DPR = 1, dprCap = 1.5, QL = 0;
 /* 0.19.0 graphics modes (lib/jss-gfx.js). iOS and Standard are the picture the game already had; Max adds sun shadows, sharper
    surfaces, more car detail far away and drawing at the screen's own speed. Someone who picked Fast or Pretty isn't moved to Max */
-const GFXM = window.JSSGFX || {mode: 'standard', testing: false, frame() {}, text: () => 'Standard', options: [], pending: () => false, settle() {}};
+const GFXM = window.JSSGFX || {mode: 'standard', testing: false, due: () => true, frame() {}, text: () => 'Standard', options: [], pending: () => false, settle() {}};
 if ((S.set.q === 1 || S.set.q === 2) && GFXM.demote) GFXM.demote('Fast or Pretty was picked');
 const MAXG = GFXM.mode === 'max', ANI = MAXG ? 16 : 4;
 if (MAXG) THREE.Texture.DEFAULT_ANISOTROPY = 16;
@@ -5068,10 +5068,10 @@ window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get I
 /* 0.13.19 60 fps lock (Jacob, Dec 12: "ensure that this game is locked to 60 fps at all times"): on 90, 120 and 144 Hz screens the extra
    refreshes are skipped, so the game steps and draws 60 times a second everywhere. nextF is when the next frame is due */
 let nextF = 0;
-/* 0.19.0 Max: no speed limit (Jacob, 29 Dec 2026: "remove the speed limit on max"). The game itself still steps 60 times a second, so
+/* 0.19.1 Max: up to 144 a second (Jacob, 29 Dec 2026: "ok cap max at 144 fp"), paced by GFXM.due in lib/jss-gfx.js. The game itself still steps 60 times a second, so
    driving, damage and effects are the same on every screen. On a faster screen the pictures in between are drawn part way from one
    step to the next. Off on 60 Hz screens, on menus, while paused, and when the card can't keep up: those use the path below */
-const LRP = {on: 0, d: 1000 / 60, last: 0, n: 0, mv: [], pa: new Float32Array(16), pb: new Float32Array(16), ba: new Float32Array(16 * BLOBN), bb: new Float32Array(16 * BLOBN), bn: 0}, LRS = 1000 / 60, _lpq = new THREE.Quaternion();
+const LRP = {on: 0, d: 1000 / 60, last: 0, drawn: 0, n: 0, mv: [], pa: new Float32Array(16), pb: new Float32Array(16), ba: new Float32Array(16 * BLOBN), bb: new Float32Array(16 * BLOBN), bn: 0}, LRS = 1000 / 60, _lpq = new THREE.Quaternion();
 function lpOne(o) {
  const p = o.position, q = o.quaternion, r = o.rotation; let s = o._lp;
  if (!s) { o._lp = {n: LRP.n, o, p: p.clone(), q: q.clone(), p0: p.clone(), q0: q.clone(), x: r.x, y: r.y, z: r.z}; return }
@@ -5100,11 +5100,12 @@ if (MAXG) { LOD_FAR2 = 55 * 55; LOD_NEAR2 = 50 * 50; GFXM.onSlow = () => sub('Ru
 function frame(now) {
  requestAnimationFrame(frame);
  if (MAXG && RD) { const iv = now - LRP.last; LRP.last = now; if (iv > 0 && iv < 100) LRP.d += (iv - LRP.d) * .04;
-  if (G && !paused && !HOLD && !BOOT && !G.demo) GFXM.frame(iv / 1000);
+  const go = GFXM.due(now), dv = now - LRP.drawn; if (go) LRP.drawn = now;   /* iv: since the screen's last refresh. dv: since the last picture drawn */
+  if (go && G && !paused && !HOLD && !BOOT && !G.demo) GFXM.frame(dv / 1000);
   if (LRP.d < (LRP.on ? 15 : 13) && G && !G.demo && !paused && !HOLD && !BOOT && !window.__mi.manual) {
-   LRP.on = 1;
+   LRP.on = 1; if (!go) return;
    if (now >= nextF) { let dt = 1 / 60; if (now - nextF > LRS) { dt = M.min(1 / 20, (now - last) / 1000); nextF = now } nextF += LRS; last = now; LODB = 0; LRP.ok = stepFrame(dt, dt, 1); if (LRP.ok) lpSnap() }
-   if (LRP.ok) lpDraw(clamp(1 - (nextF - now) / LRS, 0, 1), iv / 1000);
+   if (LRP.ok) lpDraw(clamp(1 - (nextF - now) / LRS, 0, 1), dv / 1000);
    return }
   LRP.on = LRP.ok = 0 }
  if (now < nextF - 4) return; nextF += 1000 / 60; if (nextF < now - 1000 / 60) nextF = now;   /* fixed 60 a second grid; after a stall it starts again from now */

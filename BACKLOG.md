@@ -8,7 +8,8 @@ Jacob's notes: Jakey's favourite game; make it more fun, never harder. Dec 11: o
 P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 
 ## Done In 0.19.0 (Graphics Modes, Dec 29, 2026, Test Page Only)
-- [x] P2 iOS, Standard and Max graphics modes, no speed limit on Max (Jacob, Dec 29)
+- [x] P2 iOS, Standard and Max graphics modes (Jacob, Dec 29)
+- [x] (0.19.1, test page) P2 Max stops at 144 frames a second (Jacob, Dec 29)
 - [ ] Jacob: judge Max on the laptop, check the iPad mini and iPhone, then say if it goes live
 - [ ] Heat: Max with no cap took the laptop's card to 86 C in a headless test. See how warm it gets on the real screen
 - [ ] The source is on the branch `claude/graphics-modes`, not in `src/` on main. To go live: merge the branch, run `src/build.sh`, push

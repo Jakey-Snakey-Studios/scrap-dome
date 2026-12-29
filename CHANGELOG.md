@@ -1,5 +1,12 @@
 # Scrap Dome Changelog
 
+## 0.19.1 — 2026-12-29 · Max Stops At 144 (test page only)
+Jacob, Dec 29: "ok cap max at 144 fp". This replaces "no speed limit on Max" in 0.19.0.
+- Max draws up to 144 pictures a second. The picture itself is unchanged, and the game still steps 60 times a second.
+- 60, 120 and 144 Hz screens draw every refresh. A 240 Hz screen draws an even 120. A 165 Hz screen averages 144, so about one refresh in eight is skipped.
+- Standard and iOS keep their 60.
+- Checked in slow motion, with the game told the screen's rate: 143.9 a second at 144 Hz, 119.7 at 240 Hz, 144.1 at 165 Hz, and the game's clock kept time in all three. No real 144, 165 or 240 Hz screen was used for this.
+
 ## 0.19.0 — 2026-12-29 · Graphics Modes (test page only)
 Jacob, Dec 29: "can we make iOS modes for our games so that they can play at the right setting on iOS but at max graphics on web browser using RTX when available?" and "remove the speed limit on max, I don't think we need it."
 - The game picks its own graphics: iOS on phones and tablets, Max on a PC with an RTX card, Standard on other computers. It goes by device, then the card's name, then a short speed check.
