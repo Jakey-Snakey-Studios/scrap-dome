@@ -647,7 +647,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.19.2';
+const VERSION = '0.19.3';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -5068,7 +5068,7 @@ window.__mi = {manual: false, get G() { return G }, get R() { return RD }, get I
 /* 0.13.19 60 fps lock (Jacob, Dec 12: "ensure that this game is locked to 60 fps at all times"): on 90, 120 and 144 Hz screens the extra
    refreshes are skipped, so the game steps and draws 60 times a second everywhere. nextF is when the next frame is due */
 let nextF = 0;
-/* 0.19.1 Max: up to 144 a second (Jacob, 29 Dec 2026: "ok cap max at 144 fp"), paced by GFXM.due in lib/jss-gfx.js. The game itself still steps 60 times a second, so
+/* 0.19.3 Max: up to 120 a second (Jacob, 29 Dec 2026: "Cap at 120"), paced by GFXM.due in lib/jss-gfx.js. The game itself still steps 60 times a second, so
    driving, damage and effects are the same on every screen. On a faster screen the pictures in between are drawn part way from one
    step to the next. Off on 60 Hz screens, on menus, while paused, and when the card can't keep up: those use the path below */
 const LRP = {on: 0, d: 1000 / 60, last: 0, drawn: 0, n: 0, mv: [], pa: new Float32Array(16), pb: new Float32Array(16), ba: new Float32Array(16 * BLOBN), bb: new Float32Array(16 * BLOBN), bn: 0}, LRS = 1000 / 60, _lpq = new THREE.Quaternion();
