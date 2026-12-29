@@ -11,7 +11,8 @@ P1 = blocks 1.0. P2 = Jacob asked for it. P3 = polish.
 - [x] P2 iOS, Standard and Max graphics modes (Jacob, Dec 29)
 - [x] (0.19.1, test page) P2 Max stops at 144 frames a second (Jacob, Dec 29)
 - [ ] Jacob: judge Max on the laptop, check the iPad mini and iPhone, then say if it goes live
-- [ ] Heat: Max with no cap took the laptop's card to 86 C in a headless test. See how warm it gets on the real screen
+- [x] (0.19.2, test page) P1 Max lost game time below 60 pictures a second
+- [ ] P1 Heat: the 144 cap does not keep Max under 85 C. It hit 85 C about 10 seconds into Scrap City in a hidden browser. Jacob to choose: a lower cap, less sharpness than 1.5x, or leave it
 - [ ] The source is on the branch `claude/graphics-modes`, not in `src/` on main. To go live: merge the branch, run `src/build.sh`, push
 - [ ] P3 Frame Counter: its memory figure needs the garage to have been opened once
 

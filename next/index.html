@@ -647,7 +647,7 @@ const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12
 // The one place the version lives (studio MAJOR.MINOR.PATCH, see CHANGELOG.md): title footer and Credits.
 let LDSKIP = 0;   /* 0.14.16: the loading screen is up and the world is still being built: draw nothing (each half-built batch of streets and cars
    built its shaders mid-load, 0.3-0.55 s freezes on the iPad); warmUp() builds them in small slices, then the first frames draw behind the screen */
-const VERSION = '0.19.1';
+const VERSION = '0.19.2';
 { const e = document.getElementById('tVer'); if (e) e.textContent = 'v' + VERSION }
 
 // ================= DATA (the Wreck Rally roster, now in full 3D) =================
@@ -5104,7 +5104,8 @@ function frame(now) {
   if (go && G && !paused && !HOLD && !BOOT && !G.demo) GFXM.frame(dv / 1000);
   if (LRP.d < (LRP.on ? 15 : 13) && G && !G.demo && !paused && !HOLD && !BOOT && !window.__mi.manual) {
    LRP.on = 1; if (!go) return;
-   if (now >= nextF) { let dt = 1 / 60; if (now - nextF > LRS) { dt = M.min(1 / 20, (now - last) / 1000); nextF = now } nextF += LRS; last = now; LODB = 0; LRP.ok = stepFrame(dt, dt, 1); if (LRP.ok) lpSnap() }
+   if (now >= nextF) { let k = M.floor((now - nextF) / LRS) + 1; if (k > 3) { k = 3; nextF = now - 2 * LRS } const dt = k / 60; nextF += k * LRS; last = now;   /* 0.19.2: one step covers every 60th that has passed, so the game keeps time when pictures come slower than 60 a second (at most 1/20 s, as before) */
+    LODB = 0; LRP.ok = stepFrame(dt, dt, 1); if (LRP.ok) lpSnap() }
    if (LRP.ok) lpDraw(clamp(1 - (nextF - now) / LRS, 0, 1), dv / 1000);
    return }
   LRP.on = LRP.ok = 0 }

@@ -1,5 +1,9 @@
 # Scrap Dome Changelog
 
+## 0.19.2 — 2026-12-29 · Max Keeps Time (test page only)
+- Fixed: in Max, the game ran slow when pictures came slower than 60 a second (about 0.85 speed in one test at 57). It now keeps time from 21 to 144 pictures a second, checked in a simulation. Standard and iOS were never affected.
+- Max at the 144 cap is still hot. Two real runs in Scrap City on the RTX 4060 laptop, both in a hidden browser: the first (0.19.1, 75 seconds) drew 57 a second, held back by the test setup, and peaked at 78 C. The second (0.19.2) reached 85 C about 10 seconds into play and was stopped, so it gave no frame rate. A full minute at the cap has not been measured.
+
 ## 0.19.1 — 2026-12-29 · Max Stops At 144 (test page only)
 Jacob, Dec 29: "ok cap max at 144 fp". This replaces "no speed limit on Max" in 0.19.0.
 - Max draws up to 144 pictures a second. The picture itself is unchanged, and the game still steps 60 times a second.
